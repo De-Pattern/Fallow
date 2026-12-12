@@ -1,26 +1,33 @@
+// The weather and the hour: they drive the sky, the light, the fog, how wet the ground is, and what falls.
 import * as THREE from 'three';
-import { sstep, rr } from '../core/util.js';
+import { sstep, rr, clamp } from '../core/util.js';
 import { scene, hemi, sun } from '../world/gfx.js';
-import { skyU } from '../world/sky.js';
-import { gU } from '../world/ground.js';
-import { vegU } from '../world/flora.js';
-import { RN, rainGeo, rainP, rainS, rainM, SNN, snowGeo, snowP, snowM } from '../world/precip.js';
+import { updateSky, skyInfo, skyU } from '../world/sky.js';
+import { U } from '../world/uniforms.js';
+import { precipU, rainM, snowM, splashM, dripM } from '../world/precip.js';
 import { postEvent } from './hands.js';
 import { G, eye, tmp } from './state.js';
 const wx = { rain: 0.55, wind: 0.3, cold: 0, cloud: 0.85, fog: 0.5 }, wt = Object.assign({}, wx);
-const DAY = 960;
-const C = (h) => new THREE.Color(h), cTop = [C(0x05070b), C(0x4d5357), C(0x7a8387), C(0x3b3440)], cHor = [C(0x0b0f14), C(0x7d858a), C(0xb9c1c3), C(0xb07a52)];
+const DAY = 960, sunDir = new THREE.Vector3(0, 1, 0), st = { day: 1, dusk: 0, night: 0, cloud: 0.8, fog: 0.5, rain: 0.5, flash: 0, wind: 0.3, sunDir, el: 1 };
+const light = { sun: 0, shafts: 0, el: 1 }; // what the post chain wants to know
 function weather(dt) { G.wxT -= dt; if (G.wxT < 0) { G.wxT = rr(240, 460); const k = Math.random(); wt.rain = k < 0.2 ? 0 : k < 0.6 ? 0.5 : 1; wt.wind = Math.random() < 0.3 ? 0.9 : rr(0.1, 0.5); wt.cloud = wt.rain ? 0.5 + wt.rain * 0.45 : rr(0.2, 0.7); wt.fog = Math.random() < 0.3 ? 1 : rr(0.2, 0.6); if (Math.random() < 0.2) wt.cold = wt.cold ? 0 : 1; }
   for (const k in wx) wx[k] += (wt[k] - wx[k]) * Math.min(1, dt * 0.12); G.tod = (G.tod + dt / DAY) % 1;
-  const sa = (G.tod - 0.25) * Math.PI * 2, el = Math.sin(sa), day = sstep(-0.12, 0.2, el), dusk = sstep(0.3, 0, Math.abs(el)) * (1 - wx.cloud * 0.6), night = 1 - day; skyU.night.value = night; skyU.cloud.value = wx.cloud; skyU.t.value += dt * (0.5 + wx.wind * 3);
-  const sd3 = tmp.set(Math.cos(sa) * 0.8, Math.abs(el) < 0.02 ? 0.02 : el, 0.45).normalize(); if (el < 0) sd3.multiplyScalar(-1); skyU.sunDir.value.copy(sd3); sun.position.copy(eye).addScaledVector(sd3, 120); sun.target.position.copy(eye);
-  const grey = 1 - wx.cloud * 0.25; skyU.top.value.copy(cTop[0]).lerp(cTop[2], day).lerp(cTop[3], dusk * 0.7).multiplyScalar(grey + (G.flash > 0 ? G.flash * 3 : 0)); skyU.hor.value.copy(cHor[0]).lerp(cHor[2], day).lerp(cHor[3], dusk).multiplyScalar(grey + (G.flash > 0 ? G.flash * 3 : 0)); skyU.sunCol.value.set(el > 0 ? (dusk > 0.3 ? 0xffb070 : 0xfff0d8) : 0x9fb4d0);
-  const sI = (el > 0 ? 0.25 + 0.75 * day * (1 - wx.cloud * 0.7) : 0.12) + G.flash * 2; sun.intensity = sI * Math.PI; sun.color.set(el > 0 ? (dusk > 0.3 ? 0xffb98a : 0xdfe6ea) : 0x8fa6c8); const hI = 0.16 + 0.75 * day + G.flash * 2; hemi.intensity = hI * Math.PI; hemi.color.copy(skyU.hor.value).multiplyScalar(1.25); scene.fog.color.copy(skyU.hor.value).multiplyScalar(0.96); scene.fog.density = 0.006 + wx.fog * 0.022 + wx.rain * 0.008 + (wx.cold ? 0.006 : 0);
-  const snow = wx.cold * wx.rain, rain = wx.rain * (1 - wx.cold); rainM.visible = rain > 0.03; rainM.material.opacity = 0.12 + rain * 0.3; snowM.visible = snow > 0.03; lamp.intensity = night * 17;
-  gU.wet.value += (rain - gU.wet.value) * Math.min(1, dt * 0.08); gU.gt.value += dt; gU.snowAmt.value += (snow - gU.snowAmt.value) * Math.min(1, dt * 0.05); vegU.snowAmt.value = gU.snowAmt.value; vegU.time.value += dt; vegU.wind.value = wx.wind; vegU.cam.value.copy(eye); vegU.fogC.value.copy(scene.fog.color); vegU.fogD.value = scene.fog.density; vegU.light.value.copy(hemi.color).multiplyScalar(hI * 0.85 + sI * 0.45); if (rain > 0.8) { G.thT -= dt; if (G.thT < 0) { G.thT = rr(18, 60); G.flash = 1; setTimeout(() => postEvent('thunder'), rr(400, 2600)); } } G.flash = Math.max(0, G.flash - dt * 4);
+  const sa = (G.tod - 0.25) * Math.PI * 2, el = Math.sin(sa), day = sstep(-0.12, 0.2, el), dusk = sstep(0.34, 0, Math.abs(el)), night = 1 - day;
+  const sd3 = tmp.set(Math.cos(sa) * 0.8, Math.abs(el) < 0.02 ? 0.02 : el, 0.45).normalize(); if (el < 0) sd3.multiplyScalar(-1); sunDir.copy(sd3); sun.position.copy(eye).addScaledVector(sd3, 120); sun.target.position.copy(eye);
+  const snow = wx.cold * wx.rain, rain = wx.rain * (1 - wx.cold);
+  st.day = day; st.dusk = dusk; st.night = night; st.cloud = wx.cloud; st.fog = wx.fog; st.rain = wx.rain; st.flash = G.flash; st.wind = wx.wind; st.el = el; updateSky(dt, st, eye);
+  // the sun: almost nothing gets through heavy cloud, a low warm disc at dusk, a cold moon at night
+  const thru = sstep(0.95, 0.25, wx.cloud), sI = el > 0 ? day * (0.22 + 2.6 * thru) * (0.35 + 0.65 * sstep(0, 0.35, el)) : 0.05 + 0.12 * thru;
+  sun.intensity = sI + G.flash * 6; if (el > 0) sun.color.setRGB(1, 0.93 - 0.3 * dusk, 0.84 - 0.52 * dusk); else sun.color.setRGB(0.5, 0.62, 0.85); skyU.sunCol.value.copy(sun.color);
+  hemi.intensity = G.flash * 5; light.sun = sI; light.el = el; light.shafts = el > 0 ? day * thru * (0.35 + 0.65 * wx.fog) * (0.5 + 0.5 * dusk) : 0;
+  // fog lies in the low ground: near = how thick, far = how fast it thins with height
+  scene.fog.color.copy(skyInfo.fog).multiplyScalar(1 + G.flash * 2); G.inside = (G.inside || 0) + ((G.indoor ? 1 : 0) - (G.inside || 0)) * Math.min(1, dt * 3); scene.fog.near = (0.0035 + wx.fog * wx.fog * 0.03 + wx.rain * 0.006 + snow * 0.008) * (1 - 0.7 * G.inside); scene.fog.far = 0.035 + wx.fog * 0.06;
+  rainM.visible = rain > 0.03 && !G.indoor; snowM.visible = snow > 0.03 && !G.indoor; splashM.visible = rain > 0.05 && !G.indoor; if (dripM.mesh) dripM.mesh.visible = U.wet.value > 0.12; precipU.rain.value = rain; precipU.snow.value = snow; precipU.light.value.copy(skyInfo.fog).multiplyScalar(1.6).addScalar(0.02 + G.flash);
+  lamp.intensity = night * 17;
+  // the ground wets quickly and dries slowly; snow settles while it falls and goes when it stops
+  U.wet.value += ((rain > 0.05 ? 0.45 + rain * 0.55 : 0) - U.wet.value) * Math.min(1, dt * (rain > U.wet.value ? 0.1 : 0.012)); U.rain.value = rain; U.snow.value = clamp(U.snow.value + dt * (snow > 0.05 ? snow * 0.03 : -0.008 - rain * 0.03), 0, 1); U.time.value += dt; U.wind.value = wx.wind; U.cam.value.copy(eye);
+  if (rain > 0.8) { G.thT -= dt; if (G.thT < 0) { G.thT = rr(18, 60); G.flash = 1; setTimeout(() => postEvent('thunder'), rr(400, 2600)); } } G.flash = Math.max(0, G.flash - dt * 4);
   return { rain, snow, night }; }
-function precip(dt, w) { if (rainM.visible) { const n = Math.floor(RN * (0.15 + 0.85 * w.rain)), wxv = wx.wind * 5; for (let i = 0; i < RN; i++) { let y = rainS[i * 3 + 1] - dt * 24; if (y < 0) y += 26; rainS[i * 3 + 1] = y; const x = eye.x + rainS[i * 3] + (26 - y) * wxv * -0.03, z = eye.z + rainS[i * 3 + 2], k = i * 6, yy = eye.y - 9 + y, on = i < n ? 1 : 0; rainP[k] = x; rainP[k + 1] = yy; rainP[k + 2] = z; rainP[k + 3] = x + wxv * 0.02; rainP[k + 4] = yy + 0.55 * on; rainP[k + 5] = z; } rainGeo.attributes.position.needsUpdate = true; }
-  if (snowM.visible) { const t = performance.now() / 1000; for (let i = 0; i < SNN; i++) { let y = snowP[i * 3 + 1] - dt * 1.3; if (y < 0) y += 18; snowP[i * 3 + 1] = y; } snowM.position.set(eye.x + Math.sin(t * 0.3) * wx.wind * 2, eye.y - 7, eye.z); snowGeo.attributes.position.needsUpdate = true; } }
 const lamp = new THREE.PointLight(0xffd9a8, 0, 16, 2); scene.add(lamp);
 
-export { wx, wt, DAY, weather, precip, lamp };
+export { wx, wt, DAY, weather, lamp, light, sunDir };

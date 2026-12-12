@@ -1,37 +1,41 @@
 // FALLOW: the frame loop. World modules are imported first, in the order the world is built (the seeded dice depend on it).
 import * as THREE from 'three';
-import './world/gfx.js'; import './world/sky.js'; import './world/ground.js'; import './world/flora.js'; import './world/precip.js'; import './world/sites.js';
+import './world/assets.js'; import './world/gfx.js'; import './world/sky.js'; import './world/ground.js'; import './world/flora.js'; import './world/sites.js'; import './world/precip.js';
 import { A, post, ask, startAudio } from './core/audio.js';
 import { save, load, peek, wipe, autosave, snapshot } from './game/save.js';
 import { $, clamp, sstep, rr } from './core/util.js';
-import { SITES, POND_Y, groundH } from './world/land.js';
-import { renderer, scene, camera, MAT3, box } from './world/gfx.js';
-import { sky } from './world/sky.js';
-import { water } from './world/ground.js';
+import { SITES, POND_Y, groundH, groundKind } from './world/land.js';
+import { renderer, scene, camera, sun, MAT3 } from './world/gfx.js';
+import { footprint } from './world/ground.js';
+import { flora } from './world/flora.js';
+import { assetsFailed, GROUND } from './world/assets.js';
+import { buildDrips } from './world/precip.js';
+import { U } from './world/uniforms.js';
+import { Q, setQuality } from './core/quality.js';
 import { colliders, zones, objs } from './world/things.js';
 import { CAMP } from './game/camp.js';
 import { growth, deer, walker, flock, starlings, ghostMat, ghosts } from './game/beings.js';
 import { sd, blowDef, touch, strikeObj, playInst, give, takeObj, postEvent } from './game/hands.js';
 import { assemble, setDown, seq, sendSeq, sendGhosts, summon } from './game/build.js';
-import { wx, wt, weather, precip, lamp } from './game/weather.js';
+import { wx, wt, weather, lamp, light, sunDir } from './game/weather.js';
 import { solderVoice, sendBox, finishBox } from './game/circuit.js';
 import { openPanel, closePanel, drawPanel } from './game/panels.js';
 import { cv } from './game/input.js';
-import { rt, pscene, pcam, pu } from './game/postfx.js';
+import { pu, render } from './game/postfx.js';
 import { G, P, keys, fwd, right, eye, tmp, bag, carried, insts, touched, say, rel, TOOLS } from './game/state.js';
 
 let susKey = null, blowKey = null, last = performance.now(), envT = 0, mvT = 0, stepSide = 1, birdT = 5, hudT = 0;
 function collide() { for (const c of colliders) { if (c.r) { const dx = P.x - c.x, dz = P.z - c.z, d = Math.hypot(dx, dz), m = c.r + 0.35; if (d < m && d > 1e-4) { P.x = c.x + dx / d * m; P.z = c.z + dz / d * m; } } else if (P.x > c.x0 - 0.1 && P.x < c.x1 + 0.1 && P.z > c.z0 - 0.1 && P.z < c.z1 + 0.1) { const l = P.x - (c.x0 - 0.1), r = (c.x1 + 0.1) - P.x, t = P.z - (c.z0 - 0.1), b = (c.z1 + 0.1) - P.z, m = Math.min(l, r, t, b); if (m === l) P.x = c.x0 - 0.1; else if (m === r) P.x = c.x1 + 0.1; else if (m === t) P.z = c.z0 - 0.1; else P.z = c.z1 + 0.1; } } P.x = clamp(P.x, -255, 255); P.z = clamp(P.z, -255, 255); }
 const zoneAt = (x, z) => zones.find(q => x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1);
-const perf = { ms: 16.7, fps: 60, n: 0 };
+const perf = { ms: 16.7, fps: 60, n: 0 }, shaft = { dir: sunDir, amt: 0, col: new THREE.Color() };
 function frame(now) { requestAnimationFrame(frame); const raw = now - last, dt = Math.min(0.05, raw / 1000); last = now; const t = now / 1000; renderer.info.reset(); perf.ms += (raw - perf.ms) * 0.05; perf.worst = Math.max(raw, (perf.worst || 0) * 0.995); perf.fps = 1000 / perf.ms; perf.n++;
   // walk
   fwd.set(-Math.sin(P.yaw), 0, -Math.cos(P.yaw)); right.set(Math.cos(P.yaw), 0, -Math.sin(P.yaw)); let mx = 0, mz = 0; if (G.started && !G.panel) { mz = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0); mx = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); }
   const zn = zoneAt(P.x, P.z), gy = zn ? SITES[zn.name === 'the warehouse' ? 'ware' : zn.name === 'the house' ? 'manor' : 'lab'][3] + 0.16 : groundH(P.x, P.z), inWater = !zn && gy < POND_Y - 0.05, crouch = keys.KeyC ? 1 : 0, sp = (keys.ShiftLeft && !crouch ? 6.2 : crouch ? 1.6 : 3.3) * (inWater ? 0.55 : 1), ml = Math.hypot(mx, mz) || 1;
   P.x += (fwd.x * mz + right.x * mx) / ml * sp * dt; P.z += (fwd.z * mz + right.z * mx) / ml * sp * dt; collide(); P.speed = (mx || mz) ? sp : 0; const floor = Math.max(gy, inWater ? POND_Y - 0.9 : -99); P.vy -= 18 * dt; P.y += P.vy * dt; const onG = P.y <= floor + 0.001; if (onG) { P.y = floor; P.vy = 0; if (keys.Space && G.started && !G.panel) { P.vy = 5.4; } }
-  P.crouch += (crouch - P.crouch) * Math.min(1, dt * 10); P.ground = zn ? zn.ground : (wx.cold * wx.rain > 0.4 ? 'snow' : 'earth');
-  if (onG && P.speed) { P.stepAcc += P.speed * dt; if (P.stepAcc > (sp > 5 ? 1.5 : 0.95)) { P.stepAcc = 0; stepSide = -stepSide; if (inWater) { for (let i = 0; i < 4; i++) post({ type: 'bubble', f: rr(150, 700), a: rr(0.06, 0.16), pan: stepSide * 0.3 }); } else postEvent('step', { pan: stepSide * 0.25, dist: 1.2 }, { ground: P.ground, wet: wx.rain * (1 - wx.cold), vel: (sp > 5 ? 0.5 : crouch ? 0.12 : 0.3) }); if (!zn && !inWater && Math.random() < 0.06) postEvent('twig', { pan: stepSide * 0.3, dist: 1.3 }); } }
-  const bob = onG && P.speed ? Math.sin(P.stepAcc / 0.95 * Math.PI) * 0.035 : 0; eye.set(P.x, P.y + 1.68 - P.crouch * 0.7 + bob, P.z); camera.position.copy(eye); camera.rotation.set(P.pitch, P.yaw, 0, 'YXZ'); camera.updateMatrixWorld(); camera.getWorldDirection(tmp); const look = tmp.clone(); lamp.position.copy(eye).addScaledVector(look, 0.4); sky.position.copy(eye);
+  P.crouch += (crouch - P.crouch) * Math.min(1, dt * 10); P.ground = zn ? zn.ground : U.snow.value > 0.25 ? 'snow' : groundKind(P.x, P.z);
+  if (onG && P.speed) { P.stepAcc += P.speed * dt; if (P.stepAcc > (sp > 5 ? 1.5 : 0.95)) { P.stepAcc = 0; stepSide = -stepSide; if (inWater) { for (let i = 0; i < 4; i++) post({ type: 'bubble', f: rr(150, 700), a: rr(0.06, 0.16), pan: stepSide * 0.3 }); } else { postEvent('step', { pan: stepSide * 0.25, dist: 1.2 }, { ground: P.ground, wet: U.wet.value, vel: (sp > 5 ? 0.5 : crouch ? 0.12 : 0.3) }); if (!zn && (P.ground === 'snow' || (P.ground === 'mud' && U.wet.value > 0.15))) footprint(P.x + right.x * stepSide * 0.11, P.z + right.z * stepSide * 0.11, P.yaw, P.ground); } if (!zn && !inWater && Math.random() < 0.06) postEvent('twig', { pan: stepSide * 0.3, dist: 1.3 }); } }
+  const bob = onG && P.speed ? Math.sin(P.stepAcc / 0.95 * Math.PI) * 0.035 : 0; eye.set(P.x, P.y + 1.68 - P.crouch * 0.7 + bob, P.z); camera.position.copy(eye); camera.rotation.set(P.pitch, P.yaw, 0, 'YXZ'); camera.updateMatrixWorld(); camera.getWorldDirection(tmp); const look = tmp.clone(); lamp.position.copy(eye).addScaledVector(look, 0.4);
   // what is under the hand
   let best = null, bs = 1e9; for (const o of objs) { const dx = o.pos.x - eye.x, dy = o.pos.y - eye.y, dz = o.pos.z - eye.z, d = Math.hypot(dx, dy, dz), far = o.far || 3.2; if (d > far + o.r) continue; if (o.water) { if (look.y < -0.25 && Math.hypot(dx, dz) < o.r && d < 9) { if (2 < bs) { bs = 2; best = o; } } continue; } const dot = (dx * look.x + dy * look.y + dz * look.z) / (d || 1), ang = Math.acos(clamp(dot, -1, 1)), lim = Math.atan(o.r / Math.max(d, 0.4)) * 0.8 + 0.05; if (ang < lim) { const s = ang / lim + d * 0.05; if (s < bs) { bs = s; best = o; } } } G.target = G.panel ? null : best;
   // held actions
@@ -40,7 +44,7 @@ function frame(now) { requestAnimationFrame(frame); const raw = now - last, dt =
   if (want) { if (want.inst) { if (Math.random() < dt * 6) playInst(want.inst, 0.5); } else { const bow = G.tool === 2 && G.hasBow && want.verbs.includes('b'); post({ type: 'sus', key: want.id, d: sd(want), kind: bow ? 2 : 1, amt: clamp((bow ? 0.45 : 0.25) + G.mouseSp * 0.012, 0, 1.2) }); touch(want.id, want); } }
   const bw = G.started && G.blowing && G.target && G.target.verbs.includes('w') && !G.panel ? G.target : null; if (bw && bw.id + 'w' !== blowKey) { if (blowKey) post({ type: 'sus', key: blowKey, d: { mat: 'air' }, kind: 3, amt: 0 }); blowKey = bw.id + 'w'; post({ type: 'sus', key: blowKey, d: Object.assign(blowDef(bw), { retune: 1 }), kind: 3, amt: 0.85 }); } if (!bw && blowKey) { post({ type: 'sus', key: blowKey, d: { mat: 'air' }, kind: 3, amt: 0 }); blowKey = null; } if (bw) { post({ type: 'sus', key: blowKey, d: blowDef(bw), kind: 3, amt: 0.85 }); touch(blowKey, bw); }
   // sky, weather, air
-  const w = weather(dt); precip(dt, w); const gd = Math.hypot(P.x - SITES.growth[0], P.z - SITES.growth[1]), shim = 1 - sstep(8, 46, gd); pu.shimmer.value = shim * (0.75 + 0.25 * Math.sin(t * 0.6)); pu.time.value = t; pu.flash.value = G.flash; ghostMat.uniforms.t.value = t;
+  G.indoor = !!zn; const w = weather(dt); buildDrips(); const gd = Math.hypot(P.x - SITES.growth[0], P.z - SITES.growth[1]), shim = 1 - sstep(5, 30, gd); pu.shimmer.value = shim * (0.75 + 0.25 * Math.sin(t * 0.6)); pu.time.value = t; pu.flash.value = G.flash; ghostMat.uniforms.t.value = t;
   growth.scale.setScalar(1 + 0.02 * Math.sin(t * 0.9)); growth.userData.pale.emissiveIntensity = 0.4 + 0.3 * Math.sin(t * 0.5); MAT3.chitin.emissive.setHSL((t * 0.03) % 1, 0.6, 0.12); CAMP.light.intensity = (1.3 + 0.5 * Math.sin(t * 11) * Math.sin(t * 7.3) + 0.2 * Math.sin(t * 23)) * 21; CAMP.ember.scale.setScalar(1 + 0.12 * Math.sin(t * 9)); if (SITES.lab.light) { const f = Math.sin(t * 50) > -0.96 && Math.sin(t * 3.7) > -0.9 ? 1 : 0.2; SITES.lab.light.intensity = 8 * f; }
   envT -= dt; if (envT < 0 && A.ac) { envT = 0.15; const fr = rel(tmp.set(CAMP.x, CAMP.y + 0.3, CAMP.z)), fg = 1 / (1 + Math.pow(fr.dist / 5, 1.7)), lr = rel(tmp.set(SITES.lab[0], SITES.lab[3] + 2, SITES.lab[1])), pr = rel(tmp.set(SITES.pond[0], POND_Y, SITES.pond[1])), pd = Math.max(0, pr.dist - SITES.pond[2] * 0.8);
     post({ type: 'env', env: { rain: w.rain, wind: wx.wind, snow: w.snow, fire: 1, fireG: fg, firePan: fr.pan, hum: 1 / (1 + Math.pow(lr.dist / 4, 2)), humPan: lr.pan, water: (0.5 + wx.wind * 0.5) / (1 + Math.pow(pd / 5, 2)), waterPan: pr.pan, size: zn ? zn.size : 0.3 + shim * 0.5, damp: zn ? zn.damp : 0.55 - shim * 0.3, wet: zn ? zn.wet : 0.2 + wx.fog * 0.1 + shim * 0.4, indoor: zn ? 1 : 0, night: w.night } }); }
@@ -61,9 +65,10 @@ function frame(now) { requestAnimationFrame(frame); const raw = now - last, dt =
   starlings.t -= dt; if (starlings.t < 0 && A.ac) { starlings.t = rr(5, 14); const r = rel(starlings.pos); if (r.dist < 80) post({ type: 'bird', kind: 2, seed: (Math.random() * 1e9) | 0, pan: r.pan, dist: r.dist * 0.6 }); } starlings.list.forEach((s, i) => { s.rotation.y = Math.sin(t * 0.7 + i * 2) * 0.8; s.position.y = SITES.ware.roof[1] + 0.35 + Math.max(0, Math.sin(t * 3 + i * 1.9) - 0.94) * 2; });
   // ghosts walk in, then stand at their instrument
   for (const g of ghosts) { const s = g.inst.slot; if (!s) { g.g.visible = false; continue; } g.g.visible = true; const tx = s.x + Math.cos(s.a) * 0.9, tz = s.z + Math.sin(s.a) * 0.9, dx = tx - g.g.position.x, dz = tz - g.g.position.z, d = Math.hypot(dx, dz); if (d > 0.15) { g.g.position.x += dx / d * Math.min(d, 2.6 * dt); g.g.position.z += dz / d * Math.min(d, 2.6 * dt); } else if (!g.arrived) { g.arrived = 1; sendGhosts(); if (G.panel === 'studio') drawPanel(); } g.g.position.y = groundH(g.g.position.x, g.g.position.z) + 0.08 + 0.05 * Math.sin(t * 1.3 + s.a); g.g.rotation.y = Math.atan2(CAMP.x - g.g.position.x, CAMP.z - g.g.position.z); }
-  for (const s of CAMP.slots) s.flame.visible = !!s.inst; water.material.opacity = 0.84 + 0.04 * Math.sin(t);
+  for (const s of CAMP.slots) s.flame.visible = !!s.inst;
   // picture
-  renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(pscene, pcam);
+  pu.dofAmt.value += ((G.panel ? 0.9 : 0) - pu.dofAmt.value) * Math.min(1, dt * 6); shaft.amt = light.shafts * 0.2; shaft.col.copy(sun.color);
+  render(scene, camera, shaft);
   // words
   perf.calls = renderer.info.render.calls; perf.tris = renderer.info.render.triangles;
   hudT -= dt; if (hudT < 0) { hudT = 0.08; if (G.debug) $('dbg').textContent = 'frame ' + perf.ms.toFixed(2).padStart(6) + ' ms   worst ' + perf.worst.toFixed(1).padStart(6) + ' ms   ' + perf.fps.toFixed(0).padStart(4) + ' fps\ncalls ' + String(perf.calls).padStart(5) + '   tris ' + String(perf.tris).padStart(8) + '   voices ' + String(A.viz.nv).padStart(2) + '   audio ' + A.mode; if (G.msgT > 0) { G.msgT -= 0.08; if (G.msgT <= 0) $('msg').style.opacity = 0; }
@@ -75,6 +80,7 @@ function frame(now) { requestAnimationFrame(frame); const raw = now - last, dt =
 async function enter(fresh) { $('start').style.display = 'none'; try { if (fresh) await wipe(); else await load(); } catch (e) { console.warn('load failed', e); }
   G.started = true; startAudio(); post({ type: 'mimic', slot: G.mimic }); try { const r = cv.requestPointerLock && cv.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} say(fresh || !enter.kept ? 'Grey morning. The fire is still going.' : 'The fire is still going.', 6); }
 $('enter').addEventListener('click', () => enter(false)); $('fresh').addEventListener('click', () => enter(true));
+$('go').style.display = ''; document.querySelectorAll('#qual button').forEach(b => { b.classList.toggle('on', b.dataset.q === Q.name); b.addEventListener('click', () => setQuality(b.dataset.q)); });
 peek().then(s => { if (s) { enter.kept = 1; $('enter').textContent = 'walk on'; $('fresh').style.display = ''; } }); autosave();
-window.fallow = { colliders, G, A, P, objs, bag, give, post, ask, get viz() { return A.viz; }, wx, wt, openPanel, closePanel, assemble, setDown, carried, insts, seq, sendSeq, summon, ghosts, strikeObj, takeObj, set tod(v) { G.tod = v; }, get tod() { return G.tod; }, get target() { return G.target; }, SITES, keys, solderVoice, finishBox, get box() { return G.dbox; }, save, load, wipe, snapshot, renderer, perf };
+window.fallow = { colliders, G, A, P, objs, bag, give, post, ask, get viz() { return A.viz; }, wx, wt, openPanel, closePanel, assemble, setDown, carried, insts, seq, sendSeq, summon, ghosts, strikeObj, takeObj, set tod(v) { G.tod = v; }, get tod() { return G.tod; }, get target() { return G.target; }, SITES, keys, solderVoice, finishBox, get box() { return G.dbox; }, save, load, wipe, snapshot, renderer, perf, U, Q, setQuality, flora, pu, scene, assetsFailed, GROUND };
 requestAnimationFrame(frame);

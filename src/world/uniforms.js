@@ -1,0 +1,15 @@
+// Numbers that many shaders share: the clock, the wind, how wet and how snowed-on the world is, where the eye is.
+import * as THREE from 'three';
+const U = { time: { value: 0 }, wind: { value: 0.3 }, wet: { value: 0.5 }, rain: { value: 0.5 }, snow: { value: 0 }, cam: { value: new THREE.Vector3() }, windDir: { value: new THREE.Vector2(1, 0.3).normalize() } };
+// Weather on a surface that stands outdoors: rain darkens and shines whatever faces the sky, snow lies on it.
+// The facing is taken from the surface itself (the slope of the world position across the pixel), so no extra data is needed.
+function wxPatch(mat) { if (mat.userData.wx) return mat; mat.userData.wx = 1; const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r); sh.uniforms.wxWet = U.wet; sh.uniforms.wxSnow = U.snow;
+    sh.fragmentShader = 'uniform float wxWet, wxSnow; float wxUp = 0., wxSn = 0.;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      #ifdef USE_FOG
+      { vec3 wn = normalize(cross(dFdx(vFogW), dFdy(vFogW))); wxUp = smoothstep(.45, .9, wn.y); float h = fract(sin(dot(floor(vFogW.xz * 9.), vec2(127.1, 311.7))) * 43758.5453);
+        wxSn = wxSnow * wxUp * smoothstep(.15, .5, wxSnow + h * .25 + sin(vFogW.x * 1.3) * sin(vFogW.z * 1.7) * .2);
+        diffuseColor.rgb *= mix(1., .58, wxWet * (.3 + .7 * wxUp) * (1. - wxSn)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.8, .83, .88), wxSn); }
+      #endif`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(mix(roughnessFactor, roughnessFactor * .42, wxWet * wxUp), .75, wxSn);'); };
+  const key = mat.customProgramCacheKey ? mat.customProgramCacheKey() : ''; mat.customProgramCacheKey = () => key + 'wx'; return mat; }
+export { U, wxPatch };

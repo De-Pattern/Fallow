@@ -1,0 +1,97 @@
+# Picture assets
+
+Every file under `public/scan/` is listed here. All of it comes from Poly Haven (https://polyhaven.com) and is licensed **CC0 1.0** (public domain): https://polyhaven.com/license
+No sound is taken from anywhere: all sound is synthesized in `src/engine.js`.
+
+The files are produced by `node tools/assets.mjs` from `assets/manifest.json`.
+
+| asset | kind | source | files in public/scan | what was done |
+|---|---|---|---|---|
+| brown_mud_03 | ground texture | https://polyhaven.com/a/brown_mud_03 | tex/brown_mud_03_diff.webp, brown_mud_03_nor.webp, brown_mud_03_arm.webp, brown_mud_03_disp.webp | 1K maps recompressed to WebP |
+| brown_mud_leaves_01 | ground texture | https://polyhaven.com/a/brown_mud_leaves_01 | tex/brown_mud_leaves_01_diff.webp, brown_mud_leaves_01_nor.webp, brown_mud_leaves_01_arm.webp, brown_mud_leaves_01_disp.webp | 1K maps recompressed to WebP |
+| forest_leaves_02 | ground texture | https://polyhaven.com/a/forest_leaves_02 | tex/forest_leaves_02_diff.webp, forest_leaves_02_nor.webp, forest_leaves_02_arm.webp, forest_leaves_02_disp.webp | 1K maps recompressed to WebP |
+| forrest_ground_01 | ground texture | https://polyhaven.com/a/forrest_ground_01 | tex/forrest_ground_01_diff.webp, forrest_ground_01_nor.webp, forrest_ground_01_arm.webp, forrest_ground_01_disp.webp | 1K maps recompressed to WebP |
+| gravel_floor_02 | ground texture | https://polyhaven.com/a/gravel_floor_02 | tex/gravel_floor_02_diff.webp, gravel_floor_02_nor.webp, gravel_floor_02_arm.webp, gravel_floor_02_disp.webp | 1K maps recompressed to WebP |
+| snow_02 | ground texture | https://polyhaven.com/a/snow_02 | tex/snow_02_diff.webp, snow_02_nor.webp, snow_02_arm.webp, snow_02_disp.webp | 1K maps recompressed to WebP |
+| kloofendal_48d_partly_cloudy_puresky | HDRI sky | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | hdr/kloofendal_48d_partly_cloudy_puresky.hdr | 1K Radiance file, unchanged |
+| kloofendal_misty_morning_puresky | HDRI sky | https://polyhaven.com/a/kloofendal_misty_morning_puresky | hdr/kloofendal_misty_morning_puresky.hdr | 1K Radiance file, unchanged |
+| kloofendal_overcast_puresky | HDRI sky | https://polyhaven.com/a/kloofendal_overcast_puresky | hdr/kloofendal_overcast_puresky.hdr | 1K Radiance file, unchanged |
+| overcast_soil_puresky | HDRI sky | https://polyhaven.com/a/overcast_soil_puresky | hdr/overcast_soil_puresky.hdr | 1K Radiance file, unchanged |
+| qwantani_dusk_2_puresky | HDRI sky | https://polyhaven.com/a/qwantani_dusk_2_puresky | hdr/qwantani_dusk_2_puresky.hdr | 1K Radiance file, unchanged |
+| qwantani_night_puresky | HDRI sky | https://polyhaven.com/a/qwantani_night_puresky | hdr/qwantani_night_puresky.hdr | 1K Radiance file, unchanged |
+| bark_debris_01 | model | https://polyhaven.com/a/bark_debris_01 | models/bark_debris_01.glb | 5994 triangles (scan: 193406), 1K textures as WebP, meshopt-compressed |
+| barrel_03 | model | https://polyhaven.com/a/barrel_03 | models/barrel_03.glb | 1473 triangles (scan: 1473), 1K textures as WebP, meshopt-compressed |
+| bench_vice_01 | model | https://polyhaven.com/a/bench_vice_01 | models/bench_vice_01.glb | 2864 triangles (scan: 2864), 1K textures as WebP, meshopt-compressed |
+| boulder_01 | model | https://polyhaven.com/a/boulder_01 | models/boulder_01.glb | 54122 triangles (scan: 66122), 1K textures as WebP, meshopt-compressed |
+| can_rusted | model | https://polyhaven.com/a/can_rusted | models/can_rusted.glb | 1500 triangles (scan: 3520), 1K textures as WebP, meshopt-compressed |
+| cassette_player | model | https://polyhaven.com/a/cassette_player | models/cassette_player.glb | 4830 triangles (scan: 4830), 1K textures as WebP, meshopt-compressed |
+| concrete_road_barrier | model | https://polyhaven.com/a/concrete_road_barrier | models/concrete_road_barrier.glb | 3000 triangles (scan: 60928), 1K textures as WebP, meshopt-compressed |
+| covered_car | model | https://polyhaven.com/a/covered_car | models/covered_car.glb | 7996 triangles (scan: 12592), 1K textures as WebP, meshopt-compressed |
+| dead_tree_trunk | model | https://polyhaven.com/a/dead_tree_trunk | models/dead_tree_trunk.glb | 7990 triangles (scan: 101802), 1K textures as WebP, meshopt-compressed |
+| drawer_cabinet | model | https://polyhaven.com/a/drawer_cabinet | models/drawer_cabinet.glb | 5998 triangles (scan: 26406), 1K textures as WebP, meshopt-compressed |
+| dry_branches_medium_01 | model | https://polyhaven.com/a/dry_branches_medium_01 | models/dry_branches_medium_01.glb | 5995 triangles (scan: 16803), 1K textures as WebP, meshopt-compressed |
+| fern_02 | model | https://polyhaven.com/a/fern_02 | models/fern_02.glb | 6232 triangles, 1K textures as WebP, meshopt-compressed |
+| fir_sapling | model | https://polyhaven.com/a/fir_sapling | models/fir_sapling.glb | 23428 triangles (scan: 433021), 1K textures as WebP, meshopt-compressed |
+| hanging_industrial_lamp | model | https://polyhaven.com/a/hanging_industrial_lamp | models/hanging_industrial_lamp.glb | 3998 triangles (scan: 9530), 1K textures as WebP, meshopt-compressed |
+| jug_01 | model | https://polyhaven.com/a/jug_01 | models/jug_01.glb | 3000 triangles (scan: 5770), 1K textures as WebP, meshopt-compressed |
+| metal_jerrycan | model | https://polyhaven.com/a/metal_jerrycan | models/metal_jerrycan.glb | 4000 triangles (scan: 20022), 1K textures as WebP, meshopt-compressed |
+| metal_jug | model | https://polyhaven.com/a/metal_jug | models/metal_jug.glb | 3000 triangles (scan: 6040), 1K textures as WebP, meshopt-compressed |
+| metal_office_desk | model | https://polyhaven.com/a/metal_office_desk | models/metal_office_desk.glb | 3991 triangles (scan: 6898), 1K textures as WebP, meshopt-compressed |
+| metal_tool_chest | model | https://polyhaven.com/a/metal_tool_chest | models/metal_tool_chest.glb | 4991 triangles (scan: 13360), 1K textures as WebP, meshopt-compressed |
+| metal_trash_can | model | https://polyhaven.com/a/metal_trash_can | models/metal_trash_can.glb | 4995 triangles (scan: 13960), 1K textures as WebP, meshopt-compressed |
+| modular_chainlink_fence | model | https://polyhaven.com/a/modular_chainlink_fence | models/modular_chainlink_fence.glb | 15998 triangles (scan: 89232), 1K textures as WebP, meshopt-compressed |
+| modular_industrial_pipes_01 | model | https://polyhaven.com/a/modular_industrial_pipes_01 | models/modular_industrial_pipes_01.glb | 7992 triangles (scan: 12340), 1K textures as WebP, meshopt-compressed |
+| moss_01 | model | https://polyhaven.com/a/moss_01 | models/moss_01.glb | 204 triangles (scan: 204), 1K textures as WebP, meshopt-compressed |
+| namaqualand_boulder_02 | model | https://polyhaven.com/a/namaqualand_boulder_02 | models/namaqualand_boulder_02.glb | 6000 triangles (scan: 97964), 1K textures as WebP, meshopt-compressed |
+| nettle_plant | model | https://polyhaven.com/a/nettle_plant | models/nettle_plant.glb | 8993 triangles (scan: 31304), 1K textures as WebP, meshopt-compressed |
+| old_bed_frame | model | https://polyhaven.com/a/old_bed_frame | models/old_bed_frame.glb | 7154 triangles (scan: 49990), 1K textures as WebP, meshopt-compressed |
+| old_military_crate | model | https://polyhaven.com/a/old_military_crate | models/old_military_crate.glb | 3995 triangles (scan: 10476), 1K textures as WebP, meshopt-compressed |
+| painted_wooden_chair_02 | model | https://polyhaven.com/a/painted_wooden_chair_02 | models/painted_wooden_chair_02.glb | 1246 triangles (scan: 1246), 1K textures as WebP, meshopt-compressed |
+| pine_roots | model | https://polyhaven.com/a/pine_roots | models/pine_roots.glb | 7991 triangles (scan: 162693), 1K textures as WebP, meshopt-compressed |
+| pine_sapling_small | model | https://polyhaven.com/a/pine_sapling_small | models/pine_sapling_small.glb | 23275 triangles (scan: 398144), 1K textures as WebP, meshopt-compressed |
+| portable_cassette_player | model | https://polyhaven.com/a/portable_cassette_player | models/portable_cassette_player.glb | 8008 triangles (scan: 13307), 1K textures as WebP, meshopt-compressed |
+| portable_generator | model | https://polyhaven.com/a/portable_generator | models/portable_generator.glb | 7999 triangles (scan: 26419), 1K textures as WebP, meshopt-compressed |
+| propane_tank | model | https://polyhaven.com/a/propane_tank | models/propane_tank.glb | 2999 triangles (scan: 5238), 1K textures as WebP, meshopt-compressed |
+| rock_07 | model | https://polyhaven.com/a/rock_07 | models/rock_07.glb | 1496 triangles (scan: 14844), 1K textures as WebP, meshopt-compressed |
+| rock_moss_set_01 | model | https://polyhaven.com/a/rock_moss_set_01 | models/rock_moss_set_01.glb | 11994 triangles (scan: 63127), 1K textures as WebP, meshopt-compressed |
+| rock_moss_set_02 | model | https://polyhaven.com/a/rock_moss_set_02 | models/rock_moss_set_02.glb | 11988 triangles (scan: 57647), 1K textures as WebP, meshopt-compressed |
+| Rockingchair_01 | model | https://polyhaven.com/a/Rockingchair_01 | models/Rockingchair_01.glb | 4999 triangles (scan: 11866), 1K textures as WebP, meshopt-compressed |
+| rollershutter_door | model | https://polyhaven.com/a/rollershutter_door | models/rollershutter_door.glb | 1104 triangles (scan: 1104), 1K textures as WebP, meshopt-compressed |
+| root_cluster_01 | model | https://polyhaven.com/a/root_cluster_01 | models/root_cluster_01.glb | 9986 triangles (scan: 225261), 1K textures as WebP, meshopt-compressed |
+| rusted_spade_01 | model | https://polyhaven.com/a/rusted_spade_01 | models/rusted_spade_01.glb | 3000 triangles (scan: 11436), 1K textures as WebP, meshopt-compressed |
+| rusted_wheel_rim_01 | model | https://polyhaven.com/a/rusted_wheel_rim_01 | models/rusted_wheel_rim_01.glb | 4000 triangles (scan: 16440), 1K textures as WebP, meshopt-compressed |
+| shrub_03 | model | https://polyhaven.com/a/shrub_03 | models/shrub_03.glb | 5998 triangles (scan: 8287), 1K textures as WebP, meshopt-compressed |
+| shrub_sorrel_01 | model | https://polyhaven.com/a/shrub_sorrel_01 | models/shrub_sorrel_01.glb | 3319 triangles (scan: 3319), 1K textures as WebP, meshopt-compressed |
+| stone_01 | model | https://polyhaven.com/a/stone_01 | models/stone_01.glb | 1500 triangles (scan: 53520), 1K textures as WebP, meshopt-compressed |
+| stone_fire_pit | model | https://polyhaven.com/a/stone_fire_pit | models/stone_fire_pit.glb | 3887 triangles (scan: 3887), 1K textures as WebP, meshopt-compressed |
+| street_rat | model | https://polyhaven.com/a/street_rat | models/street_rat.glb | 6000 triangles (scan: 57216), 1K textures as WebP, meshopt-compressed |
+| trashbag | model | https://polyhaven.com/a/trashbag | models/trashbag.glb | 2500 triangles (scan: 4482), 1K textures as WebP, meshopt-compressed |
+| tree_stump_01 | model | https://polyhaven.com/a/tree_stump_01 | models/tree_stump_01.glb | 6000 triangles (scan: 41046), 1K textures as WebP, meshopt-compressed |
+| tree_stump_02 | model | https://polyhaven.com/a/tree_stump_02 | models/tree_stump_02.glb | 5994 triangles (scan: 62345), 1K textures as WebP, meshopt-compressed |
+| vintage_cabinet_01 | model | https://polyhaven.com/a/vintage_cabinet_01 | models/vintage_cabinet_01.glb | 8005 triangles (scan: 61096), 1K textures as WebP, meshopt-compressed |
+| vintage_oil_lamp | model | https://polyhaven.com/a/vintage_oil_lamp | models/vintage_oil_lamp.glb | 4001 triangles (scan: 7208), 1K textures as WebP, meshopt-compressed |
+| vintage_radio_transceiver | model | https://polyhaven.com/a/vintage_radio_transceiver | models/vintage_radio_transceiver.glb | 11017 triangles (scan: 42350), 1K textures as WebP, meshopt-compressed |
+| weed_plant_02 | model | https://polyhaven.com/a/weed_plant_02 | models/weed_plant_02.glb | 5995 triangles (scan: 11116), 1K textures as WebP, meshopt-compressed |
+| wheelchair_01 | model | https://polyhaven.com/a/wheelchair_01 | models/wheelchair_01.glb | 7964 triangles (scan: 40252), 1K textures as WebP, meshopt-compressed |
+| wine_bottles_01 | model | https://polyhaven.com/a/wine_bottles_01 | models/wine_bottles_01.glb | 5988 triangles (scan: 28848), 1K textures as WebP, meshopt-compressed |
+| wooden_barrels_01 | model | https://polyhaven.com/a/wooden_barrels_01 | models/wooden_barrels_01.glb | 8284 triangles (scan: 33142), 1K textures as WebP, meshopt-compressed |
+| wooden_bucket_01 | model | https://polyhaven.com/a/wooden_bucket_01 | models/wooden_bucket_01.glb | 2999 triangles (scan: 5116), 1K textures as WebP, meshopt-compressed |
+| wooden_crate_02 | model | https://polyhaven.com/a/wooden_crate_02 | models/wooden_crate_02.glb | 2999 triangles (scan: 5176), 1K textures as WebP, meshopt-compressed |
+| wooden_ladder | model | https://polyhaven.com/a/wooden_ladder | models/wooden_ladder.glb | 3999 triangles (scan: 8492), 1K textures as WebP, meshopt-compressed |
+| worn_metal_rack | model | https://polyhaven.com/a/worn_metal_rack | models/worn_metal_rack.glb | 4000 triangles (scan: 6372), 1K textures as WebP, meshopt-compressed |
+| bark_willow | texture | https://polyhaven.com/a/bark_willow | tex/bark_willow_diff.webp, bark_willow_nor.webp, bark_willow_arm.webp | 1K maps recompressed to WebP |
+| concrete_floor_worn_001 | texture | https://polyhaven.com/a/concrete_floor_worn_001 | tex/concrete_floor_worn_001_diff.webp, concrete_floor_worn_001_nor.webp, concrete_floor_worn_001_arm.webp | 1K maps recompressed to WebP |
+| concrete_wall_008 | texture | https://polyhaven.com/a/concrete_wall_008 | tex/concrete_wall_008_diff.webp, concrete_wall_008_nor.webp, concrete_wall_008_arm.webp | 1K maps recompressed to WebP |
+| corrugated_iron_02 | texture | https://polyhaven.com/a/corrugated_iron_02 | tex/corrugated_iron_02_diff.webp, corrugated_iron_02_nor.webp, corrugated_iron_02_arm.webp | 1K maps recompressed to WebP |
+| damaged_plaster | texture | https://polyhaven.com/a/damaged_plaster | tex/damaged_plaster_diff.webp, damaged_plaster_nor.webp, damaged_plaster_arm.webp | 1K maps recompressed to WebP |
+| decrepit_wallpaper | texture | https://polyhaven.com/a/decrepit_wallpaper | tex/decrepit_wallpaper_diff.webp, decrepit_wallpaper_nor.webp, decrepit_wallpaper_arm.webp | 1K maps recompressed to WebP |
+| dirty_concrete | texture | https://polyhaven.com/a/dirty_concrete | tex/dirty_concrete_diff.webp, dirty_concrete_nor.webp, dirty_concrete_arm.webp | 1K maps recompressed to WebP |
+| green_metal_rust | texture | https://polyhaven.com/a/green_metal_rust | tex/green_metal_rust_diff.webp, green_metal_rust_nor.webp, green_metal_rust_arm.webp | 1K maps recompressed to WebP |
+| mossy_rock | texture | https://polyhaven.com/a/mossy_rock | tex/mossy_rock_diff.webp, mossy_rock_nor.webp, mossy_rock_arm.webp | 1K maps recompressed to WebP |
+| old_wood_floor | texture | https://polyhaven.com/a/old_wood_floor | tex/old_wood_floor_diff.webp, old_wood_floor_nor.webp, old_wood_floor_arm.webp | 1K maps recompressed to WebP |
+| pine_bark | texture | https://polyhaven.com/a/pine_bark | tex/pine_bark_diff.webp, pine_bark_nor.webp, pine_bark_arm.webp | 1K maps recompressed to WebP |
+| red_brick_plaster_patch_02 | texture | https://polyhaven.com/a/red_brick_plaster_patch_02 | tex/red_brick_plaster_patch_02_diff.webp, red_brick_plaster_patch_02_nor.webp, red_brick_plaster_patch_02_arm.webp | 1K maps recompressed to WebP |
+| rock_boulder_dry | texture | https://polyhaven.com/a/rock_boulder_dry | tex/rock_boulder_dry_diff.webp, rock_boulder_dry_nor.webp, rock_boulder_dry_arm.webp | 1K maps recompressed to WebP |
+| roof_slates_02 | texture | https://polyhaven.com/a/roof_slates_02 | tex/roof_slates_02_diff.webp, roof_slates_02_nor.webp, roof_slates_02_arm.webp | 1K maps recompressed to WebP |
+| rusty_metal_02 | texture | https://polyhaven.com/a/rusty_metal_02 | tex/rusty_metal_02_diff.webp, rusty_metal_02_nor.webp, rusty_metal_02_arm.webp | 1K maps recompressed to WebP |
+| weathered_planks | texture | https://polyhaven.com/a/weathered_planks | tex/weathered_planks_diff.webp, weathered_planks_nor.webp, weathered_planks_arm.webp | 1K maps recompressed to WebP |

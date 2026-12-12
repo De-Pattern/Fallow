@@ -1,0 +1,63 @@
+// Scanned picture assets (CC0, see assets/CREDITS.md), loaded before the world is built so everything after this can use them directly.
+// If a file is missing the game still runs: a flat grey stands in for a texture, a small block for a model.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import MAN from '../../assets/manifest.json';
+import { Q } from '../core/quality.js';
+import { wxPatch } from './uniforms.js';
+
+const BASE = import.meta.env.BASE_URL + 'scan/', bar = typeof document !== 'undefined' ? document.getElementById('load') : null;
+let done = 0, total = 0; const failed = [];
+const tick = () => { done++; if (bar) bar.textContent = 'loading ' + String(done).padStart(3) + ' / ' + String(total).padStart(3); };
+const track = (p, what) => { total++; return p.then(v => { tick(); return v; }, e => { tick(); failed.push(what); return null; }); };
+const tl = new THREE.TextureLoader(), gl = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), hl = new HDRLoader();
+const grey = (r, g, b) => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+const FLAT = { map: grey(128, 128, 128), nor: grey(128, 128, 255), arm: grey(255, 220, 0) }; FLAT.map.colorSpace = THREE.SRGBColorSpace;
+const setup = (t, srgb) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Q.aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+
+const TEXS = {}, MODELS = {}, HDR = {}, jobs = [];
+for (const id of MAN.textures) { TEXS[id] = Object.assign({}, FLAT); for (const [m, srgb] of [['map', 1], ['nor', 0], ['arm', 0]]) jobs.push(track(tl.loadAsync(`${BASE}tex/${id}_${m === 'map' ? 'diff' : m}.webp`), id + ' ' + m).then(t => { if (t) TEXS[id][m] = setup(t, srgb); })); }
+// glass in the scans asks for a second drawing of the whole world behind it; plain see-through is enough here
+const tame = g => { g.scene.traverse(c => { if (c.isMesh && c.material && c.material.transmission > 0) { c.material.transmission = 0; c.material.transparent = true; c.material.opacity = 0.35; c.material.roughness = Math.min(c.material.roughness, 0.1); c.material.depthWrite = false; } }); return g.scene; };
+for (const id in MAN.models) jobs.push(track(gl.loadAsync(`${BASE}models/${id}.glb`), id).then(g => { if (g) MODELS[id] = tame(g); }));
+for (const id of MAN.hdris) jobs.push(track(hl.loadAsync(`${BASE}hdr/${id}.hdr`), id).then(t => { if (t) { t.mapping = THREE.EquirectangularReflectionMapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = THREE.RepeatWrapping; HDR[id] = t; } }));
+// ground layers are packed into two array textures: colour with height in alpha, and normal.xy with roughness and occlusion
+const GS = Q.tex, GROUND = { n: MAN.ground.length, ids: MAN.ground, alb: null, nrm: null };
+const pixels = async url => { const im = await createImageBitmap(await (await fetch(url)).blob()), c = new OffscreenCanvas(GS, GS), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, GS, GS); return g.getImageData(0, 0, GS, GS).data; };
+{ const n = GROUND.n, alb = new Uint8Array(GS * GS * 4 * n), nrm = new Uint8Array(GS * GS * 4 * n); alb.fill(128); nrm.fill(128);
+  MAN.ground.forEach((id, L) => { const o = L * GS * GS * 4, put = (m, fn) => jobs.push(track(pixels(`${BASE}tex/${id}_${m}.webp`), id + ' ' + m).then(d => { if (d) fn(d); }));
+    put('diff', d => { for (let i = 0; i < GS * GS; i++) { alb[o + i * 4] = d[i * 4]; alb[o + i * 4 + 1] = d[i * 4 + 1]; alb[o + i * 4 + 2] = d[i * 4 + 2]; } }); put('disp', d => { for (let i = 0; i < GS * GS; i++) alb[o + i * 4 + 3] = d[i * 4]; });
+    put('nor', d => { for (let i = 0; i < GS * GS; i++) { nrm[o + i * 4] = d[i * 4]; nrm[o + i * 4 + 1] = d[i * 4 + 1]; } }); put('arm', d => { for (let i = 0; i < GS * GS; i++) { nrm[o + i * 4 + 2] = d[i * 4 + 1]; nrm[o + i * 4 + 3] = d[i * 4]; } }); });
+  const mk = (data, srgb) => { const t = new THREE.DataArrayTexture(data, GS, GS, n); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = Q.aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  GROUND.alb = mk(alb, 1); GROUND.nrm = mk(nrm, 0); }
+await Promise.all(jobs); GROUND.alb.needsUpdate = true; GROUND.nrm.needsUpdate = true;
+if (failed.length) console.warn('assets missing:', failed.join(', '));
+if (bar) bar.textContent = '';
+
+// a scanned surface as a material. rep: metres per tile is handled by the geometry helpers; rep here multiplies it.
+const mats = new Map();
+function pbr(id, o) { o = o || {}; const key = id + JSON.stringify(o); if (mats.has(key)) return mats.get(key); const t = TEXS[id] || FLAT, rep = o.rep || 1, cl = x => { if (rep === 1 && !o.rot) return x; const c = x.clone(); c.repeat.set(rep, rep); if (o.rot) c.rotation = o.rot; c.needsUpdate = true; return c; };
+  const m = new THREE.MeshStandardMaterial({ map: cl(t.map), normalMap: cl(t.nor), roughnessMap: cl(t.arm), metalnessMap: cl(t.arm), aoMap: cl(t.arm), roughness: o.rough === undefined ? 1 : o.rough, metalness: o.metal === undefined ? 1 : o.metal, color: o.color === undefined ? 0xffffff : o.color, side: o.side || THREE.FrontSide });
+  if (o.nscale) m.normalScale.set(o.nscale, o.nscale); if (o.env !== undefined) m.envMapIntensity = o.env; if (o.wx) wxPatch(m); mats.set(key, m); return m; }
+// a scanned object, cloned so it can be placed more than once. Returns a Group; meshes cast and take shadow. wx: it stands in the weather.
+const wxm = new Map(), wxOf = m => { if (!wxm.has(m)) wxm.set(m, wxPatch(m.clone())); return wxm.get(m); };
+function model(id, o) { o = o || {}; const src = MODELS[id]; let g; if (src) { g = src.clone(true); } else { g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), new THREE.MeshStandardMaterial({ color: 0x777777 }))); }
+  g.traverse(c => { if (c.isMesh) { c.castShadow = o.shadow !== false; c.receiveShadow = true; if (o.wx) c.material = wxOf(c.material); } }); if (o.s) g.scale.multiplyScalar(o.s); return g; }
+// scanned geometry arrives quantised to integers; turn an attribute back into plain floats before moving it about
+const toFloat = a => { const n = a.count, k = a.itemSize, arr = new Float32Array(n * k); for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) arr[i * k + j] = a.getComponent(i, j); return new THREE.BufferAttribute(arr, k); };
+// the meshes inside a scanned object, each with its geometry moved into the object's own space (for instancing and for baking cards)
+function parts(id) { const src = MODELS[id], out = []; if (!src) return out; src.updateMatrixWorld(true); src.traverse(c => { if (c.isMesh) { const geo = c.geometry.clone(); for (const k of ['position', 'normal', 'uv']) if (geo.attributes[k]) geo.setAttribute(k, toFloat(geo.attributes[k])); geo.applyMatrix4(c.matrixWorld); geo.computeBoundingBox(); out.push({ name: c.name, grp: c.parent && c.parent !== src && c.parent.children.length > 1 ? c.parent.name || c.parent.uuid : c.name || c.uuid, geo, mat: c.material, box: geo.boundingBox.clone() }); } }); return out; }
+
+// part of a scanned set (or all of it), stood on the origin: pick is a RegExp on the mesh names. env: how much sky reaches it (indoors: little). wx: it stands in the weather.
+const props = new Map(), dims = new Map(), dimOf = (m, e) => { const k = m.uuid + e; if (!dims.has(k)) { const c = m.clone(); c.envMapIntensity = e; dims.set(k, c); } return dims.get(k); };
+function prop(id, pick, o) { o = o || {}; const key = id + '|' + (pick ? pick.source : ''); let e = props.get(key);
+  if (!e) { const ps = parts(id).filter(p => !pick || pick.test(p.name)), b = new THREE.Box3(); ps.forEach(p => b.union(p.box)); if (ps.length) { const c = b.getCenter(new THREE.Vector3()); for (const p of ps) p.geo.translate(-c.x, -b.min.y, -c.z); } e = { ps, size: ps.length ? b.getSize(new THREE.Vector3()) : new THREE.Vector3(0.4, 0.4, 0.4) }; props.set(key, e); }
+  const g = new THREE.Group(); if (!e.ps.length) g.add(new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4).translate(0, 0.2, 0), new THREE.MeshStandardMaterial({ color: 0x777777 })));
+  for (const p of e.ps) { const m = new THREE.Mesh(p.geo, o.wx ? wxOf(p.mat) : o.env !== undefined ? dimOf(p.mat, o.env) : p.mat); m.castShadow = o.shadow !== false; m.receiveShadow = true; g.add(m); }
+  g.userData.size = e.size; if (o.s) g.scale.setScalar(o.s); return g; }
+// the size of a scanned object as it comes
+function sizeOf(id) { const b = new THREE.Box3(); if (MODELS[id]) b.setFromObject(MODELS[id]); return b; }
+
+export { TEXS, MODELS, HDR, GROUND, pbr, model, parts, prop, sizeOf, wxOf, failed as assetsFailed };

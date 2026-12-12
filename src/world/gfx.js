@@ -1,26 +1,50 @@
+// The renderer, the scene, the light that is always there, and the helpers every other module builds with.
 import * as THREE from 'three';
 import { rnd, rr } from '../core/util.js';
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false; document.body.appendChild(renderer.domElement);
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(68, 1, 0.08, 520); scene.fog = new THREE.FogExp2(0x6d7477, 0.018);
-const hemi = new THREE.HemisphereLight(0xa9b4bb, 0x2a2b26, 0.85), sun = new THREE.DirectionalLight(0xdfe6ea, 0.7); scene.add(hemi, sun, sun.target); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); const sc = sun.shadow.camera; sc.left = sc.bottom = -45; sc.right = sc.top = 45; sc.near = 1; sc.far = 260; sun.shadow.bias = -0.0015;
+import { Q } from '../core/quality.js';
+import { pbr } from './assets.js';
 
+// ---------- fog that lies in the low ground. three's linear Fog is borrowed to carry two numbers: near = density, far = how fast it thins with height.
+THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n varying float vFogDepth; varying vec3 vFogW;\n#endif';
+THREE.ShaderChunk.fog_vertex = '#ifdef USE_FOG\n vFogDepth = -mvPosition.z;\n { vec4 fw = vec4(transformed, 1.0);\n #ifdef USE_INSTANCING\n fw = instanceMatrix * fw;\n #endif\n vFogW = (modelMatrix * fw).xyz; }\n#endif';
+THREE.ShaderChunk.fog_pars_fragment = '#ifdef USE_FOG\n uniform vec3 fogColor; uniform float fogNear; uniform float fogFar; varying float vFogDepth; varying vec3 vFogW;\n#endif';
+THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
+  { vec3 fv = vFogW - cameraPosition; float fd = length(fv), ft = fogFar * fv.y, fi = abs(ft) > 0.001 ? (1.0 - exp(-ft)) / ft : 1.0;
+    float fden = fogNear * exp(-fogFar * cameraPosition.y) * fi, ff = 1.0 - exp(-fden * fd - fogNear * fogNear * fd * fd * 0.35);
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, clamp(ff, 0.0, 1.0)); }
+#endif`;
+
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(Q.pr, Math.max(1, window.devicePixelRatio || 1) * Q.pr)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(68, 1, 0.06, 900); scene.fog = new THREE.Fog(0x6d7477, 0.02, 0.07);
+// hemi only carries lightning now; the sky itself lights the world (see sky.js)
+const hemi = new THREE.HemisphereLight(0xcfd8e0, 0x30302c, 0), sun = new THREE.DirectionalLight(0xdfe6ea, 1); scene.add(hemi, sun, sun.target);
+sun.castShadow = true; sun.shadow.mapSize.set(Q.shadow, Q.shadow); { const sc = sun.shadow.camera; sc.left = sc.bottom = -42; sc.right = sc.top = 42; sc.near = 1; sc.far = 260; } sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.06; sun.shadow.radius = 2.5;
+
+// ---------- textures drawn in code (kept for small things the scans do not cover)
 function tex(w, h, draw, rx, ry) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx || 1, ry || 1); t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace; return t; }
 const speck = (g, w, h, n, cols, s) => { for (let i = 0; i < n; i++) { g.fillStyle = cols[(rnd() * cols.length) | 0]; g.globalAlpha = rr(0.05, 0.4); const r = rr(1, s); g.fillRect(rnd() * w, rnd() * h, r * rr(0.5, 3), r); } g.globalAlpha = 1; };
-const T = {
-  rust: tex(256, 256, (g, w, h) => { for (let x = 0; x < w; x++) { const v = 96 + 44 * Math.sin(x / w * Math.PI * 2 * 14); g.fillStyle = `rgb(${v * 0.92 | 0},${v * 0.97 | 0},${v | 0})`; g.fillRect(x, 0, 1, h); } speck(g, w, h, 900, ['#5a3b28', '#3d2a20', '#74563c', '#2b2623'], 9); for (let i = 0; i < 26; i++) { const x = rnd() * w; g.fillStyle = 'rgba(60,36,22,.35)'; g.fillRect(x, rnd() * h * 0.5, rr(1, 4), rr(30, 160)); } }, 4, 2),
-  wood: tex(256, 256, (g, w, h) => { g.fillStyle = '#57504a'; g.fillRect(0, 0, w, h); for (let p = 0; p < 6; p++) { g.fillStyle = `rgb(${70 + rnd() * 28 | 0},${63 + rnd() * 24 | 0},${55 + rnd() * 20 | 0})`; g.fillRect(p * w / 6 + 1, 0, w / 6 - 2, h); } for (let i = 0; i < 500; i++) { g.strokeStyle = `rgba(28,24,20,${rr(0.05, 0.3)})`; g.beginPath(); const x = rnd() * w; g.moveTo(x, rnd() * h); g.lineTo(x + rr(-2, 2), rnd() * h); g.stroke(); } speck(g, w, h, 300, ['#2a2622', '#7a7167'], 5); }, 2, 2),
-  conc: tex(256, 256, (g, w, h) => { g.fillStyle = '#77797a'; g.fillRect(0, 0, w, h); speck(g, w, h, 2600, ['#5c5e5f', '#8c8e8d', '#494a49', '#6a6c63'], 7); for (let i = 0; i < 9; i++) { g.strokeStyle = 'rgba(30,30,30,.5)'; g.beginPath(); let x = rnd() * w, y = rnd() * h; g.moveTo(x, y); for (let k = 0; k < 9; k++) { x += rr(-22, 22); y += rr(4, 26); g.lineTo(x, y); } g.stroke(); } for (let i = 0; i < 14; i++) { g.fillStyle = 'rgba(40,52,38,.25)'; g.fillRect(rnd() * w, rnd() * h, rr(20, 70), rr(6, 30)); } }, 3, 3),
-  plaster: tex(256, 256, (g, w, h) => { g.fillStyle = '#8f8d84'; g.fillRect(0, 0, w, h); speck(g, w, h, 1400, ['#a6a399', '#77756c', '#5f6257', '#8d8a7c'], 14); for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(52,60,48,.1)'; g.beginPath(); g.ellipse(rnd() * w, h - rnd() * rnd() * h, rr(6, 40), rr(10, 60), 0, 0, 7); g.fill(); } }, 3, 1.5),
-  bark: tex(128, 256, (g, w, h) => { g.fillStyle = '#2d2b28'; g.fillRect(0, 0, w, h); for (let i = 0; i < 400; i++) { g.strokeStyle = `rgba(${rr(60, 110) | 0},${rr(60, 105) | 0},${rr(55, 95) | 0},${rr(0.1, 0.5)})`; g.lineWidth = rr(0.5, 2.5); g.beginPath(); const x = rnd() * w, y = rnd() * h; g.moveTo(x, y); g.lineTo(x + rr(-4, 4), y + rr(10, 60)); g.stroke(); } speck(g, w, h, 160, ['#7c8f7d', '#93a39a'], 6); }, 1, 2),
-  ground: tex(512, 512, (g, w, h) => { g.fillStyle = '#4a4a41'; g.fillRect(0, 0, w, h); speck(g, w, h, 9000, ['#37382f', '#5b5a4d', '#2c2d27', '#666455', '#3f4636', '#535b45'], 6); for (let i = 0; i < 500; i++) { g.strokeStyle = `rgba(${rr(70, 120) | 0},${rr(80, 120) | 0},${rr(50, 80) | 0},.35)`; g.beginPath(); const x = rnd() * w, y = rnd() * h; g.moveTo(x, y); g.lineTo(x + rr(-5, 5), y - rr(3, 12)); g.stroke(); } }, 230, 230),
-  grass: tex(64, 64, (g, w, h) => { g.clearRect(0, 0, w, h); for (let i = 0; i < 26; i++) { const x = rr(6, w - 6), c = rr(105, 170); g.strokeStyle = `rgb(${c * 0.86 | 0},${c | 0},${c * 0.62 | 0})`; g.lineWidth = rr(1, 2.2); g.beginPath(); g.moveTo(x, h); g.quadraticCurveTo(x + rr(-6, 6), h * 0.5, x + rr(-14, 14), rr(0, h * 0.45)); g.stroke(); } })
+const SM = o => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.85, metalness: 0 }, o));
+const D = THREE.DoubleSide;
+const MAT3 = {
+  wood: pbr('weathered_planks'), floorwood: pbr('old_wood_floor'), bark: pbr('bark_willow'), pinebark: pbr('pine_bark'), rust: pbr('corrugated_iron_02', { side: D }), rustflat: pbr('rusty_metal_02', { side: D }), greenrust: pbr('green_metal_rust', { side: D }),
+  conc: pbr('concrete_wall_008'), concfloor: pbr('concrete_floor_worn_001'), dirtyconc: pbr('dirty_concrete'), plaster: pbr('damaged_plaster', { side: D }), brick: pbr('red_brick_plaster_patch_02'), wallpaper: pbr('decrepit_wallpaper', { side: D }), slate: pbr('roof_slates_02', { side: D }),
+  stone: pbr('rock_boulder_dry'), mossrock: pbr('mossy_rock'),
+  steel: SM({ color: 0x7b8184, metalness: 0.9, roughness: 0.38 }), bone: SM({ color: 0xcfc8b4, roughness: 0.6 }), flesh: SM({ color: 0x2e1717, roughness: 0.45 }), sinew: SM({ color: 0xb9a48c, roughness: 0.5 }), skin: SM({ color: 0x77695a, roughness: 0.9 }), clay: SM({ color: 0x7d5f4c, roughness: 0.8 }),
+  glass: SM({ color: 0x9fb7ad, roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.42 }), chitin: SM({ color: 0x33403f, roughness: 0.25, metalness: 0.7, emissive: 0x112a33, emissiveIntensity: 0.6 }), dark: SM({ color: 0x16171a, roughness: 0.9 }), fur: SM({ color: 0x4b453c, roughness: 1 }),
+  cloth: SM({ color: 0x4d5148, roughness: 1, side: D }), pcb: SM({ color: 0x1f3b2c, roughness: 0.5 }), ember: new THREE.MeshBasicMaterial({ color: 0xff8a3c }),
 };
-const SM = (o) => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.85, metalness: 0 }, o));
-const MAT3 = { wood: SM({ map: T.wood, bumpMap: T.wood, bumpScale: 0.02 }), bark: SM({ map: T.bark, bumpMap: T.bark, bumpScale: 0.04 }), rust: SM({ map: T.rust, bumpMap: T.rust, bumpScale: 0.03, metalness: 0.55, roughness: 0.6, side: THREE.DoubleSide }), steel: SM({ color: 0x7b8184, metalness: 0.85, roughness: 0.42 }), conc: SM({ map: T.conc, bumpMap: T.conc, bumpScale: 0.02 }), plaster: SM({ map: T.plaster, side: THREE.DoubleSide }),
-  bone: SM({ color: 0xcfc8b4, roughness: 0.6 }), flesh: SM({ color: 0x2e1717, roughness: 0.5 }), sinew: SM({ color: 0xb9a48c, roughness: 0.5 }), skin: SM({ color: 0x77695a, roughness: 0.9 }), stone: SM({ color: 0x5f6263, roughness: 0.95 }), clay: SM({ color: 0x7d5f4c, roughness: 0.8 }),
-  glass: SM({ color: 0x9fb7ad, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.45 }), chitin: SM({ color: 0x33403f, roughness: 0.25, metalness: 0.7, emissive: 0x112a33, emissiveIntensity: 0.6 }), dark: SM({ color: 0x16171a, roughness: 0.9 }), fur: SM({ color: 0x4b453c, roughness: 1 }), cloth: SM({ color: 0x4d5148, roughness: 1, side: THREE.DoubleSide }), pcb: SM({ color: 0x1f3b2c, roughness: 0.5 }), ember: new THREE.MeshBasicMaterial({ color: 0xff8a3c }) };
-MAT3.metal = MAT3.rust; MAT3.pipe = MAT3.steel; MAT3.tine = MAT3.steel; MAT3.wire = MAT3.steel; MAT3.drum = MAT3.rust; MAT3.chain = MAT3.steel; MAT3.antler = MAT3.bone; MAT3.tendon = MAT3.sinew; MAT3.air = MAT3.bone; MAT3.earth = MAT3.stone;
+MAT3.ember.color.multiplyScalar(3); // embers are brighter than white: they bloom
+MAT3.metal = MAT3.rust; MAT3.pipe = MAT3.steel; MAT3.tine = MAT3.steel; MAT3.wire = MAT3.steel; MAT3.drum = MAT3.rustflat; MAT3.chain = MAT3.steel; MAT3.antler = MAT3.bone; MAT3.tendon = MAT3.sinew; MAT3.air = MAT3.bone; MAT3.earth = MAT3.stone;
+const T = {}; // old canvas textures, made on demand by whoever still wants one
 const mesh = (geo, mat, x, y, z, parent, sh) => { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); m.castShadow = sh !== false; m.receiveShadow = true; (parent || scene).add(m); return m; };
-const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (r0, r1, h, s) => new THREE.CylinderGeometry(r0, r1, h, s || 10), sph = (r, a, b) => new THREE.SphereGeometry(r, a || 12, b || 8);
+// geometry helpers give texture coordinates in metres (one tile of a scanned surface is TILE metres), so walls of any size tile properly
+const TILE = 2;
+function box(w, h, d) { const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) { const i = f * 4 + k; uv.setXY(i, uv.getX(i) * dims[f][0] / TILE, uv.getY(i) * dims[f][1] / TILE); } return g; }
+function cyl(r0, r1, h, s, hs, open) { const g = new THREE.CylinderGeometry(r0, r1, h, s || 10, hs || 1, !!open), uv = g.attributes.uv, c = Math.max(r0, r1) * 6.283 / TILE, v = h / TILE, side = ((s || 10) + 1) * ((hs || 1) + 1); for (let i = 0; i < side; i++) uv.setXY(i, uv.getX(i) * Math.max(c, 0.2), uv.getY(i) * Math.max(v, 0.2)); return g; }
+const sph = (r, a, b) => new THREE.SphereGeometry(r, a || 12, b || 8);
+// put a scanned object in the scene: sits on y, turned by ry
+const place = (obj, x, y, z, ry, parent) => { obj.position.set(x, y, z); if (ry) obj.rotation.y = ry; (parent || scene).add(obj); return obj; };
 
-export { renderer, scene, camera, hemi, sun, tex, T, SM, MAT3, mesh, box, cyl, sph };
+export { renderer, scene, camera, hemi, sun, tex, speck, T, SM, MAT3, mesh, box, cyl, sph, place, TILE };
