@@ -1,0 +1,186 @@
+// The handheld recorder: a thing in the left hand. Two crossed capsules, a screen, a record light, a gain wheel, keys.
+// It hears from where it is: every frame the engine is told where the capsules are and where they point,
+// whether it is in the hand, raised and aimed, or left somewhere while you walk away.
+import * as THREE from 'three';
+import { clamp } from '../core/util.js';
+import { scene, camera } from '../world/gfx.js';
+import { groundH, SITES, POND_Y } from '../world/land.js';
+import { zones, colliders } from '../world/things.js';
+import { CAMP } from './camp.js';
+import { G, P, keys, eye, fwd, say } from './state.js';
+import { A, post, getWave } from '../core/audio.js';
+
+const R = { held: true, raise: 0, look: 0, at: null, gain: 50, mon: false, hp: 8, batt: 1, files: [], sel: -1, nextId: 1, last: -1, screen: 'home', row: 0, name: '', nc: 0, tin: 0, tout: 0, head: 0,
+  wave: null, waveKey: '', lit: 1, recId: -1, recT0: 0, tap: 0, mic: [0, 1.4, 0, 0, 0], told: 0 };
+G.rec = R; G.day = G.day || 1;
+const MENU = ['PLAY', 'SET IN', 'SET OUT', 'TRIM', 'MARK', 'RENAME', 'DELETE', 'BACK'];
+const fileById = id => R.files.find(f => f.id === id), cur = () => R.files[R.sel] || null;
+const fmtT = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + (s % 60).toFixed(1).padStart(4, '0'), fmtM = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const recording = () => R.recId >= 0, playing = () => A.viz.play && A.viz.play[0] === 1;
+const wake = () => { R.lit = 1; }, tapCase = () => { R.tap = 0.09; };
+// takes are named by the world's clock: day and hour
+function stamp() { const hr = Math.floor(G.tod * 24), mn = Math.floor((G.tod * 24 % 1) * 60), base = 'D' + G.day + '-' + String(hr).padStart(2, '0') + String(mn).padStart(2, '0'); let n = base, k = 0; while (R.files.some(f => f.name === n)) n = base + String.fromCharCode(98 + k++); return n; }
+function newFile(name, ch) { const f = { id: R.nextId++, name: name || stamp(), day: G.day, tod: G.tod, len: 0, ch: ch || 2, marks: [], gen: 0 }; R.files.push(f); return f; }
+
+// ---------- the object
+const g = new THREE.Group(), dev = new THREE.Group(); g.add(dev); scene.add(camera); camera.add(g);
+const std = (color, roughness, metalness, x) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness, metalness: metalness || 0 }, x || {}));
+const MT = { body: std(0x1c1e20, 0.5, 0.15), dark: std(0x0b0c0d, 0.3, 0.2), grille: std(0x8d8f8c, 0.38, 0.85), key: std(0x33373b, 0.6), glove: std(0x1f1d1b, 1), red: std(0x7e1712, 0.45, 0, { emissive: 0xff2a14, emissiveIntensity: 0 }), lamp: std(0x2a0806, 0.3, 0, { emissive: 0xff2010, emissiveIntensity: 0 }), stick: std(0x3a3027, 0.95) };
+const add = (geo, mat, x, y, z, parent) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); (parent || dev).add(m); return m; };
+add(new THREE.BoxGeometry(0.07, 0.024, 0.16), MT.body, 0, 0, 0); add(new THREE.BoxGeometry(0.066, 0.0245, 0.012), MT.dark, 0, 0, -0.07); add(new THREE.BoxGeometry(0.05, 0.016, 0.022), MT.body, 0, 0.002, -0.089);
+for (const s of [-1, 1]) { const c = new THREE.Group(); c.position.set(s * 0.011, 0.004 + s * 0.005, -0.098); c.rotation.y = s * Math.PI / 4; dev.add(c); const b = add(new THREE.CylinderGeometry(0.0105, 0.0105, 0.03, 16), MT.grille, 0, 0, -0.014, c); b.rotation.x = Math.PI / 2; const r = add(new THREE.CylinderGeometry(0.0112, 0.0112, 0.006, 16), MT.dark, 0, 0, 0.001, c); r.rotation.x = Math.PI / 2; add(new THREE.SphereGeometry(0.0103, 12, 8), MT.grille, 0, 0, -0.029, c).scale.z = 0.35; }
+add(new THREE.BoxGeometry(0.004, 0.012, 0.05), MT.grille, -0.021, 0.006, -0.105).rotation.y = 0.12; add(new THREE.BoxGeometry(0.004, 0.012, 0.05), MT.grille, 0.021, 0.006, -0.105).rotation.y = -0.12;
+// screen
+const cvs = document.createElement('canvas'); cvs.width = 320; cvs.height = 240; const cx = cvs.getContext('2d'), stex = new THREE.CanvasTexture(cvs); stex.colorSpace = THREE.SRGBColorSpace; stex.anisotropy = 8;
+const smat = new THREE.MeshStandardMaterial({ map: stex, emissiveMap: stex, emissive: 0xffffff, emissiveIntensity: 0.1, roughness: 0.35, envMapIntensity: 0.5 });
+add(new THREE.BoxGeometry(0.063, 0.002, 0.05), MT.dark, 0, 0.012, -0.034); const scr = add(new THREE.PlaneGeometry(0.056, 0.042), smat, 0, 0.0132, -0.034); scr.rotation.x = -Math.PI / 2;
+const lamp = add(new THREE.SphereGeometry(0.003, 10, 8), MT.lamp, 0.027, 0.0125, -0.064);
+// keys, each with its legend printed on top
+const keyMeshes = [];
+function legend(txt, bg, fg) { const c = document.createElement('canvas'); c.width = 96; c.height = 64; const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, 96, 64); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'bold ' + (txt.length > 2 ? 26 : 40) + 'px ui-monospace, Consolas, monospace'; x.fillText(txt, 48, 34); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function key(name, txt, x, z, w, d, red) { const k = new THREE.Group(); k.position.set(x, 0.012, z); dev.add(k); add(new THREE.BoxGeometry(w, 0.004, d), red ? MT.red : MT.key, 0, 0.001, 0, k); const top = add(new THREE.PlaneGeometry(w * 0.92, d * 0.9), new THREE.MeshStandardMaterial({ map: legend(txt, red ? '#8a1a14' : '#3a3f44', red ? '#ffd9d0' : '#d5dbd8'), roughness: 0.6 }), 0, 0.0032, 0, k); top.rotation.x = -Math.PI / 2; k.userData.key = name; top.userData.key = name; k.children[0].userData.key = name; keyMeshes.push(k); return k; }
+key('menu', 'MENU', -0.023, 0.003, 0.017, 0.009); key('mark', 'MARK', 0.023, 0.003, 0.017, 0.009); key('up', '▲', 0, 0.004, 0.013, 0.01); key('left', '◄', -0.0155, 0.0175, 0.013, 0.01); key('enter', 'OK', 0, 0.0175, 0.013, 0.01); key('right', '►', 0.0155, 0.0175, 0.013, 0.01); key('down', '▼', 0, 0.031, 0.013, 0.01);
+key('stop', '■', -0.021, 0.052, 0.016, 0.012); key('play', '▶', 0, 0.052, 0.016, 0.012); const recKeyMesh = key('rec', '●', 0.021, 0.052, 0.016, 0.012, 1);
+// the gain wheel on the right edge, the phones wheel on the left
+const wheelG = add(new THREE.CylinderGeometry(0.013, 0.013, 0.006, 20), MT.grille, 0.0335, 0.001, -0.02); add(new THREE.BoxGeometry(0.003, 0.0065, 0.004), MT.dark, 0.0115, 0, 0, wheelG); wheelG.userData.key = 'gain';
+const wheelP = add(new THREE.CylinderGeometry(0.009, 0.009, 0.006, 16), MT.key, -0.0335, 0.001, 0.03); add(new THREE.BoxGeometry(0.003, 0.0065, 0.003), MT.grille, 0.0075, 0, 0, wheelP); wheelP.userData.key = 'phones';
+// the hand under it: a dark glove, enough to say it is held
+const hand = new THREE.Group(); g.add(hand); add(new THREE.BoxGeometry(0.086, 0.03, 0.1), MT.glove, 0.002, -0.026, 0.03, hand); for (let i = 0; i < 4; i++) { const f = add(new THREE.CapsuleGeometry(0.0085, 0.03, 3, 8), MT.glove, 0.04, -0.004, -0.008 + i * 0.021, hand); f.rotation.z = 0.35; }
+{ const th = add(new THREE.CapsuleGeometry(0.0105, 0.034, 3, 8), MT.glove, -0.041, -0.006, 0.012, hand); th.rotation.set(1.2, 0, -0.3); const arm = add(new THREE.CylinderGeometry(0.036, 0.05, 0.42, 10), MT.glove, -0.02, -0.11, 0.26, hand); arm.rotation.x = 1.15; }
+g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+// what holds it when it is left: a stick pushed into the ground, or a cord
+const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, 1, 6), MT.stick); stand.visible = false; scene.add(stand);
+
+// ---------- the screen
+const INK = '#0c1310', PAPER = '#8fa596', DIM = '#63786b';
+function text(s, x, y, size, col) { cx.font = 'bold ' + (size || 22) + 'px ui-monospace, Consolas, monospace'; cx.fillStyle = col || INK; cx.fillText(s, x, y); }
+const dbPos = v => clamp((20 * Math.log10(Math.max(v, 1e-5)) + 48) / 48, 0, 1);
+function drawScreen() {
+  cx.fillStyle = R.batt > 0 ? PAPER : '#262b28'; cx.fillRect(0, 0, 320, 240); if (R.batt <= 0) { stex.needsUpdate = true; return; } cx.textBaseline = 'alphabetic'; cx.textAlign = 'left';
+  const v = A.viz, f = cur(), rec = recording(), pl = playing(), blink = (performance.now() / 400 | 0) % 2;
+  // battery, top right, on every screen
+  cx.strokeStyle = INK; cx.lineWidth = 2; cx.strokeRect(272, 6, 38, 16); cx.fillStyle = INK; cx.fillRect(310, 10, 4, 8); cx.fillRect(275, 9, Math.round(32 * R.batt), 10);
+  if (R.screen === 'home') {
+    const rf = rec ? fileById(R.recId) : f; text((rf ? rf.name : 'NO TAKES').padEnd(12).slice(0, 12), 8, 24, 22);
+    text(rec ? (blink ? '●' : ' ') + 'REC' : pl ? '▶   ' : '■   ', 8, 66, 30); text(fmtT(rec ? v.recLen : pl ? v.play[1] : f ? f.len : 0), 104, 66, 34); if (!rec && f) text('/' + fmtT(f.len), 104, 88, 16, DIM);
+    const m = v.mic || [0, 0, 0, 0, 0]; for (let c = 0; c < 2; c++) { const y = 100 + c * 30; text(c ? 'R' : 'L', 8, y + 19, 22); cx.fillStyle = DIM; cx.fillRect(30, y + 20, 246, 2); cx.fillStyle = INK; const w = Math.round(dbPos(m[c]) * 41); for (let k = 0; k < w; k++) cx.fillRect(30 + k * 6, y, 4, 20); cx.fillRect(30 + Math.round(dbPos(m[2 + c]) * 246) - 2, y, 4, 20); }
+    cx.fillStyle = INK; if (m[4]) { cx.fillRect(280, 100, 36, 50); text('CLIP', 282, 131, 13, PAPER); } else { cx.strokeRect(281, 101, 34, 48); text('CLIP', 283, 131, 12, DIM); }
+    for (const [d, l] of [[-48, '48'], [-24, '24'], [-12, '12'], [-6, '6'], [0, '0']]) { const x = 30 + (d + 48) / 48 * 246; cx.fillRect(x - 1, 160, 2, 6); text(l, x - (l.length > 1 ? 10 : 5), 182, 14, DIM); }
+    text('LVL ' + String(R.gain).padStart(3, '0') + '  PHONES ' + (R.mon ? String(R.hp).padStart(2, '0') : '--'), 8, 208, 20); text('T ' + String(R.files.length ? R.sel + 1 : 0).padStart(2, '0') + '/' + String(R.files.length).padStart(2, '0') + '   LEFT ' + fmtM(v.left === undefined ? 480 : v.left), 8, 232, 20);
+  } else if (R.screen === 'list') {
+    text('TAKES ' + String(R.files.length).padStart(2, '0') + '  ' + fmtM(v.left === undefined ? 480 : v.left), 8, 24, 22); cx.fillRect(0, 32, 320, 2); const top = clamp(R.sel - 3, 0, Math.max(0, R.files.length - 7));
+    for (let i = 0; i < 7; i++) { const t = R.files[top + i]; if (!t) break; const y = 58 + i * 27, on = top + i === R.sel; if (on) { cx.fillStyle = INK; cx.fillRect(0, y - 21, 320, 26); } text(t.name.padEnd(12).slice(0, 12) + ' ' + fmtM(t.len) + (t.marks.length ? ' m' + Math.min(9, t.marks.length) : '   ') + (t.ch === 4 ? ' 4' : ''), 8, y, 20, on ? PAPER : INK); }
+    if (!R.files.length) text('PRESS ● TO RECORD', 8, 70, 20, DIM);
+  } else if (R.screen === 'file' && f) {
+    text(f.name.padEnd(12).slice(0, 12) + (f.ch === 4 ? ' 4CH' : ' ST'), 8, 24, 22); cx.strokeRect(8, 34, 304, 76); const X = s => 10 + clamp(s / Math.max(f.len, 0.01), 0, 1) * 300;
+    if (R.wave) { let mx = 0.02; for (let k = 0; k < 150; k++) if (R.wave[k] > mx) mx = R.wave[k]; cx.fillStyle = INK; for (let k = 0; k < 150; k++) { const h = Math.min(35, Math.max(1, R.wave[k] / mx * 34)); cx.fillRect(10 + k * 2, 72 - h, 2, h * 2); } }
+    if (R.tout > R.tin) { cx.fillStyle = 'rgba(15,23,20,0.28)'; cx.fillRect(10, 35, X(R.tin) - 10, 74); cx.fillRect(X(R.tout), 35, 310 - X(R.tout), 74); } cx.fillStyle = INK; for (const m of f.marks) { const x = X(m); cx.beginPath(); cx.moveTo(x - 5, 35); cx.lineTo(x + 5, 35); cx.lineTo(x, 44); cx.fill(); } cx.fillRect(X(pl && v.play[2] === f.id ? v.play[1] : R.head) - 1, 30, 3, 84);
+    text(fmtT(pl && v.play[2] === f.id ? v.play[1] : R.head) + '  ' + (R.tout > R.tin ? fmtT(R.tin).slice(3) + '>' + fmtT(R.tout).slice(3) : '/' + fmtT(f.len)), 8, 136, 20);
+    const top = clamp(R.row - 1, 0, MENU.length - 3); for (let i = 0; i < 3; i++) { const y = 166 + i * 27, on = top + i === R.row; if (on) { cx.fillStyle = INK; cx.fillRect(0, y - 21, 320, 26); } text((MENU[top + i] === 'PLAY' && pl ? 'STOP' : MENU[top + i]), 20, y, 20, on ? PAPER : INK); }
+  } else if (R.screen === 'name') { text('RENAME', 8, 24, 22); cx.fillRect(0, 32, 320, 2); text(R.name.padEnd(12), 20, 110, 34); cx.fillRect(20 + R.nc * 20.4, 118, 19, 4); text('TYPE, OR ▲▼◄►', 8, 190, 18, DIM); text('OK = KEEP  MENU = NO', 8, 220, 18, DIM); }
+  else if (R.screen === 'del' && f) { text('DELETE', 8, 24, 22); cx.fillRect(0, 32, 320, 2); text(f.name, 20, 110, 34); text('OK = DELETE', 8, 190, 20); text('ANY OTHER KEY = KEEP', 8, 220, 18, DIM); }
+  else R.screen = 'home';
+  stex.needsUpdate = true;
+}
+
+// ---------- what the keys do
+const near = () => R.held || (R.at && Math.hypot(R.at.x - eye.x, R.at.y - eye.y, R.at.z - eye.z) < 2.8);
+const click = () => post({ type: 'strike', key: 'rkey', d: { mat: 'bone', size: 0.07, ring: 0.12, p: [R.mic[0], R.mic[1], R.mic[2]] }, vel: 0.12, hard: 0.95 });
+function select(i) { if (!R.files.length) { R.sel = -1; return; } R.sel = (i + R.files.length) % R.files.length; R.tin = R.tout = R.head = 0; R.wave = null; R.waveKey = ''; }
+function stopPlay() { post({ type: 'tapePlay', i: 4, on: 0 }); }
+function recToggle() {
+  if (!near()) return say('The recorder is where you left it.' + (recording() ? ' It is still recording.' : ''));
+  if (recording()) { const f = fileById(R.recId); post({ type: 'rec', on: 0 }); R.recId = -1; if (f) { select(R.files.indexOf(f)); say('Stopped. ' + f.name + '.'); } return; }
+  if (R.batt <= 0) return say('The recorder is dead. It takes charge at the bench in the lab.'); if (A.viz.left !== undefined && A.viz.left < 1) return say('The card is full. Delete some takes.');
+  stopPlay(); const f = newFile(); R.recId = f.id; R.last = f.id; R.recT0 = performance.now(); post({ type: 'rec', on: 1, id: f.id, ch: 2 }); R.screen = 'home'; wake(); say('Recording ' + f.name + '.');
+}
+function playToggle() { const f = cur(); if (!near()) return say('The recorder is where you left it.'); if (R.batt <= 0 || recording()) return; if (playing()) return stopPlay(); if (!f || !f.len) return say('Nothing recorded yet. R records.');
+  const a = R.tout > R.tin ? R.tin : 0, b = R.tout > R.tin ? R.tout : 0, at = R.head > a && R.head < (b || f.len) - 0.05 ? R.head : undefined;
+  post({ type: 'tapePlay', i: 4, id: f.id, own: R.mon ? 0 : 1, spk: R.mon ? 0 : 1, hd: R.mon ? 1 : 0, g: R.mon ? R.hp / 8 : 1, a, b, at }); wake(); }
+function mark() { const f = recording() ? fileById(R.recId) : cur(); if (!f) return; const t = recording() ? A.viz.recLen : playing() ? A.viz.play[1] : R.head; if (f.marks.length >= 9) return say('Nine marks is all it holds.'); f.marks.push(+t.toFixed(2)); f.marks.sort((a, b) => a - b); say('Marked ' + f.name + ' at ' + fmtT(t) + '.'); }
+function monToggle() { if (R.batt <= 0) return say('The recorder is dead.'); R.mon = !R.mon; if (playing()) stopPlay(); wake(); say(R.mon ? 'Phones on: you hear what the recorder hears.' : 'Phones off.'); }
+function gainStep(d, phones) { wake(); if (phones) { R.hp = clamp(R.hp + Math.sign(d), 0, 10); } else R.gain = clamp(R.gain + d, 0, 100); }
+function delFile(f) { post({ type: 'fileDel', id: f.id }); post({ type: 'cloud', i: f.id % 4, c: { on: 0 } }); R.files.splice(R.files.indexOf(f), 1); if (G.mimic === f.id) G.mimic = -1; if (R.last === f.id) R.last = R.files.length ? R.files[R.files.length - 1].id : -1; select(Math.min(R.sel, R.files.length - 1)); say('Deleted ' + f.name + '.'); }
+const CH = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-';
+function menuDo(item) { const f = cur(); if (!f) return;
+  if (item === 'PLAY') playToggle(); else if (item === 'SET IN') { R.tin = R.head; if (R.tout <= R.tin) R.tout = f.len; } else if (item === 'SET OUT') { R.tout = R.head; if (R.tout <= R.tin) R.tin = 0; }
+  else if (item === 'TRIM') { if (R.tout - R.tin < 0.05 || (R.tin === 0 && R.tout >= f.len)) return say('Set an in and an out first.'); stopPlay(); post({ type: 'fileTrim', id: f.id, a: R.tin, b: R.tout }); f.marks = f.marks.filter(m => m >= R.tin && m <= R.tout).map(m => +(m - R.tin).toFixed(2)); say('Trimmed ' + f.name + ' to ' + fmtT(R.tout - R.tin) + '.'); R.tin = R.tout = R.head = 0; }
+  else if (item === 'MARK') mark(); else if (item === 'RENAME') { R.screen = 'name'; R.name = f.name.toUpperCase().slice(0, 12); R.nc = Math.min(11, R.name.length); } else if (item === 'DELETE') R.screen = 'del'; else if (item === 'BACK') R.screen = 'list'; }
+function press(k) { wake(); tapCase(); click(); const f = cur(), n = R.files.length; const km = keyMeshes.find(m => m.userData.key === k); if (km) km.userData.down = 0.09;
+  if (k === 'rec') return recToggle(); if (k === 'stop') return recording() ? recToggle() : stopPlay(); if (k === 'play') return playToggle(); if (k === 'mark') return mark();
+  if (R.batt <= 0) return;
+  if (R.screen === 'del') { if (k === 'enter' && f) { delFile(f); R.screen = 'list'; } else R.screen = 'file'; return; }
+  if (R.screen === 'name') { if (k === 'menu') R.screen = 'file'; else if (k === 'enter') { const nm = R.name.trim(); if (nm && f) f.name = nm; R.screen = 'file'; } else if (k === 'left') R.nc = Math.max(0, R.nc - 1); else if (k === 'right') R.nc = Math.min(11, R.nc + 1); else { const s = R.name.padEnd(12).split(''), i = CH.indexOf(s[R.nc]); s[R.nc] = CH[(Math.max(0, i) + (k === 'up' ? 1 : CH.length - 1)) % CH.length]; R.name = s.join('').trimEnd(); } return; }
+  if (k === 'menu') { R.screen = R.screen === 'home' ? 'list' : R.screen === 'list' ? 'home' : 'list'; R.row = 0; return; }
+  if (R.screen === 'home') { if (k === 'enter') { if (f) { R.screen = 'file'; R.row = 0; } } else if (n) select(R.sel + (k === 'up' || k === 'left' ? -1 : 1)); }
+  else if (R.screen === 'list') { if (k === 'enter') { if (f) { R.screen = 'file'; R.row = 0; } } else if (n) select(R.sel + (k === 'up' ? -1 : k === 'down' ? 1 : k === 'left' ? -5 : 5)); }
+  else if (R.screen === 'file' && f) { if (k === 'up') R.row = (R.row + MENU.length - 1) % MENU.length; else if (k === 'down') R.row = (R.row + 1) % MENU.length; else if (k === 'enter') menuDo(MENU[R.row]); else { const was = playing(); if (was) R.head = A.viz.play[1]; R.head = clamp(R.head + (k === 'left' ? -0.25 : 0.25), 0, Math.max(0, f.len - 0.05)); if (was) { stopPlay(); playToggle(); } } }
+}
+// looking at it closely: the pointer is free, the keys can be pressed with it
+function lookToggle() { if (G.panel === 'rec') { G.panel = null; return; } if (G.panel) return; if (!R.held) { if (!near()) return say('The recorder is where you left it.'); pickUp(); } G.panel = 'rec'; wake(); document.exitPointerLock && document.exitPointerLock(); }
+function recKey(e) { const c = e.code; if (c === 'Escape' && R.screen === 'name') { R.screen = 'file'; return; } if (c === 'Escape' || (c === 'KeyT' && R.screen !== 'name')) { G.panel = null; return; }
+  if (R.screen === 'name') { if (c === 'Enter') return press('enter'); if (c === 'Backspace') { R.name = R.name.slice(0, -1); R.nc = Math.min(R.nc, R.name.length); wake(); return; } if (c.startsWith('Arrow')) return press(c.slice(5).toLowerCase()); const ch = e.key && e.key.length === 1 ? e.key.toUpperCase() : ''; if (ch && CH.includes(ch) && R.name.length < 12) { const s = R.name.padEnd(R.nc).split(''); s.splice(R.nc, s[R.nc] === undefined ? 0 : 1, ch); R.name = s.join('').slice(0, 12); R.nc = Math.min(11, R.nc + 1); wake(); } return; }
+  const map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'enter', KeyR: 'rec', KeyP: 'play', Space: 'play', KeyS: 'stop', KeyN: 'menu', KeyK: 'mark', Tab: 'menu' }; if (map[c]) return press(map[c]);
+  if (c === 'KeyM') monToggle(); else if (c === 'BracketLeft' || c === 'Minus') gainStep(-2, e.shiftKey); else if (c === 'BracketRight' || c === 'Equal') gainStep(2, e.shiftKey); else if (c === 'Delete' && cur()) { R.screen = 'del'; wake(); } }
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+addEventListener('mousedown', e => { if (G.panel !== 'rec' || e.button !== 0) return; ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); const hit = ray.intersectObjects([...keyMeshes, wheelG, wheelP], true)[0]; if (!hit) return; let o = hit.object; while (o && !o.userData.key) o = o.parent; if (!o) return; const k = o.userData.key; if (k === 'gain') gainStep(e.shiftKey ? -5 : 5); else if (k === 'phones') gainStep(e.shiftKey ? -1 : 1, true); else press(k); });
+addEventListener('wheel', e => { if (!G.started || !(G.panel === 'rec' || (R.held && keys.KeyQ && !G.panel))) return; gainStep(e.deltaY < 0 ? 2 : -2, e.shiftKey); }, { passive: true });
+
+// ---------- leaving it somewhere, taking it back
+const zoneAt = (x, z) => zones.find(q => x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1);
+const floorAt = (x, z) => { const zn = zoneAt(x, z); return zn ? SITES[zn.name === 'the warehouse' ? 'ware' : zn.name === 'the house' ? 'manor' : 'lab'][3] + 0.16 : groundH(x, z); };
+const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), q1 = new THREE.Quaternion(), e1 = new THREE.Euler(0, 0, 0, 'YXZ');
+function setStand() { const a = R.at; stand.visible = false; if (!a || R.held) return; const fl = floorAt(a.x, a.z); if (a.how === 'hung') { stand.visible = true; stand.scale.set(0.25, 0.9, 0.25); stand.position.set(a.x, a.y + 0.5, a.z); } else if (a.y - fl > 0.12) { stand.visible = true; stand.scale.set(1, a.y - fl, 1); stand.position.set(a.x, (a.y + fl) / 2 - 0.012, a.z); } }
+function placeAt(a) { R.held = false; R.at = a; scene.add(g); hand.visible = false; g.position.set(a.x, a.y, a.z); g.rotation.set(a.pitch, a.yaw, 0, 'YXZ'); g.scale.setScalar(1); setStand(); }
+function pickUp() { R.held = true; R.at = null; camera.add(g); hand.visible = true; stand.visible = false; }
+function placeToggle() {
+  if (G.panel) return; if (!R.held) { if (!near()) return say('The recorder is where you left it.'); pickUp(); return say('The recorder is back in your hand.' + (recording() ? ' Still recording.' : '')); }
+  camera.getWorldDirection(v1); const t = G.target, fl = floorAt(P.x + fwd.x * 0.8, P.z + fwd.z * 0.8); let a;
+  if (t && !t.water && t.pos.distanceTo(eye) < 3.4) { v2.copy(t.pos).sub(eye); const d = v2.length(); v2.multiplyScalar(1 / d); const k = Math.max(0.3, d - (t.r * 0.7 + 0.14)); a = { x: eye.x + v2.x * k, y: Math.max(floorAt(eye.x + v2.x * k, eye.z + v2.z * k) + 0.03, eye.y + v2.y * k), z: eye.z + v2.z * k, yaw: Math.atan2(-v2.x, -v2.z), pitch: Math.asin(clamp(v2.y, -1, 1)), how: 'aimed' }; say('The recorder is set by the ' + t.name + ', pointing at it.'); }
+  else if (P.pitch > 0.45 && (zoneAt(P.x, P.z) || colliders.some(c => c.r && c.r < 0.9 && Math.hypot(c.x - P.x, c.z - P.z) < 2.6))) { a = { x: eye.x + v1.x * 0.6, y: eye.y + 0.32, z: eye.z + v1.z * 0.6, yaw: P.yaw, pitch: -1.25, how: 'hung' }; say('The recorder hangs by its cord, capsules down.'); }
+  else { a = { x: P.x + fwd.x * 0.8, y: fl + 0.03, z: P.z + fwd.z * 0.8, yaw: P.yaw, pitch: 0.14, how: 'ground' }; say('The recorder is on the ground, pointing where you looked.'); }
+  placeAt(a); }
+const recPrompt = () => !R.held && near() ? 'recorder' + (recording() ? '  (recording)' : '') + '\n[V] pick up   [R] ' + (recording() ? 'stop' : 'record') + '   [T] look at it' : '';
+
+// ---------- every frame
+const LOW = [-0.2, -0.235, -0.44, 0.95, 0.3, 0.08], UP = [-0.12, -0.1, -0.36, 0.32, 0.04, 0], NEARP = [0.006, -0.008, -0.168, 1.44, 0, 0];
+let scrT = 0, statT = 0, syncT = 0, lastYaw = 0, lastPitch = 0, readyT = 0, chargeSaid = 0;
+function updateRecorder(dt, t) {
+  if (G.tod < R.told - 0.5) G.day++; R.told = G.tod;
+  R.raise += ((R.held && keys.KeyQ && !G.panel ? 1 : 0) - R.raise) * Math.min(1, dt * 9); R.look += ((G.panel === 'rec' ? 1 : 0) - R.look) * Math.min(1, dt * 10);
+  const ang = Math.hypot(P.yaw - lastYaw, P.pitch - lastPitch) / Math.max(dt, 1e-3); lastYaw = P.yaw; lastPitch = P.pitch;
+  if (R.held) { const a = R.raise, b = R.look, sw = P.speed ? Math.sin(t * 7.5) * 0.004 : 0, L = i => (LOW[i] + (UP[i] - LOW[i]) * a) * (1 - b) + NEARP[i] * b; g.position.set(L(0), L(1) + sw + Math.sin(t * 0.9) * 0.0015, L(2)); g.rotation.set(L(3), L(4), L(5)); }
+  else if (R.at && R.at.how === 'hung') g.rotation.set(R.at.pitch + Math.sin(t * 1.3) * 0.03, R.at.yaw + Math.sin(t * 0.7) * 0.06, 0, 'YXZ');
+  // where the capsules are and where they point
+  g.updateWorldMatrix(true, true); v1.set(0, 0.004, -0.11).applyMatrix4(dev.matrixWorld); dev.getWorldQuaternion(q1); v2.set(0, 0, -1).applyQuaternion(q1);
+  if (R.held && R.raise > 0.01) { camera.getWorldDirection(fwdCam); v2.multiplyScalar(1 - R.raise).addScaledVector(fwdCam, R.raise).normalize(); }
+  R.mic = [v1.x, v1.y, v1.z, Math.atan2(-v2.x, -v2.z), Math.asin(clamp(v2.y, -1, 1))];
+  R.tap = Math.max(0, R.tap - dt); const handle = R.held ? clamp(clamp((P.speed - 2.5) / 3.7, 0, 1) * 0.45 + (P.speed ? 0.04 : 0) + Math.min(0.5, ang * 0.05) * (1 - 0.4 * R.raise) + (R.tap > 0 ? 0.6 : 0), 0, 1) : 0, on = R.batt > 0;
+  if (A.ready) { readyT += dt; post({ type: 'pose', ear: [eye.x, eye.y, eye.z, P.yaw], mic: R.mic, handle, wind: 1, indoor: zoneAt(v1.x, v1.z) ? 1 : 0, gain: on ? Math.pow(10, (R.gain - 75) * 0.48 / 20) : 0, mon: R.mon && on ? 1 : 0, hp: R.hp / 8 });
+    statT -= dt; if (statT < 0) { statT = 2; post({ type: 'pose', deck: [CAMP.x + 2.2, CAMP.y + 0.75, CAMP.z - 5.6], src: { fire: [CAMP.x, CAMP.y + 0.3, CAMP.z], hum: [SITES.lab[0], SITES.lab[3] + 2, SITES.lab[1]], water: [SITES.pond[0], POND_Y, SITES.pond[1], SITES.pond[2]] } }); } }
+  // the take ended on its own (ninety seconds, or the card filled)
+  if (recording() && A.ready && A.viz.rec < 0 && performance.now() - R.recT0 > 700) { const f = fileById(R.recId); R.recId = -1; if (f) { select(R.files.indexOf(f)); say('The take ended: ' + f.name + '.'); } }
+  // names here, sound there: keep the two lists in step
+  syncT -= dt; if (syncT < 0 && A.ready && A.viz.files) { syncT = 0.25; for (const [id, len, ch, gen] of A.viz.files) { let f = fileById(id); if (!f) { f = { id, name: 'B' + String(id).padStart(3, '0'), day: G.day, tod: G.tod, len: 0, ch, marks: [], gen: 0 }; R.files.push(f); R.nextId = Math.max(R.nextId, id + 1); } f.len = len; f.ch = ch; f.gen = gen; }
+    if (R.sel < 0 && R.files.length) select(R.files.length - 1); const f = cur(); if (f && R.screen === 'file' && f.len && R.waveKey !== f.id + ':' + f.gen) { R.waveKey = f.id + ':' + f.gen; getWave(f.id, w => { R.wave = w; }, 150); } }
+  const f = cur(); if (f && playing() && A.viz.play[2] === f.id) R.head = A.viz.play[1];
+  // battery: it runs down in use and takes charge at the bench
+  const use = recording() || R.mon || playing(); R.batt = Math.max(0, R.batt - dt / (use ? 2700 : 21600)); const zn = zoneAt(P.x, P.z); if (zn && zn.name === 'the lab' && R.held && R.batt < 1) { R.batt = Math.min(1, R.batt + dt / 40); if (!chargeSaid && R.batt < 0.9) { chargeSaid = 1; say('The recorder takes charge from the bench.'); } } else chargeSaid = 0;
+  if (R.batt <= 0 && (recording() || R.mon)) { if (recording()) { post({ type: 'rec', on: 0 }); R.recId = -1; } R.mon = false; say('The recorder has died. It takes charge at the bench in the lab.'); }
+  // the object itself
+  R.lit = Math.max(0, R.lit - dt / 9); smat.emissiveIntensity = R.batt > 0 ? 0.05 + 0.16 * Math.min(1, R.lit * 3 + (recording() ? 0.5 : 0)) : 0; const clip = A.viz.mic && A.viz.mic[4];
+  MT.lamp.emissiveIntensity = recording() ? (clip ? 9 : 4.5) : 0; MT.red.emissiveIntensity = recording() ? 0.5 : 0; wheelG.rotation.y = -R.gain / 100 * 4.6; wheelP.rotation.y = R.hp / 10 * 4.2;
+  for (const k of keyMeshes) { const d = k.userData.down || 0; k.userData.down = Math.max(0, d - dt); k.position.y = 0.012 - (d > 0 ? 0.0016 : 0); }
+  scrT -= dt; if (scrT < 0 && (R.held || near())) { scrT = R.look > 0.5 ? 0.06 : 0.1; drawScreen(); }
+}
+const fwdCam = new THREE.Vector3();
+// where a key is on the page (for the driven play-through, which clicks the real keys)
+function keyXY(name) { const k = keyMeshes.find(m => m.userData.key === name) || (name === 'gain' ? wheelG : wheelP); k.getWorldPosition(v1).project(camera); return [(v1.x + 1) / 2 * innerWidth, (1 - v1.y) / 2 * innerHeight]; }
+// the line at the top left of the view: fixed width, so nothing jumps
+const recLine = () => { const v = A.viz; if (recording()) { const f = fileById(R.recId); return '● REC ' + fmtT(v.recLen || 0) + '  ' + (f ? f.name : '').padEnd(12) + (R.held ? '' : '  left behind'); } return '○ ' + String(R.files.length).padStart(2) + ' takes  ' + fmtM(v.left === undefined ? 480 : v.left) + ' left' + (R.mon ? '  phones' : '        ') + (R.held ? '' : '  left behind'); };
+const micLevel = () => recording() || R.mon || R.raise > 0.3 || G.panel === 'rec' ? Math.max(A.viz.mic ? A.viz.mic[0] : 0, A.viz.mic ? A.viz.mic[1] : 0) : -1;
+// for keeping
+const plain = () => ({ held: R.held, at: R.at, gain: R.gain, mon: R.mon, hp: R.hp, batt: R.batt, files: R.files.map(f => Object.assign({}, f, { marks: f.marks.slice() })), sel: R.sel, nextId: R.nextId, last: R.last });
+function restoreRec(s) { if (!s) return; Object.assign(R, { gain: s.gain, mon: false, hp: s.hp, batt: s.batt, files: s.files || [], sel: s.sel, nextId: s.nextId, last: s.last, recId: -1, screen: 'home' }); if (!s.held && s.at) placeAt(s.at); else pickUp(); }
+
+export { R, updateRecorder, recToggle, playToggle, placeToggle, monToggle, gainStep, lookToggle, recKey, recPrompt, recLine, micLevel, newFile, fileById, press, keyXY, plain as recPlain, restoreRec };

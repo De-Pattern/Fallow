@@ -3,14 +3,14 @@ import { renderer } from '../world/gfx.js';
 import { sd, blowDef, touch, strikeObj, takeObj, postEvent } from './hands.js';
 import { openPanel, closePanel } from './panels.js';
 import { G, P, keys, say, hasStick } from './state.js';
-import { A, post } from '../core/audio.js';
+import { post } from '../core/audio.js';
+import { recToggle, playToggle, placeToggle, monToggle, gainStep, lookToggle, recKey } from './recorder.js';
 addEventListener('keydown', e => { if (e.code === 'Tab') e.preventDefault(); if (!G.started) return; if (e.repeat) return; keys[e.code] = 1;
-  if (e.code === 'Escape') { if (G.panel) closePanel(); return; } if (G.panel) { if (e.code === 'Tab' || e.code === 'KeyT' && G.panel === 'tapes') closePanel(); return; }
-  switch (e.code) { case 'Tab': openPanel('bag'); break; case 'KeyT': openPanel('tapes'); break; case 'F3': e.preventDefault(); G.debug = !G.debug; $('dbg').style.display = G.debug ? 'block' : 'none'; break; case 'KeyH': $('help').style.display = $('help').style.display === 'none' ? 'block' : 'none'; break;
+  if (G.panel === 'rec') { recKey(e); return; } if (e.code === 'Escape') { if (G.panel) closePanel(); return; } if (G.panel) { if (e.code === 'Tab') closePanel(); return; }
+  switch (e.code) { case 'Tab': openPanel('bag'); break; case 'KeyT': lookToggle(); break; case 'KeyV': placeToggle(); break; case 'KeyM': monToggle(); break; case 'BracketLeft': gainStep(-2, e.shiftKey); break; case 'BracketRight': gainStep(2, e.shiftKey); break; case 'F3': e.preventDefault(); G.debug = !G.debug; $('dbg').style.display = G.debug ? 'block' : 'none'; break; case 'KeyH': $('help').style.display = $('help').style.display === 'none' ? 'block' : 'none'; break;
     case 'Digit1': G.tool = 0; break; case 'Digit2': if (hasStick()) G.tool = 1; else say('You have nothing to hit with. A branch would do.'); break; case 'Digit3': if (G.hasBow) G.tool = 2; else say('No bow yet: a stick and a length of sinew or wire.'); break;
     case 'KeyZ': postEvent('clap', { pan: 0, dist: 0.4 }); break; case 'KeyX': postEvent('snap', { pan: 0.2, dist: 0.3 }); break;
-    case 'KeyR': if (A.viz.rec >= 0) { post({ type: 'rec', on: 0 }); say('Stopped. Tape ' + (A.viz.rec + 1) + '.'); } else { let s = A.viz.tapes.findIndex(t => !t); if (s < 0) s = (G.lastTape + 1) % 8; G.lastTape = s; post({ type: 'rec', on: 1, slot: s }); say('Recording to tape ' + (s + 1) + '.'); } break;
-    case 'KeyP': if (G.lastTape >= 0) post({ type: 'tapePlay', i: 0, slot: G.lastTape, rate: 1, loop: 0 }); break;
+    case 'KeyR': recToggle(); break; case 'KeyP': playToggle(); break;
     case 'KeyF': if (G.target) takeObj(G.target); break; case 'KeyB': G.blowing = true; break;
     case 'KeyG': if (G.target && !G.target.inst && !G.target.water) { const o = G.target; o.auto = !o.auto; const d = sd(o); post({ type: 'sus', key: o.id, d, kind: 4, amt: o.auto ? 1 : 0 }); post({ type: 'sus', key: o.id + '~', d: Object.assign({}, o.verbs.includes('w') ? blowDef(o) : d), kind: 5, amt: o.auto ? 1 : 0 }); touch(o.id, o); touch(o.id + '~', o); say(o.auto ? 'Left to the weather: rain will play it, and wind.' : 'Quiet again.'); } break;
     case 'KeyE': if (G.target) { if (G.target.bench) openPanel('circuit'); else if (G.target.studio) openPanel('studio'); else if (G.target.sleep) { G.tod = (G.tod + 0.25) % 1; say('You sleep. When you wake the light has moved.'); } else if (G.target.inst && G.target.inst.d.exc === 'drone') openPanel('circuit'); else strikeObj(G.target); } break; } });

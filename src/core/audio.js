@@ -4,7 +4,7 @@ import engineUrl from '../engine.js?url';
 
 const A = {
   ac: null, node: null, eng: null, ready: false, mode: 'none',
-  viz: { pk: 0, rec: -1, recLen: 0, tapes: [0, 0, 0, 0, 0, 0, 0, 0], loops: [[0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 1]], step: 0, nv: 0, gust: 0, hits: 0, seq: 0 },
+  viz: { pk: 0, rec: -1, recLen: 0, files: [], left: 480, mic: [0, 0, 0, 0, 0], play: [0, 0, -1], loops: [[0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 1]], step: 0, nv: 0, gust: 0, hits: 0, seq: 0 },
 };
 const queue = [], waveCb = {}, asks = new Map(); let askId = 1;
 const send = (m, transfer) => { if (A.node) A.node.port.postMessage(m, transfer || []); else if (A.eng) onReply(A.eng.msg(m)); };
@@ -20,6 +20,6 @@ async function startAudio() {
   A.ready = true; for (const [m, t] of queue.splice(0)) send(m, t);
   if (A.ac.state !== 'running') A.ac.resume();
 }
-const getWave = (slot, cb) => { waveCb[slot] = cb; post({ type: 'wave', slot }); };
+const getWave = (slot, cb, n) => { waveCb[slot] = cb; post({ type: 'wave', slot, n }); };
 
 export { A, post, ask, startAudio, getWave };

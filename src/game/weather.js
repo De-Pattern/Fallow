@@ -23,7 +23,7 @@ function weather(dt) { G.wxT -= dt; if (G.wxT < 0) { G.wxT = rr(240, 460); const
   // fog lies in the low ground: near = how thick, far = how fast it thins with height
   scene.fog.color.copy(skyInfo.fog).multiplyScalar(1 + G.flash * 2); G.inside = (G.inside || 0) + ((G.indoor ? 1 : 0) - (G.inside || 0)) * Math.min(1, dt * 3); scene.fog.near = (0.0035 + wx.fog * wx.fog * 0.03 + wx.rain * 0.006 + snow * 0.008) * (1 - 0.7 * G.inside); scene.fog.far = 0.035 + wx.fog * 0.06;
   rainM.visible = rain > 0.03 && !G.indoor; snowM.visible = snow > 0.03 && !G.indoor; splashM.visible = rain > 0.05 && !G.indoor; if (dripM.mesh) dripM.mesh.visible = U.wet.value > 0.12; precipU.rain.value = rain; precipU.snow.value = snow; precipU.light.value.copy(skyInfo.fog).multiplyScalar(1.6).addScalar(0.02 + G.flash);
-  lamp.intensity = night * 17;
+  lamp.intensity = night * 34;
   // the ground wets quickly and dries slowly; snow settles while it falls and goes when it stops
   U.wet.value += ((rain > 0.05 ? 0.45 + rain * 0.55 : 0) - U.wet.value) * Math.min(1, dt * (rain > U.wet.value ? 0.1 : 0.012)); U.rain.value = rain; U.snow.value = clamp(U.snow.value + dt * (snow > 0.05 ? snow * 0.03 : -0.008 - rain * 0.03), 0, 1); U.time.value += dt; U.wind.value = wx.wind; U.cam.value.copy(eye);
   if (rain > 0.8) { G.thT -= dt; if (G.thT < 0) { G.thT = rr(18, 60); G.flash = 1; setTimeout(() => postEvent('thunder'), rr(400, 2600)); } } G.flash = Math.max(0, G.flash - dt * 4);

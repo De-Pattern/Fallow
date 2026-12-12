@@ -6,7 +6,7 @@ Tick a box only when its check in `docs/PLAN.md` has been run and passed. Under 
 
 - [x] M0. Project, tests, play link, saving
 - [x] M1. The picture
-- [ ] M2. The recorder as an object
+- [x] M2. The recorder as an object
 - [ ] M3. Binaural hearing, worldizing, kept spaces
 - [ ] M4. The four-track as a machine
 - [ ] M4b. Throwing, bound stones, the drawing, the river, the web, the mycelium, tape loops in the open
@@ -63,6 +63,27 @@ Not checked
 - Weak points I can see: interiors are flatly lit; puddles reflect only the sky; no separate distant hills; plants cast no shadows; some plants stand tall close to the camp.
 - Nothing was listened to.
 
+## M2. The recorder is a thing you hold
+
+Built
+- A handheld recorder modelled in code: two crossed capsules, a live screen, a record lamp, an input wheel, a phones wheel, ten keys with printed legends, in a gloved left hand. Hold Q to raise it and it points where you look.
+- The engine hears every sound twice: at the ears and at the recorder's capsules (two cardioids at ninety degrees), with nearness, wind on the capsules and handling noise. Input level, hard clipping, peak-hold meters and a clip lamp.
+- V sets it down: on a stick pointing at the thing you are looking at, hung by its cord, or on the ground. It keeps recording there while you walk away. It cannot be worked from far off.
+- Takes are named files (day and hour), up to 90 s each and 8 minutes in all, stereo. On the recorder itself (T): list, audition, scrub, set in and out and trim, mark, rename by typing, delete. Battery, with charging in the lab.
+- Phones (M): hear what the recorder hears. Playback from its small speaker, or in the phones.
+- Saving keeps the takes, their names and marks, and where the recorder was left.
+
+Measured
+- `npm test`: all pass. New: ahead 15 dB louder than behind; a source on the left 13 dB louder in the left channel; 0.3 m against 6 m, 14 dB; a hot input writes exactly full scale and lights the clip lamp, output stays bounded; wind outdoors 23 dB over indoors; handling noise; phones (38 dB more of a source that is by the recorder and far from the ears); trim, delete, keep and bring back at another sample rate, speaker and phones playback, a speaker a metre off recorded again, a full card stopping the take.
+- `npm run test:play`: 79 of 79 on the GPU. It holds Q and checks the aim, turns the wheel, compares the meter aimed at and away from a struck drum (0.207 against 0.134), sets the recorder by the drum and walks 70 m off (meter 0.358 at the recorder, 0.001 at the ears), then looks at it and clicks its real keys: record, mark, stop, menu, rename by typing, in, out, trim (0.75 s), play, phones, delete; and checks the takes and their names survive a reload.
+- Frame time at 1920×1080 medium with the recorder in hand: camp 5.1 to 5.5 ms, lab 8.3 ms. On first arriving at the lab the smoothed reading was 80 ms for a moment (first-use stall, about a second); not yet removed.
+- Screenshots read: in hand by day and night, raised, close up (home, list, take screens), left on a stick by the drum, hung in the warehouse, on the ground in grass.
+
+Not checked
+- Nothing was listened to: the capsule pattern, the clipping, wind and handling noise, the small speaker and the phones are known only as numbers.
+- The feel of raising, aiming and pressing keys with a real mouse; only driven clicks.
+- Driving objects with the speaker is M3. The four-channel sound-field take is M3 (the engine and the screen already allow for four channels).
+
 ## For the owner to judge (cannot be ticked by the builder)
 After each milestone, add here: the play link, three screenshots, and one line each on what to try. Only the owner can say whether it is what he had in mind.
 
@@ -76,3 +97,9 @@ After each milestone, add here: the play link, three screenshots, and one line e
 - Try: walk the mud path from the camp to the warehouse in rain and look back at your footprints; stand under the hole in the warehouse roof.
 - Try: wait for snow (or a clear dusk) at the pond. Go to the growth and watch the air.
 - Try: the picture setting on the title screen, and F3 for the frame time on your machine.
+
+### M2
+- Screenshots: `docs/shots/m2-recorder-rec.jpg`, `docs/shots/m2-recorder-file.jpg`, `docs/shots/m2-recorder-hung.jpg`, `docs/shots/m2-recorder-night.jpg`.
+- Try: hold Q, point at something and strike it; turn the wheel until CLIP shows. Put the phones on (M) and turn round.
+- Try: look at the oil drum, press V, press R, walk away, come back, press T and find the take: trim it, name it.
+- Try: record in wind with the recorder raised, then indoors.
