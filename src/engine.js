@@ -46,18 +46,18 @@
       this.env = { rain: 0.5, wind: 0.3, snow: 0, fire: 0, firePan: 0, fireG: 0, hum: 0, humPan: 0, water: 0, waterPan: 0, size: 0.3, damp: 0.4, wet: 0.25, indoor: 0, night: 0 };
       this.es = Object.assign({}, this.env); this.gust = 0; this.gt = 0; this.wf = [new Svf(), new Svf(), new Svf()]; this.rf = [new Svf(), new Svf()]; this.ff = new Svf(); this.rl = 0; this.rr = 0; this.dr = []; for (let i = 0; i < 10; i++) this.dr.push({ e: 0, d: 0.99, f: new Svf(), p: 0 });
       this.bub = []; for (let i = 0; i < 8; i++) this.bub.push({ e: 0, ph: 0, f: 0, up: 0, d: 0.999, gl: 0.5, gr: 0.5 }); this.humPh = 0; this.th = 0; this.thl = 0;
-      this.tapes = []; for (let i = 0; i < NT; i++) this.tapes.push({ buf: new Float32Array(Math.floor(sr * TAPE_S)), len: 0 }); this.recSlot = -1; this.recPeak = 0;
+      this.tapes = []; for (let i = 0; i < NT; i++) this.tapes.push({ buf: new Float32Array(Math.floor(sr * TAPE_S)), len: 0, gen: 0 }); this.recSlot = -1; this.recPeak = 0;
       this.tp = []; for (let i = 0; i < 4; i++) this.tp.push({ on: 0, slot: 0, pos: 0, rate: 1, loop: 0, g: 1, gl: 0.5, gr: 0.5 });
       this.clouds = []; for (let i = 0; i < 4; i++) this.clouds.push({ on: 0, slot: 0, dens: 12, dur: 0.08, pos: 0.5, spread: 0.3, pitch: 1, pscat: 0.2, g: 0.8, pan: 0, width: 0.8 });
       this.grains = []; for (let i = 0; i < 48; i++) this.grains.push({ on: 0, slot: 0, pos: 0, rate: 1, len: 0, i: 0, a: 0, gl: 0, gr: 0 });
-      this.loops = []; for (let i = 0; i < 4; i++) this.loops.push({ buf: new Float32Array(Math.floor(sr * LOOP_S)), len: 0, pos: 0, st: 0, rate: 1, rev: 0, lvl: 0.8, pan: (i - 1.5) * 0.4, pk: 0 });
+      this.loops = []; for (let i = 0; i < 4; i++) this.loops.push({ buf: new Float32Array(Math.floor(sr * LOOP_S)), len: 0, pos: 0, st: 0, rate: 1, rev: 0, lvl: 0.8, pan: (i - 1.5) * 0.4, pk: 0, gen: 0 });
       this.birds = []; for (let i = 0; i < 5; i++) this.birds.push({ on: 0, syl: [], si: 0, t: 0, ph: 0, mp: 0, ap: 0, gl: 0, gr: 0, g: 0, kind: 0, tpos: 0 });
       this.cre = []; for (let i = 0; i < 3; i++) this.cre.push({ on: 0, t: 0, dur: 1, ph: 0, f0: 90, f1: 70, sub: 0, br: 0.1, fa: [new Svf(), new Svf(), new Svf()], va: [600, 1000, 2400], vb: [300, 800, 2200], gl: 0, gr: 0, g: 0, k: 0, vib: 0, jit: 0 });
       this.ly = { on: 0, n: 0, f: new Float64Array(8), hold: new Float64Array(8), env: new Float64Array(8), ph: new Float64Array(8), o: new Float64Array(8), fm: 0.2, cross: 0.1, drive: 1, dmix: 0.3, dt: 0.31, dfb: 0.5, dmod: 0.2, gl: 0.5, gr: 0.5, g: 0, dl: new Float32Array(sr * 2 | 0), dw: 0, lf: 0, lp: 0 };
       // reverb: eight delay lines mixed by a Householder matrix
       this.rvl = [1423, 1637, 1877, 2053, 2281, 2543, 2797, 3041].map(n => new Float32Array(Math.floor(n * sr / 44100 * 2.2) + 8)); this.rvi = new Int32Array(8); this.rvz = new Float64Array(8); this.rvn = new Int32Array(8);
       this.seq = { on: 0, bpm: 84, swing: 0, t: 0, step: 0, lanes: [] }; this.ghosts = []; this.bL = new Float32Array(128); this.bR = new Float32Array(128); this.bS = new Float32Array(128);
-      this.peak = 0; this.frame = 0; this.out = null; this.last = 0; this.ev = [];
+      this.peak = 0; this.frame = 0; this.out = null; this.last = 0; this.ev = []; this.hits = 0;
     }
     // ---------- resonators
     tune(v, d) {
@@ -76,7 +76,7 @@
       const v = this.v[best]; if (v.key !== null) this.keys.delete(v.key); v.reset(); v.key = key; v.on = 1; this.keys.set(key, best); this.tune(v, d); return v;
     }
     // d: {mat,size,tune,body,bsize,pan,dist}; hard 0..1 (felt..steel), vel 0..1
-    strike(key, d, vel, hard) { const v = this.voice(key, d); this.place(v, d.pan, d.dist); const h = clamp(hard === undefined ? 0.6 : hard, 0, 1); v.se += clamp(vel, 0, 1.5) * (0.6 + 0.8 * h) * 0.14 * clamp(Math.sqrt(v.f0 / 500), 0.3, 1); v.sd = Math.exp(-1 / (this.sr * (0.0004 + (1 - h) * (1 - h) * 0.006))); v.sc = clamp(0.03 + h * h * 0.9, 0.02, 1); v.age = 0; return v; }
+    strike(key, d, vel, hard) { this.hits++; const v = this.voice(key, d); this.place(v, d.pan, d.dist); const h = clamp(hard === undefined ? 0.6 : hard, 0, 1); v.se += clamp(vel, 0, 1.5) * (0.6 + 0.8 * h) * 0.14 * clamp(Math.sqrt(v.f0 / 500), 0.3, 1); v.sd = Math.exp(-1 / (this.sr * (0.0004 + (1 - h) * (1 - h) * 0.006))); v.sc = clamp(0.03 + h * h * 0.9, 0.02, 1); v.age = 0; return v; }
     // kind: 1 scrape, 2 bow, 3 breath, 4 rain falls on it, 5 wind plays it. amt 0 stops it.
     sustain(key, d, kind, amt, hold) { if (amt <= 0) { const i = this.keys.get(key); if (i !== undefined) { this.v[i].at = 0; if (kind >= 4) this.v[i].ex = 0; } return; } const v = this.voice(key, d); this.place(v, d.pan, d.dist); v.ex = kind; v.at = clamp(amt, 0, 1.5); v.hold = hold ? Math.floor(hold * this.sr) : 0; return v; }
     runVoice(v, n) {
@@ -166,23 +166,35 @@
       for (const g of this.grains) { if (!g.on) continue; const tp = this.tapes[g.slot], m = tp.len; if (m < 64) { g.on = 0; continue; } for (let i = 0; i < n; i++) { if (g.i >= g.len) { g.on = 0; break; } const w = 0.5 - 0.5 * Math.cos(TAU * g.i / g.len), p = ((g.pos % m) + m) % m, y = tp.buf[p | 0] * w * g.a * 0.6; g.pos += g.rate; g.i++; L[i] += y * g.gl; R[i] += y * g.gr; S[i] += y * 0.3; } } }
     // ---------- four tracks. First press records, second closes the loop and plays; dub lays over; each has its own length, speed and direction.
     runLoops(n, inp) { const L = this.bL, R = this.bR; for (const t of this.loops) { if (t.st === 0 || t.st === 4) continue; const b = t.buf, a = (t.pan + 1) * Math.PI / 4, gl = Math.cos(a) * t.lvl, gr = Math.sin(a) * t.lvl; let pk = 0;
-        if (t.st === 1) { for (let i = 0; i < n; i++) { if (t.len < b.length) b[t.len++] = inp[i]; } if (t.len >= b.length) { t.st = 2; t.pos = 0; } continue; }
+        if (t.st === 1) { for (let i = 0; i < n; i++) { if (t.len < b.length) b[t.len++] = inp[i]; } if (t.len >= b.length) { t.st = 2; t.pos = 0; t.gen++; } continue; }
         const d = (t.rev ? -1 : 1) * t.rate; for (let i = 0; i < n; i++) { const i0 = t.pos | 0, i1 = (i0 + 1) % t.len, y = b[i0] + (b[i1] - b[i0]) * (t.pos - i0); if (t.st === 3) b[i0] = Math.tanh(b[i0] * 0.98 + inp[i] * Math.min(1, Math.abs(d))); t.pos += d; if (t.pos >= t.len) t.pos -= t.len; else if (t.pos < 0) t.pos += t.len; L[i] += y * gl; R[i] += y * gr; const ay = y < 0 ? -y : y; if (ay > pk) pk = ay; } t.pk = Math.max(pk, t.pk * 0.9); } }
-    loopCmd(i, c, v) { const t = this.loops[i]; if (!t) return; if (c === 'rec') { if (t.st === 0 || t.st === 4 && !t.len) { t.len = 0; t.pos = 0; t.st = 1; } else if (t.st === 1) { t.st = t.len > 256 ? 2 : 0; t.pos = 0; } else if (t.st === 2) t.st = 3; else if (t.st === 3) t.st = 2; else { t.st = 3; } }
+    loopCmd(i, c, v) { const t = this.loops[i]; if (!t) return; if (c === 'rec' || c === 'clear' || c === 'tape') t.gen++; if (c === 'rec') { if (t.st === 0 || t.st === 4 && !t.len) { t.len = 0; t.pos = 0; t.st = 1; } else if (t.st === 1) { t.st = t.len > 256 ? 2 : 0; t.pos = 0; } else if (t.st === 2) t.st = 3; else if (t.st === 3) t.st = 2; else { t.st = 3; } }
       else if (c === 'play') { if (t.len) { t.st = t.st === 2 || t.st === 3 ? 4 : 2; if (t.st === 1) t.pos = 0; } } else if (c === 'clear') { t.st = 0; t.len = 0; t.pos = 0; t.buf.fill(0); } else if (c === 'rev') t.rev ^= 1; else if (c === 'rate') t.rate = clamp(v, 0.125, 4); else if (c === 'lvl') t.lvl = clamp(v, 0, 1.5); else if (c === 'pan') t.pan = clamp(v, -1, 1);
       else if (c === 'tape') { const tp = this.tapes[v | 0]; if (tp && tp.len > 256) { t.buf.set(tp.buf.subarray(0, Math.min(tp.len, t.buf.length))); t.len = Math.min(tp.len, t.buf.length); t.pos = 0; t.st = 2; } }
-      else if (c === 'bounce') { const tp = this.tapes[v | 0]; if (tp && t.len) { const m = Math.min(t.len, tp.buf.length); tp.buf.set(t.buf.subarray(0, m)); tp.len = m; } } }
+      else if (c === 'bounce') { const tp = this.tapes[v | 0]; if (tp && t.len) { const m = Math.min(t.len, tp.buf.length); tp.buf.set(t.buf.subarray(0, m)); tp.len = m; tp.gen++; } } }
     // ---------- messages from the world
-    msg(m) { switch (m.type) {
+    msg(m) {
+      if (m.type === 'wave') return { type: 'wave', slot: m.slot, w: this.wave(m.slot, 240) };
+      if (m.type === 'dump') return this.dump(m);
+      if (m.type === 'restore') { this.restore(m.data); return m.rid ? { type: 'reply', rid: m.rid, data: 1 } : null; }
+      switch (m.type) {
       case 'strike': this.strike(m.key, m.d, m.vel, m.hard); break; case 'sus': this.sustain(m.key, m.d, m.kind, m.amt, m.hold); break; case 'event': this.event(m); break;
       case 'env': Object.assign(this.env, m.env); break; case 'bird': this.bird(m.kind, m.seed, m.pan, m.dist); break; case 'creature': this.creature(m); break; case 'bubble': this.bubble(m.f, m.a, m.pan || 0); break;
       case 'mv': for (const q of m.list) { const i = this.keys.get(q[0]); if (i !== undefined) this.place(this.v[i], q[1], q[2]); } if (m.ly) { const a = (clamp(m.ly[0], -1, 1) + 1) * Math.PI / 4, g = 1 / (1 + Math.pow(m.ly[1] / 6, 1.5)); this.ly.gl = Math.cos(a); this.ly.gr = Math.sin(a); this.ly.g = g; } break;
       case 'inst': if (m.d) this.insts.set(m.id, m.d); else this.insts.delete(m.id); break; case 'play': this.play(m.id, m.vel, m.pm); break;
       case 'seq': Object.assign(this.seq, m.seq); break; case 'ghosts': this.ghosts = m.list.map((g, i) => Object.assign({ t: 1 + i * 0.7, fl: 0, v: 0.5, ph: i * 0.37, dens: 0.4, irr: 0.5, wander: 0.25, on: 1 }, g)); break;
-      case 'rec': if (m.on) { this.recSlot = m.slot; this.tapes[m.slot].len = 0; } else this.recSlot = -1; break; case 'tapeDel': this.tapes[m.slot].len = 0; break; case 'mimic': this.mimic = m.slot; break;
+      case 'rec': if (m.on) { this.recSlot = m.slot; this.tapes[m.slot].len = 0; } else { if (this.recSlot >= 0) this.tapes[this.recSlot].gen++; this.recSlot = -1; } break; case 'tapeDel': this.tapes[m.slot].len = 0; this.tapes[m.slot].gen++; break; case 'mimic': this.mimic = m.slot; break;
       case 'tapePlay': { const p = this.tp[m.i || 0]; if (m.on === 0) p.on = 0; else Object.assign(p, { on: 1, slot: m.slot, rate: m.rate || 1, loop: m.loop ? 1 : 0, g: m.g === undefined ? 1 : m.g, pos: (m.rate || 1) < 0 ? this.tapes[m.slot].len - 2 : 0 }); const a = ((m.pan || 0) + 1) * Math.PI / 4; p.gl = Math.cos(a); p.gr = Math.sin(a); break; }
       case 'cloud': Object.assign(this.clouds[m.i || 0], m.c); break; case 'loop': this.loopCmd(m.i, m.cmd, m.v); break;
-      case 'lyra': { const y = this.ly; if (m.f) { y.n = Math.min(8, m.f.length); for (let k = 0; k < y.n; k++) y.f[k] = m.f[k]; } if (m.hold) for (let k = 0; k < 8; k++) y.hold[k] = m.hold[k] || 0; if (m.touch !== undefined) y.env[m.touch] = 1; for (const k of ['on', 'fm', 'cross', 'drive', 'dmix', 'dt', 'dfb', 'dmod']) if (m[k] !== undefined) y[k] = m[k]; break; } } }
+      case 'lyra': { const y = this.ly; if (m.f) { y.n = Math.min(8, m.f.length); for (let k = 0; k < y.n; k++) y.f[k] = m.f[k]; } if (m.hold) for (let k = 0; k < 8; k++) y.hold[k] = m.hold[k] || 0; if (m.touch !== undefined) y.env[m.touch] = 1; for (const k of ['on', 'fm', 'cross', 'drive', 'dmix', 'dt', 'dfb', 'dmod']) if (m[k] !== undefined) y[k] = m[k]; break; } }
+      return null; }
+    // ---------- keeping: what is on tape goes out to be saved, and comes back
+    dump(m) { const data = { sr: this.sr, tapes: {}, loops: {}, loopState: this.loops.map(t => ({ len: t.len, st: t.st === 1 ? 0 : t.st === 3 ? 2 : t.st, rate: t.rate, rev: t.rev, lvl: t.lvl, pan: t.pan })) }, tr = [];
+      for (const i of m.tapes || []) { const b = this.tapes[i].buf.slice(0, this.tapes[i].len); data.tapes[i] = b; tr.push(b.buffer); } for (const i of m.loops || []) { const t = this.loops[i], b = t.buf.slice(0, t.st === 1 ? 0 : t.len); data.loops[i] = b; tr.push(b.buffer); }
+      return { type: 'reply', rid: m.rid, data, _t: tr }; }
+    restore(d) { const fit = (src, dst) => { if (!src || !src.length) return 0; const k = (d.sr || this.sr) / this.sr, n = Math.min(dst.length, Math.floor(src.length / k)); if (k === 1) dst.set(src.subarray(0, n)); else for (let i = 0; i < n; i++) { const p = i * k, i0 = p | 0; dst[i] = src[i0] + ((src[i0 + 1] || 0) - src[i0]) * (p - i0); } return n; };
+      for (const i in d.tapes || {}) { const t = this.tapes[i]; if (t) t.len = fit(d.tapes[i], t.buf); } for (const i in d.loops || {}) { const t = this.loops[i]; if (!t) continue; t.len = fit(d.loops[i], t.buf); t.pos = 0; if (!t.len) t.st = 0; }
+      (d.loopState || []).forEach((s, i) => { const t = this.loops[i]; if (!t) return; t.rate = s.rate; t.rev = s.rev; t.lvl = s.lvl; t.pan = s.pan; t.st = t.len ? s.st : 0; }); }
     process(L, R, n) {
       const bL = this.bL.length >= n ? this.bL : (this.bL = new Float32Array(n)), bR = this.bR.length >= n ? this.bR : (this.bR = new Float32Array(n)), bS = this.bS.length >= n ? this.bS : (this.bS = new Float32Array(n)); bL.fill(0, 0, n); bR.fill(0, 0, n); bS.fill(0, 0, n);
       if (this.ev.length) { for (const e of this.ev) e.t -= n; const due = this.ev.filter(e => e.t <= 0); this.ev = this.ev.filter(e => e.t > 0); for (const e of due) e.f(); }
@@ -195,16 +207,16 @@
         const l = bL[i] + (o[0] + o[2] - o[4] + o[6]) * wet * 0.5, r = bR[i] + (o[1] - o[3] + o[5] + o[7]) * wet * 0.5; bL[i] = l; bR[i] = r; li[i] = (l + r) * 0.5; }
       this.runLoops(n, li);
       const tp = this.recSlot >= 0 ? this.tapes[this.recSlot] : null;
-      for (let i = 0; i < n; i++) { const l = Math.tanh(bL[i] * 1.1), r = Math.tanh(bR[i] * 1.1); L[i] = l; R[i] = r; const a = Math.abs(l) + Math.abs(r); if (a > pk) pk = a; if (tp) { if (tp.len < tp.buf.length) tp.buf[tp.len++] = (l + r) * 0.5; else this.recSlot = -1; } }
+      for (let i = 0; i < n; i++) { const l = Math.tanh(bL[i] * 1.1), r = Math.tanh(bR[i] * 1.1); L[i] = l; R[i] = r; const a = Math.abs(l) + Math.abs(r); if (a > pk) pk = a; if (tp) { if (tp.len < tp.buf.length) tp.buf[tp.len++] = (l + r) * 0.5; else { tp.gen++; this.recSlot = -1; } } }
       this.peak = Math.max(pk * 0.5, this.peak * 0.92); this.frame += n;
     }
-    viz() { let nv = 0; for (const v of this.v) nv += v.on; return { pk: this.peak, rec: this.recSlot, recLen: this.recSlot >= 0 ? this.tapes[this.recSlot].len / this.sr : 0, tapes: this.tapes.map(t => +(t.len / this.sr).toFixed(1)), loops: this.loops.map(t => [t.st, t.len ? t.pos / t.len : 0, +(t.len / this.sr).toFixed(1), t.pk, t.rev, t.rate]), step: this.seq.step, nv, gust: this.gust }; }
+    viz() { let nv = 0; for (const v of this.v) nv += v.on; return { pk: this.peak, rec: this.recSlot, recLen: this.recSlot >= 0 ? this.tapes[this.recSlot].len / this.sr : 0, tapes: this.tapes.map(t => +(t.len / this.sr).toFixed(1)), loops: this.loops.map(t => [t.st, t.len ? t.pos / t.len : 0, +(t.len / this.sr).toFixed(1), t.pk, t.rev, t.rate]), step: this.seq.step, nv, gust: this.gust, hits: this.hits, frame: this.frame, gens: this.tapes.map(t => t.gen).concat(this.loops.map(t => t.gen)) }; }
     wave(slot, n) { const t = this.tapes[slot], o = new Float32Array(n); if (t.len) for (let i = 0; i < n; i++) { const a = Math.floor(i * t.len / n), b = Math.floor((i + 1) * t.len / n); let m = 0; for (let k = a; k < b; k += 16) m = Math.max(m, Math.abs(t.buf[k])); o[i] = m; } return o; }
   }
   root.FallowEngine = Engine; root.FALLOW_MATS = MATS;
   if (typeof module !== 'undefined') module.exports = { Engine, MATS };
   if (typeof AudioWorkletProcessor !== 'undefined') registerProcessor('fallow', class extends AudioWorkletProcessor {
-    constructor() { super(); this.e = new Engine(sampleRate); this.c = 0; this.port.onmessage = ev => { const m = ev.data; if (m.type === 'wave') this.port.postMessage({ type: 'wave', slot: m.slot, w: this.e.wave(m.slot, 240) }); else this.e.msg(m); }; }
+    constructor() { super(); this.e = new Engine(sampleRate); this.c = 0; this.port.onmessage = ev => { const r = this.e.msg(ev.data); if (r) { const t = r._t || []; delete r._t; this.port.postMessage(r, t); } }; }
     process(_, out) { const o = out[0]; this.e.process(o[0], o[1] || o[0], o[0].length); if (++this.c % 12 === 0) this.port.postMessage({ type: 'viz', v: this.e.viz() }); return true; }
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

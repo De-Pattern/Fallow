@@ -10,11 +10,14 @@ A musique concrète game that runs in the browser: a wet, grey, post-collapse co
 - `docs/PLAN.md` is the job and `docs/PROGRESS.md` is its checklist. Never end a turn while a box there is empty: start the next one. If you are resumed with "continue", read PROGRESS.md and carry on from the first empty box.
 
 ## Layout
-- `src/engine.js`: the sound engine. One class; runs as an AudioWorklet, or on the page through a ScriptProcessor if worklets are refused, or in node for tests. Nothing is sampled.
-- `src/world.js`: ground, sky, weather particles, buildings, and every object that sounds (`addObj`).
-- `src/game.js`: walker, hands, bag and building, recorder, camp, creatures, panels, post-processing, the frame loop.
-- `src/index.html`: page and styles. `tools/build.py` inlines everything into `dist/fallow.html` (three.js r128 from cdnjs).
-- `tools/test.js`: engine render tests (`node tools/test.js`). `tools/shot.py`: headless screenshots. `tools/play.py`: a driven play-through.
+- `src/engine.js`: the sound engine. One class, no imports; runs as an AudioWorklet, or on the page through a ScriptProcessor if worklets are refused, or in node for tests. Nothing is sampled.
+- `src/core/`: `util.js` (dice, noise), `audio.js` (starts the engine, `post`, `ask`, the level readout `A.viz`).
+- `src/world/`: `land.js` (sites, ground height), `gfx.js` (renderer, materials, helpers), `sky.js`, `ground.js`, `flora.js`, `precip.js`, `things.js` (every object that sounds: `addObj`), `sites.js` (the buildings and what is in them).
+- `src/game/`: `state.js` (the shared state `G`, the walker `P`, the bag), `hands.js`, `build.js`, `camp.js`, `beings.js`, `weather.js`, `circuit.js`, `panels.js`, `input.js`, `postfx.js`, `save.js`.
+- `src/main.js`: the frame loop. `index.html`: page and styles. Vite builds to `dist/`; three.js comes from npm.
+- `tools/test.js`: engine render tests (`npm test`). `tools/play.mjs`: a driven play-through of the built game (`npm run test:play`). `tools/shot.mjs`: headless screenshots on the GPU.
+- `docs/PROGRESS.md`, `docs/DECISIONS.md`, `docs/BLOCKED.md`: where the build stands, what was decided, what could not be done.
+- `fallow-0.1.html`: the first playable, kept as the reference for the look.
 
 ## Sound model
 Everything that rings is a bank of up to 10 modes chosen by material and size (`MATS` in engine.js), optionally heard through a second body. Everything that makes it ring is an exciter: strike, scrape, bow, breath, rain, wind. Recordings become tapes; tapes become loops and grain clouds. Sources of ideas: Farnell, Designing Sound (rain, wind, fire, water, birds, footsteps); Roads, Microsound (grain clouds); Wakefield and Taylor (ramps, chance); the owner's own exciter-and-body voices.

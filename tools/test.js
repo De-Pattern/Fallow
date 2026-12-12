@@ -1,4 +1,5 @@
-const { Engine, MATS } = require('../src/engine.js'), SR = 48000;
+import '../src/engine.js';
+const { FallowEngine: Engine, FALLOW_MATS: MATS } = globalThis, SR = 48000;
 const db = v => (20 * Math.log10(v + 1e-9)).toFixed(1);
 function run(e, sec, at) { const n = Math.floor(sec * SR / 128), L = new Float32Array(128), R = new Float32Array(128); let s = 0, pk = 0, bad = 0, c = 0; for (let b = 0; b < n; b++) { if (at) at(b, e); e.process(L, R, 128); for (let i = 0; i < 128; i++) { if (!Number.isFinite(L[i])) bad++; s += L[i] * L[i] + R[i] * R[i]; pk = Math.max(pk, Math.abs(L[i])); c += 2; } } return { rms: Math.sqrt(s / c), pk, bad }; }
 const quiet = e => Object.assign(e.env, { rain: 0, wind: 0, wet: 0.15 }) && Object.assign(e.es, e.env);
@@ -23,3 +24,4 @@ for (const mat of Object.keys(MATS)) { const row = [mat.padEnd(7)];
 { const e = new Engine(SR, 11); Object.assign(e.env, { rain: 1, wind: 1 }); e.sustain('sheet', { mat: 'metal', size: 2, area: 3, pan: 0, dist: 2 }, 4, 1); e.sustain('wire', { mat: 'wire', size: 2, pan: 0, dist: 2 }, 5, 1); const t0 = Date.now(), r = run(e, 10); console.log('rain on sheet + wind on wire', db(r.rms), db(r.pk), ' cpu', ((Date.now() - t0) / 100).toFixed(1) + '% of real time'); ok(!r.bad && r.pk < 0.99, 'installation'); }
 { const e = new Engine(SR, 12); for (let i = 0; i < 40; i++) e.strike('k' + i, { mat: ['metal', 'pipe', 'glass', 'wire'][i % 4], size: 0.5 + i * 0.05, pan: 0, dist: 1 }, 1, 1); const t0 = Date.now(), r = run(e, 5); console.log('40 strikes at once', db(r.rms), db(r.pk), ' cpu', ((Date.now() - t0) / 50).toFixed(1) + '%'); ok(!r.bad, 'pile'); }
 console.log(fail ? fail + ' FAILED' : 'all passed');
+process.exit(fail ? 1 : 0);
