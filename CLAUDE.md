@@ -7,7 +7,7 @@ A musique concrète game that runs in the browser: a wet, grey, post-collapse co
 - Measure, don't eyeball. Always say plainly what was not checked by ear or by eye.
 - Readouts are fixed width so numbers never push their neighbours.
 - Commit as De-Pattern.
-- `docs/PLAN.md` is the job and `docs/PROGRESS.md` is its checklist. Never end a turn while a box there is empty: start the next one. If you are resumed with "continue", read PROGRESS.md and carry on from the first empty box.
+- `docs/PLAN.md` is the job and `docs/PROGRESS.md` is its checklist. The first run is seven hours with a budget per milestone (`docs/KICKOFF.md`): do not end a turn before the time is up, and keep main playable throughout. If you are resumed with "continue", read PROGRESS.md and carry on from the first empty box.
 
 ## Layout
 - `src/engine.js`: the sound engine. One class; runs as an AudioWorklet, or on the page through a ScriptProcessor if worklets are refused, or in node for tests. Nothing is sampled.

@@ -1,6 +1,8 @@
 # Progress
 
-The job is not finished while any box below is empty. Do not end a turn while one is. When every box is ticked, go back to the milestone whose checks are weakest and improve it; add what you did under it.
+Started: (write the time here)
+
+Seven hours in all; the budgets are in `docs/KICKOFF.md`. Do not end a turn before the seven hours are up. A box is ticked when a working first version passes its checks; write what is still missing under it.
 
 Tick a box only when its check in `docs/PLAN.md` has been run and passed. Under each, write what was built, what was measured, and what was not checked by ear or on what hardware.
 
