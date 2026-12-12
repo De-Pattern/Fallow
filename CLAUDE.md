@@ -25,6 +25,12 @@ He likes the look and feel, the sound and the weather. He wants:
 - more beings and more materials to interact with;
 - much more diverse sounds.
 
+He then added (all of it is specified in `docs/PLAN.md`, which is the job):
+- the four-track should be a close-up skeuomorphic machine with real knobs, faders, keys and meters, not sliders;
+- the handheld recorder should be an object you hold, aim, set down and manage files on, with binaural and sound-field recording;
+- play tapes back through pipes, objects and rooms and record them again; keep the response of a place as a space to use later, with no sampled material;
+- instruments must really be assembled, by hand, in a way that is tactile and new.
+
 ## Known gaps in 0.1
 - All geometry and textures are drawn in code; buildings and animals are simple shapes. With network access, free scanned assets (CC0) would lift this most.
 - Never run on a real GPU: frame rate and feel are unknown. Nothing checked by ear.
