@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fallow</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0c0d;overflow:hidden;color:#c9d0cc;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.03em}
+canvas{display:block}.num{font-variant-numeric:tabular-nums;white-space:pre}
+#hud>*{position:fixed;pointer-events:none;text-shadow:0 1px 3px #000}
+#dot{left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#dfe6e2;opacity:.45}#dot.on{opacity:1;box-shadow:0 0 0 5px rgba(223,230,226,.16)}
+#prompt{left:0;right:0;bottom:17%;text-align:center;white-space:pre-line;font-size:12px}#msg{left:0;right:0;top:24%;text-align:center;font-size:14px;transition:opacity 1.2s;opacity:0;letter-spacing:.08em}
+#sky{right:18px;top:14px;text-align:right;font-variant-numeric:tabular-nums}#rec{left:18px;top:14px;font-variant-numeric:tabular-nums;white-space:pre}#rec.on{color:#ff6a55}
+#meter{left:18px;top:36px;width:150px;height:3px;background:rgba(255,255,255,.12)}#lvl{height:3px;background:#b9c7c0;width:0}
+#tool{left:18px;bottom:14px}#hint{right:18px;bottom:14px;opacity:.55}
+#help{left:18px;top:60px;white-space:pre;background:rgba(8,10,10,.72);padding:12px 14px;border:1px solid rgba(255,255,255,.1)}
+#start{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#1b2022,#070808);display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:5;text-align:center}
+#start h1{font:300 54px/1 Georgia,serif;letter-spacing:.42em;margin:0 0 6px .42em;color:#dfe6e2}#start p{max-width:560px;opacity:.7;margin:8px 20px}#start pre{opacity:.6;text-align:left;margin:14px 0}
+button,select{font:inherit;color:#d6ddd9;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);padding:4px 9px;cursor:pointer;letter-spacing:.05em}button:hover{background:rgba(255,255,255,.14)}button.on{background:#b9c7c0;color:#101312}button.rec.on{background:#d8563f;color:#fff}button.go{border-color:#b9c7c0;margin:8px 0}#enter{font-size:14px;padding:10px 26px;margin-top:10px}
+#panel{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1040px,94vw);max-height:88vh;overflow:auto;background:rgba(10,12,12,.9);border:1px solid rgba(255,255,255,.14);padding:14px 18px 18px;z-index:4;backdrop-filter:blur(6px)}
+#panel h2{font:400 15px/1 Georgia,serif;letter-spacing:.3em;margin:2px 0 12px;text-transform:uppercase}#panel h3{font-size:11px;letter-spacing:.22em;text-transform:uppercase;opacity:.6;margin:16px 0 6px;font-weight:400}#pclose{position:absolute;right:12px;top:10px}
+#pbody{display:flex;gap:26px}.col{flex:1;min-width:0}.wide{flex:1;min-width:0}.dim{opacity:.55;margin:4px 0 8px}
+.row{padding:4px 8px;border:1px solid rgba(255,255,255,.08);margin:3px 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center}.row:hover{background:rgba(255,255,255,.06)}.row.on{border-color:#b9c7c0;background:rgba(185,199,192,.14)}.row.on2{border-color:#9a8f6c;background:rgba(154,143,108,.16)}
+.btns{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:4px 0}.sl{display:inline-flex;align-items:center;gap:6px;margin:2px 14px 2px 0}.sl .lab{width:150px;opacity:.7}.sl input{width:130px}.sl .num{display:inline-block;width:62px;text-align:right}
+.lane,.trk,.tape{border-top:1px solid rgba(255,255,255,.08);padding:6px 0}.lane>.lab{display:inline-block;min-width:230px}.steps{display:inline-flex;gap:3px;vertical-align:middle;margin:0 14px 0 0}.steps i{width:17px;height:17px;border:1px solid rgba(255,255,255,.22);display:block;cursor:pointer}.steps i.s1{background:rgba(185,199,192,.45)}.steps i.s2{background:#dfe6e2}.steps i.cur{outline:1px solid #ff8a3c;outline-offset:1px}
+.tn{width:26px;display:inline-block}.len{width:60px;display:inline-block;text-align:right}.meter{height:4px;background:rgba(255,255,255,.1);position:relative;margin:4px 0}.meter b{position:absolute;top:-2px;width:2px;height:8px;background:#ff8a3c}.tape canvas{vertical-align:middle;margin:0 10px;background:rgba(255,255,255,.04)}
+</style></head><body>
+<div id="hud"><div id="dot"></div><div id="prompt"></div><div id="msg"></div><div id="sky"></div><div id="rec"></div><div id="meter"><div id="lvl"></div></div><div id="tool"></div><div id="hint">H  controls</div>
+<div id="help" style="display:none">WASD        walk          Shift  run     C  crouch     Space  jump
+mouse       look          (click the picture to hold the pointer; Esc lets go)
+left click  strike or pluck what you are looking at
+hold right  scrape it; with the bow in hand (3), bow it
+hold B      blow into it (pipes, bones, bottles, jugs, logs)
+F           take it · tear from it · fill a vessel at the water
+G           leave it to the weather: rain strikes it, wind bows it
+E           use (bench, four-track, bedroll, drone box)
+Z  clap     X  snap fingers
+1 2 3       hands · stick · bow
+R           recorder on / off        P  play the last tape
+T           tapes                    Tab  bag and building
+H           this list</div></div>
+<div id="panel"><h2 id="ptitle"></h2><button id="pclose">close  esc</button><div id="pbody"></div></div>
+<div id="start"><h1>FALLOW</h1><p>A wet grey country that is almost the one you know. Everything in it makes a sound if you touch it the right way. Gather what sounds, build with it, record it, and bring it back to the fire.</p>
+<pre>WASD walk · mouse look · left click strike · hold right scrape or bow
+hold B blow · F take · G leave to the weather · R record · T tapes
+Tab bag and build · E use · Z clap · X snap · H all controls</pre><p>Headphones. The sound is all made as you go; nothing is sampled.</p><button id="enter">walk in</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script id="engsrc" type="text/plain">/*ENGINE*/</script>
+<script>/*ENGINE*/</script>
+<script>/*WORLD*/
+/*GAME*/</script>
+</body></html>
