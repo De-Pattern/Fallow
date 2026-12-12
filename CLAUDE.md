@@ -30,6 +30,7 @@ He then added (all of it is specified in `docs/PLAN.md`, which is the job):
 - the handheld recorder should be an object you hold, aim, set down and manage files on, with binaural and sound-field recording;
 - play tapes back through pipes, objects and rooms and record them again; keep the response of a place as a space to use later, with no sampled material;
 - instruments must really be assembled, by hand, in a way that is tactile and new.
+- sequencing and looping should be organic and outdoors: thrown stones, stones bound to takes, a stick-drawn score in the dirt, the river, spiderwebs, a grown circuit, tape loops strung between pegs (M4b in the plan).
 
 ## Known gaps in 0.1
 - All geometry and textures are drawn in code; buildings and animals are simple shapes. With network access, free scanned assets (CC0) would lift this most.

@@ -53,8 +53,29 @@ Replace the panel of sliders with a close-up, skeuomorphic cassette four-track t
 - Per track: input trim, high and low EQ, an aux send to a kept space or object (M3), pan, fader. Master: level, tape speed (normal / half), pitch.
 - Behaviour of tape, synthesized: hiss, wow and flutter, saturation that rises with level, head bump, high-frequency loss at half speed, generation loss when bouncing, a thump on punch-in. Punch in and out, bounce three tracks to one, flip the cassette to play everything backwards, splice (cut a loop at the counter).
 - Cassettes are objects: found in the world, labelled, limited in length, swappable; one may already have something on it.
-- The sequencer and the ghosts get the same treatment: the sequencer is the ring of stones itself (stones you turn or light per step, seen from above), not a grid of squares in a panel.
+- The sequencer and the looper leave the panel altogether: see M4b. The four-track stays as the machine you mix and bounce on.
 - The handheld's files load onto tracks here; processing happens here.
+
+## M4b. Sequencing and looping, outdoors and by hand
+The owner is unsure how the sequencer should work and wants it organic, with looping as part of it. He suggested stones laid on a stick-drawn graph in the dirt, stones tossed in the river, stones bouncing off spiderwebs between trees, and an organic circuit that steps through handheld-recorder takes. Build all of these as one family; they share a clock only if the player ties them together.
+
+**Throwing.** Any stone (and most small things) can be picked up, weighed in the hand and thrown: hold to wind up, release to throw, with a real arc. Whatever it hits is excited as a strike whose force, hardness and place come from the stone and the throw: tree trunks, sheet steel, drums, windows, water, the ground, an animal. It bounces and each bounce sounds. Skipping a flat stone on the pond gives a run of notes that get closer together. This is a first-class way to play, not a side effect.
+
+**Binding a take to a stone.** Hold the recorder against a stone and press a take into it: the stone now carries that sound (a mark appears on it, different for each take). A stone can instead be touched to an instrument to carry "play this". Bound stones are what every sequencer below is made of. Size is loudness; wet stones play duller; a cracked stone plays its take broken.
+
+**The drawing.** Scratch lines in bare dirt with a stick. Lay bound stones along the lines. Set a runner going (an ember rolled from the fire, a beetle, a bead of water) and it follows the line; each stone it passes sounds. Distance is time. A closed line is a loop. A fork is a choice, weighted by how deep each branch is scratched. A gap is a rest. Two runners on one drawing give phasing; drawings can be any size, from a hand span to across the camp. Rain slowly washes a drawing out unless you cut it deep or shelter it.
+
+**The river.** A stream with a current that rises with rain. Stones dropped in make eddies; floats (leaves, seed heads, a bottle) carried past an eddy trigger its stone's sound. Where you drop a stone across the width sets when it is reached; the current is the tempo, and it is never quite steady. A weir or a backwater makes a loop.
+
+**The web.** Orb webs between trees, large ones near the growth. Strands are strings under tension with their own pitch. A thrown stone or a falling drop runs down the web plucking strands. Hang bound stones or small bones on strands and the spider, walking its round, sets each off in turn: it is the playhead. Cut and retie strands to change the order; dew and frost retune the whole web overnight.
+
+**The mycelium.** Threads from the growth can be led between buried bound stones. A pulse put in at one end (a tap, a spark from a battery) travels along the threads at a speed set by how wet the ground is, firing each stone it reaches. Junctions split a pulse; two pulses meeting at a node cancel or pass depending on how the node was grafted, so the player can grow gates, dividers and feedback rings: a step sequencer that is grown and "coded" with takes. It keeps running when the player walks away, and it drifts with the weather.
+
+**Loops as tape in the open.** A loop is a physical ring of tape strung round pegs and branches at camp. Its length is its length: move a peg and the loop is longer. Heads are objects you set against it: one record head, one erase head (optional: leave it off and sound builds up and decays), and as many play heads as you like, each a delay of the distance between them. Loops rub, shed and stretch: rain makes them warble, frost slows them, a fire nearby dries them brighter. Cut and splice with a blade; twist the loop once before joining to make a Möbius loop that plays both sides. Any loop can be patched to a four-track channel.
+
+**A looper inside each sequencer.** Every one of the above can also record what the player does to it in real time and repeat it: thrown-stone hits on the web, stones dropped in the river, taps on the drawing. Overdub by doing more; thin out by removing stones.
+
+Checks: engine tests for runner timing against drawn length, for coupled web strands, for pulse travel and gating in the mycelium, and for multi-head tape loops (delay equals head spacing over tape speed, measured); a driven play-through that builds a small one of each.
 
 ## M5. Building instruments, really
 The owner wants assembling to be meaningful and tactile, and asked for something novel. Do this:
