@@ -11,6 +11,7 @@ import { sendBox } from './circuit.js';
 import { tapeState, trk } from './panels.js';
 import { sd, blowDef, touch } from './hands.js';
 import { recPlain, restoreRec } from './recorder.js';
+import { spacePlain, restoreSpace } from './space.js';
 
 const DB = 'fallow', STORE = 'kv', VERSION = 3;
 let dbp = null; const savedGen = {};
@@ -25,7 +26,7 @@ const plainInst = I => ({ id: I.id, name: I.name, d: I.d, v: I.v, b: I.b, act: I
 function snapshot() {
   const world = {}; for (const [id, b] of base) { if (gone.has(id)) continue; const o = b.o, d = {}; if (b.take && !o.take) d.noTake = 1; if (o.tears !== b.tears) { d.tears = o.tears; d.tn = o.tn; } if (o.auto) d.auto = 1; if (o.fill !== b.fill) d.fill = o.fill; if (Object.keys(d).length) world[id] = d; }
   const all = insts.concat(carried.filter(I => !insts.includes(I)));
-  return { v: VERSION, when: Date.now(), P: { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch }, g: { tool: G.tool, hasBow: G.hasBow, tod: G.tod, day: G.day, wxT: G.wxT, mimic: G.mimic }, rec: recPlain(), wx: Object.assign({}, wx), wt: Object.assign({}, wt),
+  return { v: VERSION, when: Date.now(), P: { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch }, g: { tool: G.tool, hasBow: G.hasBow, tod: G.tod, day: G.day, wxT: G.wxT, mimic: G.mimic }, rec: recPlain(), space: spacePlain(), wx: Object.assign({}, wx), wt: Object.assign({}, wt),
     bag: bag.map(p => Object.assign({}, p)), gone: [...gone], world, insts: all.map(plainInst), dbox: G.dbox ? Object.assign({}, G.dbox, { inst: null }) : null, seq: JSON.parse(JSON.stringify(seq)),
     ghosts: ghosts.map(g => ({ inst: g.inst.id, dens: g.dens, irr: g.irr, wander: g.wander })), tapeState: JSON.parse(JSON.stringify(tapeState)), trk: JSON.parse(JSON.stringify(trk)) };
 }
@@ -50,7 +51,7 @@ const peek = async () => { try { const s = await get('state'); return s && s.v =
 // bring a saved game back. The world has just been built fresh; this takes out what was taken and puts back what was made.
 async function load() {
   const s = await peek(); if (!s) return false;
-  Object.assign(P, s.P); P.y = -50; Object.assign(G, s.g); restoreRec(s.rec); Object.assign(wx, s.wx); Object.assign(wt, s.wt);
+  Object.assign(P, s.P); P.y = -50; Object.assign(G, s.g); restoreRec(s.rec); restoreSpace(s.space); Object.assign(wx, s.wx); Object.assign(wt, s.wt);
   bag.length = 0; for (const p of s.bag) bag.push(p);
   for (const id of s.gone) { const b = base.get(id); if (b) removeObj(b.o); }
   for (const id in s.world) { const b = base.get(id); if (!b) continue; const o = b.o, d = s.world[id]; if (d.noTake) o.take = null; if (d.tears !== undefined) { o.tears = d.tears; o.tn = d.tn; } if (d.fill !== undefined) o.fill = d.fill;

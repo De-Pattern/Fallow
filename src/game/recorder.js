@@ -11,9 +11,10 @@ import { G, P, keys, eye, fwd, say } from './state.js';
 import { A, post, getWave } from '../core/audio.js';
 
 const R = { held: true, raise: 0, look: 0, at: null, gain: 50, mon: false, hp: 8, batt: 1, files: [], sel: -1, nextId: 1, last: -1, screen: 'home', row: 0, name: '', nc: 0, tin: 0, tout: 0, head: 0,
-  wave: null, waveKey: '', lit: 1, recId: -1, recT0: 0, tap: 0, mic: [0, 1.4, 0, 0, 0], told: 0 };
+  ch: 2, wave: null, waveKey: '', lit: 1, recId: -1, recT0: 0, tap: 0, mic: [0, 1.4, 0, 0, 0], told: 0 };
 G.rec = R; G.day = G.day || 1;
 const MENU = ['PLAY', 'SET IN', 'SET OUT', 'TRIM', 'MARK', 'RENAME', 'DELETE', 'BACK'];
+const menuOf = f => f && f.ch === 4 ? ['PLAY', 'AIM', 'WRITE PAIR', 'SET IN', 'SET OUT', 'TRIM', 'MARK', 'RENAME', 'DELETE', 'BACK'] : MENU, rad = d => (d || 0) * Math.PI / 180, sdeg = d => (d < 0 ? '-' : '+') + String(Math.abs(d)).padStart(3, '0');
 const fileById = id => R.files.find(f => f.id === id), cur = () => R.files[R.sel] || null;
 const fmtT = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + (s % 60).toFixed(1).padStart(4, '0'), fmtM = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const recording = () => R.recId >= 0, playing = () => A.viz.play && A.viz.play[0] === 1;
@@ -61,7 +62,7 @@ function drawScreen() {
   // battery, top right, on every screen
   cx.strokeStyle = INK; cx.lineWidth = 2; cx.strokeRect(272, 6, 38, 16); cx.fillStyle = INK; cx.fillRect(310, 10, 4, 8); cx.fillRect(275, 9, Math.round(32 * R.batt), 10);
   if (R.screen === 'home') {
-    const rf = rec ? fileById(R.recId) : f; text((rf ? rf.name : 'NO TAKES').padEnd(12).slice(0, 12), 8, 24, 22);
+    const rf = rec ? fileById(R.recId) : f; text((rf ? rf.name : 'NO TAKES').padEnd(12).slice(0, 12), 8, 24, 22); text((rec ? v.recCh === 4 : R.ch === 4) ? '4CH' : 'ST ', 200, 24, 22, R.ch === 4 ? INK : DIM);
     text(rec ? (blink ? '●' : ' ') + 'REC' : pl ? '▶   ' : '■   ', 8, 66, 30); text(fmtT(rec ? v.recLen : pl ? v.play[1] : f ? f.len : 0), 104, 66, 34); if (!rec && f) text('/' + fmtT(f.len), 104, 88, 16, DIM);
     const m = v.mic || [0, 0, 0, 0, 0]; for (let c = 0; c < 2; c++) { const y = 100 + c * 30; text(c ? 'R' : 'L', 8, y + 19, 22); cx.fillStyle = DIM; cx.fillRect(30, y + 20, 246, 2); cx.fillStyle = INK; const w = Math.round(dbPos(m[c]) * 41); for (let k = 0; k < w; k++) cx.fillRect(30 + k * 6, y, 4, 20); cx.fillRect(30 + Math.round(dbPos(m[2 + c]) * 246) - 2, y, 4, 20); }
     cx.fillStyle = INK; if (m[4]) { cx.fillRect(280, 100, 36, 50); text('CLIP', 282, 131, 13, PAPER); } else { cx.strokeRect(281, 101, 34, 48); text('CLIP', 283, 131, 12, DIM); }
@@ -76,7 +77,10 @@ function drawScreen() {
     if (R.wave) { let mx = 0.02; for (let k = 0; k < 150; k++) if (R.wave[k] > mx) mx = R.wave[k]; cx.fillStyle = INK; for (let k = 0; k < 150; k++) { const h = Math.min(35, Math.max(1, R.wave[k] / mx * 34)); cx.fillRect(10 + k * 2, 72 - h, 2, h * 2); } }
     if (R.tout > R.tin) { cx.fillStyle = 'rgba(15,23,20,0.28)'; cx.fillRect(10, 35, X(R.tin) - 10, 74); cx.fillRect(X(R.tout), 35, 310 - X(R.tout), 74); } cx.fillStyle = INK; for (const m of f.marks) { const x = X(m); cx.beginPath(); cx.moveTo(x - 5, 35); cx.lineTo(x + 5, 35); cx.lineTo(x, 44); cx.fill(); } cx.fillRect(X(pl && v.play[2] === f.id ? v.play[1] : R.head) - 1, 30, 3, 84);
     text(fmtT(pl && v.play[2] === f.id ? v.play[1] : R.head) + '  ' + (R.tout > R.tin ? fmtT(R.tin).slice(3) + '>' + fmtT(R.tout).slice(3) : '/' + fmtT(f.len)), 8, 136, 20);
-    const top = clamp(R.row - 1, 0, MENU.length - 3); for (let i = 0; i < 3; i++) { const y = 166 + i * 27, on = top + i === R.row; if (on) { cx.fillStyle = INK; cx.fillRect(0, y - 21, 320, 26); } text((MENU[top + i] === 'PLAY' && pl ? 'STOP' : MENU[top + i]), 20, y, 20, on ? PAPER : INK); }
+    const M = menuOf(f), top = clamp(R.row - 1, 0, M.length - 3); for (let i = 0; i < 3; i++) { const y = 166 + i * 27, on = top + i === R.row; if (on) { cx.fillStyle = INK; cx.fillRect(0, y - 21, 320, 26); } text((M[top + i] === 'PLAY' && pl ? 'STOP' : M[top + i]), 20, y, 20, on ? PAPER : INK); }
+  } else if (R.screen === 'aim' && f) { text('AIM ' + f.name.padEnd(12).slice(0, 12), 8, 24, 22); cx.fillRect(0, 32, 320, 2); const ox = 96, oy = 130, r = 70, t = rad(f.turn); cx.lineWidth = 2; cx.beginPath(); cx.arc(ox, oy, r, 0, 6.2832); cx.stroke(); for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; cx.fillRect(ox + Math.sin(a) * r - 2, oy - Math.cos(a) * r - 2, 4, 4); }
+    cx.lineWidth = 5; for (const w of [-0.785, 0.785]) { cx.beginPath(); cx.moveTo(ox, oy); cx.lineTo(ox + Math.sin(t + w) * r * 0.72, oy - Math.cos(t + w) * r * 0.72); cx.stroke(); } cx.beginPath(); cx.moveTo(ox + Math.sin(t) * r, oy - Math.cos(t) * r); cx.lineTo(ox + Math.sin(t + 0.16) * (r - 16), oy - Math.cos(t + 0.16) * (r - 16)); cx.lineTo(ox + Math.sin(t - 0.16) * (r - 16), oy - Math.cos(t - 0.16) * (r - 16)); cx.fill(); cx.lineWidth = 2;
+    text('TURN', 190, 84, 20, DIM); text(sdeg(f.turn || 0), 190, 112, 30); text('TILT', 190, 148, 20, DIM); text(sdeg(f.tilt || 0), 190, 176, 30); text('◄► ▲▼   OK = DONE', 8, 232, 18, DIM);
   } else if (R.screen === 'name') { text('RENAME', 8, 24, 22); cx.fillRect(0, 32, 320, 2); text(R.name.padEnd(12), 20, 110, 34); cx.fillRect(20 + R.nc * 20.4, 118, 19, 4); text('TYPE, OR ▲▼◄►', 8, 190, 18, DIM); text('OK = KEEP  MENU = NO', 8, 220, 18, DIM); }
   else if (R.screen === 'del' && f) { text('DELETE', 8, 24, 22); cx.fillRect(0, 32, 320, 2); text(f.name, 20, 110, 34); text('OK = DELETE', 8, 190, 20); text('ANY OTHER KEY = KEEP', 8, 220, 18, DIM); }
   else R.screen = 'home';
@@ -92,29 +96,32 @@ function recToggle() {
   if (!near()) return say('The recorder is where you left it.' + (recording() ? ' It is still recording.' : ''));
   if (recording()) { const f = fileById(R.recId); post({ type: 'rec', on: 0 }); R.recId = -1; if (f) { select(R.files.indexOf(f)); say('Stopped. ' + f.name + '.'); } return; }
   if (R.batt <= 0) return say('The recorder is dead. It takes charge at the bench in the lab.'); if (A.viz.left !== undefined && A.viz.left < 1) return say('The card is full. Delete some takes.');
-  stopPlay(); const f = newFile(); R.recId = f.id; R.last = f.id; R.recT0 = performance.now(); post({ type: 'rec', on: 1, id: f.id, ch: 2 }); R.screen = 'home'; wake(); say('Recording ' + f.name + '.');
+  stopPlay(); const f = newFile(undefined, R.ch); R.recId = f.id; R.last = f.id; R.recT0 = performance.now(); post({ type: 'rec', on: 1, id: f.id, ch: R.ch }); R.screen = 'home'; wake(); say('Recording ' + f.name + '.');
 }
 function playToggle() { const f = cur(); if (!near()) return say('The recorder is where you left it.'); if (R.batt <= 0 || recording()) return; if (playing()) return stopPlay(); if (!f || !f.len) return say('Nothing recorded yet. R records.');
   const a = R.tout > R.tin ? R.tin : 0, b = R.tout > R.tin ? R.tout : 0, at = R.head > a && R.head < (b || f.len) - 0.05 ? R.head : undefined;
-  post({ type: 'tapePlay', i: 4, id: f.id, own: R.mon ? 0 : 1, spk: R.mon ? 0 : 1, hd: R.mon ? 1 : 0, g: R.mon ? R.hp / 8 : 1, a, b, at }); wake(); }
+  post(Object.assign({ type: 'tapePlay', i: 4, id: f.id, own: R.mon ? 0 : 1, spk: R.mon ? 0 : 1, hd: R.mon ? 1 : 0, g: R.mon ? R.hp / 8 : 1, a, b, at, turn: rad(f.turn), tilt: rad(f.tilt) }, !R.mon && R.driveFn ? R.driveFn() : {})); wake(); }
 function mark() { const f = recording() ? fileById(R.recId) : cur(); if (!f) return; const t = recording() ? A.viz.recLen : playing() ? A.viz.play[1] : R.head; if (f.marks.length >= 9) return say('Nine marks is all it holds.'); f.marks.push(+t.toFixed(2)); f.marks.sort((a, b) => a - b); say('Marked ' + f.name + ' at ' + fmtT(t) + '.'); }
 function monToggle() { if (R.batt <= 0) return say('The recorder is dead.'); R.mon = !R.mon; if (playing()) stopPlay(); wake(); say(R.mon ? 'Phones on: you hear what the recorder hears.' : 'Phones off.'); }
 function gainStep(d, phones) { wake(); if (phones) { R.hp = clamp(R.hp + Math.sign(d), 0, 10); } else R.gain = clamp(R.gain + d, 0, 100); }
-function delFile(f) { post({ type: 'fileDel', id: f.id }); post({ type: 'cloud', i: f.id % 4, c: { on: 0 } }); R.files.splice(R.files.indexOf(f), 1); if (G.mimic === f.id) G.mimic = -1; if (R.last === f.id) R.last = R.files.length ? R.files[R.files.length - 1].id : -1; select(Math.min(R.sel, R.files.length - 1)); say('Deleted ' + f.name + '.'); }
+const dead = new Set();
+function delFile(f) { dead.add(f.id); post({ type: 'fileDel', id: f.id }); post({ type: 'cloud', i: f.id % 4, c: { on: 0 } }); R.files.splice(R.files.indexOf(f), 1); if (G.mimic === f.id) G.mimic = -1; if (R.last === f.id) R.last = R.files.length ? R.files[R.files.length - 1].id : -1; select(Math.min(R.sel, R.files.length - 1)); say('Deleted ' + f.name + '.'); }
 const CH = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-';
 function menuDo(item) { const f = cur(); if (!f) return;
   if (item === 'PLAY') playToggle(); else if (item === 'SET IN') { R.tin = R.head; if (R.tout <= R.tin) R.tout = f.len; } else if (item === 'SET OUT') { R.tout = R.head; if (R.tout <= R.tin) R.tin = 0; }
   else if (item === 'TRIM') { if (R.tout - R.tin < 0.05 || (R.tin === 0 && R.tout >= f.len)) return say('Set an in and an out first.'); stopPlay(); post({ type: 'fileTrim', id: f.id, a: R.tin, b: R.tout }); f.marks = f.marks.filter(m => m >= R.tin && m <= R.tout).map(m => +(m - R.tin).toFixed(2)); say('Trimmed ' + f.name + ' to ' + fmtT(R.tout - R.tin) + '.'); R.tin = R.tout = R.head = 0; }
+  else if (item === 'AIM') { R.screen = 'aim'; f.turn = f.turn || 0; f.tilt = f.tilt || 0; } else if (item === 'WRITE PAIR') { if (A.viz.left !== undefined && A.viz.left < f.len) return say('The card is too full for that.'); const nf = newFile(f.name.slice(0, 10) + '-P', 2); post({ type: 'fileAim', id: f.id, to: nf.id, turn: rad(f.turn), tilt: rad(f.tilt) }); say('Written as a pair, aimed ' + sdeg(f.turn || 0) + ': ' + nf.name + '.'); }
   else if (item === 'MARK') mark(); else if (item === 'RENAME') { R.screen = 'name'; R.name = f.name.toUpperCase().slice(0, 12); R.nc = Math.min(11, R.name.length); } else if (item === 'DELETE') R.screen = 'del'; else if (item === 'BACK') R.screen = 'list'; }
 function press(k) { wake(); tapCase(); click(); const f = cur(), n = R.files.length; const km = keyMeshes.find(m => m.userData.key === k); if (km) km.userData.down = 0.09;
   if (k === 'rec') return recToggle(); if (k === 'stop') return recording() ? recToggle() : stopPlay(); if (k === 'play') return playToggle(); if (k === 'mark') return mark();
   if (R.batt <= 0) return;
   if (R.screen === 'del') { if (k === 'enter' && f) { delFile(f); R.screen = 'list'; } else R.screen = 'file'; return; }
   if (R.screen === 'name') { if (k === 'menu') R.screen = 'file'; else if (k === 'enter') { const nm = R.name.trim(); if (nm && f) f.name = nm; R.screen = 'file'; } else if (k === 'left') R.nc = Math.max(0, R.nc - 1); else if (k === 'right') R.nc = Math.min(11, R.nc + 1); else { const s = R.name.padEnd(12).split(''), i = CH.indexOf(s[R.nc]); s[R.nc] = CH[(Math.max(0, i) + (k === 'up' ? 1 : CH.length - 1)) % CH.length]; R.name = s.join('').trimEnd(); } return; }
+  if (R.screen === 'aim' && f) { if (k === 'enter' || k === 'menu') { R.screen = 'file'; return; } if (k === 'left' || k === 'right') f.turn = ((f.turn || 0) + (k === 'left' ? -15 : 15) + 540) % 360 - 180; else f.tilt = clamp((f.tilt || 0) + (k === 'up' ? 15 : -15), -90, 90); post({ type: 'tapeAim', i: 4, turn: rad(f.turn), tilt: rad(f.tilt) }); return; }
   if (k === 'menu') { R.screen = R.screen === 'home' ? 'list' : R.screen === 'list' ? 'home' : 'list'; R.row = 0; return; }
-  if (R.screen === 'home') { if (k === 'enter') { if (f) { R.screen = 'file'; R.row = 0; } } else if (n) select(R.sel + (k === 'up' || k === 'left' ? -1 : 1)); }
+  if (R.screen === 'home') { if (k === 'enter') { if (f) { R.screen = 'file'; R.row = 0; } } else if (k === 'left' || k === 'right') { if (!recording()) { R.ch = R.ch === 4 ? 2 : 4; say(R.ch === 4 ? 'Four channels: the take keeps every direction, to be aimed afterwards. It fills the card twice as fast.' : 'Two channels: the pair of capsules, as they point.'); } } else if (n) select(R.sel + (k === 'up' ? -1 : 1)); }
   else if (R.screen === 'list') { if (k === 'enter') { if (f) { R.screen = 'file'; R.row = 0; } } else if (n) select(R.sel + (k === 'up' ? -1 : k === 'down' ? 1 : k === 'left' ? -5 : 5)); }
-  else if (R.screen === 'file' && f) { if (k === 'up') R.row = (R.row + MENU.length - 1) % MENU.length; else if (k === 'down') R.row = (R.row + 1) % MENU.length; else if (k === 'enter') menuDo(MENU[R.row]); else { const was = playing(); if (was) R.head = A.viz.play[1]; R.head = clamp(R.head + (k === 'left' ? -0.25 : 0.25), 0, Math.max(0, f.len - 0.05)); if (was) { stopPlay(); playToggle(); } } }
+  else if (R.screen === 'file' && f) { const M = menuOf(f); if (k === 'up') R.row = (R.row + M.length - 1) % M.length; else if (k === 'down') R.row = (R.row + 1) % M.length; else if (k === 'enter') menuDo(M[R.row]); else { const was = playing(); if (was) R.head = A.viz.play[1]; R.head = clamp(R.head + (k === 'left' ? -0.25 : 0.25), 0, Math.max(0, f.len - 0.05)); if (was) { stopPlay(); playToggle(); } } }
 }
 // looking at it closely: the pointer is free, the keys can be pressed with it
 function lookToggle() { if (G.panel === 'rec') { G.panel = null; return; } if (G.panel) return; if (!R.held) { if (!near()) return say('The recorder is where you left it.'); pickUp(); } G.panel = 'rec'; wake(); document.exitPointerLock && document.exitPointerLock(); }
@@ -161,7 +168,7 @@ function updateRecorder(dt, t) {
   // the take ended on its own (ninety seconds, or the card filled)
   if (recording() && A.ready && A.viz.rec < 0 && performance.now() - R.recT0 > 700) { const f = fileById(R.recId); R.recId = -1; if (f) { select(R.files.indexOf(f)); say('The take ended: ' + f.name + '.'); } }
   // names here, sound there: keep the two lists in step
-  syncT -= dt; if (syncT < 0 && A.ready && A.viz.files) { syncT = 0.25; for (const [id, len, ch, gen] of A.viz.files) { let f = fileById(id); if (!f) { f = { id, name: 'B' + String(id).padStart(3, '0'), day: G.day, tod: G.tod, len: 0, ch, marks: [], gen: 0 }; R.files.push(f); R.nextId = Math.max(R.nextId, id + 1); } f.len = len; f.ch = ch; f.gen = gen; }
+  syncT -= dt; if (syncT < 0 && A.ready && A.viz.files) { syncT = 0.25; for (const [id, len, ch, gen] of A.viz.files) { let f = fileById(id); if (!f && dead.has(id)) continue; if (!f) { f = { id, name: 'B' + String(id).padStart(3, '0'), day: G.day, tod: G.tod, len: 0, ch, marks: [], gen: 0 }; R.files.push(f); R.nextId = Math.max(R.nextId, id + 1); } f.len = len; f.ch = ch; f.gen = gen; }
     if (R.sel < 0 && R.files.length) select(R.files.length - 1); const f = cur(); if (f && R.screen === 'file' && f.len && R.waveKey !== f.id + ':' + f.gen) { R.waveKey = f.id + ':' + f.gen; getWave(f.id, w => { R.wave = w; }, 150); } }
   const f = cur(); if (f && playing() && A.viz.play[2] === f.id) R.head = A.viz.play[1];
   // battery: it runs down in use and takes charge at the bench
@@ -180,7 +187,7 @@ function keyXY(name) { const k = keyMeshes.find(m => m.userData.key === name) ||
 const recLine = () => { const v = A.viz; if (recording()) { const f = fileById(R.recId); return '● REC ' + fmtT(v.recLen || 0) + '  ' + (f ? f.name : '').padEnd(12) + (R.held ? '' : '  left behind'); } return '○ ' + String(R.files.length).padStart(2) + ' takes  ' + fmtM(v.left === undefined ? 480 : v.left) + ' left' + (R.mon ? '  phones' : '        ') + (R.held ? '' : '  left behind'); };
 const micLevel = () => recording() || R.mon || R.raise > 0.3 || G.panel === 'rec' ? Math.max(A.viz.mic ? A.viz.mic[0] : 0, A.viz.mic ? A.viz.mic[1] : 0) : -1;
 // for keeping
-const plain = () => ({ held: R.held, at: R.at, gain: R.gain, mon: R.mon, hp: R.hp, batt: R.batt, files: R.files.map(f => Object.assign({}, f, { marks: f.marks.slice() })), sel: R.sel, nextId: R.nextId, last: R.last });
-function restoreRec(s) { if (!s) return; Object.assign(R, { gain: s.gain, mon: false, hp: s.hp, batt: s.batt, files: s.files || [], sel: s.sel, nextId: s.nextId, last: s.last, recId: -1, screen: 'home' }); if (!s.held && s.at) placeAt(s.at); else pickUp(); }
+const plain = () => ({ ch: R.ch, held: R.held, at: R.at, gain: R.gain, mon: R.mon, hp: R.hp, batt: R.batt, files: R.files.map(f => Object.assign({}, f, { marks: f.marks.slice() })), sel: R.sel, nextId: R.nextId, last: R.last });
+function restoreRec(s) { if (!s) return; Object.assign(R, { ch: s.ch === 4 ? 4 : 2, gain: s.gain, mon: false, hp: s.hp, batt: s.batt, files: s.files || [], sel: s.sel, nextId: s.nextId, last: s.last, recId: -1, screen: 'home' }); if (!s.held && s.at) placeAt(s.at); else pickUp(); }
 
-export { R, updateRecorder, recToggle, playToggle, placeToggle, monToggle, gainStep, lookToggle, recKey, recPrompt, recLine, micLevel, newFile, fileById, press, keyXY, plain as recPlain, restoreRec };
+export { floorAt, zoneAt, R, updateRecorder, recToggle, playToggle, placeToggle, monToggle, gainStep, lookToggle, recKey, recPrompt, recLine, micLevel, newFile, fileById, press, keyXY, plain as recPlain, restoreRec };

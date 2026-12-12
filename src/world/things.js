@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mesh, box } from './gfx.js';
 
-const colliders = [], zones = [], eaves = []; // eaves: { x0, z0, x1, z1, y, floor } edges that drip when wet
+const colliders = [], zones = [], eaves = [], walls = []; // walls: [x0, z0, x1, z1, y0, y1] what sound does not pass; a doorway is a gap eaves: { x0, z0, x1, z1, y, floor } edges that drip when wet
 const eave = (x0, z0, x1, z1, y, floorY) => eaves.push({ x0, z0, x1, z1, y, floor: y - floorY });
 const objs = []; let oid = 0;
 function addObj(o) { o.id = 'o' + (oid++); o.r = o.r || 0.5; o.verbs = o.verbs || 'sr'; o.d = Object.assign({ mat: o.mat, size: o.size || 1 }, o.d || {}); if (o.mesh) { o.pos = o.pos || o.mesh.getWorldPosition(new THREE.Vector3()); o.mesh.userData.obj = o; } objs.push(o); return o; }
@@ -12,4 +12,4 @@ const gone = new Set();
 // take a thing out of the world for good (dyn things are the player's own and are saved another way)
 function removeObj(o) { const i = objs.indexOf(o); if (i >= 0) objs.splice(i, 1); if (o.mesh && !o.dyn) o.mesh.visible = false; if (!o.dyn) gone.add(o.id); }
 
-export { gone, removeObj, colliders, zones, eaves, eave, objs, addObj, part, wallBox };
+export { walls, gone, removeObj, colliders, zones, eaves, eave, objs, addObj, part, wallBox };

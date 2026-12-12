@@ -7,7 +7,7 @@ Tick a box only when its check in `docs/PLAN.md` has been run and passed. Under 
 - [x] M0. Project, tests, play link, saving
 - [x] M1. The picture
 - [x] M2. The recorder as an object
-- [ ] M3. Binaural hearing, worldizing, kept spaces
+- [x] M3. Binaural hearing, worldizing, kept spaces
 - [ ] M4. The four-track as a machine
 - [ ] M4b. Throwing, bound stones, the drawing, the river, the web, the mycelium, tape loops in the open
 - [ ] M5. Building instruments by hand
@@ -84,6 +84,30 @@ Not checked
 - The feel of raising, aiming and pressing keys with a real mouse; only driven clicks.
 - Driving objects with the speaker is M3. The four-channel sound-field take is M3 (the engine and the screen already allow for four channels).
 
+## M3. Space: two ears, walls, the sound field, worldizing, kept rooms
+
+Built
+- Binaural listening for every sound: time and level between the ears, head shadow on the top, near-field boost, a simple outer-ear cue for height. F2 switches to a loudspeaker mode.
+- Walls and doorways for sound, from the building geometry. First reflections from the nearest walls, the ground and the ceiling, recomputed as you move.
+- The recorder captures a point of sound with its directions. Four-channel takes; AIM (turn, tilt) and WRITE PAIR on the recorder.
+- A found loudspeaker (warehouse floor): carry it, stand it against a thing, play a take through it. The take drives the thing's modes; the recorder beside it records the result. The recorder's own speaker does the same held against a thing.
+- Keep a room (clap or snap, then K) or a thing (look at it, K). At the circle: a send on every track, returning through one kept room or thing. All of it is saved.
+
+Measured
+- `npm test`: all pass (76 lines of output). New: a source on the right reaches the left ear 0.77 ms later, 3.7 dB down, and duller (brightness 0.101 against 0.152); ahead is centred to the sample; behind is duller than ahead; at 25 cm the near ear is 10 dB up against 3.7 dB at 3 m; above and below differ in spectrum (0.112 against 0.128); loudspeaker mode has no delay.
+- One wall: 8.1 dB down and duller; two walls: 15.5 dB; through a doorway: 0.0 dB. Two reflections add 3.7 dB.
+- Four channels, source on the right: aimed right −6.5 dB, aimed left silent; as a pair, 15 dB between left and right; turning while it plays: 31 dB between toward and away; kept and brought back at 44.1 kHz.
+- A take from a speaker recorded again: plain −24.2 dB (brightness 0.379), through a pipe −19.2 (0.301), in the oil drum −19.0 (0.070), through a log −21.0 (0.186); after the take ends the pipe and the drum ring on (−30 and −22 dB) where the plain speaker is silent. Nothing clipped.
+- A clap through a kept hall is 59 dB above the same clap through a kept small room 0.6 s on. A kept sheet of metal rings. The send can be unplugged.
+- `npm run test:play`: 95 of 95 on the GPU, three runs in a row. It checks F2; reflections from the geometry (7 in the warehouse, 1 on open ground); the drum from 3.5 m inside against 3.5 m away through the wall (0.40 against 0.19); keeping the warehouse ("answers for 8.1 s, with 7 near surfaces") and a sheet of steel; carrying the loudspeaker, standing it against the drum, playing a take through the drum and recording it again (meter 0.08); a four-channel take, AIM to +030 +015, WRITE PAIR; choosing the kept room at the circle; all of it back after a reload.
+- Frame time at 1920×1080 medium: camp 7.1 ms, warehouse 6.0 ms, lab 9.2 ms.
+- Screenshots read: the loudspeaker on the floor and against the drum, the AIM screen.
+
+Not checked
+- Nothing was listened to. Whether the two-ear model gives a convincing outside-the-head image, whether up and down can be told at all, whether a take through the drum sounds like the drum: all unknown. These are the things most in need of ears in the whole build.
+- The reflections are one set for all sounds, and the reverb is that of the listener's place, not the recorder's.
+- No seed pods. No per-source reflections. Roofs do not block sound.
+
 ## For the owner to judge (cannot be ticked by the builder)
 After each milestone, add here: the play link, three screenshots, and one line each on what to try. Only the owner can say whether it is what he had in mind.
 
@@ -103,3 +127,11 @@ After each milestone, add here: the play link, three screenshots, and one line e
 - Try: hold Q, point at something and strike it; turn the wheel until CLIP shows. Put the phones on (M) and turn round.
 - Try: look at the oil drum, press V, press R, walk away, come back, press T and find the take: trim it, name it.
 - Try: record in wind with the recorder raised, then indoors.
+
+### M3
+- Screenshots: `docs/shots/m3-loudspeaker.jpg`, `docs/shots/m3-worldize.jpg`, `docs/shots/m3-recorder-aim.jpg`.
+- Try, on headphones: stand by the fire and turn slowly; walk round a struck drum; then F2 and compare.
+- Try: strike a drum inside the warehouse, then walk out through the door and round behind the wall.
+- Try: record a few hits, carry the loudspeaker (F) to a pipe or a drum, C, E, and record it again beside it. Then play that take through something else.
+- Try: clap in the warehouse, K; at the circle put a track's send up and choose the warehouse.
+- Try: ► on the recorder's home screen for four channels, record while something sounds to one side, then AIM.
