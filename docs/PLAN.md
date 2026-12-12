@@ -1,6 +1,6 @@
 # Fallow: the build plan
 
-Read `CLAUDE.md` first. This plan is the whole job. Work through the milestones in order. Do not stop to ask; make the call, write what you decided in `docs/DECISIONS.md`, and keep going. After each milestone: run the checks, commit, push to `main`, tick it off in `docs/PROGRESS.md`, start the next. If something is blocked (a download refused, a tool missing), write it in `docs/BLOCKED.md` with what you tried, do the nearest thing that is not blocked, and continue. The first run is seven hours, with a time budget per milestone in `docs/KICKOFF.md`: a working first version of everything before polish on anything. This plan describes the full intent; what does not fit in the budget is noted in `docs/PROGRESS.md` for later runs.
+Read `CLAUDE.md` first. This plan is the whole job. Work through the milestones in order. Do not stop to ask; make the call, write what you decided in `docs/DECISIONS.md`, and keep going. After each milestone: run the checks, commit, push to `main`, tick it off in `docs/PROGRESS.md`, start the next. If something is blocked (a download refused, a tool missing), write it in `docs/BLOCKED.md` with what you tried, do the nearest thing that is not blocked, and continue. Do not finish early: when the list is done, go round again on whichever milestone is weakest by its own checks.
 
 What the owner likes in 0.1 and must survive: the look and feel, the sound, the weather. Everything below adds to those; nothing below replaces the modal engine or the grey, wet, slightly wrong country.
 
