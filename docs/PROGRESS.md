@@ -574,6 +574,8 @@ Not checked
 **Not checked**: nothing heard. The skinning, boning and stringing are each one key and a sentence: the arm reaches, but the hide is not seen coming off, the bone is not seen pulled, the strings are not seen tied. That is the largest gap against what was asked. Driving deer in through the gate by walking was not tried (they were placed inside for the test). The deer was seen once, from behind.
 
 ## M25. The picture (not done: what it needs)
+
+The owner is going to try making the models himself with an outside generator. One brief per model, with sizes, part names, bones and clips, is in docs/ASSET-BRIEFS.md; what comes back goes in assets/in/. Nothing is wired to that folder yet.
 Nothing was built for this. What the owner asked is that it look like a console game of the last generation. What that takes, plainly:
 - **Authored assets.** Those games are made of thousands of modelled, textured, rigged and animated things made by artists or scanned. Here every animal, building and hand is a shape written in code. That is the whole gap for animals and hands: a lofted skin cannot reach a sculpted, skinned, motion-captured deer. The remedy is real models (glTF, rigged, with animation clips) brought in through the existing asset tool. The sources that tool is allowed to use (Poly Haven, ambientCG) have rocks, plants, props and surfaces but no animals, people or hands; those would have to come from elsewhere, be bought, or be made, and that is the owner's decision.
 - **Lighting.** Baked or traced bounce light, proper shadows on everything, reflections, volumetric fog. Some can be done in a browser (cascaded shadows, screen-space reflections and ambient occlusion are partly here already); real bounce light cannot at this scale.
