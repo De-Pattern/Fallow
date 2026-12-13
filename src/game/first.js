@@ -15,7 +15,10 @@ const F = { t: 0, files: 0, bag: 0, el: null, last: '' };
 function startFirst(fresh, kept) { if (fresh || (G.first === undefined && !kept)) G.first = 0; else if (G.first === undefined) G.first = 9; F.t = 0; F.files = R.files.length; F.bag = held(); }
 const held = () => bag.length + carried.length + (G.hand ? 1 : 0);
 const K = a => '[' + keyName(a) + ']';
-function show(s) { if (!F.el) { F.el = document.createElement('div'); F.el.id = 'teach'; $('hud').append(F.el); } if (s !== F.last) { F.last = s; F.el.textContent = s; F.el.style.opacity = s ? 1 : 0; } }
+// the teaching line stands on top of the look-at prompt, however many lines that has, and comes back down when it is empty
+function place() { const p = $('prompt'); if (!p) return; const t = p.textContent; if (t === F.pt) return; F.pt = t; F.el.style.bottom = t ? Math.round(innerHeight - p.getBoundingClientRect().top + 12) + 'px' : ''; }
+addEventListener('resize', () => { F.pt = null; });
+function show(s) { if (!F.el) { F.el = document.createElement('div'); F.el.id = 'teach'; $('hud').append(F.el); } place(); if (s !== F.last) { F.last = s; F.el.textContent = s; F.el.style.opacity = s ? 1 : 0; } }
 function step(n) { G.first = n; F.t = 0; F.files = R.files.length; F.bag = held(); }
 function updateFirst(dt) { if (!G.started || G.first === undefined || G.first >= 9) { if (F.last) show(''); return; } if (G.panel && G.first !== 4) { show(''); return; } if (G.photo) { show(''); return; } F.t += dt; const d = Math.hypot(P.x - CAMP.x, P.z - CAMP.z);
   switch (G.first) {
