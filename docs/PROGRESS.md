@@ -11,7 +11,7 @@ Tick a box only when its check in `docs/PLAN.md` has been run and passed. Under 
 - [x] M4. The four-track as a machine
 - [x] M4b. Throwing, bound stones, the drawing, the river, the web, the mycelium, tape loops in the open
 - [x] M5. Building instruments by hand
-- [ ] M6. More places, beings, materials, sounds, circuits, events
+- [x] M6. More places, beings, materials, sounds, circuits, events
 - [ ] M7. Finish
 
 Build machine for all measurements unless said otherwise: Windows 11 laptop, NVIDIA GeForce RTX 4070 Laptop GPU, headless Chromium (Playwright 1.66) through ANGLE/D3D11. Nothing in this file was checked by ear.
@@ -221,6 +221,31 @@ Not checked
 - A grafted thing answering on its own, and drifting with rain and cold, were not observed.
 - Built things on their stands are plain: parts on a board on three legs.
 
+## M6. More world, more beings, more to do, more sounds
+
+Built
+- Twelve places, each with a path to it, its own sound, things to take and something to do: the flooded underpass (drips, a long echo, a street lamp with a photocell); the water tower (a ladder up into the tank, which is a room); the church (pump the bellows and three stuck pipes speak and sag; pipes, a bell, wax, tiles); the rail yard (116 m of rail that answers a blow all along itself, a points lever that retunes it, a wagon, wheels, chain); the greenhouse (panes, pots, vines); the radio mast (three guy wires that sound in wind, a hut with a transmitter, valves, a transistor); the quarry (a pit with a pool, slates, boulders that roll, drill steel); the culvert (a pipe you can crouch into, with a mouth the wind blows across); the boat shed and reed beds; the landfill (bottles of every size, sheet, cans and boxes to crush, springs, a washing machine motor, a cassette player with a tape head, a television with piezo discs); the substation (a fence that hums, a transformer, switchgear, a lamp); the tunnel into the shimmer (it gives your sound back slow, sometimes backwards).
+- 31 new materials in the engine, each with its own modes and decay: ice, tile, slate, brick, concrete, shell, lead, copper, brass, cast iron, bell metal, spring, corrugated sheet, cable, wire fence, rubber, plastic sheet, cardboard, horn, gut, hair, quill, bladder, wax, resin, bark, reed, leaves, gravel, sand, mud.
+- New exciters: rolling, dragging, squeaking, wind across an edge, sizzling, mains hum, a motor (all sustained); crumpling, crushing, sparking, a relay, dripping (events). Pouring, tearing and bubbling were there and are used in more places. Rain sizzles on the fire.
+- New things to do with the hands: Q rolls or shakes, U crumples or crushes, walking with the right button held drags, Shift + right squeaks, E works ladders, bellows, levers, switches.
+- Beings: hares that stand too long, a heron that never moves, fish that rise to sound, three dogs that keep their distance and answer claps, cattle fused at the shoulder that come to sound and can be fed and led, moths that gather on what hums, crows that drop things on metal you have struck, two figures that exist only in a glass in the house, the deer's antler that keeps growing and sheds tines, the growth sending a tendril toward the loudest place. Each has a voice from the engine and can be recorded. A dead crow, hare, fish and cattle bones can be taken apart (what each gives is in `DECISIONS.md`).
+- The bench: a board you solder on by hand. Parts lie with their legs showing; drag legs together; hold the iron until the solder flows; a joint let go early is cold. Eight things can be made, decided by what is joined to what: contact microphone, spring tank, tape-head pickup, noise source, striker, spinner, light ear, drone box. A dying cell starves whatever it feeds. I uses them in the world.
+- Things happening: storms bring branches down and break a greenhouse pane; fog carries sound further; a thaw after snow drips in tune; a night migration passes overhead; the growth spreads toward sound; the power comes back at the substation at dusk for 300 s (lamp, hum, sparks, the transmitter); a train is heard on the rails and never comes.
+
+Measured
+- `npm test`: all pass. New: all 31 materials sound and are ordered as they should be (ring at 0.5 s as a share of the blow: bell 0.59, brass 0.38, spring 0.23, copper 0.17, iron 0.037, the dull ones 0); rolling and dragging are darker than scraping, sizzling brighter; rolling gets louder with speed and bumps once a turn (13.2 and 5.5 turns a second measured on a plastic tub); a squeak moves from 1020 to 1389 Hz with pressure and comes in fits; an edge tone climbs with the wind; hum sits on 50 and 100 Hz; the motor spins up; crumple 16 hits, crush 27, relay 2; the tunnel's give-back is an octave down and ends; in full fog a blown pipe at 60 m is 6 to 12 dB louder and no duller; a contact microphone on a pipe 80 m off reads more than 30 times what the air carries and ignores the next thing along; the pickup hears a transformer only from close.
+- `npm run test:play`: 253 of 253 pass on the GPU, no page errors. New in it: all twelve places present; a boulder rolled 3.0 m; a can crushed and stayed crushed; up into the tower and down; bellows to pressure 0.70 with pipes sounding; power on (lamp lit, 19 voices) and the switch; one blow on a rail answered by 18; the train running; a hare stood, then bolted at 1.4 m; the heron did not move; the tendril grew from 12 to 18 points; drone box (13 joints), spring tank, starved noise source and pickup made on the board joint by joint; devices set down and the tank rung; after reload the devices, the pickup and the tendril were as left.
+- The bench was also driven with the real mouse (`tools/_b6.mjs`, not kept): iron held 0.5 s gave a cold joint, 1.15 s a good one; contact microphone and striker recognised; with the microphone on the oil drum the recorder 70 m away read 0.024 against 0.009 before; the striker gave 9 blows in 3 s at a stated 1.6 a second (the count includes the knocks of fixing it).
+- Frame time at 1920×1080, steady: underpass 4.3 ms, church 4.1, mast 7.6, quarry floor 11.4 (2888 draw calls), landfill 5.5, substation at night 4.5. All inside 16.7 ms. First arrival at the mast, quarry and underpass stalls once for 73 to 175 ms while shaders compile.
+- Found and fixed on the way: a thing that starts out left to the weather (roofs, reed beds) and was then taken out of it came back in it after loading.
+
+Not checked
+- Nothing was listened to. None of the new materials, exciters, animal voices, the organ, the rails, the train, the tunnel or the devices has been heard by anyone.
+- The animals are built from simple solids. Read from screenshots: the cattle, the moths and the figure in the glass are clear; the hare, the heron, the dogs and the crows are small and partly hidden by grass at the distances they keep; the tendril is under the grass and hard to see. This is the weakest part of the milestone.
+- Not driven in the play-through, only by direct calls in scratch scripts: the dogs answering claps, crows dropping things, fish rising, feeding the cattle, the light ear, the spinner, the storm, the thaw, the migration, the tunnel's give-back, the points lever. The antler shedding was not run at all.
+- The spring tank as a reverb (loudspeaker against it, kept as a space) was not run; it is only struck in the test.
+- The power's 300 s, the train's 44 s and the tendril's pace are first guesses, not tuned by play.
+
 ## For the owner to judge (cannot be ticked by the builder)
 After each milestone, add here: the play link, three screenshots, and one line each on what to try. Only the owner can say whether it is what he had in mind.
 
@@ -280,3 +305,6 @@ After each milestone, add here: the play link, three screenshots, and one line e
 - Try: a hide on a jug; pull the six pegs unevenly.
 - Try: Enter on the board; Esc; go to it in the circle, look along it and click; hold the right button and move the mouse; O, play something, O.
 - Screenshots: docs/shots/m5-table-far.jpg, m5-table.jpg, m5-dust.jpg, m5-instrument.jpg
+- M6 places: `docs/shots/m6-under-in.jpg`, `m6-tower.jpg`, `m6-tank.jpg`, `m6-church.jpg`, `m6-church-in.jpg`, `m6-rail.jpg`, `m6-green.jpg`, `m6-mast.jpg`, `m6-quarry-in.jpg`, `m6-culvert.jpg`, `m6-boat.jpg`, `m6-fill.jpg`, `m6-sub-night.jpg`, `m6-tunnel-in.jpg`. Try: strike a rail and listen down the line; pump the bellows (E, several times); stand in the tunnel and clap; be at the substation at dusk.
+- M6 beings: `m6-cattle.jpg`, `m6-dogs.jpg`, `m6-hare.jpg`, `m6-moths.jpg`, `m6-mirror.jpg`. Try: clap near the dogs; blow a pipe by the pond and watch the water; strike the dustbin at the landfill and wait for the crows; look in the tall glass in the house. Do they read as animals, or as models?
+- M6 bench: `m6-bench.jpg`. Try: a piezo disc (from the television at the landfill) and a length of wire, soldered; then I while looking at anything, and walk away with the recorder.

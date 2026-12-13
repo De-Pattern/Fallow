@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Q } from '../core/quality.js';
-import { SITES, groundH, pathDist, forest } from './land.js';
+import { FLOORS, SITES, groundH, pathDist, forest } from './land.js';
 import { scene, renderer, cyl } from './gfx.js';
 import { pbr, parts, wxOf } from './assets.js';
 import { NOISE, HGLSL, hmap } from './ground.js';
@@ -12,7 +12,7 @@ import { colliders } from './things.js';
 
 // flora has its own dice, so changing what grows never moves what was placed by hand
 let seed = 90210; const R = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, RR = (a, b) => a + (b - a) * R();
-const V3 = THREE.Vector3, UP = new V3(0, 1, 0), near = (x, z, k) => { for (const n in SITES) { const s = SITES[n]; if (Math.hypot(x - s[0], z - s[1]) < s[2] * (n === 'growth' ? 0.5 : (k || 1.05))) return true; } return false; };
+const V3 = THREE.Vector3, UP = new V3(0, 1, 0), near = (x, z, k) => { for (const n in SITES) { const s = SITES[n]; if (Math.hypot(x - s[0], z - s[1]) < s[2] * (n === 'growth' ? 0.5 : (k || 1.05))) return true; } const r = SITES.rail; if (Math.abs(x - r[0]) < 62 && Math.abs(z - r[1]) < 3.5) return true; for (const f of FLOORS) if (x > f[0] - 1 && x < f[2] + 1 && z > f[1] - 1 && z < f[3] + 1) return true; return false; };
 const flora = { trees: 0, cards: 0, rocks: 0, layers: [] };
 
 // ---------- a card baked from a scanned plant seen from the side

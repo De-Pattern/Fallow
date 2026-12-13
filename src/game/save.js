@@ -4,6 +4,8 @@ import { A, post, ask } from '../core/audio.js';
 import { objs, gone, removeObj } from '../world/things.js';
 import { G, P, bag, carried, insts } from './state.js';
 import { tablePlain, restoreTable } from './table.js';
+import { faunaPlain, restoreFauna } from './fauna.js';
+import { benchPlain, restoreBench } from './bench.js';
 import { CAMP } from './camp.js';
 import { wx, wt } from './weather.js';
 import { seq, standInst, ghostFor, refreshEngineInsts, sendSeq, sendGhosts } from './build.js';
@@ -23,13 +25,13 @@ const tx = async (mode, fn) => { const db = await open(); return new Promise((re
 const put = (k, v) => tx('readwrite', s => s.put(v, k)), get = k => tx('readonly', s => s.get(k)), del = k => tx('readwrite', s => s.delete(k)), clearAll = () => tx('readwrite', s => s.clear());
 
 // what the world was before anyone touched it, so only differences are stored
-const base = new Map(); for (const o of objs) base.set(o.id, { o, take: !!o.take, tears: o.tears, fill: o.fill });
+const base = new Map(); for (const o of objs) base.set(o.id, { o, take: !!o.take, tears: o.tears, fill: o.fill, auto: !!o.auto });
 const plainInst = I => ({ id: I.id, name: I.name, d: I.d, v: I.v, b: I.b, act: I.act, carried: carried.includes(I), slot: I.slot ? CAMP.slots.indexOf(I.slot) : -1, at: I.at || null });
 
 function snapshot() {
-  const world = {}; for (const [id, b] of base) { if (gone.has(id)) continue; const o = b.o, d = {}; if (b.take && !o.take) d.noTake = 1; if (o.tears !== b.tears) { d.tears = o.tears; d.tn = o.tn; } if (o.auto) d.auto = 1; if (o.fill !== b.fill) d.fill = o.fill; if (Object.keys(d).length) world[id] = d; }
+  const world = {}; for (const [id, b] of base) { if (gone.has(id)) continue; const o = b.o, d = {}; if (b.take && !o.take) d.noTake = 1; if (o.tears !== b.tears) { d.tears = o.tears; d.tn = o.tn; } if (!!o.auto !== b.auto) d.auto = o.auto ? 1 : -1; if (o.fill !== b.fill) d.fill = o.fill; if (Object.keys(d).length) world[id] = d; }
   const all = insts.filter(I => !I.rig).concat(carried.filter(I => !insts.includes(I)));
-  return { v: VERSION, when: Date.now(), P: { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch }, g: { tool: G.tool, hasBow: G.hasBow, tod: G.tod, day: G.day, wxT: G.wxT, mimic: G.mimic }, rec: recPlain(), space: spacePlain(), deck: deckPlain(), field: fieldPlain(), table: tablePlain(), wx: Object.assign({}, wx), wt: Object.assign({}, wt),
+  return { v: VERSION, when: Date.now(), P: { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch }, g: { tool: G.tool, hasBow: G.hasBow, tod: G.tod, day: G.day, wxT: G.wxT, mimic: G.mimic }, rec: recPlain(), space: spacePlain(), deck: deckPlain(), field: fieldPlain(), table: tablePlain(), fauna: faunaPlain(), bench: benchPlain(), wx: Object.assign({}, wx), wt: Object.assign({}, wt),
     bag: bag.map(p => Object.assign({}, p)), gone: [...gone], world, insts: all.map(plainInst), dbox: G.dbox ? Object.assign({}, G.dbox, { inst: null }) : null, seq: JSON.parse(JSON.stringify(seq)),
     ghosts: ghosts.map(g => ({ inst: g.inst.id, dens: g.dens, irr: g.irr, wander: g.wander })), tapeState: JSON.parse(JSON.stringify(tapeState)) };
 }
@@ -58,11 +60,12 @@ async function load() {
   bag.length = 0; for (const p of s.bag) bag.push(p);
   for (const id of s.gone) { const b = base.get(id); if (b) removeObj(b.o); }
   for (const id in s.world) { const b = base.get(id); if (!b) continue; const o = b.o, d = s.world[id]; if (d.noTake) o.take = null; if (d.tears !== undefined) { o.tears = d.tears; o.tn = d.tn; } if (d.fill !== undefined) o.fill = d.fill;
-    if (d.auto) { o.auto = true; const dd = sd(o); post({ type: 'sus', key: o.id, d: dd, kind: 4, amt: 1 }); post({ type: 'sus', key: o.id + '~', d: Object.assign({}, o.verbs.includes('w') ? blowDef(o) : dd), kind: 5, amt: 1 }); touch(o.id, o); touch(o.id + '~', o); } }
+    if (d.auto === -1) { o.auto = false; post({ type: 'sus', key: o.id, d: sd(o), kind: 4, amt: 0 }); post({ type: 'sus', key: o.id + '~', d: sd(o), kind: 5, amt: 0 }); }
+    else if (d.auto) { o.auto = true; const dd = sd(o); post({ type: 'sus', key: o.id, d: dd, kind: 4, amt: 1 }); post({ type: 'sus', key: o.id + '~', d: Object.assign({}, o.verbs.includes('w') ? blowDef(o) : dd), kind: 5, amt: 1 }); touch(o.id, o); touch(o.id + '~', o); } }
   G.dbox = s.dbox; const byId = {};
   for (const r of s.insts) { const I = { id: r.id, name: r.name, d: r.d, v: r.v, b: r.b, act: r.act }; byId[I.id] = I; if (I.id === 'box' && G.dbox) G.dbox.inst = I;
     if (r.carried || !r.at) carried.push(I); else standInst(I, r.at[0], r.at[1], r.at[2], r.slot >= 0 ? CAMP.slots[r.slot] : null); }
-  restoreTable(s.table); for (const I of insts) if (I.rig) byId[I.id] = I;
+  restoreTable(s.table); restoreFauna(s.fauna); restoreBench(s.bench); for (const I of insts) if (I.rig) byId[I.id] = I;
   Object.assign(seq, s.seq); for (const k in s.tapeState) tapeState[k] = s.tapeState[k];
   for (const g of s.ghosts) { const I = byId[g.inst]; if (I && I.slot) ghostFor(I, I.slot.x + Math.cos(I.slot.a) * 0.9, I.slot.z + Math.sin(I.slot.a) * 0.9, { dens: g.dens, irr: g.irr, wander: g.wander, arrived: 1 }); }
   const data = { sr: s.sr, files: {} }, tr = [], tapes = {}; if (s.deck) for (const c of s.deck.cassettes) { const t = await get('cass' + c.id); if (t && t.b) tapes[c.id] = t; } restoreDeck(s.deck, tapes); { const lt = {}; if (s.field) for (let i = 1; i <= s.field.loops.length; i++) { const t = await get('oloop' + i); if (t && t.b) lt[i] = t; } restoreField(s.field, lt); }

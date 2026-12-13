@@ -5,6 +5,9 @@ const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 const STUFF = {
   sinew: { string: 52, t: 1.1, hd: 0.5, B: 0.0006 }, tendon: { string: 44, t: 0.9, hd: 0.6, B: 0.001 }, gut: { string: 58, t: 1.3, hd: 0.45, B: 0.0005 }, wire: { string: 95, t: 3.2, hd: 0.25, B: 0.00015 }, hair: { string: 70, t: 0.7, hd: 0.7, B: 0.0003 },
   wood: { bar: 2600, tube: 1, t: 0.5, hd: 0.9 }, bone: { bar: 3100, tube: 1, t: 0.9, hd: 0.6 }, metal: { bar: 5100, tube: 1, t: 3.5, hd: 0.2 }, pipe: { bar: 5000, tube: 1, t: 3.8, hd: 0.2 }, tine: { bar: 5200, t: 4.5, hd: 0.12 }, stone: { bar: 3600, t: 0.7, hd: 0.5 }, glass: { bar: 5400, tube: 1, t: 2.6, hd: 0.25 }, clay: { bar: 3000, t: 0.5, hd: 0.7 }, chitin: { bar: 2900, t: 1.4, hd: 0.4 }, reed: { bar: 1800, tube: 1, t: 0.3, hd: 1 }, horn: { bar: 2700, tube: 1, t: 0.6, hd: 0.7 },
+  // M6: what the further places and the dead give
+  iron: { bar: 5000, tube: 1, t: 3, hd: 0.22 }, copper: { bar: 3700, tube: 1, t: 3.2, hd: 0.25 }, brass: { bar: 3500, tube: 1, t: 4, hd: 0.18 }, bell: { bar: 3500, t: 5, hd: 0.12 }, spring: { bar: 5100, t: 4, hd: 0.15 }, lead: { bar: 1200, tube: 1, t: 0.15, hd: 1.2 }, slate: { bar: 4500, t: 0.9, hd: 0.45 }, tile: { bar: 4000, t: 1.1, hd: 0.4 }, shell: { bar: 3300, t: 0.6, hd: 0.5 },
+  plastic: { bar: 1800, tube: 1, skin: 40, t: 0.2, hd: 1.1 }, rubber: { bar: 300, tube: 1, t: 0.08, hd: 1.6 }, cardboard: { bar: 900, t: 0.08, hd: 1.4 }, quill: { bar: 2200, tube: 1, t: 0.35, hd: 0.9 }, cable: { string: 90, t: 2.8, hd: 0.3, B: 0.0004 }, concrete: { bar: 3400, t: 0.3, hd: 0.8 }, brick: { bar: 3000, t: 0.25, hd: 0.9 },
   antler: { bar: 3000, tube: 1, t: 0.8, hd: 0.6 }, skin: { skin: 62, t: 0.55, hd: 0.9 }, hide: { skin: 62, t: 0.55, hd: 0.9 }, bladder: { skin: 48, t: 0.35, hd: 1.1 },
 };
 const stuff = m => STUFF[m] || STUFF.wood;

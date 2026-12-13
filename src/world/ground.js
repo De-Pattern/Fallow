@@ -1,7 +1,7 @@
 // The ground: six scanned layers (mud, mud with leaves, wet leaves, forest floor, gravel, snow) blended by a splat map and by the
 // height in each scan, so stones and leaf edges stand up through the mud. Water stands in the low parts when it has rained, and dries.
 import * as THREE from 'three';
-import { SITES, POND_Y, groundH, groundMix, forest } from './land.js';
+import { FLOORS, SITES, POND_Y, groundH, groundMix, forest } from './land.js';
 import { sstep } from '../core/util.js';
 import { GROUND } from './assets.js';
 import { scene, mesh, SM, tex } from './gfx.js';
@@ -13,7 +13,7 @@ const splat = (() => { const d = new Uint8Array(SP * SP * 4); for (let j = 0; j 
   const t = new THREE.DataTexture(d, SP, SP, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
 // a map of the land for anything that grows or lands on it: height, whether plants may stand there, how thick the wood is, how marshy
 const HT = 384, hmap = (() => { const d = new Uint16Array(HT * HT * 4), hf = THREE.DataUtils.toHalfFloat; for (let j = 0; j < HT; j++) for (let i = 0; i < HT; i++) { const x = (i / (HT - 1) - 0.5) * TW, z = (j / (HT - 1) - 0.5) * TW, hh = groundH(x, z), m = groundMix(x, z), k = (j * HT + i) * 4; let ok = hh < POND_Y + 0.1 && Math.hypot(x - SITES.pond[0], z - SITES.pond[1]) < SITES.pond[2] * 1.6 ? 0 : 1;
-    for (const s of ['ware', 'manor', 'lab']) { const S = SITES[s], w = s === 'ware' ? 14 : s === 'manor' ? 9 : 5.5, dd = s === 'ware' ? 9 : s === 'manor' ? 7 : 4.5; if (Math.abs(x - S[0]) < w && Math.abs(z - S[1]) < dd) ok = 0; }
+    for (const s of ['ware', 'manor', 'lab']) { const S = SITES[s], w = s === 'ware' ? 14 : s === 'manor' ? 9 : 5.5, dd = s === 'ware' ? 9 : s === 'manor' ? 7 : 4.5; if (Math.abs(x - S[0]) < w && Math.abs(z - S[1]) < dd) ok = 0; } for (const f of FLOORS) if (x > f[0] && x < f[2] && z > f[1] && z < f[3]) ok = 0;
     ok *= 1 - 0.97 * m.trod; ok *= 1 - 0.6 * m.gravel; d[k] = hf(hh); d[k + 1] = hf(ok); d[k + 2] = hf(sstep(0.36, 0.52, forest(x, z))); d[k + 3] = hf(m.marsh); }
   const t = new THREE.DataTexture(d, HT, HT, THREE.RGBAFormat, THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
 const HGLSL = `uniform sampler2D hT; vec4 H(vec2 w){ return texture2D(hT, (w/${TW.toFixed(1)}+.5)*${((HT - 1) / HT).toFixed(6)}+${(0.5 / HT).toFixed(6)}); }`;

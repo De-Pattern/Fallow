@@ -5,6 +5,7 @@ import { clamp } from '../core/util.js';
 import { scene, camera } from '../world/gfx.js';
 import { walls, objs, addObj } from '../world/things.js';
 import { SITES } from '../world/land.js';
+import { PLACE_NAMES } from '../world/places.js';
 import { A, post } from '../core/audio.js';
 import { G, P, eye, fwd, say } from './state.js';
 import { R as REC, floorAt, zoneAt } from './recorder.js';
@@ -24,7 +25,7 @@ function tapsAt(x, y, z, yaw) { const out = [], zn = zoneAt(x, z);
   out.push([0.003, HARD[zn ? zn.ground : P.ground] || 0.2, 0, 4000]); if (zn) out.push([clamp(2 * ((zn.h || 4) - 1.7) / C, 0.003, 0.16), 0.4, 0, 5000]); return out; }
 // ---------- keeping: a room, from where you clapped in it; a thing, from having it in front of you
 const SITE_NAMES = { camp: 'the camp', pond: 'the pond shore', carcass: 'the carcass', growth: 'the growth', stones: 'the stones', ware: 'the warehouse yard', manor: 'the house garden', lab: 'the lab yard' };
-function placeName() { const zn = zoneAt(P.x, P.z); if (zn) return zn.name; for (const k in SITES) { const s = SITES[k]; if (Math.hypot(P.x - s[0], P.z - s[1]) < s[2]) return SITE_NAMES[k] || k; } return P.ground === 'leaves' ? 'under the trees' : 'open ground'; }
+function placeName() { const zn = zoneAt(P.x, P.z); if (zn) return zn.name; for (const k in SITES) { const s = SITES[k]; if (Math.hypot(P.x - s[0], P.z - s[1]) < s[2]) return SITE_NAMES[k] || PLACE_NAMES[k] || k; } return P.ground === 'leaves' ? 'under the trees' : 'open ground'; }
 const uniq = n => { let s = n, k = 2; while (G.spaces.some(x => x.name === s)) s = n + ' ' + k++; return s; };
 const rt60 = s => { const T = 0.11 * (0.25 + 0.75 * s.size), fb = clamp(0.55 + s.size * 0.43, 0, 0.985); return -3 * T / Math.log10(fb); };
 const keepable = t => t && !t.water && !t.alive && !t.speaker && !t.studio && !t.bench && !t.sleep && !t.inst;

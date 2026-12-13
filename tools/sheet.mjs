@@ -1,0 +1,5 @@
+// Contact sheets: node tools/sheet.mjs <out.jpg> <cols> <img>... lays screenshots out in a grid with their names, so many can be read at once.
+import { chromium } from 'playwright'; import fs from 'node:fs'; import path from 'node:path';
+const [out, cols, ...imgs] = process.argv.slice(2), n = +cols, w = 1920, cw = Math.floor(w / n), ch = Math.round(cw * 9 / 16) + 22, rows = Math.ceil(imgs.length / n);
+const html = '<body style="margin:0;background:#111;font:14px monospace;color:#ddd;display:grid;grid-template-columns:repeat(' + n + ',' + cw + 'px)">' + imgs.map(f => '<div><img style="width:' + cw + 'px;display:block" src="data:image/jpeg;base64,' + fs.readFileSync(f).toString('base64') + '"><div style="height:22px;padding-left:6px">' + path.basename(f) + '</div></div>').join('') + '</body>';
+const b = await chromium.launch(), p = await b.newPage({ viewport: { width: w, height: rows * ch } }); await p.setContent(html); await p.screenshot({ path: out, type: 'jpeg', quality: 80 }); await b.close();
