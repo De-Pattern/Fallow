@@ -29,7 +29,7 @@ Second list (PLAN.md, from 13 December 2026):
 
 Third list (PLAN.md, from later on 13 December 2026):
 - [x] M19. Recording from the keys, deleting takes quickly, quiet feet
-- [ ] M20. Cables, and control from weather, water and wire; the reel-to-reel; the barrel
+- [x] M20. Cables, and control from weather, water and wire; the reel-to-reel; the barrel
 - [ ] M21. Leaves that fall as patterns; penned deer
 - [ ] M22. The deer taken apart, and the mandolin
 - [ ] M23. Striking and throwing with what is in the hand
@@ -545,6 +545,19 @@ Not checked
 **Measured** (`tools/play19.mjs`, 11 of 11, no page errors): three takes of 1.4 to 1.8 s made from the keys without leaving them; the menu counted "3 takes, 3 under ten seconds"; delete-short asked once and removed three; delete-all removed two in two clicks; with the setting on a 0.8 s take was gone within nine seconds.
 
 **Not checked**: nothing heard, so whether the feet are now quiet enough, or natural, is not known.
+
+## M20. Cables, and what runs along them
+
+**Built** (`src/game/wire.js`)
+- He carries three patch cables (two coils more lie about: one by the crate, one by the engine). The semicolon clips an end to whatever he is looking at, then the other end to another thing; Shift+semicolon unclips. The cable is seen lying between them.
+- **A cable makes the second thing answer when the first sounds**, after the time the wire takes at twelve metres a second, a little quieter each hop. Chains make canons and rings make rounds that die away. Into a tree of the patch forest, a cable strikes that module.
+- **Things that drive without being struck**: a wind vane (the harder the wind, the oftener, harder and higher it plays what it is cabled to), the fire (irregular, as it crackles), the foot of the rill (once for every stone a leaf sounds), lightning (everything on the vane at once), and a dead engine beside a fallen telephone pole: clip the stripped end of the downed line to it and it turns over, slowly, quicker in the wet, four coughs to a turn, and drives whatever is cabled to it in that cycle.
+- **A reel-to-reel** on a stump by the fire plays the chosen take as tape (E). Cabled to any thing, the tape is heard through that thing's body, using the same means the loudspeaker held against a thing already used; a **barrel of rainwater** stands by the rill for it. U puts a flame to the tape: it slows, drops, crackles, and after fourteen seconds there is nothing on the reel.
+- Any thing looked at shows a line saying a cable can be clipped to it and how many are in hand.
+
+**Measured** (`tools/play20.mjs`, 18 of 18, no page errors): a 10.7 m cable from the barrel to the kettle made the kettle answer 0.92 s after the barrel was struck (0.89 s expected). From the wind vane, the kettle was played 17 times in five seconds of gale and not at all in still air. The engine turned over once in seven seconds dry, and stopped when unclipped. The reel played a take, was cabled to the barrel, burned through and stopped. Three cables and the burnt reel were kept with the game.
+
+**Not checked**: nothing heard, least of all the tape through the barrel, which is the point of it. The owner's hose from the stream dammed with rocks as a gate was not built as a hose: the rill's own branch and stones do that work and the rill's foot is the thing to cable from. Control from the world bends pitch and sets how often a thing is played; it does not yet reach the knobs of the patch forest.
 
 ## After the list: the weakest milestone, again
 
