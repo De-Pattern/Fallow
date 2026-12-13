@@ -25,7 +25,7 @@ Second list (PLAN.md, from 13 December 2026):
 - [x] M15. Playing by keys: the keyboard as a chromatic keyboard, a percussive roll mode, MIDI
 - [x] M16. The rill, again: a proper beginning and end, a plain purpose, better handles
 - [x] M17. Hands you can see: an arm and hand that do each action
-- [ ] M18. Things as they are: materials that look and behave like the real ones, a fire with body
+- [x] M18. Things as they are (a first pass; what is left is listed under it): materials that look and behave like the real ones, a fire with body
 
 Build machine for all measurements unless said otherwise: Windows 11 laptop, NVIDIA GeForce RTX 4070 Laptop GPU, headless Chromium (Playwright 1.66) through ANGLE/D3D11. Nothing in this file was checked by ear.
 
@@ -508,6 +508,24 @@ Not checked
 - The left hand still only holds the recorder. Nothing yet lets the arm itself be steered; it follows what the keys and mouse decide, as asked for now.
 - The thing taken is not seen in the hand on its way to the bag.
 
+## M18. Things as they are (a first pass)
+
+**Built** (`src/game/real.js`)
+- **Shapes.** Every loose stone (47) is an uneven lump with a flat or two knocked off it, each different; so are stones in the hand and thrown. Flower pots (12), bottles (9), demijohns (3), jars (5) and tin cans (5) are turned profiles with a wall, a lip and an inside you can see into; candle stubs have a wick; fallen branches (34) taper, bend and have a knot. Each keeps the size and place it had, so nothing about how they sound or where they are changed.
+- **Struck things move.** A small loose thing rocks on where it sits and comes back to rest exactly where it stood; a thing hanging (pipes, sheet steel, the bottles and bones on strings at the house) swings from where it hangs for some seconds; a string or wire is seen to shake.
+- **The fire.** Four crossed sheets of flame made of climbing noise that lean with the wind, 46 sparks that rise and drift, 26 puffs of smoke that go where the wind goes, over a low bed of coals in place of the bright ball. Heavy rain dims it.
+- **Where you trod.** Mud, sodden ground and snow keep footprints (the last 96).
+
+**Measured** (`tools/play18.mjs`, 10 of 10, no page errors)
+- Reshaped: 47 stones, 34 branches, 12 pots, 9 bottles, 5 jars, 5 cans, 3 demijohns, 3 candles. A stone's surface runs from 0.57 to 1.10 of its half-size from its middle.
+- A bottle struck leaned 4.8 degrees at most and ended exactly where it began. A bottle on a string moved aside from where it hung; a wire showed 4.9 times as wide while shaking.
+- The fire's parts are all there and its clock runs. Walking on snow left prints.
+
+**Not checked**
+- Seen in two stills: the fire by day (a tongue of flame, smoke above it) and one flower pot close up (rim, wall, inside). The fire at night, the sparks, a bottle, a stone and the footprints were photographed and not read. Nothing was watched moving.
+- This is a first pass at what was asked. Not done: water seen moving in a vessel, a bottle that falls over and rolls when hit hard, a thrown stone that skips, sand and ash that take a mark from the hand, strings that hang between two points, a pot that breaks. Everything else in the world (boards, pipes, sheet, the machines) is as it was.
+- The new shapes use the materials the old ones had; glass is still not see-through in the way glass is.
+
 ## After the list: the weakest milestone, again
 
 Built
@@ -520,7 +538,12 @@ Not checked
 - Not seen moving: the dogs' new legs swing from the hip with a fixed knee, which was not watched. The standing hare was photographed only as a copy without its ear joint. No frame-time run was made after this change (the new models are a few thousand triangles in all).
 
 ## Where it stands
-Every milestone in `PLAN.md` has its box ticked on the strength of the checks named under it. The same three things are true of all of them: nothing has been listened to; it has run on one machine without a person at it; and the play link has been seen to load and draw only by a headless browser on that same machine (13 December 2026), not by a person. By the builder's own reading the weakest parts are now, in order: the animals that were not rebuilt (cattle, deer, starlings) and how all of them move, the flat insides of the first three buildings, and the drawn look of the outdoor sequencers.
+Every box above is ticked, the first list (M0 to M7) and the second (M8 to M18), on the strength of the checks named under each. Four things are true of all of it:
+- **Nothing has been listened to.** Every sound was judged by measuring a signal. This matters most for the second list, which added a great deal of sound.
+- **It has run on one machine, mostly without a person at it.** Pictures were taken and some were read; almost nothing was watched moving.
+- **The long play-through (`tools/play.mjs`, 253 checks) last passed in full after M10.** In the two runs since, 11 and 12 of its checks failed, all of them checks with a deadline in real time (a stone to fire within so many seconds, a level to be reached). The machine was busy with other programs both times: the commit from before the second list, built and measured beside the current one, was itself 1.6 times slower than it had been that morning. The shorter play-throughs written for the second list pass. Until the long one is run again on a quiet machine, it is not known for certain that nothing in M11 to M18 disturbed the first list.
+- **The current build costs 2 to 4 ms a frame more than before the second list** (measured back to back on the same busy machine), for the new places and things.
+By the builder's own reading the weakest parts are now, in order: the new sounds, simply because none has been heard; the cave, which is lit like the outdoors with the air darkened and looks flat; the arm, which has only been seen still; M18, which is a first pass; and the animals that were never rebuilt (cattle, deer, starlings).
 
 ## For the owner to judge (cannot be ticked by the builder)
 After each milestone, add here: the play link, three screenshots, and one line each on what to try. Only the owner can say whether it is what he had in mind.

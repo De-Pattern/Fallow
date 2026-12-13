@@ -32,7 +32,7 @@ function markTex(key) { if (marks.has(key)) return marks.get(key); const c = doc
   for (let i = 0; i < 4; i++) { x.beginPath(); const a = r() * 6.28, d = 8 + r() * 14, cx = 32 + (r() - 0.5) * 22, cy = 32 + (r() - 0.5) * 22; if (r() < 0.35) x.arc(cx, cy, 5 + r() * 9, a, a + 2 + r() * 3); else { x.moveTo(cx - Math.cos(a) * d, cy - Math.sin(a) * d); x.lineTo(cx + Math.cos(a) * d, cy + Math.sin(a) * d); } x.stroke(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; marks.set(key, t); return t; }
 const crackMat = new THREE.MeshBasicMaterial({ color: 0x0a0a0a });
-function stoneMesh(s) { const g = new THREE.Group(), r = s.size * 0.2 + 0.035, m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), MAT3.stone); m.scale.set(1, s.flat > 0.5 ? 0.32 : 0.7, 0.85); m.castShadow = true; g.add(m); g.userData.r = r; g.userData.body = m;
+function stoneMesh(s) { const g = new THREE.Group(), r = s.size * 0.2 + 0.035, m = new THREE.Mesh(G.rockGeo ? G.rockGeo(r, s.size * 97 + (s.flat || 0) * 13) : new THREE.DodecahedronGeometry(r, 1), MAT3.stone); m.scale.set(1, s.flat > 0.5 ? 0.32 : 0.7, 0.85); m.castShadow = true; g.add(m); g.userData.r = r; g.userData.body = m;
   const key = s.take != null ? s.take : s.inst; if (key != null) { const d = new THREE.Mesh(new THREE.CircleGeometry(r * 0.75, 12), new THREE.MeshBasicMaterial({ map: markTex(key), transparent: true, depthWrite: false })); d.rotation.x = -Math.PI / 2; d.position.y = r * (s.flat > 0.5 ? 0.33 : 0.71); g.add(d); }
   if (s.crack) { const k = new THREE.Mesh(new THREE.BoxGeometry(r * 1.9, r * 0.05, r * 0.06), crackMat); k.position.y = r * (s.flat > 0.5 ? 0.31 : 0.68); k.rotation.y = 0.7; g.add(k); } return g; }
 
