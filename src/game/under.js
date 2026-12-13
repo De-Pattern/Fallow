@@ -58,7 +58,7 @@ HOOKS.mouse.push(b => { if (b !== 0 || G.target !== holeObj) return false; C.dro
 function updateUnder(dt, t) { if (!G.below) { cave.visible = Math.hypot(P.x - HX, P.z - HZ) < 6; return; } cave.visible = true; let x = P.x - HX, z = P.z - HZ; const ok = (a, b) => roof(a, b) > 1.55; if (!ok(x, z)) { if (ok(x, C.lz)) z = C.lz; else if (ok(C.lx, z)) x = C.lx; else { x = C.lx; z = C.lz; } P.x = HX + x; P.z = HZ + z; } C.lx = x; C.lz = z;
   const day = 1 - (light.night || 0); skyDisc.material.color.setRGB(0.82 * day + 0.02, 0.86 * day + 0.025, 0.88 * day + 0.04);
   // the air: black a few metres off, a little less so under the shaft
-  const sh = clamp(1 - Math.hypot(x, z) / 7, 0, 1) * day; G.dark = G.dark || { fog: 1, tint: new THREE.Color(1, 1, 1) }; G.dark.fog = 2.6 - 1.2 * sh; G.dark.tint.setRGB(0.05 + 0.5 * sh, 0.055 + 0.52 * sh, 0.06 + 0.54 * sh); G.dark.cave = 1;
+  const sh = clamp(1 - Math.hypot(x, z) / 7, 0, 1) * day; G.dark = G.dark || { fog: 1, tint: new THREE.Color(1, 1, 1) }; G.dark.fog = 3.8 - 2 * sh; G.dark.tint.setRGB(0.05 + 0.5 * sh, 0.055 + 0.52 * sh, 0.06 + 0.54 * sh); G.dark.cave = 1;
   const dc = Math.hypot(x - PATH[5][0], z - PATH[5][1]); if (dc < 7 && !C.deep) { C.deep = 1; say('The roof goes up out of sight. Water, somewhere ahead, dripping in thirds and fifths.', 6); }
   // clap in the chamber and, after the echo has gone, something claps back
   if (G.clapT && G.clapT !== C.clapSeen) { C.clapSeen = G.clapT; if (dc < 9) C.ans = 2.4; } if (C.ans > 0) { C.ans -= dt; if (C.ans <= 0) { C.answered++; postEvent('clap', { p: [HX + PATH[5][0] + 6, FY + 1.2, HZ + PATH[5][1] - 5], pan: 0.3, dist: 9 }, { vel: 0.5 }); if (C.answered === 1) say('That was not the echo.', 5); } }

@@ -19,7 +19,7 @@ Second list (PLAN.md, from 13 December 2026):
 - [x] M9. A phone or tablet: touch, a menu button, options you tap
 - [x] M10. Beings again: detail and a quiet wrongness, the owl, the figures, webs with dew, skeletons
 - [x] M11. Water you walk into: jellyfish, deep fish, water drumming, the drummers
-- [ ] M12. The cave, the house in the woods, a country that shifts
+- [x] M12. The cave, the house in the woods, a country that shifts
 - [ ] M13. More ways for things to sound, and the walker's voice
 - [ ] M14. The patch forest
 - [ ] M15. Playing by keys: the keyboard as a chromatic keyboard, a percussive roll mode, MIDI
@@ -371,6 +371,24 @@ Not checked
 - The drummers' arms dip on their blows but they were only seen standing in one picture (`docs/shots/m11-drummers.jpg`).
 - Trees and plants that already stood in the hollow now stand in or under water; not gone through by eye.
 - The pond: drumming was only tried in the mere.
+
+## M12. More places, and a country that shifts
+
+**Built**
+- **The cave** (`under.js`): a hole in the ground ringed with stones, south of the camp between the carcass and the church, with a rope. A pebble can be dropped in. E goes down: 62 m under, so nothing of it is heard from above. One floor and one roof that comes down to meet it; you can walk wherever the roof lets you stand. A shaft with the sky at its top, a passage, red hands on the wall with fingers too long, a side gallery of seven standing stones of seven sizes that ring, and a chamber 8.5 m high with a pool that five drips fall into on fixed notes. It is dark a few metres off, less so under the shaft by day. Clap in the chamber and, after the echo, something claps back.
+- **The house in the woods** (`woods.js`): west of the camp beyond the manor, with no path to it. Upright planks with some gone and some sprung, a sagging roof with a tree up through it, a door off one hinge. Eleven things hang from leaning poles round it (bottles, bones, tin lids, and figures tied out of sticks); the wind has the ones that sound from the start. Inside is one passage 26 m long in a house five metres long, a side room with a table laid for one and jars on a shelf, and an end room with the iron harp of a piano whose nine wires still sound. Someone stands at the far end; they are gone when you come near, at the door behind you while you look ahead, and gone again when you walk back. Something knocks three times in the wall.
+- **The country shifts** (`drift.js`): every night each kind of plant moves its patches, most come in a little thicker or thinner, and their colour turns. By day the air lies in bands, thicker in one place and clearer in another, a little colder, browner or greener in its light, and the bands are elsewhere the next day. All of it is worked out from the number of the day: day one is the country as first made, and a kept game wakes to the country it slept in.
+
+**Measured** (`tools/play12.mjs`, 33 of 33, no page errors)
+- Cave: 62 m down; light 0.47 of day at the foot of the shaft and 0.05 in the chamber; a step into rock was refused; six places along the passage could be stood in; the roof 8.5 m at the chamber; the ear's room size 0.98; the answering clap came; seven stones of sizes 1.55 down to 0.65 all rang; the rope led back up and the light returned.
+- House: 11 hung things of 4 kinds, 9 sounding in the wind, swinging; 14.5 m walked down the passage before the test stopped; a wall held; the figure went, came back at the door, and went; nine wires sounded; a jar was taken; a knock came; the way out worked.
+- Shifting: on day one the air is untouched everywhere. On day four the fog at six places ran from 0.84 to 2.05 of the weather's (now capped lower, see below) and differed on day five; the light's red-less-blue ran from −0.09 to 0.14. All 53 plant layers moved, 50 changed in thickness, 47 in colour; setting the day back to one gave the first country exactly.
+
+**Not checked**
+- Nothing heard: the cave's echo and its drips, the wires, the hung things in wind, the knocking.
+- The cave was seen in two pictures and is flatter and greyer than a cave should be: it is lit by the same sky light as outdoors with the air darkened, since adding a lamp of its own would have cost a long freeze while every material was rebuilt. After the pictures the air below was made thicker and the shifting fog's range was narrowed (to about 0.8 to 1.7); neither was looked at again.
+- The house stands in open grass rather than close among trunks; trees were not planted round it.
+- The inside of the house was not seen in a picture that was read. Being kept while underground or indoors and coming back there was written but not tried.
 
 ## After the list: the weakest milestone, again
 
