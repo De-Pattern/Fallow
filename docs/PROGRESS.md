@@ -23,7 +23,7 @@ Second list (PLAN.md, from 13 December 2026):
 - [ ] M13. More ways for things to sound, and the walker's voice
 - [ ] M14. The patch forest
 - [x] M15. Playing by keys: the keyboard as a chromatic keyboard, a percussive roll mode, MIDI
-- [ ] M16. The rill, again: a proper beginning and end, a plain purpose, better handles
+- [x] M16. The rill, again: a proper beginning and end, a plain purpose, better handles
 
 Build machine for all measurements unless said otherwise: Windows 11 laptop, NVIDIA GeForce RTX 4070 Laptop GPU, headless Chromium (Playwright 1.66) through ANGLE/D3D11. Nothing in this file was checked by ear.
 
@@ -411,6 +411,28 @@ Not checked
 - No real MIDI keyboard, and the browser's permission prompt was not seen.
 - Things built on the table are played through their plain sound here, not through their joints and holes. Bowed and blown notes cannot be held from the keys yet: the keys strike and pluck.
 - No button for it on a phone (there are no keys there).
+
+## M16. The rill, again
+
+**Built** (in `field.js`; the arithmetic in `seqcore.js`)
+- **Two ends.** It rises at a spring among a horseshoe of stones and falls over a lip of eight stones into a small round pool ringed with more. No cut edge.
+- **What it is for, said and shown.** The first time you look at it: "A leaf set on it sounds every stone it floats past: the stones are the notes, the water is the time." The line under the dot gives the time it takes to run (or the length of the round), how many leaves are afloat and how many stones are in it. A stone rings the water where it lies when a leaf sets it off.
+- **Beat marks.** Seven rows of pale pebbles cross the bed at the eighths of the round (the middle one larger), and move when the round changes, so a stone can be put on the beat by eye.
+- **Its own time.** The water runs at half a metre a second whatever the weather (rain adds an eighth), where before the rain set the tempo.
+- **The spring** (Q opens, U closes, five steps from half to double speed): how fast it all goes, with the new time said each time.
+- **The branch** (G): wedged across wherever you look, and the water turns back there, so the stretch above it is the round and its length is yours to choose. G at the branch pulls it out.
+- **A round holds only what you put in it**: leaves no longer fall into a closed round by themselves. While it runs away over the lip, one falls now and then so that it is alive.
+
+**Why these controls** (also in DECISIONS): the old rill had one handle whose effect could not be seen (a backwater at the foot) and a tempo set by the weather; leaves arrived at random, so what was heard had no visible cause. Now there are three things to do with the hands (put a leaf, move the branch, shift the stone on the spring), each changes one thing (what plays, how long the round is, how fast), and each says its result in seconds.
+
+**Measured** (`tools/play16.mjs`, 12 of 12, no page errors)
+- A leaf set two metres above a stone sounded it 3.8 s later at 0.50 m/s. Q then U twice took the water to 0.70 then 0.35 m/s and the run from 16.8 to 12.0 to 23.9 s.
+- The branch at four metres made a round of 4.0 s; one leaf and one stone then sounded every 3.7 to 4.0 s. Moved to 2.4 m the round was 2.4 s. G at the branch took it out. Branch and spring are kept with the game.
+
+**Not checked**
+- Nothing heard. Whether the round is felt as a round is for the ear.
+- The pool at the foot was hidden by grass in the one picture read; the cleared ground was moved to cover it afterwards and not looked at again.
+- A leaf nearer the bank runs slower (up to about half speed), as before. That is said in the list of keys but nothing on the water shows it.
 
 ## After the list: the weakest milestone, again
 

@@ -172,3 +172,9 @@ Calls made during the build, newest milestone last. Each says what was chosen an
 - **Dark is done with the air**, not with lamps: a place can thicken the fog and take its colour down toward black. A new lamp would make three.js rebuild every lit material, which is the eight-second freeze already met once.
 - **The drummers' rhythm** is written as parts of 12, 12, 12 and 8 pulses on one pulse of 0.165 s, after the interlocking water drumming of the central African forest peoples and West African bell patterns; none of it is a transcription of any one piece.
 - **The country shifts from the number of the day alone**, so nothing about it is kept and nothing can go out of step with a kept game.
+
+## M15 and M16
+- **Instrument mode takes the whole keyboard.** The note keys are the walking keys, so while it is on nothing else hears the keyboard; backquote or Esc gives it back. The thing played is the one you were looking at, and it stays that thing when you look away, so you can watch your hands or the country.
+- **Middle C is the thing's own pitch.** Things have no absolute tuning, so the keyboard is relative: the C in the middle of the row plays the thing as it is, and the root and scale move from there.
+- **Percussive keys are not pitches.** Rows are hardness, along a row is place, and speed is lightness, because that is what differs between the fingers of a hand rolled on a table.
+- **The rill's three handles**: a leaf (what plays), the branch (how long the round is), the stone on the spring (how fast). Its tempo no longer follows the rain. A closed round holds only what was put in it. Old kept games with a backwater come back with the branch at the foot, as it was.

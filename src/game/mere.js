@@ -18,6 +18,7 @@ const V3 = THREE.Vector3, M = { told: 0, met: 0, taught: 0, hits: [], drums: 0, 
 // ---------- rings on the water
 const RIP = (() => { const geo = new THREE.RingGeometry(0.92, 1, 40).rotateX(-Math.PI / 2), list = []; for (let i = 0; i < 28; i++) { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xc9d6d8, transparent: true, opacity: 0, depthWrite: false })); m.visible = false; m.renderOrder = 2; scene.add(m); list.push({ m, t: 1, sp: 1, a: 0 }); } return list; })();
 function ripple(x, y, z, size, a) { const r = RIP[M.rip = (M.rip + 1) % RIP.length]; r.m.position.set(x, y + 0.012, z); r.t = 0; r.sp = size || 1; r.a = a || 0.5; r.m.visible = true; M.ripples = (M.ripples || 0) + 1; }
+G.ripple = ripple;
 // ---------- the water itself as a thing to play: a slap, a scoop, a cupped hand
 const waters = [{ x: MERE.x, z: MERE.z, r: MERE.r, y: MERE.y }, { x: SITES.pond[0], z: SITES.pond[1], r: SITES.pond[2], y: POND_Y }];
 const mereObj = addObj({ name: 'the mere', mat: 'earth', size: 1, pos: new V3(MERE.x, MERE.y, MERE.z), r: MERE.r * 0.78, water: 1, verbs: 's', far: MERE.r * 0.9, lookDown: 1, world: 1 }); mereObj.id = 'mere';

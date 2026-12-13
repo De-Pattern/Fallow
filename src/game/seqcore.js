@@ -48,14 +48,16 @@ class Drawing {
 
 // ---------- the river: floats carried down on a current that is never quite steady; a stone in the water is an eddy that sounds when a float passes it
 class River {
-  constructor(len, half) { this.len = len; this.half = half; this.cur = 0.5; this.floats = []; this.stones = []; this.loop = false; }
+  constructor(len, half) { this.len = len; this.half = half; this.cur = 0.5; this.floats = []; this.stones = []; this.loop = false; this.turn = 0; }
+  // how long a float in the middle takes to come round (or to run the length, if nothing turns it back)
+  round() { return (this.loop && this.turn ? Math.min(this.turn, this.len) : this.len) / Math.max(0.01, this.cur); }
   vel(y, t) { const k = y / this.half; return this.cur * (1 - 0.55 * k * k) * (1 + 0.1 * Math.sin(t * 0.83 + y * 1.7) + 0.05 * Math.sin(t * 2.31 + 1)); }
   addStone(stone, x, y) { const q = { stone, x, y, r: 0.3 + 0.25 * (stone && stone.size || 0.3) }; this.stones.push(q); return q; }
   removeStone(stone) { this.stones = this.stones.filter(q => q.stone !== stone); }
   addFloat(y, x, kind) { const f = { x: x || 0, y, kind: kind || 'leaf', gone: false }; this.floats.push(f); return f; }
   step(t0, t1, fire) { const H = 0.02; for (let t = t0; t < t1 - 1e-9; t += H) { const dt = Math.min(H, t1 - t); for (const f of this.floats) { const v = this.vel(f.y, t), x0 = f.x, x1 = x0 + v * dt;
         for (const q of this.stones) if (Math.abs(q.y - f.y) < q.r && x0 < q.x && x1 >= q.x) fire(t + (q.x - x0) / v, q.stone, f);
-        f.x = x1; if (f.x >= this.len) { if (this.loop) f.x -= this.len; else f.gone = true; } } }
+        f.x = x1; const end = this.loop && this.turn ? Math.min(this.turn, this.len) : this.len; if (f.x >= end) { if (this.loop) f.x -= end; else f.gone = true; } } }
     this.floats = this.floats.filter(f => !f.gone); }
 }
 
