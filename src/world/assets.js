@@ -22,6 +22,8 @@ for (const id of MAN.textures) { TEXS[id] = Object.assign({}, FLAT); for (const 
 // glass in the scans asks for a second drawing of the whole world behind it; plain see-through is enough here
 const tame = g => { g.scene.traverse(c => { if (c.isMesh && c.material && c.material.transmission > 0) { c.material.transmission = 0; c.material.transparent = true; c.material.opacity = 0.35; c.material.roughness = Math.min(c.material.roughness, 0.1); c.material.depthWrite = false; } }); return g.scene; };
 for (const id in MAN.models) jobs.push(track(gl.loadAsync(`${BASE}models/${id}.glb`), id).then(g => { if (g) MODELS[id] = tame(g); }));
+// models made for the game outside it (tools/made.mjs): the same loader, under made_<name>
+const CLIPS = {}; for (const id of (MAN.made || []).concat(MAN.whole || [])) jobs.push(track(gl.loadAsync(`${BASE}models/made_${id}.glb`), 'made ' + id).then(g => { if (g) { MODELS['made_' + id] = tame(g); if (g.animations && g.animations.length) CLIPS['made_' + id] = g.animations; } }));
 for (const id of MAN.hdris) jobs.push(track(hl.loadAsync(`${BASE}hdr/${id}.hdr`), id).then(t => { if (t) { t.mapping = THREE.EquirectangularReflectionMapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = THREE.RepeatWrapping; HDR[id] = t; } }));
 // ground layers are packed into two array textures: colour with height in alpha, and normal.xy with roughness and occlusion
 const GS = Q.tex, GROUND = { n: MAN.ground.length, ids: MAN.ground, alb: null, nrm: null };
@@ -60,4 +62,4 @@ function prop(id, pick, o) { o = o || {}; const key = id + '|' + (pick ? pick.so
 // the size of a scanned object as it comes
 function sizeOf(id) { const b = new THREE.Box3(); if (MODELS[id]) b.setFromObject(MODELS[id]); return b; }
 
-export { TEXS, MODELS, HDR, GROUND, pbr, model, parts, prop, sizeOf, wxOf, failed as assetsFailed };
+export { TEXS, MODELS, CLIPS, HDR, GROUND, pbr, model, parts, prop, sizeOf, wxOf, failed as assetsFailed };

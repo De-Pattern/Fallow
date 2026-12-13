@@ -189,3 +189,13 @@ Calls made during the build, newest milestone last. Each says what was chosen an
 - **Spectral work is spread across blocks** (two frames a block) so the engine never stops to think; a thirty-second take takes a few seconds.
 - **The arm is a follower for now.** It is told what happened by the same doors the keys and the mouse already go through, so nothing about how things are played changed. Its pose is a place, a turn and a curl that it eases toward, so that steering it directly later is a matter of feeding it those three.
 - **Slower frames on 13 December** were traced by building the morning's commit beside the current one: the morning's build was itself 1.6 times slower than it had measured in the morning (other programs were busy on the machine), and the current build costs a further 2 to 4 ms a frame for the new scenery. New static scenery now does no per-frame matrix work and each new place is hidden from far off.
+
+## The fourth pass
+- The tree knobs were not mended but replaced: a small thing aimed at from a moving head is the wrong control. A tree is one thing to look at; its controls are a face you lean in to, with the pointer free.
+- The close-up face is drawn by the game's own renderer as real geometry under a light, over the finished frame, so that it is the same wood and bark as the tree and not a picture of them.
+- A tree can be any kind, so tree ids are by place (ft0..ft23), not by kind; games kept with the old ids (f:kind) are mapped by the kind each tree started as.
+- Water strokes are made from their causes (crack, pocket, thud, wash, drops, the pool) so that the hand's shape, depth and force each change something that can be measured.
+- The floats make the water a delay line the player arranges by hand. The ring is given 3.1 m/s, faster than a real ripple, so that the delays are musical (0.3 to 2 s across the mere).
+- Sympathetic ringing is fed through the neighbour's own modes and held under 45 % of the source's level, so two identical things cannot run away with each other.
+- The supplied animals without separate limbs are not used: a body that slides is worse than a plain one that walks. Buildings likewise stay.
+- Oliver is one dog at the walker's side, at his real size, not the feral pack. His legs are moved in the shader because his model has no walk.

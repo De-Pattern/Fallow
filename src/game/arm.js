@@ -8,6 +8,7 @@ import { scene, camera } from '../world/gfx.js';
 import { G, hasStick } from './state.js';
 import { HOOKS } from './input.js';
 import { loft } from './creature.js';
+import { MODELS } from '../world/assets.js';
 
 const V3 = THREE.Vector3, glove = new THREE.MeshStandardMaterial({ color: 0x1f1d1b, roughness: 1, vertexColors: true }), sleeve = new THREE.MeshStandardMaterial({ color: 0x262a2b, roughness: 1, vertexColors: true }), woodM = new THREE.MeshStandardMaterial({ color: 0x4a3a28, roughness: 0.9 });
 const arm = new THREE.Group(), hand = new THREE.Group(), fore = new THREE.Group(); arm.add(hand, fore); camera.add(arm); if (!camera.parent) scene.add(camera); arm.visible = false;
@@ -24,6 +25,11 @@ const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.012, 0.52, 7).r
 const bow = new THREE.Group(); { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.007, 0.62, 6).rotateZ(Math.PI / 2), woodM); st.position.y = 0.018; const hair = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.002, 0.006), new THREE.MeshStandardMaterial({ color: 0xcfc8b4, roughness: 0.8 })); bow.add(st, hair); bow.position.set(-0.22, -0.03, -0.05); hand.add(bow); }
 const REST = new V3(0.3, -0.52, -0.3), HELD = new V3(0.25, -0.27, -0.44), ELBOW = new V3(0.42, -0.66, 0.12), MOUTH = new V3(0.07, -0.13, -0.2);
 const AR = { act: 'idle', t: 0, dur: 0, pos: REST.clone(), rot: new THREE.Euler(0, 0, 0, 'YXZ'), curl: 0.3, tp: new V3(), has: false, rub: 0, rmb: false, n: 0, log: [], tip: new V3(), want: new V3(), wantR: new THREE.Euler(0, 0, 0, 'YXZ'), kind: 0 };
+// A made arm, if there is one: a bare forearm and hand in five poses (at rest, open, closed on a stick, closed on a stone, finger and thumb together), one shown at a
+// time according to what the hand is doing. It hangs on the same wrist the drawn hand moved, so everything the arm does is unchanged; only what is seen is.
+const POSES = {}; { const rest = MODELS.made_arm_right_rest; if (rest) { const mats = []; rest.traverse(c => { if (c.isMesh) mats.push(c.material); }); const skin = new THREE.Group(); skin.position.set(0.004, 0.006, 0.3); hand.add(skin);
+    for (const nm of ['rest', 'grip', 'grip_wide', 'pinch', 'open']) { const src = MODELS['made_arm_right_' + nm]; if (!src) continue; const g = src.clone(true); let i = 0; g.traverse(c => { if (c.isMesh) { if (nm !== 'rest' && mats[i]) c.material = mats[i]; i++; c.frustumCulled = false; c.castShadow = false; } }); g.visible = nm === 'rest'; skin.add(g); POSES[nm] = g; }
+    if (POSES.rest) { for (const c of hand.children) if (c !== skin && c !== stick && c !== bow) c.visible = false; fore.visible = false; AR.real = 1; AR.pose = 'rest'; AR.skin = skin; } } }
 // where the thing looked at is, as the arm sees it: in the camera's own space, and no further off than an arm reaches
 function reach(out, slack) { const o = G.target; if (!o || !o.pos) { out.set(0.08, -0.12, -0.5); return false; } out.copy(o.pos); camera.worldToLocal(out); const d = out.length(), far = 0.62; if (d > far) out.multiplyScalar(far / d); out.z += 0.085; out.y -= 0.012 + (slack || 0); out.x += 0.02; AR.has = d <= 0.75; return true; }
 function start(name, dur, kind) { AR.act = name; AR.t = 0; AR.dur = dur; AR.kind = kind || 0; AR.n++; AR.log.push(name); if (AR.log.length > 30) AR.log.shift(); reach(AR.tp); }
@@ -58,6 +64,7 @@ function updateArm(dt, t) { const A0 = AR, tool = G.tool, o = G.target, holding 
   // the arm follows what it is asked to do, quickly but not at once
   const f = 1 - Math.exp(-dt * 38); A0.pos.lerp(W, f); A0.rot.x += (R.x - A0.rot.x) * f; A0.rot.y += (R.y - A0.rot.y) * f; A0.rot.z += (R.z - A0.rot.z) * f; A0.curl += (curl - A0.curl) * (1 - Math.exp(-dt * 30)); if (!A0.rmb) A0.rub *= Math.exp(-dt * 6);
   const vis = show || A0.pos.distanceTo(REST) > 0.03; arm.visible = vis; if (!vis) return; hand.position.copy(A0.pos); hand.rotation.copy(A0.rot);
+  if (A0.real) { const c = A0.curl, a = A0.cur, pin = a === 'pluck' || a === 'tie' || a === 'turn' || a === 'touch' || a === 'lay', want = holding ? 'grip' : c < 0.12 ? 'open' : c < 0.4 ? 'rest' : pin ? 'pinch' : c < 0.72 ? 'grip_wide' : 'grip'; if (want !== A0.pose) { for (const q in POSES) POSES[q].visible = q === want; A0.pose = want; } }
   for (const [k1, k2, i] of FING) { const c = A0.curl * (1 + (i - 1.5) * 0.06); k1.rotation.x = -c * 1.35; k2.rotation.x = -c * 1.5; } TH[0].rotation.x = -A0.curl * 0.5; TH[1].rotation.y = A0.curl * 0.9;
   // the sleeve runs from the wrist back to the elbow
   _e.copy(A0.pos).add(_q.setFromEuler(A0.rot) && new V3(0, 0, 0.012).applyQuaternion(_q)); fore.position.copy(_e); _m.lookAt(_e, ELBOW, _up); fore.quaternion.setFromRotationMatrix(_m); fore.rotateY(Math.PI); foreM.scale.x = clamp(_e.distanceTo(ELBOW) / 0.46, 0.6, 1.7);

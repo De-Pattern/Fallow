@@ -95,3 +95,6 @@ The files are produced by `node tools/assets.mjs` from `assets/manifest.json`.
 | roof_slates_02 | texture | https://polyhaven.com/a/roof_slates_02 | tex/roof_slates_02_diff.webp, roof_slates_02_nor.webp, roof_slates_02_arm.webp | 1K maps recompressed to WebP |
 | rusty_metal_02 | texture | https://polyhaven.com/a/rusty_metal_02 | tex/rusty_metal_02_diff.webp, rusty_metal_02_nor.webp, rusty_metal_02_arm.webp | 1K maps recompressed to WebP |
 | weathered_planks | texture | https://polyhaven.com/a/weathered_planks | tex/weathered_planks_diff.webp, weathered_planks_nor.webp, weathered_planks_arm.webp | 1K maps recompressed to WebP |
+
+## Models made for the game (public/scan/models/made_*.glb)
+Procedural meshes and textures generated for this project by the owner with an outside generator; no external model or texture packs. The dog (made_dog.glb) is modelled on the owner's own photographs of his dog. Reduced by tools/made.mjs (textures to 512 or 1024 px WebP, meshopt).

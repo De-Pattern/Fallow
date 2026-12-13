@@ -1,0 +1,45 @@
+// Oliver. A toy Australian shepherd, 27 cm at the shoulder, who goes where the walker goes: trots to keep up, runs when left behind, stands and looks about
+// when the walker stops, tilts his head at any sound made near him, pants after a run, swims where it is deep for him. Where the walker is taken somewhere
+// far off at a step (the cave, the house in the woods) he is there too. His model moves its own head, ears, eyes, jaw and coat; it has no walk, so his legs are
+// swung here: every point of him below the elbow is carried forward and back in a trot, and he bounds a little as he goes.
+// A hand for him (E) and he sits: his haunches go down, his hind legs fold under him, he looks up at you with his mouth open, and stays so until you walk off.
+import * as THREE from 'three';
+import { clamp } from '../core/util.js';
+import { groundH, waterAt } from '../world/land.js';
+import { scene } from '../world/gfx.js';
+import { MODELS, CLIPS } from '../world/assets.js';
+import { addObj } from '../world/things.js';
+import { A, post } from '../core/audio.js';
+import { G, P, touched, say } from './state.js';
+import { HOOKS } from './input.js';
+
+const src = MODELS.made_dog, V3 = THREE.Vector3, O = { ok: !!src, x: P.x + 1.1, z: P.z - 0.9, y: 0, yaw: 0, sp: 0, gait: 0, going: 0, clip: '', until: 0, ran: 0, heard: 0, pets: 0, far: 0, swum: 0, went: 0, legs: 0 };
+const g = new THREE.Group(), tilt = new THREE.Group(), U = { gait: { value: 0 }, amt: { value: 0 }, sit: { value: 0 } }, PAW = 0.12; g.add(tilt); tilt.position.z = -PAW; let headN = null; const _q = new THREE.Quaternion(), _ax = new THREE.Vector3(1, 0, 0); let mixer = null; const ACT = {};
+if (src) { tilt.add(src); src.position.z = PAW; headN = src.getObjectByName('head'); scene.add(g); g.visible = false; src.updateMatrixWorld(true);
+  // the legs: found by height in each mesh's own numbers, and swung in the vertex shader. Fore and hind, left and right, go in diagonal pairs.
+  src.traverse(m => { if (!m.isMesh) return; m.castShadow = true; m.frustumCulled = false; if (m.name !== 'body' && m.name !== 'body_fur') return; m.geometry.computeBoundingBox(); const lb = m.geometry.boundingBox, wb = new THREE.Box3().setFromObject(m), ky = (wb.max.y - wb.min.y) / Math.max(1e-9, lb.max.y - lb.min.y), kz = (wb.max.z - wb.min.z) / Math.max(1e-9, lb.max.z - lb.min.z), top = lb.min.y + (0.125 - wb.min.y) / ky;
+    const u = { uGait: U.gait, uAmt: U.amt, uSit: U.sit, uFold: { value: 0.1 / ky }, uLeg: { value: new THREE.Vector4(top, 1 / Math.max(1e-9, top - lb.min.y), (lb.min.x + lb.max.x) / 2, (lb.min.z + lb.max.z) / 2) }, uStride: { value: new THREE.Vector2(0.034 / kz, 0.016 / ky) } }; m.material = m.material.clone(); O.legs++;
+    m.material.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = 'uniform float uGait; uniform float uAmt; uniform float uSit; uniform float uFold; uniform vec4 uLeg; uniform vec2 uStride;\n' + sh.vertexShader.replace('#include <project_vertex>', '{ float lg = clamp((uLeg.x - position.y) * uLeg.y, 0.0, 1.0); lg = lg * lg * (3.0 - 2.0 * lg); float ph = uGait + (position.x > uLeg.z ? 0.0 : 3.14159) + (position.z > uLeg.w ? 0.0 : 3.14159); transformed.z += sin(ph) * lg * uStride.x * uAmt; transformed.y += max(0.0, cos(ph)) * lg * uStride.y * uAmt; if (position.z > uLeg.w) { transformed.y += lg * uSit * uFold; transformed.z -= lg * uSit * uFold * 0.5; } }\n#include <project_vertex>'); }; m.material.customProgramCacheKey = () => 'oliver-' + m.name; });
+  mixer = new THREE.AnimationMixer(src); for (const c of CLIPS.made_dog || []) { if (c.name === 'wind') continue; const a = mixer.clipAction(c); a.setLoop(THREE.LoopRepeat, Infinity); a.enabled = true; a.setEffectiveWeight(0); a.play(); ACT[c.name] = a; } }
+const show = name => { if (O.clip === name || !ACT[name]) return; for (const k in ACT) { const a = ACT[k]; if (k === name) { a.reset(); a.setEffectiveWeight(1); a.fadeIn(0.35); a.play(); } else if (a.getEffectiveWeight() > 0) a.fadeOut(0.35); } O.clip = name; };
+const obj = src ? addObj({ name: 'Oliver', mat: 'flesh', size: 0.4, pos: new V3(O.x, 0.2, O.z), r: 0.28, verbs: '', far: 2.4, world: 1, field: () => ['[E] a hand for him', O.sitting ? 'sitting, looking up at you' : O.sp > 0.4 ? 'keeping up' : O.clip === 'curious' ? 'listening' : O.clip === 'pant' ? 'getting his breath' : 'here'] }) : null; if (obj) { obj.id = 'oliver'; obj.dog = O; }
+HOOKS.mouse.push(b => (b === 0 && G.target === obj && obj) ? true : false);
+HOOKS.key.push(e => { if (e.code !== 'KeyE' || !obj || G.target !== obj) return false; O.pets++; O.sitting = 1; show('pant'); O.until = performance.now() / 1000 + 600; say(O.pets === 1 ? 'Oliver sits, looks up at you, and grins.' : 'Oliver sits and looks up at you.', 4); if (A.ready) whimper(0.4 + 0.5 * Math.random()); O.nextW = performance.now() / 1000 + 0.9 + Math.random() * 1.6; return true; });
+// his voice: breath in and out a little over three times a second while he pants, and under a hand small rising whimpers, nearly cries, quiet
+const mouth = () => [O.x - Math.sin(O.yaw) * 0.16, O.y + 0.24, O.z - Math.cos(O.yaw) * 0.16], pantS = k => post({ type: 'strike', key: 'opant' + (k & 1), d: { mat: 'air', size: k & 1 ? 0.34 : 0.4, ring: 0.5, p: mouth() }, vel: (k & 1 ? 0.3 : 0.22) * (O.sitting ? 1 : 0.6), hard: 0.08 }), whimper = u => { post({ type: 'creature', dur: 0.16 + 0.2 * u, f0: 760 + 240 * u, f1: 1020 + 420 * u, sub: 0, br: 0.12, va: [900, 1700, 3100], vb: [1100, 2100, 3300], vib: 0.02, jit: 0.03, gain: 0.035, p: mouth() }); O.whimpers = (O.whimpers || 0) + 1; };
+const HEADUP = 0.55, turn = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
+function updateDog(dt, t) { if (!src) return; if (!G.started) { g.visible = false; return; } g.visible = true; let dx = P.x - O.x, dz = P.z - O.z, d = Math.hypot(dx, dz); const pg = groundH(P.x, P.z), off = Math.abs(P.y - pg) > 2.5;
+  // taken somewhere at a step, or left far behind: he is at your heel again
+  if (d > 55 || (off && Math.abs(O.y - P.y) > 3) || (!off && O.under)) { O.x = P.x + Math.sin(P.yaw) * 1.3 + 0.6; O.z = P.z + Math.cos(P.yaw) * 1.3; O.y = off ? P.y : groundH(O.x, O.z); O.sp = 0; O.went++; dx = P.x - O.x; dz = P.z - O.z; d = Math.hypot(dx, dz); } O.under = off;
+  if (O.sitting && d > 3.6) { O.sitting = 0; O.until = 0; } if (O.sitting) O.going = 0; else if (d > 2.3) O.going = 1; else if (d < 1.35) O.going = 0; O.sitK = (O.sitK || 0) + ((O.sitting ? 1 : 0) - (O.sitK || 0)) * Math.min(1, dt * 5); U.sit.value = O.sitK; const ts = O.going ? clamp((d - 1.1) * 2.1, 1.1, d > 9 ? 8.6 : 5.4) : 0; O.sp += (ts - O.sp) * Math.min(1, dt * 5); O.far = Math.max(O.far, d);
+  if (O.sp > 0.04 && d > 0.01) { O.x += dx / d * O.sp * dt; O.z += dz / d * O.sp * dt; } if (O.sp > 0.3 || O.sitting || t - (O.stillT || 0) > 1.2) { O.yaw = turn(O.yaw, Math.atan2(-dx, -dz), Math.min(1, dt * (O.sp > 0.3 ? 9 : 2.5))); } if (O.sp > 0.3) O.stillT = t; if (O.sp > 3.5) O.ran = t;
+  const gy = groundH(O.x, O.z), wl = off ? null : waterAt(O.x, O.z, gy), swim = wl !== null && wl - gy > 0.2, y = off ? P.y : swim ? wl - 0.2 : gy; if (swim) O.swum += dt; O.y += (y - O.y) * Math.min(1, dt * 14);
+  const amt = clamp(O.sp / 1.4, 0, 1), g0 = O.gait; O.gait += (O.sp * 15 + (swim ? 5 : 0)) * dt; U.gait.value = O.gait; U.amt.value = Math.max(amt, swim ? 0.7 : 0);
+  g.position.set(O.x, O.y + Math.abs(Math.sin(O.gait)) * 0.014 * amt, O.z); g.rotation.y = O.yaw; tilt.rotation.x = Math.sin(O.gait * 2) * 0.035 * amt - (swim ? 0.12 : 0) + 0.4 * O.sitK; obj.pos.set(O.x, O.y + 0.18, O.z);
+  // paws, when he runs and is near enough to hear: two to a stride, and very quiet
+  if (A.ready && d < 9 && amt > 0.5 && Math.floor(O.gait / Math.PI) !== Math.floor(g0 / Math.PI)) post({ type: 'event', ev: swim ? 'wdrum' : 'step', kind: 3, ground: P.ground, wet: 0.3, vel: 0.07 * (G.steps === undefined ? 0.4 : G.steps) * 2.5, f: 160, p: [O.x, O.y, O.z] });
+  // what he is doing with his head: listening if something sounded near him, panting after a run or under a hand, otherwise standing and looking about
+  const now = performance.now() / 1000; let newest = 0; for (const v of touched.values()) if (v.t > newest) newest = v.t; if (G.clapT && G.clapT > newest) newest = G.clapT; if (newest > O.heard) { if (O.heard && d < 14 && O.sp < 1) { show('curious'); O.until = now + 4; O.listens = (O.listens || 0) + 1; } O.heard = newest; }
+  if (now > O.until) show(t - O.ran < 7 && O.ran ? 'pant' : 'stand'); if (A.ready && d < 8 && O.clip === 'pant') { const k0 = Math.floor((O.pantT || 0) * 7); O.pantT = (O.pantT || 0) + dt; const k1 = Math.floor(O.pantT * 7); if (k1 !== k0) { pantS(k1); O.pants = (O.pants || 0) + 1; } if (O.sitting && now > (O.nextW || 0)) { whimper(Math.random()); if (Math.random() < 0.35) setTimeout(() => A.ready && O.sitting && whimper(0.5 + 0.5 * Math.random()), 260); O.nextW = now + 1.4 + Math.random() * 3.2; } }
+  mixer.update(dt); if (headN && O.sitK > 0.01) { headN.quaternion.multiply(_q.setFromAxisAngle(_ax, HEADUP * O.sitK * clamp((3.2 - d) / 1.6, 0.3, 1))); } }
+export { O as OLIVER, obj as oliverObj, updateDog };

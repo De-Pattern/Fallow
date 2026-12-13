@@ -4,4 +4,4 @@ shots/
 *.log
 Userssicze*/
 listen/
-assets/in/groups/
+assets/in/**/*.glb

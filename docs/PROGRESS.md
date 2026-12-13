@@ -34,7 +34,7 @@ Third list (PLAN.md, from later on 13 December 2026):
 - [x] M22. The deer taken apart, and the mandolin
 - [x] M23. Striking and throwing with what is in the hand
 - [x] M24. Four loops that do not agree
-- [ ] M25. The picture, toward a console game: materials that look and behave like the real ones, a fire with body
+- [ ] M25 (begun: the arm, the forest trees, Oliver, twelve supplied models placed; ten still to place, and the living animals and buildings still drawn in code). The picture, toward a console game: materials that look and behave like the real ones, a fire with body
 
 Build machine for all measurements unless said otherwise: Windows 11 laptop, NVIDIA GeForce RTX 4070 Laptop GPU, headless Chromium (Playwright 1.66) through ANGLE/D3D11. Nothing in this file was checked by ear.
 
@@ -664,3 +664,70 @@ After each milestone, add here: the play link, three screenshots, and one line e
 - M6 beings: `m6-cattle.jpg`, `m6-dogs.jpg`, `m6-hare.jpg`, `m6-moths.jpg`, `m6-mirror.jpg`. Try: clap near the dogs; blow a pipe by the pond and watch the water; strike the dustbin at the landfill and wait for the crows; look in the tall glass in the house. Do they read as animals, or as models?
 - M6 bench: `m6-bench.jpg`. Try: a piezo disc (from the television at the landfill) and a length of wire, soldered; then I while looking at anything, and walk away with the recorder.
 - M7: `docs/shots/m7-first-minutes.jpg`, `m7-settings.jpg`, `m7-photo.jpg`. Try: "begin again" and follow the lines without reading anything else; F1 and move a key; plug in a pad; F4, fly up, Enter.
+
+## The fourth pass (13 December): hands, water, the forest, the supplied models, Oliver
+
+What the owner asked: make it good with the supplied models; really work on the mechanics and the sound; render the sound to test it; the tree knobs do not
+work, and the trees should be gnarled old things with real controls that open into a close-up face; water drumming more complex; beating on things, and on
+water above all, more meaningful (reference: Baka women's water drumming, liquindi). Then: a dog, Oliver, who is always at our side, and who sits when petted.
+
+**A way to listen.** `npm run listen` (tools/listen.mjs) renders named sounds from the engine to WAV files in `listen/` and prints, for each, its peak and
+level, the time to fall 40 dB, where its weight lies early, mid and late, its strongest pitches, and its count of separate onsets. The files are there to be
+played. Nothing has been heard by me: every statement about sound below is one of those measurements.
+
+**A hand on water (engine: `water`, `wstir`).** A stroke is now made of what happens: the flat of the hand breaking the surface (a crack, weight 3.4 kHz,
+2 % of it under 200 Hz); a cupped hand carrying air under (a pocket whose pitch falls and then climbs: 105 Hz shallow, 73 Hz deep, 62 Hz for two hands; 70 %
+or more of it under 200 Hz; a deep one lasts 0.72 s against 0.30 s); the arm moving the water (a thud, and the pool's own low modes, a new material `water`);
+and what was thrown up coming down (a wash that thins to drops; bubbles that chirp upward). A hand drawn through leaves 1.2 s of wash. A hand lifted out
+drips: 8 drops heard apart. A hand held under and moved stirs, as loud as it moves.
+In the game: left button the flat hand, right the cupped hand, both within 75 ms two hands; how steeply you look down is how deep (0.20 to 1.00), and how
+fast the look was moving is how hard; a button held keeps the hand under; Q draws it through.
+
+**Things afloat.** Five upturned vessels float on the mere. Each has a note to strike (a pocket of air under a basin, bowl, gourd, pail, dish). A stroke
+travels the water at 3.1 m/s and each of them answers when it arrives, to the sample, quieter with distance, and passes it on once. So where they float is
+a rhythm. Looked at, each says how far it is and how late it answers ("3.42 m  it answers your hand  1.10 s after"). Walk into them or press E to push
+them; where they are is kept with the game.
+
+**The drummers.** Each part has three ways to be played (plain, busy, thin) and its own stroke (the bell line slaps, the low part is two cupped hands, the
+third draws and cups). Eight rounds make a turn: six played through, then the bell calls alone and they answer together. While you play they thin out.
+Steady strokes move their pulse to yours (0.40 s strokes: pulse to 0.200 s from 0.165) and lean the beat onto your hand. The one who takes up what you
+play now takes your hands with it: flat, cupped, two, deep or shallow, step by step.
+
+**Blows on things (engine: `at`, `reb`, `mute`, `sym`).** Where the look meets a thing is where it is hit: the middle gives a sheet its lowest note (33 % of
+it under 200 Hz), the edge its upper ones (2 %). How fast the look was moving is how hard. A hard thing on a hard thing chatters (5 dB more goes in). The
+button kept down leaves the hand on it and it stops (0.05 s against 1.99 s); let go, it is free again. A stick sounds as well as what it hits. Up to four
+things within 4.2 m ring with it, through the thing's own modes only, so a neighbour close in pitch rings on after the first is stopped (-41.8 dB) and one
+far off in pitch hardly does (-65.5 dB).
+
+**The patch forest, rebuilt.** The fault with the knobs: each was a 6 cm thing to aim at from a moving head, turned with the right button held. That is
+gone. The 24 trees are now old trunks made in code: lobed and twisted, flared into roots, 6 to 9 burls each, stubs with collars, a hollow, 3 to 5 dead
+boughs, a broken top; one mesh a tree (about 2 ms to draw the stand). On each, a plate of its heartwood with real knobs (a skirt, a body, a cap, a pointer,
+a brass nut), two lamps that glow with what it is doing, a button if it can be struck, iron rings on staples. E on a tree leans in: its workings fill the
+view as a face of old dark wood inside a ragged roll of bark, drawn by the same renderer under its own light, with fluted knobs to drag (Shift finely, the
+wheel, twice-click to reset), lettered names and fixed-width figures, a moving-needle meter, lamps, a strike button, rings in down the left and out down the
+right. Click a ring on the right to take up a rope, lean in to another tree, click a ring on its left; the right button unties; the wheel over a ring
+slackens. The brass plate names the tree: click it and all 24 kinds are laid out as brass tags to choose from, or step through them with the studs beside
+it. A tree made another kind loses its ropes and takes that kind's knobs. Kept with the game; games kept before this still load.
+Checked by `tools/play13.mjs` (37 of 37) and by eye in four stills (docs/shots/m14-*.jpg). Not checked: on a phone (the face answers the mouse only).
+
+**The supplied models.** The owner made all 18 briefs with an outside generator (assets/in/, not kept in the repository; `npm run made` splits and
+compresses what the manifest lists into public/scan/models/made_*.glb). They are procedural models with painted textures, unrigged. Looked at on contact
+sheets. Placed: the right arm (five poses, shown one at a time by what the hand is doing, on the wrist the old hand moved); the reel-to-reel (its reels turn), the
+engine (its flywheel and pulley turn), the barrel, the wind vane (vane and cups turn), the telephone pole with its wire down, the cable coils; the dead deer
+in three states that follow the work on it, its folded hide, the mandolin, the aluminium plate; and the dog. Seen in stills: the arm, reel, engine, barrel,
+vane, pole. Not seen: the deer (it lies in tall grass and could not be made out), the plate, the mandolin, the coils. Still to place (manifest "later"):
+deer bone and sinew, jellyfish, lantern fish, trout, cairn, hurdle, gate, two skeletons. Not used, and why: the living animals and the
+two people (one piece each, so they could only slide); the eleven buildings (plainer than what stands there now, and walls for walking and for the ear are
+set by hand); the patch tree (a plain log).
+
+**Oliver.** A toy Australian shepherd, 27 cm at the shoulder, made from the owner's photographs of his dog. He goes where the walker goes: trots after
+(to 5.4 m/s), runs when left behind (8.6 m/s), stops about a metre off, is at your heel when you are taken somewhere at a step, swims where it is deep for
+him, tilts his head at a sound made near him, pants after a run. His model moves its own head, ears, eyes, jaw and coat but cannot walk, so his legs are
+swung in the vertex shader (everything below the elbow, in diagonal pairs) and he bounds a little. E gives him a hand: he sits (haunches down, hind legs
+folded under), looks up at you with his mouth open and pants (seven breaths a second in and out, peak -23.6 dB at arm's length), with small rising
+whimpers now and then (1.06 kHz rising, 0.26 s, -21.8 dB), until you walk off. Checked by `tools/play22.mjs` (11 of 11) and in one still
+(docs/shots/oliver-sits.jpg). Not seen moving; not heard. He walks through walls. The feral pack is unchanged.
+
+**Not checked, plainly.** Nothing heard. The water, the floats and the drummers were not watched in motion, only measured and photographed once. The
+tempo and density checks in play11 depend on the machine's load and were loosened; on this machine the engine's clock ran at about half real time in the
+hidden browser (the engine shares the page's thread there). The long first play-through (tools/play.mjs) has still not been re-run.
