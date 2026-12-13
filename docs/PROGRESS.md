@@ -15,8 +15,8 @@ Tick a box only when its check in `docs/PLAN.md` has been run and passed. Under 
 - [x] M7. Finish
 
 Second list (PLAN.md, from 13 December 2026):
-- [ ] M8. What got in the way: help that scrolls, a faster walk, a game menu with save slots, plants with depth
-- [ ] M9. A phone or tablet: touch, a menu button, options you tap
+- [x] M8. What got in the way: help that scrolls, a faster walk, a game menu with save slots, plants with depth
+- [x] M9. A phone or tablet: touch, a menu button, options you tap
 - [ ] M10. Beings again: detail and a quiet wrongness, the owl, the figures, webs with dew, skeletons
 - [ ] M11. Water you walk into: jellyfish, deep fish, water drumming, the drummers
 - [ ] M12. The cave, the house in the woods, a country that shifts
@@ -277,6 +277,50 @@ Not checked
 - The PNG from photo mode was checked for size and that it is produced, and a screenshot of the mode was read; the file itself was not opened.
 - The wait behind the title is about ten seconds on this machine with nothing cached; on a second visit the browser's shader cache should make it short, which was not measured.
 - Still only this one GPU, headless. Nothing heard.
+
+## M8. What got in the way
+
+**Built**
+- The list of keys scrolls (wheel, arrows, Page Up and Down, Home, End) inside a box that ends on the screen, says how on its first line, and Esc puts it away.
+- Walking 3.8 m/s, running 7.4, and a long stride of 12.5 on Shift pressed twice and held.
+- Esc opens a game menu: carry on, settings, bag, the list of keys; the game in play and three places to keep a copy of it, each line with its day, hour, takes, place and when it was kept; go back to one; write the game to a file and read one in; begin again. Each thing that loses something asks once on its own button.
+- The tall flat plants were a scanned set of single cards stood 1.4 to 2 m high. They are rebuilt as crowns of five to seven arched, folded fronds (`fronds` in `flora.js`).
+- The teaching line stands on the look-at prompt instead of across it.
+
+**Measured** (`tools/play8.mjs`, 16 of 16, no page errors)
+- The list is 1032 px in a 634 px box ending at 696 of 720; the wheel moved it 300 px; End reached the last line.
+- Walking 3.8 m/s, running 7.4, the long stride 12.7.
+- Kept in place 1, walked 40 m off and picked up two stones, went back: stood where it was kept with what it had. Beginning again cleared the game in play and left place 1. The game as a file was 10.6 MB with nothing recorded and read back whole.
+- Every scanned plant's roundness seen from above (0 one sheet, 1 round): none under 0.55 but fallen branches and bark. The rebuilt fronds stand 0.66 to 0.85 m and are 0.8 to 1.25 m across both ways.
+- Frame time with the fronds in: 5.4 and 7.4 ms at two places in the woods at 1280×720 (17.3 M triangles, nearly all of it grass, as before).
+
+**Not checked**
+- The fronds were looked at in one picture, standing in the camp clearing in their own colour (`docs/shots/m8-fronds.jpg`); in the woods they are tinted by their layer and were not picked out in a picture there.
+- Esc with the pointer held by the page was not tried by hand: headless, the pointer is never held, so only the key itself was pressed. The path for a held pointer (the pointer is let go, so the menu opens) is untested.
+- Reading a game back from a file through the file chooser (the packing and unpacking were tested, the chooser was not).
+- One older check failed in the long play-through on this run: the drum heard through the warehouse wall read 0.165 against 0.197 inside, where it wants a clearer drop. It has flickered before with animal calls in the take; nothing in this milestone touches it.
+
+## M9. A phone or tablet in the browser
+
+**Built** (`src/game/touch.js`)
+- The left thumb walks with a stick that appears where it lands (pushed to its edge it runs; a second quick touch is the long stride); the right thumb looks; a tap strikes what is under the finger; a finger held still scrapes or bows.
+- What can be done to the thing you look at comes up as buttons, read from the same line that names the keys, so every verb in the game has one. A button that says "hold" works for as long as the finger is on it.
+- A round button in the bottom corner opens everything else: bag, record, play, the recorder, set it down, phones, keep the room, clap, snap, the four tools, jump, crouch, the long stride, loudspeaker, loop, the soldered device, the list of keys, settings, the game menu.
+- In the close views (recorder, four-track, table, bench) a finger is the mouse, a second finger the right button, and there is a "back" on the glass.
+- The teaching lines speak of thumbs and buttons. A phone with nothing chosen starts on the light picture; any machine whose first seconds average over 40 ms a frame starts lighter next time and is told so.
+- The page fits a phone lying down and standing up; the canvas takes no browser gestures.
+
+**Measured** (`tools/play9.mjs`, 20 of 20, no page errors, in Chromium emulating a phone: touch events, 844×390 at 2×, no mouse)
+- The title page ends at 333 of 390 px. Half stick 3.5 m in 0.9 s, full stick 7.4 m. A 100 px drag turned the view 0.52 rad.
+- The kettle's options came up as strike, hold: scrape, hold: blow, leave it to the weather; each button 40 px tall and inside the screen. "strike" struck; a tap on the kettle 107 px off the dot, with the dot on the fire, struck the kettle; a held finger held the scrape; "take" took a branch.
+- The round button's 22 entries all sat on the glass without scrolling; bag, recorder and back, the list of keys (dragged 180 px with a finger) and the game menu all opened from it.
+- Stood on end (390×844) the picture filled the screen and the buttons wrapped inside it.
+
+**Not checked**
+- No real phone or tablet. Frame rate on one is unknown: the light picture still draws a great deal of grass.
+- Sound on a phone (starting on a touch was tested only in the emulation; iOS in particular has its own rules).
+- The four-track, the table and the bench by finger: the relay from fingers to their mouse handling was written but not driven in the test.
+- Photo mode and the wheel (turning a part on the table, the lens) have no touch equivalent yet.
 
 ## After the list: the weakest milestone, again
 

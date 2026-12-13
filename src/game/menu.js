@@ -1,0 +1,33 @@
+// M8: the game menu (Esc). Carry on, keep the game in one of three places, bring one back, begin again, write the game to a file and read one in.
+import { $ } from '../core/util.js';
+import { SITES } from '../world/land.js';
+import { G, P, say } from './state.js';
+import { save, slots, saveSlot, loadSlot, wipe, exportGame, importGame } from './save.js';
+
+const NAMES = { camp: 'the camp', ware: 'the warehouse', manor: 'the house', lab: 'the lab', pond: 'the pond', carcass: 'the carcass', growth: 'the growth', stones: 'the stones', under: 'the underpass', tower: 'the water tower', church: 'the church', rail: 'the rail yard', green: 'the greenhouse', mast: 'the mast', quarry: 'the quarry', culvert: 'the culvert', fill: 'the landfill', sub: 'the substation', tunnel: 'the tunnel' };
+// where a point is, in words: the nearest place, or the open country between
+function whereName(x, z) { let best = null, bd = 1e9; for (const k in SITES) { const s = SITES[k], d = Math.hypot(x - s[0], z - s[1]) - s[2]; if (d < bd) { bd = d; best = k; } } return bd < 14 ? (NAMES[best] || best) : 'open country near ' + (NAMES[best] || best); }
+// one line for a kept game, every field a fixed width so the lines stand in columns
+function slotLine(s) { if (!s) return 'empty'; const g = s.g || {}, hr = Math.floor((g.tod || 0) * 24), mn = Math.floor(((g.tod || 0) * 24 % 1) * 60), n = s.rec && s.rec.files ? s.rec.files.length : 0, d = new Date(s.when);
+  return 'day ' + String(g.day || 1).padStart(3) + '  ' + String(hr).padStart(2, '0') + ':' + String(mn).padStart(2, '0') + '  ' + String(n).padStart(3) + ' takes  ' + (s.where || whereName(s.P.x, s.P.z)).padEnd(34).slice(0, 34) + '  kept ' + d.toISOString().slice(0, 16).replace('T', ' '); }
+const M = { arm: null, busy: '', list: null };
+function drawMenu(p, el, redraw, open) {
+  const S = el('div', 'wide'); S.id = 'menu'; if (!M.list) { slots().then(l => { M.list = l; if (G.panel === 'menu') redraw(); }); }
+  const act = async (label, fn) => { if (M.busy) return; M.busy = label; redraw(); try { await fn(); } finally { M.busy = ''; M.list = null; M.arm = null; if (G.panel === 'menu') redraw(); } };
+  const top = el('div', 'btns'); top.append(el('button', 'go', 'carry on', () => open(null)), el('button', '', 'settings', () => open('settings')), el('button', '', 'bag', () => open('bag')), el('button', '', 'the list of keys', () => { open(null); const h = $('help'); h.style.display = 'block'; h.scrollTop = 0; })); S.append(top);
+  if (M.busy) S.append(el('p', '', M.busy + ' …'));
+  S.append(el('h3', '', 'Kept games')); S.append(el('p', 'dim', 'The game in play keeps itself every twenty seconds. A kept game is a copy of it, with its takes and tapes, that stays as it was.'));
+  const L = M.list || [];
+  { const r = el('div', 'row slot'); r.append(el('span', 'num', 'in play  ' + slotLine(L[0] || null))); S.append(r); }
+  for (let n = 1; n <= 3; n++) { const s = L[n], r = el('div', 'row slot'), b = el('span', 'btns'); r.append(el('span', 'num', 'place ' + n + '  ' + slotLine(s)));
+    b.append(el('button', M.arm === 'k' + n ? 'on' : '', M.arm === 'k' + n ? 'over what is there?' : 'keep here', () => { if (s && M.arm !== 'k' + n) { M.arm = 'k' + n; redraw(); return; } act('keeping', async () => { const ok = await saveSlot(n); say(ok ? 'Kept in place ' + n + '.' : 'That could not be kept.'); }); }));
+    if (s) b.append(el('button', M.arm === 'l' + n ? 'on' : '', M.arm === 'l' + n ? 'leave the game in play?' : 'go back to this', () => { if (M.arm !== 'l' + n) { M.arm = 'l' + n; redraw(); return; } act('going back', async () => { if (await loadSlot(n)) location.reload(); }); }));
+    r.append(b); S.append(r); }
+  S.append(el('h3', '', 'A file')); const fb = el('div', 'btns');
+  fb.append(el('button', '', 'write the game to a file', () => act('writing', async () => { const b = await exportGame(); if (!b) { say('Nothing to write yet.'); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'fallow-day' + (G.day || 1) + '.fallow'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); })),
+    el('button', M.arm === 'f' ? 'on' : '', M.arm === 'f' ? 'it replaces the game in play: choose the file' : 'read a game from a file', () => { if (M.arm !== 'f') { M.arm = 'f'; redraw(); return; } const i = document.createElement('input'); i.type = 'file'; i.accept = '.fallow'; i.onchange = () => { const f = i.files[0]; if (f) act('reading', async () => { if (await importGame(f)) location.reload(); else say('That file is not a game of this.'); }); }; i.click(); })); S.append(fb);
+  S.append(el('h3', '', 'Begin again')); const nb = el('div', 'btns'); nb.append(el('button', M.arm === 'new' ? 'on' : '', M.arm === 'new' ? 'the game in play is lost, kept games stay: begin' : 'a new game', () => { if (M.arm !== 'new') { M.arm = 'new'; redraw(); return; } act('clearing', async () => { await wipe(); G.started = false; location.reload(); }); })); S.append(nb);
+  p.append(S); void save; void P;
+}
+const menuReset = () => { M.arm = null; M.list = null; };
+export { drawMenu, menuReset, whereName, slotLine, M as MENU };

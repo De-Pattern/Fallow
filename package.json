@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node tools/test.js",
-    "test:play": "node tools/play.mjs && node tools/play7.mjs",
+    "test:play": "node tools/play.mjs && node tools/play7.mjs && node tools/play8.mjs && node tools/play9.mjs",
     "shots": "node tools/shot.mjs",
     "lint": "eslint src tools"
   },

@@ -9,7 +9,7 @@ function updatePad(dt, io) { const pads = navigator.getGamepads ? navigator.getG
   const ax = p.axes, lx = dz(ax[0] || 0), ly = dz(ax[1] || 0), rx = dz(ax[2] || 0), ry = dz(ax[3] || 0); G.padX = lx; G.padZ = -ly;
   if (G.started && !G.panel) { const s = 2.6 * SET.sens * dt, t = G.photo || P; t.yaw -= rx * Math.abs(rx) * s; t.pitch = clamp(t.pitch - ry * Math.abs(ry) * s * (SET.invY ? -1 : 1), -1.45, 1.45); if (rx || ry) G.mouseSp += Math.hypot(rx, ry) * 600 * dt; }
   for (const i in BTN) { const b = p.buttons[i], on = !!b && (b.pressed || b.value > 0.5), was = !!PAD.was[i]; if (on === was) continue; PAD.was[i] = on; const [kind, code] = BTN[i]; if (!G.started) continue;
-    if (kind === 'tap') { if (on) { io.down(code); io.up(code); } } else if (kind === 'hold') { if (code === 'ShiftLeft') keys.ShiftLeft = on ? 1 : 0; else if (on) io.down(code); else io.up(code); }
+    if (kind === 'tap') { if (on) { io.down(code); io.up(code); } } else if (kind === 'hold') { if (code === 'ShiftLeft') { keys.ShiftLeft = on ? 1 : 0; const t = performance.now(); if (on) { G.lope = t - (PAD.shT || 0) < 380; PAD.shT = t; } else G.lope = false; } else if (on) io.down(code); else io.up(code); }
     else if (kind === 'lmb') io.mouse(0, on); else if (kind === 'rmb') io.mouse(2, on); else if (kind === 'tool' && on) io.down('Digit' + (1 + (G.tool + 1) % 4)); } }
 
 export { PAD, BTN, updatePad };

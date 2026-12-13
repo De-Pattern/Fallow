@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { $, clamp } from '../core/util.js';
 import { SITES, groundH } from '../world/land.js';
 
+// metres a second. The long stride is Shift pressed twice and held.
+const SPEED = { crouch: 1.6, walk: 3.8, run: 7.4, lope: 12.5 };
 const G = {
   started: false, locked: false, drag: false, panel: null, target: null, tool: 0, mouseSp: 0, rmb: false, blowing: false,
   flash: 0, hasBow: false, dbox: null, msgT: 0, wxT: 300, tod: 0.4, day: 1, thT: 30, mimic: -1,
@@ -18,4 +20,4 @@ const rel = p => { tmp.copy(p).sub(eye); const d = tmp.length(); return { pan: d
 const hasStick = () => bag.some(p => p.stick);
 const TOOLS = ['hands', 'stick', 'bow'];
 
-export { G, P, keys, fwd, right, eye, tmp, bag, carried, insts, touched, say, rel, hasStick, TOOLS };
+export { SPEED, G, P, keys, fwd, right, eye, tmp, bag, carried, insts, touched, say, rel, hasStick, TOOLS };

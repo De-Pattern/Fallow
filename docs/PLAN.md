@@ -152,7 +152,7 @@ The same rules hold. The mood must not change: wet, grey, quiet, slightly wrong.
 - As days pass the country changes: stretches of it come back different (what grows there, how thick the fog sits, what colour the light is, where water stands, what has fallen), drawn from a seed that moves with the days, so that it stays the same place and never quite the same walk. Always the same mood.
 
 ## M13. More ways for things to sound
-All of it in the one engine, all of it reachable from things in the world, measured in the tests, and none of it sampled.
+All of it in the one engine, all of it reachable from things in the world, measured in the tests, and none of it sampled. The owner said of this list: not every idea has to be used, but all of it is to be weighed seriously as the way to deepen what the engine can do. So the test of M13 is depth and range in what is heard, not a tick against each line.
 - A complex oscillator of two parts (carrier and modulator) whose controls are remapped as you morph through a set of nodes: wavefolding, frequency shifting, phase modulation through zero, formants, damped cross-modulation and damped feedback, sine and cosine out to the two ears; with a function generator that can run at audio rate (pulsars) and a pattern source (delta-sigma, stepped or smooth).
 - A refractory formant oscillator: a burst per excitation that must finish before the next is accepted, so that lengthening it divides the pitch and passes through multiphonics.
 - A formant voice: voiced and unvoiced excitation through moving resonances that can be sequenced independently of pitch, and a morphing vowel filter of several poles and zeros.

@@ -13,7 +13,7 @@ import { colliders } from './things.js';
 // flora has its own dice, so changing what grows never moves what was placed by hand
 let seed = 90210; const R = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, RR = (a, b) => a + (b - a) * R();
 const V3 = THREE.Vector3, UP = new V3(0, 1, 0), near = (x, z, k) => { for (const n in SITES) { const s = SITES[n]; if (Math.hypot(x - s[0], z - s[1]) < s[2] * (n === 'growth' ? 0.5 : (k || 1.05))) return true; } const r = SITES.rail; if (Math.abs(x - r[0]) < 62 && Math.abs(z - r[1]) < 3.5) return true; for (const f of FLOORS) if (x > f[0] - 1 && x < f[2] + 1 && z > f[1] - 1 && z < f[3] + 1) return true; return false; };
-const flora = { trees: 0, cards: 0, rocks: 0, layers: [] };
+const flora = { trees: 0, cards: 0, rocks: 0, layers: [], plants: [], fronds: [], frondGeo: [] };
 
 // ---------- a card baked from a scanned plant seen from the side
 function bake(id, pick, w, h, turns) { const ps = parts(id).filter(p => pick(p.grp)); if (!ps.length) return null; const bb = new THREE.Box3(); ps.forEach(p => bb.union(p.box)); const sc = new THREE.Scene(), cx0 = (bb.min.x + bb.max.x) / 2, cz0 = (bb.min.z + bb.max.z) / 2;
@@ -107,9 +107,27 @@ function layer(geoMats, o) { const n = Math.max(8, Math.floor(o.n * Q.veg)), off
       sh.fragmentShader = 'uniform vec3 vt0, vt1, vf; uniform float vsnow; varying float vTint, vHy;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= mix(vt0, vt1, vTint); diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .59, .11))), diffuseColor.rgb, .62) * .82; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.8, .83, .88), clamp(vsnow * smoothstep(.02, .3, vHy * vf.z) * (.35 + .5 * vTint), 0., .7));'); };
     mat.customProgramCacheKey = () => 'veg' + (mat.map ? 1 : 0) + (mat.vertexColors ? 1 : 0);
     const m = new THREE.Mesh(ig, mat); m.frustumCulled = false; m.receiveShadow = true; m.castShadow = false; scene.add(m); flora.layers.push({ n, tris: (geo.index ? geo.index.count : geo.attributes.position.count) / 3 }); } }
+// how much of a plane a plant is: the spread of its points across the thin way over the spread along the wide way, seen from above (0: one sheet, 1: round)
+function shapeOf(id, ps, k) { let n = 0, mx = 0, mz = 0, xx = 0, zz = 0, xz = 0, tris = 0; for (const p of ps) { const a = p.geo.attributes.position; tris += (p.geo.index ? p.geo.index.count : a.count) / 3; for (let i = 0; i < a.count; i++) { mx += a.getX(i); mz += a.getZ(i); n++; } } mx /= n; mz /= n; for (const p of ps) { const a = p.geo.attributes.position; for (let i = 0; i < a.count; i++) { const x = a.getX(i) - mx, z = a.getZ(i) - mz; xx += x * x; zz += z * z; xz += x * z; } }
+  const tr = xx + zz, det = xx * zz - xz * xz, d = Math.sqrt(Math.max(0, tr * tr / 4 - det)), l1 = tr / 2 + d, l2 = tr / 2 - d; return { id, grp: ps[0].grp, tris, verts: n, round: +Math.sqrt(Math.max(0, l2) / l1).toFixed(3), ang: +(0.5 * Math.atan2(2 * xz, xx - zz)).toFixed(3), h: +((Math.max(...ps.map(p => p.box.max.y)) - Math.min(...ps.map(p => p.box.min.y))) * k).toFixed(2) }; }
 // the plants inside a scanned set, each stood on the origin and fitted to a height or a width
 function plants(id, fit, pick) { const by = new Map(); for (const p of parts(id)) { if (pick && !pick(p.grp)) continue; if (!by.has(p.grp)) by.set(p.grp, []); by.get(p.grp).push(p); } const out = [];
-  for (const ps of by.values()) { const b = new THREE.Box3(); ps.forEach(p => b.union(p.box)); const k = fit[1] / (fit[0] === 'h' ? b.max.y - b.min.y : Math.max(b.max.x - b.min.x, b.max.z - b.min.z)); out.push(ps.map(p => { p.geo.translate(-(b.min.x + b.max.x) / 2, -Math.max(b.min.y, -0.02 / k), -(b.min.z + b.max.z) / 2); p.geo.scale(k, k, k); return [p.geo, p.mat]; })); } return out; }
+  for (const ps of by.values()) { const b = new THREE.Box3(); ps.forEach(p => b.union(p.box)); const k = fit[1] / (fit[0] === 'h' ? b.max.y - b.min.y : Math.max(b.max.x - b.min.x, b.max.z - b.min.z)); flora.plants.push(shapeOf(id, ps, k)); out.push(ps.map(p => { p.geo.translate(-(b.min.x + b.max.x) / 2, -Math.max(b.min.y, -0.02 / k), -(b.min.z + b.max.z) / 2); p.geo.scale(k, k, k); return [p.geo, p.mat]; })); } return out; }
+// M8: a scanned card (one flat sheet with a frond drawn on it) made into a plant with depth: the sheet is cut finer, then several of it are
+// stood round a crown, each leaning out, arching over along its length and folded a little along its midrib. From no side is it one plane.
+function fronds(pl) { const out = []; for (const [geo, mat] of pl) { const g = geo.index ? geo.toNonIndexed() : geo.clone(), P0 = g.attributes.position, U0 = g.attributes.uv; let tri = [];
+    // lay the sheet in the plane of x and y: turn it by the way it lies when seen from above
+    let xx = 0, zz = 0, xz = 0; for (let i = 0; i < P0.count; i++) { const x = P0.getX(i), z = P0.getZ(i); xx += x * x; zz += z * z; xz += x * z; } const an = 0.5 * Math.atan2(2 * xz, xx - zz), ca = Math.cos(an), sa = Math.sin(an);
+    let hi = 0, wd = 0; for (let i = 0; i < P0.count; i++) { const x = P0.getX(i), z = P0.getZ(i); tri.push([x * ca + z * sa, P0.getY(i), -x * sa + z * ca, U0 ? U0.getX(i) : 0, U0 ? U0.getY(i) : 0]); hi = Math.max(hi, P0.getY(i)); wd = Math.max(wd, Math.abs(x * ca + z * sa)); }
+    const mid = (a, b) => a.map((v, i) => (v + b[i]) / 2); for (let lv = 0; lv < 1; lv++) { const nx = []; for (let i = 0; i < tri.length; i += 3) { const a = tri[i], b = tri[i + 1], c = tri[i + 2], ab = mid(a, b), bc = mid(b, c), ca2 = mid(c, a); nx.push(a, ab, ca2, ab, b, bc, ca2, bc, c, ab, bc, ca2); } tri = nx; }
+    const nF = 5 + ((R() * 3) | 0), pos = [], uv = [], ph0 = R() * 6.283, squeeze = Math.min(1, 0.36 / (wd / hi || 1));
+    for (let f = 0; f < nF; f++) { const ph = ph0 + (f + RR(-0.3, 0.3)) / nF * 6.283, th0 = RR(0.22, 0.62), kap = RR(0.5, 1.25), len = RR(0.62, 1) * (f === 0 ? 1 : 1), cup = RR(0.12, 0.34), tw = RR(-0.5, 0.5), cp = Math.cos(ph), sp = Math.sin(ph);
+      // the arch: walk up the frond turning over as it goes
+      const N = 24, rad = [0], up = [0], th = [th0]; for (let i = 1; i <= N; i++) { const s = (i - 0.5) / N, t = th0 + kap * s * s; rad.push(rad[i - 1] + Math.sin(t) / N); up.push(up[i - 1] + Math.cos(t) / N); th.push(th0 + kap * (i / N) * (i / N)); }
+      for (const v of tri) { const t = Math.max(0, Math.min(1, v[1] / hi)), fi = t * N, i0 = Math.min(N - 1, fi | 0), fr = fi - i0, r = rad[i0] + (rad[i0 + 1] - rad[i0]) * fr, u = up[i0] + (up[i0 + 1] - up[i0]) * fr, tt = th[i0] + (th[i0 + 1] - th[i0]) * fr;
+        const x0 = v[0] / hi * squeeze, tws = tw * t, x = x0 * Math.cos(tws), lift = cup * Math.abs(x0) + v[2] / hi + x0 * Math.sin(tws), rr = (0.02 + r + Math.cos(tt) * lift) * len, yy = (u - Math.sin(tt) * lift) * len, lat = x * len;
+        pos.push(rr * cp - lat * sp, yy, rr * sp + lat * cp); uv.push(v[3], v[4]); } }
+    const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); o.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); o.computeVertexNormals(); o.computeBoundingBox(); out.push([o, mat]); flora.frondGeo.push([o, mat]); flora.fronds.push({ fronds: nF, tris: pos.length / 9, h: +o.boundingBox.max.y.toFixed(2), w: +(o.boundingBox.max.x - o.boundingBox.min.x).toFixed(2), d: +(o.boundingBox.max.z - o.boundingBox.min.z).toFixed(2) }); } return out; }
 // grass is grown, not scanned: a tuft of bent blades, dark at the root
 function tuft(nb, h, w, spread, lean, c0, c1, heads) { const pos = [], col = [], nor = [], idx = [], a = new THREE.Color(c0), b = new THREE.Color(c1), c = new THREE.Color();
   for (let i = 0; i < nb; i++) { const an = R() * 6.283, rd = Math.sqrt(R()) * spread, bx = Math.cos(an) * rd, bz = Math.sin(an) * rd, la = an + RR(-1, 1), ln = lean * RR(0.3, 1.3), hh = h * RR(0.55, 1.1), fa = R() * 3.14, wx = Math.cos(fa) * w * 0.5, wz = Math.sin(fa) * w * 0.5, k = pos.length / 3, shade = RR(0.75, 1.15);
@@ -142,10 +160,10 @@ function bramble() { const pos = [], col = [], nor = [], idx = [], c = new THREE
     ['dry_branches_medium_01', ['w', 1.6], { n: 150, win: 80, sc: [0.6, 1.5], freq: 0.09, lo: 0.4, hi: 0.6, wood: 0.9, seedOff: 105, bend: 0, snow: 6 }],
     ['fir_sapling', ['h', 2.1], { n: 26, win: 150, sc: [0.5, 1.7], freq: 0.03, lo: 0.4, hi: 0.6, wood: 0.5, seedOff: 117, bend: 0.12, fade: 0.42, t0: 0xa8b4a0, t1: 0xdfe6d0, snow: 0.8 }],
     ['pine_sapling_small', ['h', 1.8], { n: 14, win: 150, sc: [0.5, 1.5], freq: 0.03, lo: 0.5, hi: 0.66, wood: -0.2, seedOff: 129, bend: 0.12, fade: 0.42, t0: 0xa8b4a0, t1: 0xdfe6d0, snow: 0.8 }],
-    ['moss_01', ['w', 0.9], { n: 260, win: 50, sc: [0.6, 1.6], freq: 0.1, lo: 0.45, hi: 0.6, wood: 0.8, seedOff: 141, bend: 0, sink: 0.01, snow: 8 }],
+    ['moss_01', ['h', 1], { n: 80, win: 60, sc: [0.55, 1.35], freq: 0.1, lo: 0.45, hi: 0.6, wood: 0.8, seedOff: 141, bend: 0.45, sink: 0.01, snow: 1.3 }, g => !/_[hij]_/.test(g)],
     ['bark_debris_01', ['w', 0.32], { n: 160, win: 50, sc: [0.6, 1.4], freq: 0.1, lo: 0.4, hi: 0.6, wood: 0.9, seedOff: 153, bend: 0, snow: 8 }],
   ];
-  for (const [id, fit, o, pick] of sets) for (const pl of plants(id, fit, pick)) layer(pl, o);
+  for (const [id, fit, o, pick] of sets) for (const pl of plants(id, fit, pick)) layer(id === 'moss_01' ? fronds(pl) : pl, o);
 })();
 
 

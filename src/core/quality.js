@@ -5,7 +5,7 @@ const LEVELS = {
   high: { pr: 1.25, shadow: 4096, msaa: 4, ao: 1, shafts: 1, bloom: 4, veg: 1, vegNear: 26, trees: 1, tex: 1024, aniso: 8, ssr: 1, dof: 1, drops: 1 },
 };
 let name = 'medium';
-try { const q = new URLSearchParams(location.search).get('q') || localStorage.getItem('fallow.quality'); if (LEVELS[q]) name = q; } catch (e) { /* no storage */ }
+try { const q = new URLSearchParams(location.search).get('q') || localStorage.getItem('fallow.quality'); if (LEVELS[q]) name = q; else if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) name = 'low'; } catch (e) { /* no storage */ }
 const Q = Object.assign({ name }, LEVELS[name]);
 function setQuality(n) { if (!LEVELS[n] || n === Q.name) return; try { localStorage.setItem('fallow.quality', n); } catch (e) { /* ignore */ } const u = new URL(location.href); u.searchParams.delete('q'); location.href = u.toString(); }
 

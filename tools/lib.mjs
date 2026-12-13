@@ -7,9 +7,9 @@ export function serve(dir = path.join(ROOT, 'dist')) { return new Promise(res =>
   if (!f.startsWith(dir) || !fs.existsSync(f)) { r.statusCode = 404; return r.end('no'); } r.setHeader('content-type', TYPES[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }); srv.listen(0, '127.0.0.1', () => res({ srv, url: 'http://127.0.0.1:' + srv.address().port + '/' })); }); }
 export const GPU_ARGS = ['--autoplay-policy=no-user-gesture-required', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu', '--force_high_performance_gpu', '--disable-gpu-vsync', '--disable-frame-rate-limit'];
 export const SOFT_ARGS = ['--autoplay-policy=no-user-gesture-required', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
-export async function open({ soft = false, width = 1280, height = 720, headed = false, query = '' } = {}) {
+export async function open({ soft = false, width = 1280, height = 720, headed = false, query = '', touch = false } = {}) {
   const { srv, url } = await serve(); const browser = await chromium.launch({ headless: !headed, args: soft ? SOFT_ARGS : GPU_ARGS });
-  const ctx = await browser.newContext({ viewport: { width, height } }), page = await ctx.newPage(), errs = [];
+  const ctx = await browser.newContext(touch ? { viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width, height } }), page = await ctx.newPage(), errs = [];
   page.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)); else if (m.type() === 'warning' && !/GPU stall|Automatic fallback|WebGL-0x|X3595/.test(m.text())) errs.push('WARN ' + m.text().slice(0, 300)); }); page.on('pageerror', e => errs.push('PAGEERR ' + String(e.stack || e).slice(0, 600)));
   await page.goto(url + query); await page.waitForFunction('window.fallow', null, { timeout: 30000 });
   const gpu = await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'), e = g && g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'; });

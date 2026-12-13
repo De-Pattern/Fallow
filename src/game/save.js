@@ -17,6 +17,7 @@ import { recPlain, restoreRec } from './recorder.js';
 import { spacePlain, restoreSpace } from './space.js';
 import { deckPlain, restoreDeck, deckTapes } from './deck.js';
 import { fieldPlain, restoreField, fieldTapes } from './field.js';
+import { whereName } from './menu.js';
 
 const DB = 'fallow', STORE = 'kv', VERSION = 5;
 let dbp = null; const savedGen = {};
@@ -31,7 +32,7 @@ const plainInst = I => ({ id: I.id, name: I.name, d: I.d, v: I.v, b: I.b, act: I
 function snapshot() {
   const world = {}; for (const [id, b] of base) { if (gone.has(id)) continue; const o = b.o, d = {}; if (b.take && !o.take) d.noTake = 1; if (o.tears !== b.tears) { d.tears = o.tears; d.tn = o.tn; } if (!!o.auto !== b.auto) d.auto = o.auto ? 1 : -1; if (o.fill !== b.fill) d.fill = o.fill; if (Object.keys(d).length) world[id] = d; }
   const all = insts.filter(I => !I.rig).concat(carried.filter(I => !insts.includes(I)));
-  return { v: VERSION, when: Date.now(), P: { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch }, g: { first: G.first, tool: G.tool, hasBow: G.hasBow, tod: G.tod, day: G.day, wxT: G.wxT, mimic: G.mimic }, rec: recPlain(), space: spacePlain(), deck: deckPlain(), field: fieldPlain(), table: tablePlain(), fauna: faunaPlain(), bench: benchPlain(), wx: Object.assign({}, wx), wt: Object.assign({}, wt),
+  return { v: VERSION, when: Date.now(), where: whereName(P.x, P.z), P: { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch }, g: { first: G.first, tool: G.tool, hasBow: G.hasBow, tod: G.tod, day: G.day, wxT: G.wxT, mimic: G.mimic }, rec: recPlain(), space: spacePlain(), deck: deckPlain(), field: fieldPlain(), table: tablePlain(), fauna: faunaPlain(), bench: benchPlain(), wx: Object.assign({}, wx), wt: Object.assign({}, wt),
     bag: bag.map(p => Object.assign({}, p)), gone: [...gone], world, insts: all.map(plainInst), dbox: G.dbox ? Object.assign({}, G.dbox, { inst: null }) : null, seq: JSON.parse(JSON.stringify(seq)),
     ghosts: ghosts.map(g => ({ inst: g.inst.id, dens: g.dens, irr: g.irr, wander: g.wander })), tapeState: JSON.parse(JSON.stringify(tapeState)) };
 }
@@ -73,8 +74,20 @@ async function load() {
   post({ type: 'restore', data }, tr); post({ type: 'mimic', slot: G.mimic }); refreshEngineInsts(); sendSeq(); sendGhosts(); sendBox();
   return true;
 }
-async function wipe() { await clearAll(); }
+// kept games: copies of everything under a prefix ("s1:", "s2:", "s3:"). Beginning again clears the game in play and leaves them.
+const allKeys = () => tx('readonly', s => s.getAllKeys()), isSlot = k => /^s\d:/.test(String(k)), idle = async () => { for (let i = 0; i < 200 && busy; i++) await new Promise(r => setTimeout(r, 50)); };
+async function wipe() { await idle(); for (const k of await allKeys()) if (!isSlot(k)) await del(k); for (const k in savedGen) delete savedGen[k]; }
+async function saveSlot(n) { await idle(); if (G.started && !(await save())) return false; await idle(); busy = true; try { const pre = 's' + n + ':', ks = await allKeys(); if (!ks.includes('state')) return false; for (const k of ks) if (String(k).startsWith(pre)) await del(k); for (const k of ks) if (!isSlot(k)) await put(pre + k, await get(k)); return true; } catch (e) { console.warn('keep failed', e); return false; } finally { busy = false; } }
+async function loadSlot(n) { await idle(); busy = true; try { const pre = 's' + n + ':', ks = await allKeys(); if (!ks.includes(pre + 'state')) { busy = false; return false; } for (const k of ks) if (!isSlot(k)) await del(k); for (const k of ks) if (String(k).startsWith(pre)) await put(String(k).slice(pre.length), await get(k)); loadSlot.done = true; return true; } catch (e) { console.warn('going back failed', e); busy = false; return false; } }
+const slots = async () => { const out = []; for (const k of ['state', 's1:state', 's2:state', 's3:state']) { let s = null; try { s = await get(k); } catch (e) {} out.push(s && s.v === VERSION ? { g: s.g, P: s.P, when: s.when, where: s.where, rec: { files: (s.fileIds || []) } } : null); } return out; };
+// a game as one file: a length, a JSON head, then every buffer end to end
+function pack(entries) { const bufs = []; let off = 0; const enc = v => { if (ArrayBuffer.isView(v) || v instanceof ArrayBuffer) { const b = v instanceof ArrayBuffer ? new Uint8Array(v) : new Uint8Array(v.buffer, v.byteOffset, v.byteLength), e = { __ta: v.constructor.name, off, n: b.byteLength }; bufs.push(b); off += b.byteLength; return e; } if (Array.isArray(v)) return v.map(enc); if (v && typeof v === 'object') { const o = {}; for (const k in v) o[k] = enc(v[k]); return o; } return v; };
+  const head = new TextEncoder().encode(JSON.stringify({ fallow: 1, v: VERSION, entries: entries.map(([k, v]) => [k, enc(v)]) })); return new Blob([new Uint32Array([head.length]), head, ...bufs]); }
+function unpack(ab) { const n = new Uint32Array(ab.slice(0, 4))[0]; if (!n || n > ab.byteLength - 4) return null; let h; try { h = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 4, n))); } catch (e) { return null; } if (!h || h.fallow !== 1 || h.v !== VERSION) return null; const base0 = 4 + n, T = { Float32Array, Float64Array, Int16Array, Int32Array, Uint8Array, Uint16Array, Uint32Array, Int8Array };
+  const dec = v => { if (Array.isArray(v)) return v.map(dec); if (v && typeof v === 'object') { if (v.__ta) { const b = ab.slice(base0 + v.off, base0 + v.off + v.n); return v.__ta === 'ArrayBuffer' ? b : new (T[v.__ta] || Uint8Array)(b); } const o = {}; for (const k in v) o[k] = dec(v[k]); return o; } return v; }; return h.entries.map(([k, v]) => [k, dec(v)]); }
+async function exportGame() { await idle(); if (G.started) await save(); await idle(); const ks = (await allKeys()).filter(k => !isSlot(k)); if (!ks.includes('state')) return null; const es = []; for (const k of ks) es.push([k, await get(k)]); return pack(es); }
+async function importGame(file) { const es = unpack(await file.arrayBuffer()); if (!es || !es.some(e => e[0] === 'state')) return false; await idle(); busy = true; for (const k of await allKeys()) if (!isSlot(k)) await del(k); for (const [k, v] of es) await put(k, v); return true; }
 // every twenty seconds, and when the page is put away
 function autosave() { setInterval(() => { if (G.started && !document.hidden) save(); }, 20000); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); }); }
 
-export { save, load, peek, wipe, autosave, snapshot };
+export { save, load, peek, wipe, autosave, snapshot, slots, saveSlot, loadSlot, exportGame, importGame, pack, unpack };
