@@ -241,7 +241,7 @@ Measured
 
 Not checked
 - Nothing was listened to. None of the new materials, exciters, animal voices, the organ, the rails, the train, the tunnel or the devices has been heard by anyone.
-- The animals are built from simple solids. Read from screenshots: the cattle, the moths and the figure in the glass are clear; the hare, the heron, the dogs and the crows are small and partly hidden by grass at the distances they keep; the tendril is under the grass and hard to see. This is the weakest part of the milestone.
+- The animals. After M7 the hare, dog, heron and crow were rebuilt (see "After the list" below); the cattle, the deer, the starlings and the fish are still simple solids. At the distances they keep, the hare, the dogs and the crows are small and partly hidden by grass; the tendril is under the grass and hard to see.
 - Not driven in the play-through, only by direct calls in scratch scripts: the dogs answering claps, crows dropping things, fish rising, feeding the cattle, the light ear, the spinner, the storm, the thaw, the migration, the tunnel's give-back, the points lever. The antler shedding was not run at all.
 - The spring tank as a reverb (loudspeaker against it, kept as a space) was not run; it is only struck in the test.
 - The power's 300 s, the train's 44 s and the tendril's pace are first guesses, not tuned by play.
@@ -269,8 +269,19 @@ Not checked
 - The wait behind the title is about ten seconds on this machine with nothing cached; on a second visit the browser's shader cache should make it short, which was not measured.
 - Still only this one GPU, headless. Nothing heard.
 
+## After the list: the weakest milestone, again
+
+Built
+- `src/game/creature.js`: animal bodies as one skin lofted along a spine (back into neck into head without seams), darker above and paler below, legs with a knee. The hare (long black-tipped ears that stay up when it stands, haunches, scut), the dogs (deep chest, tucked waist, long muzzle, a ridge of hackles, hanging tail), the heron (S-neck, dagger bill, black plume, dark wings, long jointed legs) and the crows are rebuilt with it. Their behaviour and voices are unchanged.
+
+Measured
+- Read from close side-on pictures taken in photo mode (`docs/shots/m6-close-hare.jpg`, `m6-close-dog.jpg`, `m6-close-heron.jpg`, `m6-close-crow.jpg`): each reads as its animal in silhouette. Both play-throughs pass after the change (253 and 17), no page errors.
+
+Not checked
+- Not seen moving: the dogs' new legs swing from the hip with a fixed knee, which was not watched. The standing hare was photographed only as a copy without its ear joint. No frame-time run was made after this change (the new models are a few thousand triangles in all).
+
 ## Where it stands
-Every milestone in `PLAN.md` has its box ticked on the strength of the checks named under it. The same three things are true of all of them: nothing has been listened to; it has run on one machine without a person at it; and the pushes to `main` are waiting (`BLOCKED.md`), so the play link has not been seen to work. By the builder's own reading the weakest parts are, in order: the animals (simple solids), the flat insides of the first three buildings, and the drawn look of the outdoor sequencers.
+Every milestone in `PLAN.md` has its box ticked on the strength of the checks named under it. The same three things are true of all of them: nothing has been listened to; it has run on one machine without a person at it; and the pushes to `main` are waiting (`BLOCKED.md`), so the play link has not been seen to work. By the builder's own reading the weakest parts are now, in order: the animals that were not rebuilt (cattle, deer, starlings) and how all of them move, the flat insides of the first three buildings, and the drawn look of the outdoor sequencers.
 
 ## For the owner to judge (cannot be ticked by the builder)
 After each milestone, add here: the play link, three screenshots, and one line each on what to try. Only the owner can say whether it is what he had in mind.

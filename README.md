@@ -67,7 +67,7 @@ The game keeps itself (IndexedDB) every twenty seconds; "begin again" on the tit
 
 - **Nobody has listened to any of it.** Every sound was checked by measurement only (levels, spectra, decay, timing). How it sounds is unknown.
 - It has run only headless on one machine (RTX 4070 laptop). Frame time there is 4 to 12 ms at 1920×1080. Nothing is known about weaker or integrated graphics, other browsers, or touch.
-- The animals are simple shapes built in code, not scanned or skinned models.
+- The animals are built in code, not scanned or skinned models: the hare, dogs, heron and crows have shaped bodies, the cattle, deer and starlings are still simple solids, and none of them moves as well as it stands.
 - The first load compiles shaders for some seconds behind the title ("loading", then "the light") before "walk in" appears; the first visit to a new place can still stall for a tenth of a second or two.
 - A gamepad was tested only as a simulated standard pad, not with a real one in the hand. Menus (bag, settings) and the three machines still need the mouse.
 - No touch controls, no sound without an AudioWorklet or ScriptProcessor, no multiplayer, no export of takes or tapes to files.
