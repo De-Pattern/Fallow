@@ -181,3 +181,15 @@ The owner's words: it is clever and good but it is hard to tell what the goal is
 - The stream has a beginning and an end you can read: it rises from a spring among stones and ends at something (a fall over a lip of stones into a small pool, or a dam), not at a cut edge.
 - What it is for is plain from looking at it and from the first thing you do: something visibly travels down it, and where it passes a stone, that stone sounds. The round, its length and where you are in it can be seen.
 - Better handles: how fast it runs, where it turns back, what a backwater does, all changed by things you do with your hands in the water, each with a result you can hear at once. Decide the controls afresh rather than keep the old ones because they are there, and write down why.
+
+## M17. Hands you can see (asked for on 13 December 2026)
+The owner's words: you should see the actions with his hands, doing these actions, as a modern first-person game feels like the player is handling things. For now the hands follow what the keys and the mouse direct; controlling the arms themselves as gesture comes later.
+- A right arm and hand (the left holds the recorder), built as the animals are, that are seen to do each thing: reach and strike (with the hand, a stick, a mallet), take a thing and put it away, scrape, draw the bow, bring a thing to the mouth and blow, throw a stone, slap and scoop and plunge on water, turn a knob, tie a rope, set a leaf on the rill, lay a stone. What is held is seen in the hand.
+- The hand goes to the thing: its reach ends on what you are looking at, not in the air in front of the camera.
+- Mouse movement while a button is held moves the hand (a scrape is your movement), so that later the arms can be driven directly.
+
+## M18. Things as they are (asked for on 13 December 2026)
+The owner's words: the materials, the stones, the pots, the strings, the objects, the sand, the fire should not be so simplified; they should look and behave like real life, and handling them should feel real.
+- Looks: stones, pots, bottles, bones, wire, sheet and the fire redrawn with real shape and surface (scanned stone and wood where there is any, turned and broken profiles for pots, strings that hang and are seen to vibrate when plucked, sand and ash that take a mark).
+- Behaviour: things struck move as struck things do (a hung thing swings, a bottle rocks and can fall and roll, a stone thrown skips and settles, a pot with water in it shows the water move), and what they do is what is heard.
+- The fire: flames with body, embers that breathe with the wind, smoke that goes where the wind goes, light that moves on what is near.

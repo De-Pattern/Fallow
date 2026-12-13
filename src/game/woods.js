@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { rr, clamp } from '../core/util.js';
 import { groundH } from '../world/land.js';
-import { scene, MAT3, mesh, box, cyl, sph } from '../world/gfx.js';
+import { scene, MAT3, mesh, box, cyl, sph, still } from '../world/gfx.js';
 import { zones, colliders, addObj, part } from '../world/things.js';
 import { A, post } from '../core/audio.js';
 import { G, P, fwd, say, rel } from './state.js';
@@ -35,7 +35,7 @@ const HUNG = []; for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283 + RR(-0
   else if (kind === 2) { const m = mesh(cyl(0.07, 0.07, 0.006, 12), MAT3.steel, 0, -0.07, 0, sw, false); m.rotation.x = Math.PI / 2; o = { name: 'a tin lid on a string', mat: 'metal', size: RR(0.25, 0.45), mesh: m, verbs: 'sr' }; }
   else { // a thing tied out of sticks: three in a triangle, one down the middle, two across
     const st = (x1, y1, x2, y2) => { const l = Math.hypot(x2 - x1, y2 - y1), m = mesh(cyl(0.006, 0.006, l, 4), MAT3.bark || MAT3.wood, (x1 + x2) / 2, (y1 + y2) / 2, 0, sw, false); m.rotation.z = Math.atan2(y2 - y1, x2 - x1) - Math.PI / 2; return m; }; st(-0.16, -0.36, 0.16, -0.36); st(-0.16, -0.36, 0, -0.02); const m = st(0.16, -0.36, 0, -0.02); st(0, -0.02, 0, -0.5); st(-0.13, -0.2, 0.13, -0.22); o = { name: 'a thing tied out of sticks', mat: 'wood', size: 0.4, mesh: m, verbs: 'sr' }; }
-  const ob = addObj(Object.assign({ r: 0.35, far: 3.4, pos: new V3(x + hx * 1, y + hy - L - 0.15, z), world: 1 }, o)); ob.id = 'whang' + i; ob.auto = kind !== 3; HUNG.push({ sw, o: ob, ph: R() * 6, k: RR(0.7, 1.3) }); }
+  const ob = addObj(Object.assign({ r: 0.35, far: 3.4, pos: new V3(x + hx * 1, y + hy - L - 0.15, z), world: 1 }, o)); ob.id = 'whang' + i; ob.auto = kind !== 3; HUNG.push({ sw, g, o: ob, ph: R() * 6, k: RR(0.7, 1.3) }); still(g, [sw]); }
 // ---------- inside: far below, so that none of it is the house you saw
 const IY = WY - 45, IX = WX, IZ = WZ, inn = new THREE.Group(); inn.position.set(IX, IY, IZ); scene.add(inn); const CL = 26, CW = 0.85, IH = 2.35;
 // where you can stand, in metres from the door: the passage, a room off it, the room at the end
@@ -57,6 +57,7 @@ const WIRES = []; { mesh(box(1.5, 1.3, 0.05), MAT3.steel, 0, 0.95, -CL - 5.5, in
 // someone at the end of the passage
 const fig = new THREE.Group(), figIn = new THREE.Group(); figIn.rotation.y = -Math.PI / 2; fig.add(figIn); const FJ = humanModel(figIn, shadowMat(), { tall: 1.14, lean: 0.03, arm: 0.04, head: [0.3, 0] }); figures.push(FJ); fig.position.set(0, 0, -CL + 1.2); inn.add(fig); fig.traverse(o => { o.castShadow = false; });
 zones.push({ x0: IX - 3.6, z0: IZ - CL - 6, x1: IX + 5.6, z1: IZ + 0.6, indoor: 1, need: 'inWoods', y: IY + 0.03, ground: 'wood', size: 0.5, damp: 0.42, wet: 0.42, h: IH, name: 'the house in the woods' });
+still(out); still(inn, [fig], [figIn]);
 const H = { told: 0, inT: 0, far: 0, behind: 0, knock: 30, knocks: 0, lx: 0, lz: -0.5, sent: 0, seen: 0 };
 function goIn() { G.inWoods = true; P.x = IX; P.z = IZ - 0.6; P.y = -1e4; P.vy = 0; P.yaw = 0; H.lx = 0; H.lz = -0.6; H.inT = 0; H.behind = 0; fig.position.set(0, 0, -CL + 1.2); fig.rotation.y = 0; fig.visible = true; say(H.told ? 'In.' : 'It is one passage, and it goes on. The house was not this long.', 6); H.told = 1; }
 function goOut() { G.inWoods = false; P.x = doorPos.x + 0.4; P.z = doorPos.z + 0.6; P.y = -50; say('Outside it is the same small house.', 5); }
@@ -65,7 +66,7 @@ const inside = (x, z) => RECTS.some(r => x > r[0] + 0.28 && x < r[2] - 0.28 && z
 function updateWoods(dt, t) {
   // the wind has the hung things from the start
   if (!H.sent && A.ready && G.started) { H.sent = 1; for (const h of HUNG) if (h.o.auto && h.o.d) { const d = sd(h.o); post({ type: 'sus', key: h.o.id, d, kind: 4, amt: 1 }); post({ type: 'sus', key: h.o.id + '~', d: Object.assign({}, h.o.verbs.includes('w') ? blowDef(h.o) : d), kind: 5, amt: 1 }); touch(h.o.id, h.o); touch(h.o.id + '~', h.o); } }
-  const dO = Math.hypot(P.x - WX, P.z - WZ); if (dO < 60 && !G.inWoods) { const w = G.windNow === undefined ? 0.4 : G.windNow; for (const h of HUNG) { h.sw.rotation.z = Math.sin(t * 1.1 * h.k + h.ph) * 0.16 * (0.4 + w); h.sw.rotation.x = Math.sin(t * 0.83 * h.k + h.ph * 2) * 0.12 * (0.4 + w); } if (!H.seen && dO < 16) { H.seen = 1; say('A house. Nothing leads to it. There are things in the trees.', 6); } }
+  const dO = Math.hypot(P.x - WX, P.z - WZ), see = dO < 160 && !G.inWoods; if (see !== H.see) { H.see = see; out.visible = see; for (const h of HUNG) h.g.visible = see; } if (dO < 60 && !G.inWoods) { const w = G.windNow === undefined ? 0.4 : G.windNow; for (const h of HUNG) { h.sw.rotation.z = Math.sin(t * 1.1 * h.k + h.ph) * 0.16 * (0.4 + w); h.sw.rotation.x = Math.sin(t * 0.83 * h.k + h.ph * 2) * 0.12 * (0.4 + w); } if (!H.seen && dO < 16) { H.seen = 1; say('A house. Nothing leads to it. There are things in the trees.', 6); } }
   inn.visible = !!G.inWoods; if (!G.inWoods) { if (G.dark && G.dark.woods) { G.dark.woods = 0; G.dark.fog = 1; G.dark.tint.setRGB(1, 1, 1); } return; }
   let x = P.x - IX, z = P.z - IZ; if (!inside(x, z)) { if (inside(x, H.lz)) z = H.lz; else if (inside(H.lx, z)) x = H.lx; else { x = H.lx; z = H.lz; } P.x = IX + x; P.z = IZ + z; } H.lx = x; H.lz = z; H.far = Math.max(H.far, -z);
   G.dark = G.dark || { fog: 1, tint: new THREE.Color(1, 1, 1) }; G.dark.woods = 1; G.dark.fog = 2.3; G.dark.tint.setRGB(0.1, 0.092, 0.08);

@@ -47,4 +47,7 @@ const sph = (r, a, b) => new THREE.SphereGeometry(r, a || 12, b || 8);
 // put a scanned object in the scene: sits on y, turned by ry
 const place = (obj, x, y, z, ry, parent) => { obj.position.set(x, y, z); if (ry) obj.rotation.y = ry; (parent || scene).add(obj); return obj; };
 
-export { renderer, scene, camera, hemi, sun, tex, speck, T, SM, MAT3, mesh, box, cyl, sph, place, TILE };
+// Everything under g is fixed where it stands from now on, so its place is worked out once and not every frame.
+// keep: things that will still be moved by hand; skip: whole branches left alone (things that are alive).
+function still(g, keep, skip) { keep = keep || []; skip = skip || []; const go = o => { if (skip.includes(o)) return; if (!keep.includes(o)) { o.updateMatrix(); o.matrixAutoUpdate = false; } for (const c of o.children) go(c); }; go(g); g.updateMatrixWorld(true); return g; }
+export { still, renderer, scene, camera, hemi, sun, tex, speck, T, SM, MAT3, mesh, box, cyl, sph, place, TILE };

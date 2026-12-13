@@ -178,3 +178,14 @@ Calls made during the build, newest milestone last. Each says what was chosen an
 - **Middle C is the thing's own pitch.** Things have no absolute tuning, so the keyboard is relative: the C in the middle of the row plays the thing as it is, and the root and scale move from there.
 - **Percussive keys are not pitches.** Rows are hardness, along a row is place, and speed is lightness, because that is what differs between the fingers of a hand rolled on a table.
 - **The rill's three handles**: a leaf (what plays), the branch (how long the round is), the stone on the spring (how fast). Its tempo no longer follows the rain. A closed round holds only what was put in it. Old kept games with a backwater come back with the branch at the foot, as it was.
+
+## M13, M14 and M17
+- **One patch, used three ways.** The new synthesis is a set of small modules and cables in the engine. The forest is that patch with a tree for each module; the walker's voice is one module of it that follows him; anything later can use the same parts. This was chosen over twenty separate new voices because the owner's notes are mostly about how parts act on each other.
+- **Every cable is one sample late.** It makes any loop legal and the order of the modules irrelevant, at the price of a sample's delay per cable, which at these rates is inaudible except in very tight feedback, where it is part of the sound.
+- **Named hardware is in the plan and nowhere in the game.** Trees are "the singing tree", "the stammering tree", "the three-throated tree". The plate follows a published design; the rest are written from the behaviour described.
+- **A tree speaks for itself.** There is no output module: each tree has a voice knob and is heard from where it stands, so a patch is also a place, and walking through it is a mix.
+- **The knob takes the mouse.** With the right button held on a knob the mouse turns the knob and the view holds still, because a hand on a knob is not also a head turning.
+- **The forest sleeps at a distance** by taking its modules out of the engine, not by muting them: nothing far away should cost time.
+- **Spectral work is spread across blocks** (two frames a block) so the engine never stops to think; a thirty-second take takes a few seconds.
+- **The arm is a follower for now.** It is told what happened by the same doors the keys and the mouse already go through, so nothing about how things are played changed. Its pose is a place, a turn and a curl that it eases toward, so that steering it directly later is a matter of feeding it those three.
+- **Slower frames on 13 December** were traced by building the morning's commit beside the current one: the morning's build was itself 1.6 times slower than it had measured in the morning (other programs were busy on the machine), and the current build costs a further 2 to 4 ms a frame for the new scenery. New static scenery now does no per-frame matrix work and each new place is hidden from far off.

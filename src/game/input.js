@@ -16,7 +16,7 @@ import { sitTable, tableKey, rigKey } from './table.js';
 import { actKey, useObj } from './acts.js';
 import { deviceKey } from './bench.js';
 // keys and mouse buttons offered first to whatever was made after this file: each returns true if it took it
-const HOOKS = { key: [], mouse: [] };
+const HOOKS = { key: [], mouse: [], move: [] };
 function down(e) { if (e.code === 'Tab') e.preventDefault(); if (!G.started) return; if (e.repeat) return; if (!G.panel && photoKey(e, camera)) return; keys[e.code] = 1; if (catchKey(e)) return;
   if (G.panel === 'rec') { recKey(e); return; } if (G.panel === 'deck') { deckKey(e); return; } if (G.panel === 'table') { tableKey(e); return; } if (e.code === 'Escape') { if (G.panel) closePanel(); else if ($('help').style.display !== 'none') $('help').style.display = 'none'; else if (!G.photo) openPanel('menu'); return; } if (G.panel) { if (e.code === 'Tab') closePanel(); return; }
   if ($('help').style.display !== 'none' && helpKey(e.code)) return; if (e.code === 'ShiftLeft') { const t = performance.now(); G.lope = t - (G.shiftT || 0) < 380; G.shiftT = t; }
@@ -41,7 +41,7 @@ const letGo = () => { if (document.pointerLockElement) { G.unlockOk = performanc
 addEventListener('blur', letGo); addEventListener('pagehide', letGo); document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
 const cv = renderer.domElement; cv.addEventListener('click', () => { if (G.started && !G.panel && !G.locked && !G.nograb && document.hasFocus() && cv.requestPointerLock) { try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} } });
 document.addEventListener('pointerlockchange', () => { G.locked = document.pointerLockElement === cv; });
-addEventListener('mousemove', e => { if (G.panel) return; if (G.locked || G.drag) { const mx = e.movementX || 0, my = e.movementY || 0, t = G.photo || P, k = 0.0022 * SET.sens * (G.photo ? G.photo.fov / 60 : 1); t.yaw -= mx * k; t.pitch = clamp(t.pitch - my * k * (SET.invY ? -1 : 1), -1.45, 1.45); if (!G.photo) G.mouseSp += Math.hypot(mx, my); } });
+addEventListener('mousemove', e => { if (G.panel) return; for (const h of HOOKS.move) if (h(e)) return; if (G.locked || G.drag) { const mx = e.movementX || 0, my = e.movementY || 0, t = G.photo || P, k = 0.0022 * SET.sens * (G.photo ? G.photo.fov / 60 : 1); t.yaw -= mx * k; t.pitch = clamp(t.pitch - my * k * (SET.invY ? -1 : 1), -1.45, 1.45); if (!G.photo) G.mouseSp += Math.hypot(mx, my); } });
 addEventListener('wheel', e => { if (!G.started || G.panel) return; if (!G.photo && $('help').style.display !== 'none' && !(keys.KeyQ || G.blowing)) { $('help').scrollTop += e.deltaY; return; } photoWheel(e); });
 // Esc lets the pointer go before the page hears the key: when it goes and nothing else took it, that was Esc
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement || !G.started || G.panel || G.photo) return; const t = performance.now(); if (t - (G.unlockOk || 0) < 400) return; setTimeout(() => { if (!document.pointerLockElement && !G.panel && !G.photo && G.started && document.hasFocus()) openPanel('menu'); }, 60); });

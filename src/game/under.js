@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { rr, clamp } from '../core/util.js';
 import { groundH } from '../world/land.js';
-import { scene, MAT3, mesh, cyl, sph } from '../world/gfx.js';
+import { scene, MAT3, mesh, cyl, sph, still } from '../world/gfx.js';
 import { zones, addObj, part } from '../world/things.js';
 import { DRIPS } from '../world/places.js';
 import { G, P, say } from './state.js';
@@ -49,13 +49,14 @@ const holeObj = addObj({ name: 'a hole in the ground', mat: 'stone', size: 2, po
 const ropeObj = addObj({ name: 'the rope', mat: 'wood', size: 1, pos: new V3(HX + 0.5, FY + 1.5, HZ + 0.2), r: 0.6, verbs: 's', far: 3, world: 1, field: () => ['[E] climb out'] }); ropeObj.id = 'caverope';
 zones.push({ x0: HX + X0, z0: HZ + Z0, x1: HX + X1, z1: HZ + Z1, indoor: 1, need: 'below', y: FY + 0.02, ground: 'stone', size: 0.985, damp: 0.07, wet: 0.9, h: 7, name: 'the cave' });
 for (const [x, z, f, ev] of [[POOL[0] - 1, POOL[1] + 0.5, 523, 2.9], [POOL[0] + 1.4, POOL[1] - 0.6, 784, 4.7], [POOL[0] + 0.2, POOL[1] + 1.6, 392, 7.3], [8, -2.2, 660, 6.1], [15, 10, 880, 5.3]]) DRIPS.push({ p: [HX + x, FY + 0.05, HZ + z], f, every: ev, pool: Math.hypot(x - POOL[0], z - POOL[1]) < POOL[2] ? 1 : 0, below: 1 });
+still(cave); still(mouth);
 const C = { told: 0, deep: 0, answered: 0, clapSeen: 0, ans: -1, lx: 0, lz: 0, drops: 0 };
 function down() { G.below = true; P.x = HX + 1.1; P.z = HZ - 0.4; P.y = -1e4; P.vy = 0; P.yaw = -2.0; C.lx = 1.1; C.lz = -0.4; postEvent('step', { pan: 0, dist: 1 }, { ground: 'stone', vel: 0.9 }); say(C.told ? 'Down.' : 'Hand over hand, a long way. It is cold, and every sound you make stays.', 5); C.told = 1; }
 function up() { G.below = false; P.x = HX + 2.2; P.z = HZ + 0.6; P.y = -50; say('Up into the grey again.'); }
 HOOKS.key.push(e => { if (e.code !== 'KeyE' || !G.target) return false; if (G.target === holeObj) { down(); return true; } if (G.target === ropeObj) { up(); return true; } return false; });
 HOOKS.mouse.push(b => { if (b !== 0 || G.target !== holeObj) return false; C.drops++; const d = { p: [HX, FY, HZ] }; for (const [t, f] of [[1.9, 1500], [2.25, 1100], [3.6, 700]]) setTimeout(() => postEvent('drip', { pan: 0, dist: 9 + t * 4 }, { f, vel: 0.2, mat: 'stone' }), t * 1000); void d; say('It falls a long time before it lands.'); return true; });
 // below, you can go only where the roof lets you stand
-function updateUnder(dt, t) { if (!G.below) { cave.visible = Math.hypot(P.x - HX, P.z - HZ) < 6; return; } cave.visible = true; let x = P.x - HX, z = P.z - HZ; const ok = (a, b) => roof(a, b) > 1.55; if (!ok(x, z)) { if (ok(x, C.lz)) z = C.lz; else if (ok(C.lx, z)) x = C.lx; else { x = C.lx; z = C.lz; } P.x = HX + x; P.z = HZ + z; } C.lx = x; C.lz = z;
+function updateUnder(dt, t) { if (!G.below) { const dh = Math.hypot(P.x - HX, P.z - HZ); cave.visible = dh < 6; mouth.visible = dh < 150; return; } cave.visible = true; let x = P.x - HX, z = P.z - HZ; const ok = (a, b) => roof(a, b) > 1.55; if (!ok(x, z)) { if (ok(x, C.lz)) z = C.lz; else if (ok(C.lx, z)) x = C.lx; else { x = C.lx; z = C.lz; } P.x = HX + x; P.z = HZ + z; } C.lx = x; C.lz = z;
   const day = 1 - (light.night || 0); skyDisc.material.color.setRGB(0.82 * day + 0.02, 0.86 * day + 0.025, 0.88 * day + 0.04);
   // the air: black a few metres off, a little less so under the shaft
   const sh = clamp(1 - Math.hypot(x, z) / 7, 0, 1) * day; G.dark = G.dark || { fog: 1, tint: new THREE.Color(1, 1, 1) }; G.dark.fog = 3.8 - 2 * sh; G.dark.tint.setRGB(0.05 + 0.5 * sh, 0.055 + 0.52 * sh, 0.06 + 0.54 * sh); G.dark.cave = 1;

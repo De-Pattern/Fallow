@@ -2,7 +2,7 @@
 // one sat against a tree that has closed over it. Every loose bone is its own thing: it sounds, and it can be taken to the table.
 import * as THREE from 'three';
 import { SITES, groundH } from '../world/land.js';
-import { scene, MAT3, mesh, cyl, sph } from '../world/gfx.js';
+import { scene, MAT3, mesh, cyl, sph, still } from '../world/gfx.js';
 import { addObj, part } from '../world/things.js';
 import { U } from '../world/uniforms.js';
 import { P, say } from './state.js';
@@ -42,9 +42,9 @@ make('bk3', S.pond[0] + 21, S.pond[1] - 8, 'weeds', 4.1, 'A root has run the len
 make('bk4', S.quarry[0] - 34, S.quarry[1] - 22, 'lying', 3.3, 'Another. The ribs stand up out of the ground like a small boat.');
 make('bk5', S.mast[0] + 22, S.mast[1] - 30, 'weeds', 1.0, 'Bones in the grass, and something growing through the eyes.');
 make('bk6', S.camp[0] - 46, S.camp[1] + 31, 'tree', 5.2, 'Not far from the fire, all this time.');
-void boneFlat;
+for (const e of SK) still(e.g); void boneFlat;
 // the grass is thin where one lies: the last free patch of cleared ground follows whichever is nearest
-function updateBones() { let best = null, bd = 80; for (const e of SK) { const d = Math.hypot(P.x - e.x, P.z - e.z); if (d < bd) { bd = d; best = e; } } if (best) U.clear.value[7].set(best.x, best.z, best.kind === 'tree' ? 1.3 : 1.9);
+function updateBones() { let best = null, bd = 80; for (const e of SK) { const d = Math.hypot(P.x - e.x, P.z - e.z); e.g.visible = d < 110; if (d < bd) { bd = d; best = e; } } if (best) U.clear.value[7].set(best.x, best.z, best.kind === 'tree' ? 1.3 : 1.9);
   for (const e of SK) if (!e.told && Math.hypot(P.x - e.x, P.z - e.z) < 4.5) { e.told = 1; say(e.line, 5); } }
 const bonesPlain = () => SK.filter(e => e.told).map(e => e.id), restoreBones = l => { if (l) for (const e of SK) if (l.includes(e.id)) e.told = 1; };
 

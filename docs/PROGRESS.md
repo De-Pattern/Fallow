@@ -20,10 +20,12 @@ Second list (PLAN.md, from 13 December 2026):
 - [x] M10. Beings again: detail and a quiet wrongness, the owl, the figures, webs with dew, skeletons
 - [x] M11. Water you walk into: jellyfish, deep fish, water drumming, the drummers
 - [x] M12. The cave, the house in the woods, a country that shifts
-- [ ] M13. More ways for things to sound, and the walker's voice
-- [ ] M14. The patch forest
+- [x] M13. More ways for things to sound, and the walker's voice
+- [x] M14. The patch forest
 - [x] M15. Playing by keys: the keyboard as a chromatic keyboard, a percussive roll mode, MIDI
 - [x] M16. The rill, again: a proper beginning and end, a plain purpose, better handles
+- [x] M17. Hands you can see: an arm and hand that do each action
+- [ ] M18. Things as they are: materials that look and behave like the real ones, a fire with body
 
 Build machine for all measurements unless said otherwise: Windows 11 laptop, NVIDIA GeForce RTX 4070 Laptop GPU, headless Chromium (Playwright 1.66) through ANGLE/D3D11. Nothing in this file was checked by ear.
 
@@ -433,6 +435,78 @@ Not checked
 - Nothing heard. Whether the round is felt as a round is for the ear.
 - The pool at the foot was hidden by grass in the one picture read; the cleared ground was moved to cover it afterwards and not looked at again.
 - A leaf nearer the bank runs slower (up to about half speed), as before. That is said in the list of keys but nothing on the water shows it.
+
+## M13. More ways for things to sound
+
+**Built** (a second class, `Patch`, in `src/engine.js`; `voice.js`, `spectral.js`)
+- **A patch in the engine**: modules joined by cables and run one sample at a time, every cable one sample late so that any loop is allowed. Twenty-four kinds, each a few lines with a comment saying what it is:
+  - `osc`, a complex oscillator of a carrier and a modulator whose morph walks through eight ways of bending the one with the other (plain, folded, shifted by the modulator, bent in phase asymmetrically, formant bursts, damped sync, damped cross-modulation, damped feedback into itself), with a sine side and a cosine side for the two ears, and inputs for pitch, phase through zero, sync, morph, shape and depth;
+  - `form`, a formant oscillator that must finish its burst before it will be struck again, so lengthening the burst divides the pitch;
+  - `voice`, a throat and breath through three moving resonances and two for the breath, walking six vowels (oo, ah, ee, a bowed thing, metal, air);
+  - `lpg`, `filt`, `allp` (six breathing allpasses), `shift` (a frequency shifter), `reso` (eight partials of one body, harmonic or stretched), `plate` (after Dattorro's), `taps` (up to sixteen taps, each filtered differently and, if asked, a step higher than the last);
+  - `func` (rise and fall, once or round and round, slow or fast enough to be a note), `clock`, `dsig` (a pattern from adding: beats as evenly spread as they can be, and a wandering voltage from the same sums), `quant` (equal steps or pure ratios), `logic`, `mac` (one knob doing several things to two sounds), `bits` (the sound as eight bits, turned and masked, or a counter);
+  - `drone` (five voices a chord apart that will not hold still), `chamber` (three bands into two short dark delays that feed themselves and each other), `micro` (percussion from one blow that goes on happening: a striker with a ring of its own that falls back onto the body again and again, each landing somewhere else on it), `follow` (how loud and how bright the sound is, as voltages to steer it by), `mix`, `ear` (what the recorder hears, brought in), `noise`.
+- **Takes worked on as spectra**, a frame or two at a time between blocks of sound so nothing stutters: stretched, shifted in pitch, blurred, one moment held, turned part way into another take, or given another take's shape. At the fire each take has "work on it" with eight choices; what comes back is a new take.
+- **A swell**: a take set going as grains that begin as a few, gather, thicken into one mass, wear thin and go out over forty seconds.
+- **The walker's voice**: hold the full stop and he sings, the note following how high he looks; in "play by keys" with nothing looked at, the keys play his voice. The comma eats what he is looking at, and what he has eaten changes his throat: berries (new bushes round the camp), ash from the fire, resin (new, run down four trunks), a moth, a bulb of the growth, and water to wash it out.
+
+**Measured** (`npm test`, all passing; the lines below are what `V=1 npm test` prints)
+- All 24 kinds run alone for 1.2 s: none broke, none silent.
+- Oscillator: a sine at 220.0 Hz at rest with its second output a quarter turn on; its eight places have brightness 0.014 0.076 0.036 0.030 0.132 0.075 0.056 0.528; a sweep of the morph adds no step larger than standing still does.
+- Formant oscillator at 100 Hz: 99 bursts a second, then 49, then 33 as the burst is lengthened.
+- Voice: "ee" has 11.16 of its 840 Hz strength at 2280 Hz, "oo" 0.214.
+- Shifter: 440 Hz shifted by 100 is at 540 with what is left at 340 down 50.5 dB.
+- Resonator rings at its note (344 times the level 90 Hz away). Plate: −45.4 dB after three seconds with the decay up, −165.6 with it down. Taps: eight answers at 0.10 to 0.80 s.
+- Function: top in 10.0 ms, back in 110; looped at a millisecond each way it is a 500 Hz note. Pattern from adding: five in sixteen on ticks 3 6 9 12 15. Quantiser: 400 cents equal, 386 pure.
+- Percussion: one blow lands 9 times, at 0.71, 1.46, 2.42, 3.58 ms held tight and 7.7, 15.9 ms held slack.
+- A gate steered by its own loudness settles at 0.24 against a mark of 0.30 (1.00 left open). Five modules in a ring with every feedback near its top stayed inside the rails for five seconds.
+- Heard in the world: −13.1 dB at two metres, −34.7 at forty.
+- Spectral: a 440 Hz take stretched is 2.00 times as long, still 440 Hz, at 0.99 of its level; shifted an octave it is the same length at 880 Hz; held, 3.0 s at 440 Hz; turned half way to an 880 Hz take its 880 is 0.085 of its 440 where it was 0.00076. In play: a 1.01 s take came back 2.02 s long; a swell went from 1.3 to 91 grains a second and ended at forty seconds.
+- Voice in play (`tools/play13.mjs`): singing registered, looking up took the note from 174 to 275 Hz; berries moved the throat from 1 to 1.16; six foods gave six different throats; with nothing looked at the G key sang a fifth up for as long as it was held.
+
+**Not checked**
+- Nothing heard. Every figure above is a measurement of a signal, not a judgement of a sound. Whether the complex oscillator is worth its eight places, whether the voice is a voice, whether the percussion is good percussion: unknown.
+- The owner's notes were weighed and used as follows; what was left out is said too. Used: the morphing complex oscillator with quadrature outputs, a function generator that reaches audio rate, the delta-sigma pattern source, root quantising in equal and just steps; the refractory formant oscillator; the shared resonant chamber of three bands and two dark delays; self-steering feedback; recursive micro-impacts with a striker that has its own modes and landings that move across the body; phase-vocoder stretch, shift, blur, freeze, morph and envelope transfer; populations of grains with a birth and a death; the formant voice with voiced and unvoiced paths; plate, many-tap delay, frequency shifter, allpass network, resonator, low-pass gate, logic, a one-knob utility, bit operations. Not built: a sequencer of formant frames independent of pitch (the voice's vowel can only be swept), per-voice phase and stretch across a chord, a corpus chosen by similarity, a true vowel filter of poles and zeros (three resonances stand in for it), scenes that morph between stored settings.
+- Spectral work was measured on steady tones only, not on struck or noisy takes.
+
+## M14. The patch forest
+
+**Built** (`src/game/forest.js`)
+- A stand of 24 trees east of the camp, one for each kind of module, in three rings. Each has its knobs sunk in lips of bark at chest height (none of them straight), iron rings on one side for what goes in and on the other for what comes out, and a small lamp that glows with what is passing through it.
+- **Knobs**: look at one and hold the right button, and the mouse turns the knob and not your head; Q and U turn it by steps. The line under the dot gives its name and value. Every tree has one more knob, its voice: how loud that tree speaks into the air from where it stands.
+- **Ropes**: E at a ring on the out side ties a rope and puts its end in your hand (it trails from the ring); E at a ring on the in side of any tree ties it there, and it hangs between them. Q and U at the in ring tighten and slacken it (how much passes); F unties.
+- **Knocking** on the knocking tree, the ringing tree or the rising tree strikes it; on the gate tree it opens the gate a moment.
+- As found, the old tree drones faintly through the hollow tree, and a clock and a count make the rising tree's lamp go.
+- The stand sleeps (and costs nothing) when you are more than about a hundred metres off. Knobs, voices and ropes are kept with the game.
+
+**Measured** (`tools/play13.mjs`, 28 of 28 with the voice and the fire, no page errors)
+- 24 trees, 24 kinds, 4 ropes as found. Walking in woke it; the old tree's lamp read 0.69 and it was heard at 0.039 from the middle; the rising tree's lamp went between 0.13 and 2.71.
+- A knob found by eye; Q took morph from 0.00 to 0.08; the mouse with the right button held took it to 0.50 while the view did not turn at all; let go, it stayed.
+- A rope from the singing tree's sine side to the sieve tree: the sieve tree's lamp went from 0 to 0.635. U slackened it to 0.80. F untied it.
+- A knock on the knocking tree raised its lamp. Five ropes and every knob were kept and came back. At 164 m the stand was asleep with no module running.
+
+**Not checked**
+- Nothing heard, so nothing is known of whether a patch made here is worth making.
+- One tree was seen close in one picture (`docs/shots/m14-knob.jpg`); the stand as a whole, the ropes hanging, and the lamps at night were not looked at in a picture that was read.
+- With many rings on a tree (the singing tree has six in), whether the eye picks the one meant every time was tried only for the first.
+- Twenty-four modules cost time in the engine while you are near: how much on a slow machine was not measured.
+
+## M17. Hands you can see
+
+**Built** (`src/game/arm.js`)
+- A right forearm in a sleeve and a gloved hand with four jointed fingers and a thumb. It stays down out of sight when there is nothing for it to do, and holds the stick or the bow where you can see them when one is chosen.
+- It does what is done: goes out to the thing looked at and strikes it (open hand, or the stick); plucks; reaches open, closes, and brings a thing back when you take it; stays on the thing and moves with the mouse while the right button is held (a rub, or the bow, or a knob turning); cups at the mouth to blow; comes to the mouth to eat; winds back and throws; slaps, scoops and plunges in water; twists at a ring to tie a rope; goes down to lay a leaf or a stone.
+- Its reach ends on the thing itself when that is within arm's length, and toward it when it is not.
+
+**Measured** (`tools/play17.mjs`, 11 of 11, no page errors)
+- At rest the hand is below the screen. A blow at a kettle a step and a half off: the fingers came within 4.6 degrees of it as seen from the eye. Crouched over it: within about 19 cm of the kettle itself.
+- Right button held: the hand moved 16 cm to the right for a mouse move to the right, and left when the button was let go. Blowing and eating brought it to the mouth. Taking a branch: open at 0.05, closed at 1.00, and the branch was in the bag. The stick was held in view.
+
+**Not checked**
+- It was seen in one still (`docs/shots/m17-strike.jpg`): a dark sleeve and hand going out at the kettle. Its motion was never watched, so whether it reads as a hand doing a thing or as a shape sliding is not known.
+- Throwing, the water strokes, tying and laying were written and not driven in the test.
+- The left hand still only holds the recorder. Nothing yet lets the arm itself be steered; it follows what the keys and mouse decide, as asked for now.
+- The thing taken is not seen in the hand on its way to the bag.
 
 ## After the list: the weakest milestone, again
 
