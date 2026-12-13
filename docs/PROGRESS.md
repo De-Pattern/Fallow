@@ -14,6 +14,15 @@ Tick a box only when its check in `docs/PLAN.md` has been run and passed. Under 
 - [x] M6. More places, beings, materials, sounds, circuits, events
 - [x] M7. Finish
 
+Second list (PLAN.md, from 13 December 2026):
+- [ ] M8. What got in the way: help that scrolls, a faster walk, a game menu with save slots, plants with depth
+- [ ] M9. A phone or tablet: touch, a menu button, options you tap
+- [ ] M10. Beings again: detail and a quiet wrongness, the owl, the figures, webs with dew, skeletons
+- [ ] M11. Water you walk into: jellyfish, deep fish, water drumming, the drummers
+- [ ] M12. The cave, the house in the woods, a country that shifts
+- [ ] M13. More ways for things to sound, and the walker's voice
+- [ ] M14. The patch forest
+
 Build machine for all measurements unless said otherwise: Windows 11 laptop, NVIDIA GeForce RTX 4070 Laptop GPU, headless Chromium (Playwright 1.66) through ANGLE/D3D11. Nothing in this file was checked by ear.
 
 ## M0. Turn the prototype into a project

@@ -114,3 +114,57 @@ Things happening: storms that knock things down, fog that carries sound, a thaw 
 - Controls remappable; gamepad; quality settings; a photo mode.
 - `README.md` with the play link, controls, and what is and is not in it.
 - `docs/PROGRESS.md` final: for every milestone, what was built, what was measured, and what was not checked by ear or on what hardware.
+
+# Second list (asked for on 13 December 2026, after playing the published build)
+
+The same rules hold. The mood must not change: wet, grey, quiet, slightly wrong. Named hardware below is a reference for how a thing should behave and sound; no maker's or product's name appears in the game, and nothing is sampled.
+
+## M8. What got in the way
+- The help page is longer than the screen: it scrolls (wheel, drag, arrow keys, Page Up and Down), and says that it does.
+- A faster way to walk: running is quicker than it was, and a second press of the run key while moving (or a held stick click) is a long loping stride for crossing the country.
+- A real game menu (Esc): continue, save now, load, new game, settings, help. Several save slots, each showing its day, hour, place and how many takes, with the autosave among them. Saves can be written to a file and read back from one.
+- Plants that read as flat cards up close (ferns, thistles, tall weeds) get depth: fronds bent along their length and set at angles round a stem, leaves that droop, so that no plant is one plane from any side. Checked by walking the camera right up to each kind.
+- Hints never overlap one another (done: the teaching line stands on the prompt).
+
+## M9. A phone or tablet in the browser
+- Touch: left thumb walks (a stick that appears where the thumb lands), right thumb looks, a tap on the world strikes what is under the finger, a held finger scrapes or bows.
+- A round button in a bottom corner opens the menu: bag, recorder, tools, help, settings, save.
+- When you look at something you can act on, its options come up as buttons you can tap, in place of the line of keys. The same buttons can be clicked with a mouse.
+- The quality drops to what the device can draw (measured from the first seconds of frames, not guessed from its name), sound starts on the first touch, the page fits any screen and both ways up, and nothing needs a keyboard: every key has a place in the menu or on a button.
+- Tested in an emulated phone (touch events, small screen); say plainly that no real phone was used.
+
+## M10. Beings, again
+- Animals a little more detailed (eyes, ears, feet, fur or feather breaks in the outline) and each with one very quiet wrongness added on top of what it has: a blink that is too slow, a head that turns a little too far, breath out of step with the flanks, a shadow that lags. Never comic, never obvious at a glance.
+- Bird song differs by kind (it already does; keep it and widen it), and an owl: heard at night before it is seen, sits in the open, turns its head all the way, answers a low blown note.
+- The dark figures are no longer stick men. They are people-shaped and lifelike in proportion and stance, and wrong in the joints: too long in the forearm, the head carried a little off, standing as someone would who had learned standing from pictures. Shadowy, half there, never fully seen; they are never where you last looked.
+- Webs that look like webs: radial and spiral threads that sag, dew on them that catches the light, and a spider with eight legs that walks as one does.
+- Skeletons grown into the ground, weeds and trees: ribs with saplings through them, a spine along a root, a skull in the moss. Bones can be taken (each kind is a different bar, tube or vessel) and built into instruments on the table.
+
+## M11. Water you walk into
+- Shallows you wade through: the ground under them, the drag on your legs, the sound of wading, ripples from you.
+- In them, things that should be far below: jellyfish that pulse and light when sound reaches them, and pale deep-water fish with lanterns and too many teeth, small, in knee-deep fresh water. They can be touched, played to, and recorded; each has a voice.
+- Water drumming: striking, cupping and scooping the surface with the hands gives different notes (slap, plunge, scoop), by gesture.
+- A small people of the water, not quite human, who drum on it together in interlocking parts (twelve-pulse cycles, parts of different lengths against one another, a bell line, a low part that turns the beat round). They stop when you come too close too fast, take up a pattern you drum to them, and can be recorded.
+
+## M12. More places, and a country that shifts
+- A hole in the ground that leads down into a cave: dark, dripping, long echoes, stone that rings, a pool.
+- A house in the middle of the woods: overgrown, splintered, wrong; things hung in the trees round it; rooms that do not agree with its outside.
+- As days pass the country changes: stretches of it come back different (what grows there, how thick the fog sits, what colour the light is, where water stands, what has fallen), drawn from a seed that moves with the days, so that it stays the same place and never quite the same walk. Always the same mood.
+
+## M13. More ways for things to sound
+All of it in the one engine, all of it reachable from things in the world, measured in the tests, and none of it sampled.
+- A complex oscillator of two parts (carrier and modulator) whose controls are remapped as you morph through a set of nodes: wavefolding, frequency shifting, phase modulation through zero, formants, damped cross-modulation and damped feedback, sine and cosine out to the two ears; with a function generator that can run at audio rate (pulsars) and a pattern source (delta-sigma, stepped or smooth).
+- A refractory formant oscillator: a burst per excitation that must finish before the next is accepted, so that lengthening it divides the pitch and passes through multiphonics.
+- A formant voice: voiced and unvoiced excitation through moving resonances that can be sequenced independently of pitch, and a morphing vowel filter of several poles and zeros.
+- A shared resonant chamber: three bandpasses (left, centre, right) into two short dark delays that feed each other through the centre.
+- Feedback networks that regulate themselves (the sound's own loudness and brightness steer its controls).
+- Percussion from recursive micro-impacts: a striker with modes of its own, rebounds inside a millisecond that are heard as timbre, energy moving between the body's modes from one rebound to the next.
+- Spectral work on takes: phase vocoder (stretch, shift, blur, freeze), morphing one take's spectrum into another's, spectral resampling, grains organised into populations that are born, gather and die away.
+- Effects in the spirit of the old multi-effect racks: frequency shifter, allpass networks, a plate, a many-tap rhythmic delay with pitch per tap, a resonator.
+- The walker's own voice: what he eats (berries, a moth, river water, resin, ash, a bulb of the growth) changes his throat, so that he can sing: a formant oscillator through the vowel filter, played by holding a key and moving the view.
+
+## M14. The patch forest
+- One stand of trees where controls were left decades ago and the wood has grown round them: knobs, switches, faders and small lamps stick out of the bark, a little crooked, half swallowed.
+- Each kind of tree is a kind of module: function generator, clock, low-pass gate, filter, allpass network, frequency shifter, resonator, plate, tapped delay, logic, a matrix mixer and crossfader, a binary set (signal to bits, bits rotated and combined, bits to signal), a drone voice, the complex oscillator, the chamber.
+- You tie rope from one tree to another to patch them (out of one, into another), turn what sticks out of the bark by hand, and the lamps glow with what passes through. The whole stand plays through the air from where each tree stands, so that it can be walked through and recorded.
+- Patches are kept with the game.
