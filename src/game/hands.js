@@ -1,15 +1,25 @@
-import { rr } from '../core/util.js';
+import { rr, clamp } from '../core/util.js';
 import { scene } from '../world/gfx.js';
-import { removeObj } from '../world/things.js';
+import { removeObj, objs } from '../world/things.js';
 import { refreshEngineInsts } from './build.js';
 import { wt } from './weather.js';
-import { G, bag, carried, touched, say, rel, hasStick } from './state.js';
+import { G, P, fwd, eye, bag, carried, touched, say, rel, hasStick } from './state.js';
 import { post, A } from '../core/audio.js';
 function sd(o, extra) { const d = Object.assign({}, o.d, rel(o.pos), extra || {}); if (o.fill) d.tune = (d.tune || 1) / (1 + o.fill * 0.55); return d; }
 function blowDef(o) { const tube = o.vessel || (o.take && o.take.role === 'vessel') ? 0 : 1; return Object.assign({ mat: tube ? 'air' : 'airc', size: tube ? o.size * 1.1 : o.size * 0.9, tune: tube ? 1 : 1 + (o.fill || 0) * 1.6, body: o.mat, bsize: o.size, bmix: 0.35 }, rel(o.pos)); }
 const touch = (key, o) => touched.set(key, { o, t: performance.now() });
 
-function strikeObj(o, vel) { if (o.inst) return playInst(o.inst, vel); A.hark(o.name); const hard = G.tool === 1 && G.mallet ? G.mallet.hard : G.tool === 1 && hasStick() ? 0.88 : o.verbs.includes('p') && G.tool === 0 ? 0.8 : 0.42; post({ type: 'strike', key: o.id, d: sd(o), vel: vel || rr(0.55, 0.9), hard }); touch(o.id, o);
+// A blow is more than that it happened. Where on the thing the look meets it (the middle gives its lowest note, the edge its upper ones); how fast the look was
+// moving when the hand came down (how hard); what is in the hand (a hard thing on a hard thing chatters, and has a sound of its own); whether the hand stays
+// (the button held: it is stopped under the hand, and rings again when let go); and what stands near enough to ring with it.
+const RINGS = new Set(['metal', 'pipe', 'glass', 'stone', 'iron', 'corrugated', 'clay', 'bone', 'antler', 'ice', 'tine', 'chain', 'brick', 'horn']), SYMP = new Set([...RINGS, 'wood', 'drum', 'skin', 'wire', 'sinew', 'water', 'bladder']), HIT = { n: 0, o: null, lmb: false, muted: null, last: null, sym: 0 };
+function where(o) { const cp = Math.cos(P.pitch), lx = fwd.x * cp, ly = Math.sin(P.pitch), lz = fwd.z * cp, vx = o.pos.x - eye.x, vy = o.pos.y - eye.y, vz = o.pos.z - eye.z, t = vx * lx + vy * ly + vz * lz; return clamp(Math.hypot(vx - lx * t, vy - ly * t, vz - lz * t) / Math.max(0.06, (o.r || 0.5) * 0.85), 0, 1); }
+function ringNear(o, vel) { const near = []; for (const q of objs) { if (q === o || !q.d || !SYMP.has(q.d.mat) || q.water || q.tree || q.inst || q.jack || q.knob) continue; const d = Math.hypot(q.pos.x - o.pos.x, q.pos.y - o.pos.y, q.pos.z - o.pos.z); if (d < 4.2) near.push([d, q]); } if (!near.length) return 0; near.sort((a, b) => a[0] - b[0]); const to = near.slice(0, 4).map(([d, q]) => [q.id, sd(q), 0.22 * clamp(vel, 0.2, 1) * (1 - d / 4.2)]); post({ type: 'sym', from: o.id, to, dur: 3 }); HIT.sym += to.length; return to.length; }
+function blowDefs(o, vel, hard) { const at = where(o), reb = RINGS.has(o.d && o.d.mat) && hard > 0.6 ? clamp((hard - 0.5) * 1.7, 0, 0.9) : 0; HIT.last = { at, vel, hard, reb, name: o.name }; return { at, reb }; }
+addEventListener('mousedown', e => { if (e.button === 0) HIT.lmb = true; }); addEventListener('mouseup', e => { if (e.button !== 0) return; HIT.lmb = false; if (HIT.muted) { post({ type: 'mute', key: HIT.muted.id, v: 0 }); HIT.muted = null; } });
+function strikeObj(o, vel) { if (o.inst) return playInst(o.inst, vel); A.hark(o.name); const hard = G.tool === 1 && G.mallet ? G.mallet.hard : G.tool === 1 && hasStick() ? 0.88 : o.verbs.includes('p') && G.tool === 0 ? 0.8 : 0.42, v = vel || clamp(0.5 + (G.mouseSp || 0) / 800 + rr(-0.05, 0.05), 0.35, 1); post({ type: 'strike', key: o.id, d: sd(o, blowDefs(o, v, hard)), vel: v, hard }); touch(o.id, o); vel = v;
+  if (G.tool === 1 && hasStick() && !G.mallet) post({ type: 'strike', key: 'stick', d: { mat: 'wood', size: 0.33, ring: 0.5, p: [eye.x + fwd.x * 0.5, eye.y - 0.25, eye.z + fwd.z * 0.5] }, vel: v * 0.22, hard: 0.8 });
+  ringNear(o, v); { const n = ++HIT.n; HIT.o = o; setTimeout(() => { if (HIT.n === n && HIT.lmb && HIT.o === o) { post({ type: 'mute', key: o.id, v: 0.75 }); HIT.muted = o; HIT.mutes = (HIT.mutes || 0) + 1; } }, 170); }
   if (o.rail && G.railHit) G.railHit(o, vel || 0.7); if (o.wx) turnWeather(o.wx); if (o.water) { for (let i = 0; i < 6; i++) post({ type: 'bubble', f: rr(200, 900), a: rr(0.05, 0.16), p: [o.pos.x + rr(-1, 1), o.pos.y, o.pos.z + rr(-1, 1)] }); }
   if (o.alive) { const r = rel(o.pos); post({ type: 'creature', dur: rr(1.4, 2.6), f0: o.mat === 'chitin' ? rr(150, 240) : 120, f1: o.mat === 'chitin' ? rr(90, 300) : 60, sub: 0.7, br: 0.25, va: [rr(300, 700), rr(900, 1600), 2600], vb: [rr(250, 500), rr(1800, 2400), 3100], vib: 0.04, jit: 0.05, pan: r.pan, dist: r.dist, p: r.p, gain: 0.5 }); } }
 function playInst(I, vel) { A.hark(I.name); if (I.rig) return G.rigPlay(I, vel); const r = rel(I.o.pos); I.d.pan = r.pan; I.d.dist = r.dist; I.d.p = r.p; post({ type: 'inst', id: I.id, d: I.d }); if (I.d.exc === 'drone') { post({ type: 'lyra', touch: (Math.random() * G.dbox.voices.length) | 0 }); return; } post({ type: 'play', id: I.id, vel: vel || rr(0.6, 0.95), pm: 1 }); }
@@ -22,4 +32,4 @@ function takeObj(o) { if (o.water) { const v = bag.find(p => p.role === 'vessel'
   if (o.name === 'pallet' || o.name === 'spool of wire' || o.name === 'wardrobe' || o.name === 'hanging sheet steel' || o.name === 'dish') { o.take = null; return; } removeObj(o); if (o.vanish && o.mesh) o.mesh.visible = false; }
 const postEvent = (t, r, x) => post(Object.assign({}, x || {}, r || {}, { type: 'event', ev: t }));
 
-export { sd, blowDef, touch, strikeObj, playInst, turnWeather, give, takeObj, postEvent };
+export { sd, blowDef, touch, HIT, where, ringNear, blowDefs, strikeObj, playInst, turnWeather, give, takeObj, postEvent };
