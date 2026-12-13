@@ -30,10 +30,10 @@ Second list (PLAN.md, from 13 December 2026):
 Third list (PLAN.md, from later on 13 December 2026):
 - [x] M19. Recording from the keys, deleting takes quickly, quiet feet
 - [x] M20. Cables, and control from weather, water and wire; the reel-to-reel; the barrel
-- [ ] M21. Leaves that fall as patterns; penned deer
-- [ ] M22. The deer taken apart, and the mandolin
-- [ ] M23. Striking and throwing with what is in the hand
-- [ ] M24. Four loops that do not agree
+- [x] M21. Leaves that fall as patterns; penned deer
+- [x] M22. The deer taken apart, and the mandolin
+- [x] M23. Striking and throwing with what is in the hand
+- [x] M24. Four loops that do not agree
 - [ ] M25. The picture, toward a console game: materials that look and behave like the real ones, a fire with body
 
 Build machine for all measurements unless said otherwise: Windows 11 laptop, NVIDIA GeForce RTX 4070 Laptop GPU, headless Chromium (Playwright 1.66) through ANGLE/D3D11. Nothing in this file was checked by ear.
@@ -558,6 +558,27 @@ Not checked
 **Measured** (`tools/play20.mjs`, 18 of 18, no page errors): a 10.7 m cable from the barrel to the kettle made the kettle answer 0.92 s after the barrel was struck (0.89 s expected). From the wind vane, the kettle was played 17 times in five seconds of gale and not at all in still air. The engine turned over once in seven seconds dry, and stopped when unclipped. The reel played a take, was cabled to the barrel, burned through and stopped. Three cables and the burnt reel were kept with the game.
 
 **Not checked**: nothing heard, least of all the tape through the barrel, which is the point of it. The owner's hose from the stream dammed with rocks as a gate was not built as a hose: the rill's own branch and stones do that work and the rill's foot is the thing to cable from. Control from the world bends pitch and sets how often a thing is played; it does not yet reach the knobs of the patch forest.
+
+## M21 to M24. Leaves, the pen, the deer and the mandolin, what is in the hand, the cairns
+
+**Built** (`src/game/third.js`; the deer in `creature.js`)
+- **A deer** drawn as the dogs and heron are: one skin from rump to muzzle, slender jointed legs, ears, eyes that follow. What is wrong with it is one antler, which has gone on growing and come round toward the eye.
+- **M21, leaves.** Five birches round the camp still have their leaves. Q shakes one: 14 to 25 leaves come away and fall, turning, drifting with the wind, and each sounds a note where it lands (how far from the trunk sets the pitch on a five-note scale, which side sets the octave, how fast it fell sets how hard). The fall is remembered; E has the same leaves fall the same way over and over, so a shake is a phrase you can keep. Each landing also counts as the tree sounding, so a cable from the tree passes the pattern on.
+- **M21, the pen.** A ring of posts and rails west of the fire with a gate (E), and four deer that keep away from you, which is how they are driven. Shut in together they unsettle one another: the closer they stand and the closer you are, the oftener they stamp, and a stamp from one brings on a stamp from the others a moment later, so a rhythm passes between them. Uneasy enough, they snort.
+- **M22.** A deer not long dead lies near the pen. E skins it (a hide), E works a bone out of the leg, E draws four lengths of sinew; with an aluminium plate (it lies by the engine) E makes a small mandolin: bone neck, plate belly, four courses. It can be plucked, played from the keys, carried under the arm and set down.
+- **M23.** The quote key puts the next thing from the bag in the hand, where it is seen. A short press strikes with it (how hard a thing it is sets the blow, and it sounds too); held and let go, it is thrown, arcs, strikes what it hits, and lies there to be taken again.
+- **M24.** Four cairns by the rill. E has one listen: it takes down every thing that sounds and when. E closes its round at that length; E again lays more on top; F empties it. Each has its own length, so the four never line up the same way twice. What they play they play on the real things, which carry it on down any cables.
+
+**Measured** (`tools/play21.mjs`, 26 of 26, no page errors): a shake dropped 22 leaves that landed as 22 notes over 5.8 s on 9 pitches, and fell again the same way when asked. A deer moved 2.4 m away in two seconds when walked at. With four shut in, 17 to 32 stamps in nine seconds. The deer was skinned, boned and strung and the mandolin made, plucked, carried and set down. A hide held in the hand struck the kettle; thrown, it hit the kettle and lay there. Two cairns closed rounds of 1.52 s and 1.72 s and between them played the kettle 20 times in six and a half seconds.
+
+**Not checked**: nothing heard. The skinning, boning and stringing are each one key and a sentence: the arm reaches, but the hide is not seen coming off, the bone is not seen pulled, the strings are not seen tied. That is the largest gap against what was asked. Driving deer in through the gate by walking was not tried (they were placed inside for the test). The deer was seen once, from behind.
+
+## M25. The picture (not done: what it needs)
+Nothing was built for this. What the owner asked is that it look like a console game of the last generation. What that takes, plainly:
+- **Authored assets.** Those games are made of thousands of modelled, textured, rigged and animated things made by artists or scanned. Here every animal, building and hand is a shape written in code. That is the whole gap for animals and hands: a lofted skin cannot reach a sculpted, skinned, motion-captured deer. The remedy is real models (glTF, rigged, with animation clips) brought in through the existing asset tool. The sources that tool is allowed to use (Poly Haven, ambientCG) have rocks, plants, props and surfaces but no animals, people or hands; those would have to come from elsewhere, be bought, or be made, and that is the owner's decision.
+- **Lighting.** Baked or traced bounce light, proper shadows on everything, reflections, volumetric fog. Some can be done in a browser (cascaded shadows, screen-space reflections and ambient occlusion are partly here already); real bounce light cannot at this scale.
+- **Density and distance.** Levels of detail, occlusion, streaming. The grass here is already most of the frame.
+- **It is not memory.** More RAM would change nothing. The machine (an RTX 4070 laptop) has far more than this uses; the limits are what a browser's WebGL allows and, above all, that there are no artist-made assets.
 
 ## After the list: the weakest milestone, again
 
