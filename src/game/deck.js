@@ -82,7 +82,7 @@ function drawCounter(sec) { const v = ((Math.floor(sec * 10) % 10000) + 10000) %
 function strip(name, z, fn) { const c = document.createElement('canvas'); c.width = 512; c.height = 60; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = add(new THREE.PlaneGeometry(0.118, 0.0138), std(0xffffff, 0.8, 0, { map: t }), 0.162, H + 0.0011, z); m.rotation.x = -Math.PI / 2; const o = { name, kind: 'btn', obj: m, hit: m, fn, cv: c, tex: t, shown: null, strip: 1 }; m.userData.c = o; ctl.push(o); byName[name] = o; return o; }
 function drawStrip(o, s) { if (o.shown === s) return; o.shown = s; const x = o.cv.getContext('2d'); x.fillStyle = '#d9d1b8'; x.fillRect(0, 0, 512, 60); x.fillStyle = 'rgba(90,70,40,0.12)'; for (let i = 0; i < 40; i++) x.fillRect((i * 97) % 512, (i * 31) % 60, 30, 2); x.fillStyle = '#1e2430'; x.font = 'bold 34px ui-monospace, Consolas, monospace'; x.textBaseline = 'middle'; x.fillText(s.slice(0, 24), 10, 32); o.tex.needsUpdate = true; }
 const auxStrip = strip('aux', 0.0505, () => { const ids = [-1].concat(G.spaces.map(s => s.id)); G.aux.id = ids[(ids.indexOf(G.aux.id) + 1) % ids.length]; G.aux.ret = DK.ret * 2; sendAux(); click(0.3); if (!G.spaces.length) say('Nothing kept yet. Clap and press K in a room, or K on a thing; then choose it here.'); });
-const lineStrip = strip('line', 0.0685, () => { if (!REC.files.length) return say('No takes on the recorder yet.'); REC.sel = (REC.sel + 1) % REC.files.length; click(0.3); });
+const lineStrip = strip('line', 0.0685, () => { const nf = REC.files.length, nl = (G.loops || []).length; if (!nf && !nl) return say('No takes on the recorder yet, and no tape loop strung.'); let i = DK.loop ? nf + G.loops.findIndex(l => l.id === DK.loop) : REC.sel; i = (i + 1) % (nf + nl); if (i < nf) { REC.sel = i; DK.loop = 0; } else DK.loop = G.loops[i - nf].id; for (const l of G.loops || []) post({ type: 'oloop', id: l.id, patch: l.id === DK.loop ? 1 : 0 }); click(0.3); });
 // meters: six needles on a bridge that leans toward you
 const vc = document.createElement('canvas'); vc.width = 256; vc.height = 160;
 { const x = vc.getContext('2d'); x.fillStyle = '#e9dfb9'; x.fillRect(0, 0, 256, 160); x.strokeStyle = '#1a1a18'; x.lineWidth = 3; x.beginPath(); x.arc(128, 190, 150, -2.25, -1.25); x.stroke(); x.strokeStyle = '#b3261a'; x.lineWidth = 7; x.beginPath(); x.arc(128, 190, 146, -1.25, -0.89); x.stroke(); x.fillStyle = '#1a1a18'; x.font = 'bold 17px Arial';
@@ -104,7 +104,7 @@ function layCassettes() { for (const cs of G.cass) { let m = cmesh.get(cs.id); i
   const hits = ctl.filter(c => !c.name.startsWith('cass')); ctl.length = 0; ctl.push(...hits); for (const cs of G.cass) ctl.push(cmesh.get(cs.id).userData.sh.userData.c); }
 // the machine is a thing in the world too
 const obj = addObj({ name: 'four-track', mat: 'wood', size: 1.5, mesh: g.children[0], pos: new THREE.Vector3(g.position.x, g.position.y + 0.05, g.position.z), r: 0.6, deck: 1, verbs: 's' }); colliders.push({ x: g.position.x, z: g.position.z, r: 0.7 });
-U.clear.value.set(g.position.x, g.position.z, 1.5);   // trodden ground round the crate: no blade crosses the machine
+U.clear.value[0].set(g.position.x, g.position.z, 1.5);   // trodden ground round the crate: no blade crosses the machine
 const lightD = new THREE.PointLight(0xffb070, 0, 1.6, 2); lightD.position.set(-0.12, 0.42, 0.3); g.add(lightD);
 // ---------- sounds of the hands on it
 const at = () => [g.position.x, g.position.y + 0.08, g.position.z];
@@ -154,7 +154,7 @@ function updateDeck(dt, t) { const want = G.panel === 'deck' ? 1 : 0; DK.sit += 
   if (DK.sit > 0.002) { v1.set(0.062, H + 0.3, 0.2).applyMatrix4(g.matrixWorld); v2.set(0.062, H, -0.008).applyMatrix4(g.matrixWorld); mLook.lookAt(v1, v2, camera.up); q1.setFromRotationMatrix(mLook); const k = DK.sit * DK.sit * (3 - 2 * DK.sit); camera.position.lerp(v1, k); camera.quaternion.slerp(q1, k); camera.updateMatrixWorld(); }
   lightD.intensity = DK.sit * (0.5 + 0.9 * (G.night || 0)) * (1 + 0.12 * Math.sin(t * 11) * Math.sin(t * 7.3));
   // line in: the recorder's take runs while the tape is being written from the line
-  const writing = v[0] === 1 && v[1] === 1 && DK.inp === 1 && DK.tr.some(x => x.arm); if (writing && !DK.line) { const f = REC.files[REC.sel]; if (f && f.len) { post({ type: 'tapePlay', i: 2, id: f.id, line: 1, turn: (f.turn || 0) * Math.PI / 180, tilt: (f.tilt || 0) * Math.PI / 180 }); DK.line = 1; } } else if (!writing && DK.line) lineStop();
+  const writing = v[0] === 1 && v[1] === 1 && DK.inp === 1 && DK.tr.some(x => x.arm); if (DK.loop && !(G.loops || []).some(l => l.id === DK.loop)) DK.loop = 0; if (writing && !DK.line && !DK.loop) { const f = REC.files[REC.sel]; if (f && f.len) { post({ type: 'tapePlay', i: 2, id: f.id, line: 1, turn: (f.turn || 0) * Math.PI / 180, tilt: (f.tilt || 0) * Math.PI / 180 }); DK.line = 1; } } else if (!writing && DK.line) lineStop();
   if (v[10]) { clunk(0.8); lineStop(); } if (v[8] !== undefined && DK.gen !== v[8]) { if (DK.gen >= 0 && cur()) cur().dirty = 1; DK.gen = v[8]; }
   // controls follow their values
   for (const c of ctl) { if (c.kind === 'knob') c.obj.rotation.y = (0.5 - c.get()) * 4.712; else if (c.kind === 'fader') c.obj.position.z = F0 + (F1 - F0) * c.get(); else if (c.kind === 'slide') c.cap.position.x = (c.get() / (c.n - 1) - 0.5) * c.span; else if (c.kind === 'btn' && !c.strip) { c.down = Math.max(0, (c.down || 0) - dt); c.obj.position.y = H - (c.down > 0 ? 0.002 : 0); } }
@@ -167,7 +167,7 @@ function updateDeck(dt, t) { const want = G.panel === 'deck' ? 1 : 0; DK.sit += 
   DK.lidA += ((DK.lid ? 1 : 0) - DK.lidA) * Math.min(1, dt * 9); lid.rotation.x = -DK.lidA * 1.05; DK.flipT = Math.max(0, (DK.flipT || 0) - dt * 2.2);
   const cs = cur(), m = cs && cmesh.get(cs.id); if (m) { m.position.set(0.162, H + 0.002 + DK.lidA * 0.014 + Math.sin((DK.flipT || 0) * Math.PI) * 0.03, -0.066); m.rotation.set(-DK.lidA * 0.22, 0, (DK.flipT || 0) * Math.PI); const f = v[3] ? clamp(v[2] / v[3], 0, 1) : 0, r0 = 0.0058, r1 = 0.0152, ra = Math.sqrt(r0 * r0 + (r1 * r1 - r0 * r0) * (1 - f)), rb = Math.sqrt(r0 * r0 + (r1 * r1 - r0 * r0) * f), dp = ((v[2] || 0) - lastPos) * 0.0476; lastPos = v[2] || 0; reelA += dp;
     m.userData.reels[0].pack.scale.set(ra, 1, ra); m.userData.reels[1].pack.scale.set(rb, 1, rb); m.userData.reels[0].r.rotation.y -= dp / ra; m.userData.reels[1].r.rotation.y -= dp / rb; }
-  drawCounter(v[4] || 0); const sp = G.spaces.find(s => s.id === G.aux.id); drawStrip(auxStrip, 'AUX  ' + (sp ? sp.name.toUpperCase() : '(NOTHING)')); const lf = REC.files[REC.sel]; drawStrip(lineStrip, 'LINE ' + (lf ? lf.name.toUpperCase() : '(NO TAKE)')); }
+  drawCounter(v[4] || 0); const sp = G.spaces.find(s => s.id === G.aux.id); drawStrip(auxStrip, 'AUX  ' + (sp ? sp.name.toUpperCase() : '(NOTHING)')); const lf = REC.files[REC.sel]; drawStrip(lineStrip, 'LINE ' + (DK.loop ? 'TAPE LOOP ' + DK.loop : lf ? lf.name.toUpperCase() : '(NO TAKE)')); }
 layCassettes();
 const deckPrompt = () => G.panel === 'deck' ? readout() : '';
 // ---------- keeping

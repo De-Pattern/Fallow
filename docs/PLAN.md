@@ -39,6 +39,7 @@ A handheld digital recorder in the manner of a small Tascam: two capsules in an 
 - Files, not slots: takes are named and dated by the world's clock, can be auditioned, trimmed, renamed, marked and deleted on the recorder; many more than eight.
 - Monitoring: with headphones "on", you hear through the recorder (what it points at) rather than your own ears.
 - A small speaker for playback: hold it up to a pipe, a drum, a jug, a room, and it drives that thing (see M3).
+- Always listening: the recorder keeps a rolling buffer of the last 30 seconds of everything it hears, always. Whenever the player makes or meets a distinct sound (a strike, a scrape, a bowed or blown note, an animal call, a thrown stone landing), it waits until the sound has rung out, then shows a small prompt on its screen offering to save it: one key keeps it as a new file trimmed to that sound with a little room either side; ignoring it lets it go. Kept files are named by what made the sound and when. The prompt never interrupts play or takes the mouse. A setting: always keep, always ask, or never ask.
 
 ## M3. Space: binaural hearing, worldizing, impulse responses
 - Listening is binaural: interaural time and level differences, head shadow by frequency, a simple pinna cue for up and down, near-field boost; early reflections from nearby walls and ground computed from the geometry; occlusion through walls and doors. A stereo-speaker mode for people not on headphones.

@@ -13,8 +13,9 @@ import { sd, blowDef, touch } from './hands.js';
 import { recPlain, restoreRec } from './recorder.js';
 import { spacePlain, restoreSpace } from './space.js';
 import { deckPlain, restoreDeck, deckTapes } from './deck.js';
+import { fieldPlain, restoreField, fieldTapes } from './field.js';
 
-const DB = 'fallow', STORE = 'kv', VERSION = 4;
+const DB = 'fallow', STORE = 'kv', VERSION = 5;
 let dbp = null; const savedGen = {};
 const open = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => r.result.createObjectStore(STORE); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
 const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction(STORE, mode), out = fn(t.objectStore(STORE)); t.oncomplete = () => res(out && out.result); t.onerror = () => rej(t.error); }); };
@@ -27,7 +28,7 @@ const plainInst = I => ({ id: I.id, name: I.name, d: I.d, v: I.v, b: I.b, act: I
 function snapshot() {
   const world = {}; for (const [id, b] of base) { if (gone.has(id)) continue; const o = b.o, d = {}; if (b.take && !o.take) d.noTake = 1; if (o.tears !== b.tears) { d.tears = o.tears; d.tn = o.tn; } if (o.auto) d.auto = 1; if (o.fill !== b.fill) d.fill = o.fill; if (Object.keys(d).length) world[id] = d; }
   const all = insts.concat(carried.filter(I => !insts.includes(I)));
-  return { v: VERSION, when: Date.now(), P: { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch }, g: { tool: G.tool, hasBow: G.hasBow, tod: G.tod, day: G.day, wxT: G.wxT, mimic: G.mimic }, rec: recPlain(), space: spacePlain(), deck: deckPlain(), wx: Object.assign({}, wx), wt: Object.assign({}, wt),
+  return { v: VERSION, when: Date.now(), P: { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch }, g: { tool: G.tool, hasBow: G.hasBow, tod: G.tod, day: G.day, wxT: G.wxT, mimic: G.mimic }, rec: recPlain(), space: spacePlain(), deck: deckPlain(), field: fieldPlain(), wx: Object.assign({}, wx), wt: Object.assign({}, wt),
     bag: bag.map(p => Object.assign({}, p)), gone: [...gone], world, insts: all.map(plainInst), dbox: G.dbox ? Object.assign({}, G.dbox, { inst: null }) : null, seq: JSON.parse(JSON.stringify(seq)),
     ghosts: ghosts.map(g => ({ inst: g.inst.id, dens: g.dens, irr: g.irr, wander: g.wander })), tapeState: JSON.parse(JSON.stringify(tapeState)) };
 }
@@ -40,7 +41,7 @@ async function save() {
     const old = await get('state');
     if (A.ready && A.viz.files) { const files = [], gen = {}; for (const f of A.viz.files) { gen[f[0]] = f[3]; if (savedGen['f' + f[0]] !== f[3] && A.viz.rec !== f[0]) files.push(f[0]); }
       const d = await ask({ type: 'dump', files }); st.sr = d.sr; st.fileIds = A.viz.files.map(f => f[0]).filter(id => id !== A.viz.rec);
-      for (const id of files) if (d.files[id]) { await put('file' + id, d.files[id]); savedGen['f' + id] = gen[id]; } const tapes = await deckTapes(); for (const id in tapes) await put('cass' + id, tapes[id]);
+      for (const id of files) if (d.files[id]) { await put('file' + id, d.files[id]); savedGen['f' + id] = gen[id]; } const tapes = await deckTapes(); for (const id in tapes) await put('cass' + id, tapes[id]); const lt = await fieldTapes(); for (const id in lt) await put('oloop' + id, lt[id]);
       // a take deleted on the recorder is deleted from the store too
       if (old && old.fileIds) for (const id of old.fileIds) if (!st.fileIds.includes(id)) { await del('file' + id); delete savedGen['f' + id]; } }
     else if (old) { st.sr = old.sr; st.fileIds = old.fileIds; }
@@ -62,7 +63,7 @@ async function load() {
     if (r.carried || !r.at) carried.push(I); else standInst(I, r.at[0], r.at[1], r.at[2], r.slot >= 0 ? CAMP.slots[r.slot] : null); }
   Object.assign(seq, s.seq); for (const k in s.tapeState) tapeState[k] = s.tapeState[k];
   for (const g of s.ghosts) { const I = byId[g.inst]; if (I && I.slot) ghostFor(I, I.slot.x + Math.cos(I.slot.a) * 0.9, I.slot.z + Math.sin(I.slot.a) * 0.9, { dens: g.dens, irr: g.irr, wander: g.wander, arrived: 1 }); }
-  const data = { sr: s.sr, files: {} }, tr = [], tapes = {}; if (s.deck) for (const c of s.deck.cassettes) { const t = await get('cass' + c.id); if (t && t.b) tapes[c.id] = t; } restoreDeck(s.deck, tapes);
+  const data = { sr: s.sr, files: {} }, tr = [], tapes = {}; if (s.deck) for (const c of s.deck.cassettes) { const t = await get('cass' + c.id); if (t && t.b) tapes[c.id] = t; } restoreDeck(s.deck, tapes); { const lt = {}; if (s.field) for (let i = 1; i <= s.field.loops.length; i++) { const t = await get('oloop' + i); if (t && t.b) lt[i] = t; } restoreField(s.field, lt); }
   for (const id of s.fileIds || []) { const f = await get('file' + id); if (f && f.b && f.b[0] && f.b[0].length) { data.files[id] = f; for (const x of f.b) tr.push(x.buffer); } }
   post({ type: 'restore', data }, tr); post({ type: 'mimic', slot: G.mimic }); refreshEngineInsts(); sendSeq(); sendGhosts(); sendBox();
   return true;

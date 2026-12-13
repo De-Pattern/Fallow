@@ -2,21 +2,21 @@
 // Messages posted before the engine exists are kept and sent when it does: nothing the hands do is dropped.
 import engineUrl from '../engine.js?url';
 
-const A = {
+const A = { hark: () => {},
   ac: null, node: null, eng: null, ready: false, mode: 'none',
   viz: { pk: 0, rec: -1, recLen: 0, files: [], left: 480, mic: [0, 0, 0, 0, 0], play: [0, 0, -1], deck: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], spk: [0, 0, 0, 0, 0, 0], aux: ['', 0], bin: 1, step: 0, nv: 0, gust: 0, hits: 0, seq: 0 },
 };
 const queue = [], waveCb = {}, asks = new Map(); let askId = 1;
 const send = (m, transfer) => { if (A.node) A.node.port.postMessage(m, transfer || []); else if (A.eng) onReply(A.eng.msg(m)); };
 const post = (m, transfer) => { if (A.ready) send(m, transfer); else queue.push([m, transfer]); };
-function onReply(d) { if (!d) return; if (d.type === 'viz') A.viz = d.v; else if (d.type === 'wave') { if (waveCb[d.slot]) waveCb[d.slot](d.w); } else if (d.type === 'reply') { const f = asks.get(d.rid); if (f) { asks.delete(d.rid); f(d.data); } } }
+function onReply(d) { if (!d) return; if (d.type === 'viz') { A.viz = d.v; A.vizAt = performance.now(); } else if (d.type === 'wave') { if (waveCb[d.slot]) waveCb[d.slot](d.w); } else if (d.type === 'reply') { const f = asks.get(d.rid); if (f) { asks.delete(d.rid); f(d.data); } } }
 // ask the engine for something and wait for the answer (tape contents, a kept space, a measurement)
 const ask = (m, transfer) => new Promise(res => { const rid = askId++; asks.set(rid, res); post(Object.assign({}, m, { rid }), transfer); });
 const loadScript = url => new Promise((res, rej) => { const s = document.createElement('script'); s.src = url; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
 async function startAudio() {
   if (A.ac) return; A.ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
   try { await A.ac.audioWorklet.addModule(engineUrl); A.node = new AudioWorkletNode(A.ac, 'fallow', { numberOfInputs: 0, outputChannelCount: [2] }); A.node.port.onmessage = e => onReply(e.data); A.node.connect(A.ac.destination); A.mode = 'worklet'; }
-  catch (err) { await loadScript(engineUrl); A.eng = new globalThis.FallowEngine(A.ac.sampleRate); const sp = A.ac.createScriptProcessor(1024, 0, 2); let c = 0; sp.onaudioprocess = e => { const o = e.outputBuffer; A.eng.process(o.getChannelData(0), o.getChannelData(1), o.length); if (++c % 2 === 0) A.viz = A.eng.viz(); }; sp.connect(A.ac.destination); A.sp = sp; A.mode = 'page'; }
+  catch (err) { await loadScript(engineUrl); A.eng = new globalThis.FallowEngine(A.ac.sampleRate); const sp = A.ac.createScriptProcessor(1024, 0, 2); let c = 0; sp.onaudioprocess = e => { const o = e.outputBuffer; A.eng.process(o.getChannelData(0), o.getChannelData(1), o.length); if (++c % 2 === 0) { A.viz = A.eng.viz(); A.vizAt = performance.now(); } }; sp.connect(A.ac.destination); A.sp = sp; A.mode = 'page'; }
   A.ready = true; for (const [m, t] of queue.splice(0)) send(m, t);
   if (A.ac.state !== 'running') A.ac.resume();
 }

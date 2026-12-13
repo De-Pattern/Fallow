@@ -10,7 +10,7 @@ import { CAMP } from './camp.js';
 import { G, P, keys, eye, fwd, say } from './state.js';
 import { A, post, getWave } from '../core/audio.js';
 
-const R = { held: true, raise: 0, look: 0, at: null, gain: 50, mon: false, hp: 8, batt: 1, files: [], sel: -1, nextId: 1, last: -1, screen: 'home', row: 0, name: '', nc: 0, tin: 0, tout: 0, head: 0,
+const R = { catch: 'ask', offer: null, kept: null, held: true, raise: 0, look: 0, at: null, gain: 50, mon: false, hp: 8, batt: 1, files: [], sel: -1, nextId: 1, last: -1, screen: 'home', row: 0, name: '', nc: 0, tin: 0, tout: 0, head: 0,
   ch: 2, wave: null, waveKey: '', lit: 1, recId: -1, recT0: 0, tap: 0, mic: [0, 1.4, 0, 0, 0], told: 0 };
 G.rec = R; G.day = G.day || 1;
 const MENU = ['PLAY', 'SET IN', 'SET OUT', 'TRIM', 'MARK', 'RENAME', 'DELETE', 'BACK'];
@@ -63,10 +63,11 @@ function drawScreen() {
   cx.strokeStyle = INK; cx.lineWidth = 2; cx.strokeRect(272, 6, 38, 16); cx.fillStyle = INK; cx.fillRect(310, 10, 4, 8); cx.fillRect(275, 9, Math.round(32 * R.batt), 10);
   if (R.screen === 'home') {
     const rf = rec ? fileById(R.recId) : f; text((rf ? rf.name : 'NO TAKES').padEnd(12).slice(0, 12), 8, 24, 22); text((rec ? v.recCh === 4 : R.ch === 4) ? '4CH' : 'ST ', 200, 24, 22, R.ch === 4 ? INK : DIM);
-    text(rec ? (blink ? '●' : ' ') + 'REC' : pl ? '▶   ' : '■   ', 8, 66, 30); text(fmtT(rec ? v.recLen : pl ? v.play[1] : f ? f.len : 0), 104, 66, 34); if (!rec && f) text('/' + fmtT(f.len), 104, 88, 16, DIM);
+    text(rec ? (blink ? '●' : ' ') + 'REC' : pl ? '▶   ' : '■   ', 8, 66, 30); text(fmtT(rec ? v.recLen : pl ? v.play[1] : f ? f.len : 0), 104, 66, 34); if (!rec && f) text('/' + fmtT(f.len), 104, 88, 16, DIM); text('CATCH ' + R.catch.toUpperCase().padEnd(4), 214, 88, 15, DIM);
     const m = v.mic || [0, 0, 0, 0, 0]; for (let c = 0; c < 2; c++) { const y = 100 + c * 30; text(c ? 'R' : 'L', 8, y + 19, 22); cx.fillStyle = DIM; cx.fillRect(30, y + 20, 246, 2); cx.fillStyle = INK; const w = Math.round(dbPos(m[c]) * 41); for (let k = 0; k < w; k++) cx.fillRect(30 + k * 6, y, 4, 20); cx.fillRect(30 + Math.round(dbPos(m[2 + c]) * 246) - 2, y, 4, 20); }
     cx.fillStyle = INK; if (m[4]) { cx.fillRect(280, 100, 36, 50); text('CLIP', 282, 131, 13, PAPER); } else { cx.strokeRect(281, 101, 34, 48); text('CLIP', 283, 131, 12, DIM); }
     for (const [d, l] of [[-48, '48'], [-24, '24'], [-12, '12'], [-6, '6'], [0, '0']]) { const x = 30 + (d + 48) / 48 * 246; cx.fillRect(x - 1, 160, 2, 6); text(l, x - (l.length > 1 ? 10 : 5), 182, 14, DIM); }
+    { const o = R.offer, k = R.kept && performance.now() < R.kept.until ? R.kept : null; if (o || k) { cx.fillStyle = INK; cx.fillRect(0, 156, 320, 30); text(o ? 'J KEEP ' + o.name.slice(0, 13).padEnd(13) + (o.b - o.a).toFixed(1).padStart(5) + 's' : ('KEPT ' + k.name).slice(0, 26), 6, 178, 18, PAPER); } }
     text('LVL ' + String(R.gain).padStart(3, '0') + '  PHONES ' + (R.mon ? String(R.hp).padStart(2, '0') : '--'), 8, 208, 20); text('T ' + String(R.files.length ? R.sel + 1 : 0).padStart(2, '0') + '/' + String(R.files.length).padStart(2, '0') + '   LEFT ' + fmtM(v.left === undefined ? 480 : v.left), 8, 232, 20);
   } else if (R.screen === 'list') {
     text('TAKES ' + String(R.files.length).padStart(2, '0') + '  ' + fmtM(v.left === undefined ? 480 : v.left), 8, 24, 22); cx.fillRect(0, 32, 320, 2); const top = clamp(R.sel - 3, 0, Math.max(0, R.files.length - 7));
@@ -92,6 +93,14 @@ const near = () => R.held || (R.at && Math.hypot(R.at.x - eye.x, R.at.y - eye.y,
 const click = () => post({ type: 'strike', key: 'rkey', d: { mat: 'bone', size: 0.07, ring: 0.12, p: [R.mic[0], R.mic[1], R.mic[2]] }, vel: 0.12, hard: 0.95 });
 function select(i) { if (!R.files.length) { R.sel = -1; return; } R.sel = (i + R.files.length) % R.files.length; R.tin = R.tout = R.head = 0; R.wave = null; R.waveKey = ''; }
 function stopPlay() { post({ type: 'tapePlay', i: 4, on: 0 }); }
+// always listening: when a sound you made or met has rung out, the screen offers to keep it. J keeps it, trimmed to the sound; left alone, it goes.
+const CATCH = ['ask', 'keep', 'off'];
+A.hark = name => { if (R.catch === 'off' || R.batt <= 0 || recording() || !A.ready || !name) return; post({ type: 'hark', key: String(name) }); };
+function catchName(n) { const hr = Math.floor(G.tod * 24), mn = Math.floor((G.tod * 24 % 1) * 60), base = n + ' D' + G.day + '-' + String(hr).padStart(2, '0') + String(mn).padStart(2, '0'); let nm = base, k = 0; while (R.files.some(f => f.name === nm)) nm = base + String.fromCharCode(98 + k++); return nm; }
+function keepOffer() { const o = R.offer; if (!o) return false; R.offer = null; if (A.viz.left !== undefined && A.viz.left < 1) { say('The card is full. Delete some takes.'); return true; } const f = newFile(catchName(o.name), 2); f.caught = 1; post({ type: 'keep', id: f.id, a: o.a, b: o.b }); R.last = f.id; if (R.sel < 0) R.sel = 0; R.kept = { name: f.name, until: performance.now() + 2500 }; wake(); say('Kept: ' + f.name + '.'); return true; }
+function catchCycle() { R.catch = CATCH[(CATCH.indexOf(R.catch) + 1) % 3]; R.offer = null; wake(); say({ ask: 'The recorder offers each sound once it has rung out: J keeps it.', keep: 'The recorder keeps every sound you make or meet, each as its own file.', off: 'The recorder offers nothing. It still listens: R records.' }[R.catch]); }
+function catchKey(e) { if (e.code !== 'KeyJ' || (G.panel === 'rec' && R.screen === 'name')) return false; if (e.shiftKey) catchCycle(); else if (!keepOffer()) say(R.catch === 'off' ? 'The recorder is not offering sounds (Shift+J changes that).' : 'Nothing is on offer just now.'); return true; }
+function catchTick() { const h = A.viz.heard, now = performance.now(); if (h && h[0] !== R.hseq) { const first = R.hseq === undefined; R.hseq = h[0]; if (!first && h[0] > 0 && R.catch !== 'off' && R.batt > 0 && !recording()) { R.offer = { name: h[1], a: h[2], b: h[3], until: now + 9000 }; if (R.catch === 'keep') keepOffer(); else wake(); } } if (R.offer && now > R.offer.until) R.offer = null; }
 function recToggle() {
   if (!near()) return say('The recorder is where you left it.' + (recording() ? ' It is still recording.' : ''));
   if (recording()) { const f = fileById(R.recId); post({ type: 'rec', on: 0 }); R.recId = -1; if (f) { select(R.files.indexOf(f)); say('Stopped. ' + f.name + '.'); } return; }
@@ -152,7 +161,7 @@ const recPrompt = () => !R.held && near() ? 'recorder' + (recording() ? '  (reco
 // ---------- every frame
 const LOW = [-0.2, -0.235, -0.44, 0.95, 0.3, 0.08], UP = [-0.12, -0.1, -0.36, 0.32, 0.04, 0], NEARP = [0.006, -0.008, -0.168, 1.44, 0, 0];
 let scrT = 0, statT = 0, syncT = 0, lastYaw = 0, lastPitch = 0, readyT = 0, chargeSaid = 0;
-function updateRecorder(dt, t) { g.visible = !(R.held && G.panel === 'deck');
+function updateRecorder(dt, t) { catchTick(); g.visible = !(R.held && G.panel === 'deck');
   if (G.tod < R.told - 0.5) G.day++; R.told = G.tod;
   R.raise += ((R.held && keys.KeyQ && !G.panel ? 1 : 0) - R.raise) * Math.min(1, dt * 9); R.look += ((G.panel === 'rec' ? 1 : 0) - R.look) * Math.min(1, dt * 10);
   const ang = Math.hypot(P.yaw - lastYaw, P.pitch - lastPitch) / Math.max(dt, 1e-3); lastYaw = P.yaw; lastPitch = P.pitch;
@@ -187,7 +196,8 @@ function keyXY(name) { const k = keyMeshes.find(m => m.userData.key === name) ||
 const recLine = () => { const v = A.viz; if (recording()) { const f = fileById(R.recId); return '● REC ' + fmtT(v.recLen || 0) + '  ' + (f ? f.name : '').padEnd(12) + (R.held ? '' : '  left behind'); } return '○ ' + String(R.files.length).padStart(2) + ' takes  ' + fmtM(v.left === undefined ? 480 : v.left) + ' left' + (R.mon ? '  phones' : '        ') + (R.held ? '' : '  left behind'); };
 const micLevel = () => recording() || R.mon || R.raise > 0.3 || G.panel === 'rec' ? Math.max(A.viz.mic ? A.viz.mic[0] : 0, A.viz.mic ? A.viz.mic[1] : 0) : -1;
 // for keeping
-const plain = () => ({ ch: R.ch, held: R.held, at: R.at, gain: R.gain, mon: R.mon, hp: R.hp, batt: R.batt, files: R.files.map(f => Object.assign({}, f, { marks: f.marks.slice() })), sel: R.sel, nextId: R.nextId, last: R.last });
-function restoreRec(s) { if (!s) return; Object.assign(R, { ch: s.ch === 4 ? 4 : 2, gain: s.gain, mon: false, hp: s.hp, batt: s.batt, files: s.files || [], sel: s.sel, nextId: s.nextId, last: s.last, recId: -1, screen: 'home' }); if (!s.held && s.at) placeAt(s.at); else pickUp(); }
+const plain = () => ({ catch: R.catch, ch: R.ch, held: R.held, at: R.at, gain: R.gain, mon: R.mon, hp: R.hp, batt: R.batt, files: R.files.map(f => Object.assign({}, f, { marks: f.marks.slice() })), sel: R.sel, nextId: R.nextId, last: R.last });
+function restoreRec(s) { if (!s) return; Object.assign(R, { catch: CATCH.includes(s.catch) ? s.catch : 'ask', offer: null, ch: s.ch === 4 ? 4 : 2, gain: s.gain, mon: false, hp: s.hp, batt: s.batt, files: s.files || [], sel: s.sel, nextId: s.nextId, last: s.last, recId: -1, screen: 'home' }); if (!s.held && s.at) placeAt(s.at); else pickUp(); }
 
+export { catchKey, keepOffer, catchCycle };
 export { floorAt, zoneAt, R, updateRecorder, recToggle, playToggle, placeToggle, monToggle, gainStep, lookToggle, recKey, recPrompt, recLine, micLevel, newFile, fileById, press, keyXY, plain as recPlain, restoreRec };

@@ -9,7 +9,7 @@ Tick a box only when its check in `docs/PLAN.md` has been run and passed. Under 
 - [x] M2. The recorder as an object
 - [x] M3. Binaural hearing, worldizing, kept spaces
 - [x] M4. The four-track as a machine
-- [ ] M4b. Throwing, bound stones, the drawing, the river, the web, the mycelium, tape loops in the open
+- [x] M4b. Throwing, bound stones, the drawing, the river, the web, the mycelium, tape loops in the open
 - [ ] M5. Building instruments by hand
 - [ ] M6. More places, beings, materials, sounds, circuits, events
 - [ ] M7. Finish
@@ -84,6 +84,22 @@ Not checked
 - The feel of raising, aiming and pressing keys with a real mouse; only driven clicks.
 - Driving objects with the speaker is M3. The four-channel sound-field take is M3 (the engine and the screen already allow for four channels).
 
+### M2, added later: always listening
+Built
+- The recorder keeps the last 30 s of what its capsules hear in a ring, always, whether or not it is recording.
+- When you make or meet a distinct sound (strike, scrape, bowed or blown note, an instrument, a deer calling near, a thrown stone landing, a web strand) the engine follows it until it has rung out, and the recorder's home screen then shows a dark band: J KEEP, what it was, how long. J keeps it as a new file from a quarter second before to three tenths after, named by what sounded and the clock (`oil drum D1-1210`). Left alone for nine seconds it goes. Nothing opens, the pointer is not released, play does not stop.
+- Shift+J: ask, always keep, never. Shown on the screen (CATCH ASK), saved.
+
+Measured
+- `npm test`: a struck pipe at 2.00 s was followed to 3.30 s, 38.8 dB under its peak; the kept file is 1.85 s and identical, at all 12713 points compared, to a take that was running over the same stretch. An announced sound that never reaches the capsules is not offered. Two sounds overlapping make one stretch. Asked for everything, the ring gives 30.00 s. In heavy rain a struck drum was followed for 0.82 s and let go.
+- Play-through, in the warehouse, a few seconds after heavy rain was stopped: the oil drum struck by a click was offered as "oil drum, 0.72 s" (1.13 s and 0.88 s on earlier runs); no panel, pointer lock unchanged, no element focused; J made `oil drum D1-1226`, 0.72 s long; a second strike left alone was let go with nothing kept; on "always keep" a strike became a file by itself; on "never" nothing was offered.
+- Screenshot read: the recorder held up, the band reading "J KEEP oil drum 1.1s".
+
+Not checked
+- Nothing by ear: whether the trim is right for the ear (a long reverb tail under the rain is cut where the level falls to the rain's own).
+- On one run, in heavy rain, a strike on the drum was not offered at all; the bar was then lowered from twice the air to 1.4 times. In a loud place (a drum left out in heavy rain) a hand strike that is not 1.4 times as loud as the air at the capsules is not offered at all.
+- Kept files are always the stereo pair, also when the recorder is set to four channels.
+
 ## M3. Space: two ears, walls, the sound field, worldizing, kept rooms
 
 Built
@@ -139,6 +155,38 @@ Not checked
 - A cassette's length is per side at normal speed; at half speed it lasts twice as long, as on a real machine. The two sides are the same tape backwards, not separate recordings (decided: see DECISIONS).
 - First-click-strike problem from 0.1 was not revisited here.
 
+## M4b. Sequencing and looping, outdoors and by hand
+
+Built (`src/game/seqcore.js` the arithmetic, `stones.js`, `field.js`; engine: `at`, `shot`, `web`, `pluck`, `oloop`)
+- Stones: 40 more lie about the camp and the pond. F takes one in the hand, Y the next from the bag; hold the button and let go to throw, with a real arc. What it hits is struck by it (things, instruments, walls, trunks, a deer), each bounce on the ground sounds, a flat one thrown low skips on the pond with the skips closer together. A tap knocks with it.
+- Binding: N with the recorder held presses the chosen take into the stone (a pale mark, different for each take); N looking at an instrument makes the stone stand for it. Bigger is louder, wet is duller, a cracked stone plays its take with holes in it.
+- The drawing: with the stick, hold the button on trodden or muddy ground to scratch a line (Shift cuts deep; going over it again deepens it). C lays the stone in your hand on it. E sets a runner going: an ember from the fire, a bead of water, a beetle. Distance is time, a closed line is a loop, a fork is a choice weighted by depth (the beetle ignores depth), a gap is a rest, several runners phase. Rain wears lines away unless deep or under a roof.
+- The rill: a pebble-banked thread of water at the camp's edge, faster in rain. Stones dropped in it are set off by leaves floating past; where across the width they lie sets when. G wedges a branch across for a backwater that brings floats round again.
+- Webs: one by the camp, a great one by the growth. Strands are strings that pull on their neighbours; click plucks; a thrown stone runs down them; C hangs a bound stone on a strand; E wakes the spider, which visits each strand in turn; N swaps two strands in its round; Del cuts or mends. Cold and wet retune them each day.
+- Mycelium: by the growth, C buries a bound stone. E at one place then another leads a thread. A tap sends a pulse that travels at a speed set by how wet the ground is, splits at junctions, and at each place is passed, cancelled against another, or halved (G). Rings feed back until they die. It keeps running when you leave.
+- Tape in the open: pegs, a reel and heads by the crate (tool 4). C drives pegs and the tape goes round them; C on the tape sets a head: record, play, erase, more play heads. Delay is distance. Rain makes it warble, cold slows it, nearness to the fire brightens it. N at a peg cuts, twists and joins: both sides play. The four-track's LINE strip can be turned to a loop.
+- A looper in each (L): what the hands did at a line, the rill, a web or the mycelium comes round again; more can be laid over; lifting a stone takes its notes out.
+- The step sequencer is gone from the fire panel. Everything above is saved, with the tape loops as audio.
+
+Measured (`npm test`, sound rendered by the engine and onsets found in it)
+- Drawing: stones at 1.5, 3 and 4.5 m, runner at 0.75 m/s from 1 s: heard at 3.0000, 5.0000, 7.0000 s (worst 0.02 ms off). Closed line 3.759 m: period 3.7591 s. A gap: next line's stone at 6.0000 s. Fork, depths 0.2 against 0.8: ember took the deep one 82.7 %, beetle 51.5 %. A stone exactly on the seam of a closed line fires every lap.
+- Rill: a float mid-stream reached a stone at 8.00 s, by the bank at 13.75 s; with the backwater it came round every 5.16 s (mid) and 4.76 s.
+- Web: plucking a 220 Hz strand leaves its neighbours at -120.6 and -98.1 dB when joined, -142.2 and -118.8 when not; two like strands, 94.8 % of the energy shared after 0.6 s; retensioned, 233 Hz. The spider's round follows cuts and reties.
+- Mycelium: pulses at 1.0000, 3.0000, 6.0000 s along 2 m and 3 m threads at 1 m/s; cancel passes one and stops two that meet; halve passes the 2nd and 4th; a ring fired 33 times and died.
+- Tape loop: 0.76 m between heads, 2.0000 s; at half speed 4.0000 s; two play heads 1.0000 and 3.0000 s. With the erase head -50.1, -70.4, -92.7 dB on successive passes; without, -50.1, -52.9, -54.9. Twisted: the back pass at -62.5 and duller. Patched to the four-track it reaches the cassette.
+- Bound stone: starts 0.2612 s in as asked; wet, brightness 0.48 against 1.27; twice the size, 6 dB louder; cracked, 10 silent hundredths in a second against none.
+- Play-through, on the GPU, with keys and the pointer (183 checks, all passed, no page errors): took a stone, pressed a take in, threw it 11.3 m; scratched a closed line 5.37 m round with the stick, laid three stones, set an ember going, and timed the stones flashing: 8.95, 8.95, 8.94 s against 8.95 s; dropped a stone in the rill and a leaf set it off; plucked the web, cut, mended and retied it, threw a stone through it (energy 1.9e-6 to 1.1e-1), hung a stone, woke the spider; buried two stones, led two threads, tapped the root: 3.70 and 7.20 s seen against 3.70 and 7.20 s wanted; drove three pegs (4.82 m of tape), set two heads 0.75 m apart: a knock at the record head came off the play head 2.04 s later against 1.97 s (the level readout is refreshed about twenty times a second); twisted the loop; turned the four-track's line to it; saved, reloaded: all of it came back, the tape loop with its sound.
+- Frame, 1920x1080 medium, at camp with a drawing, a runner, a tape loop and the web in view: 5.7 ms median, 6.6 worst of forty readings.
+- Screenshots read: the drawing with stones and ember, the rill, both webs, the mycelium with its threads, the tape loop with heads.
+
+Not checked
+- Nothing by ear. Not one of these has been heard: whether a bound stone sounds like a stone holding a sound, whether the web is musical, whether the tape loop's warble is right.
+- Throwing was driven by a held button; its feel in the hand, and aiming, were not judged.
+- The picture is plain: lines are flat ribbons, not grooves; the rill's water does not move or reflect; the spider is a dot; the tape does not visibly run (a pale marker shows where the record head's sound has got to).
+- Rain washing lines out, frost on the tape, the beetle and the bead of water, forks and gaps were tested in the arithmetic, not walked through in the game.
+- One air pickup serves all tape loops. Grain clouds, rain and the four-track's own loudspeaker path do not reach a record head.
+- C still crouches as well as placing.
+
 ## For the owner to judge (cannot be ticked by the builder)
 After each milestone, add here: the play link, three screenshots, and one line each on what to try. Only the owner can say whether it is what he had in mind.
 
@@ -176,3 +224,16 @@ After each milestone, add here: the play link, three screenshots, and one line e
 - Try: EJECT, click the cassette to turn it over, close, PLAY.
 - Try: the cassette on the manor floor.
 - Does it feel like a machine under the hand? Are the knobs the right size, the drag the right speed?
+
+### M2, added later
+- Try: strike anything, wait for it to die away, look at the recorder (hold Q, or T): J keeps it. Shift+J changes whether it asks.
+- Screenshot: docs/shots/m2-catch.jpg
+
+### M4b
+- Try: F on a stone by the fire, N with a take chosen, then hold the mouse button and let go at the oil drum, at the pond (a flat stone, low).
+- Try: stick in hand (2), hold the button on the bare ground by the fire and walk the view round to close a line; C lays stones on it; F at the fire for embers; E on the line.
+- Try: C drops a stone in the rill at the camp's edge; watch the leaves. G for the backwater.
+- Try: the web between the two posts east of the fire: click strands, throw a stone through, hang one (C), wake the spider (E).
+- Try: by the growth, bury two bound stones (C), E on the root, E on a stone, tap the root.
+- Try: F on the pegs by the crate, 4, three pegs with C, then C on the tape twice; clap near the red head.
+- Screenshots: docs/shots/m4b-drawing.jpg, m4b-rill.jpg, m4b-web.jpg, m4b-mycelium.jpg, m4b-tapeloop.jpg
