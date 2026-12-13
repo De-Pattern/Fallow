@@ -12,7 +12,7 @@ Tick a box only when its check in `docs/PLAN.md` has been run and passed. Under 
 - [x] M4b. Throwing, bound stones, the drawing, the river, the web, the mycelium, tape loops in the open
 - [x] M5. Building instruments by hand
 - [x] M6. More places, beings, materials, sounds, circuits, events
-- [ ] M7. Finish
+- [x] M7. Finish
 
 Build machine for all measurements unless said otherwise: Windows 11 laptop, NVIDIA GeForce RTX 4070 Laptop GPU, headless Chromium (Playwright 1.66) through ANGLE/D3D11. Nothing in this file was checked by ear.
 
@@ -246,6 +246,32 @@ Not checked
 - The spring tank as a reverb (loudspeaker against it, kept as a space) was not run; it is only struck in the test.
 - The power's 300 s, the train's 44 s and the tendril's pace are first guesses, not tuned by play.
 
+## M7. Finish
+
+Built
+- The first minutes: one short line at a time, each gone when done (walk to the fire; strike the kettle; keep what the recorder offers; take a branch or a stone; back to the fire; then H). The list of keys is gone from the title page. A kettle stands by the fire as the first thing to strike.
+- F1 settings: picture quality; look speed and inversion; what the recorder does when it has heard something; every world key movable by exchange (33 actions), with the prompts following; what each gamepad button does.
+- A gamepad (standard layout): sticks walk and look, triggers strike and scrape, the rest press the same actions as keys.
+- F4 photo mode: the eye leaves the body and flies, the wheel changes the lens, the writing and the held recorder are hidden, Enter or a click keeps a PNG.
+- `README.md`: play link, how to run, the first minutes, controls, what is in it and what is not.
+- The way in is offered only after the long first frame (below) has passed.
+
+Measured
+- `node tools/play7.mjs` (a second driven session in a new game, run by `npm run test:play` after the first): 17 of 17 pass, no page errors. The first line read "[W][A][S][D]  the fire" and nothing else; at the fire "[left button]  the kettle"; after the strike the recorder offered it (6.0 s after the blow in a separate run with rain at 0.55) and the line was "[J]  keep that sound"; J moved on to "a branch, a stone"; taking a stone moved on to "back to the fire". Take was moved from F to O: the prompt read "[O] take", F no longer took, O did, and O's old action sat on F. A simulated pad walked 1.1 m and turned 0.52 rad in 0.7 s, its right trigger struck the kettle, Start opened the settings and they named the pad. In photo mode the eye went 2.0 m back and 4.6 m up while the body stayed, the lens widened from 60 to 73 degrees, the writing was hidden, and Enter gave a PNG of 2.07 MB.
+- The long first frame: 42 shader programs linked in one frame, 8.4 s in total, when the sky's reflection map first arrived (found with the browser's profiler; about 220 ms a program through ANGLE on D3D11). It used to fall where it fell, sometimes 1.7 s into play. Now "walk in" appears only after it: in a run that entered the moment the button showed, no frame in the first 8 s of play was over 100 ms.
+- `npm run test:play` first session after these changes: 253 of 253. `npm test`: all pass. Lint: no errors.
+
+Not checked
+- No real gamepad was held: the pad in the test is an object the test hands the browser. Stick feel, dead zone and look speed are guesses.
+- Nobody new to the game has played the first minutes. Whether five lines are enough, or the kettle is noticed, is unknown.
+- Remapping was tested for one exchange (F and O) and the reset, not for every action or for other keyboard layouts.
+- The PNG from photo mode was checked for size and that it is produced, and a screenshot of the mode was read; the file itself was not opened.
+- The wait behind the title is about ten seconds on this machine with nothing cached; on a second visit the browser's shader cache should make it short, which was not measured.
+- Still only this one GPU, headless. Nothing heard.
+
+## Where it stands
+Every milestone in `PLAN.md` has its box ticked on the strength of the checks named under it. The same three things are true of all of them: nothing has been listened to; it has run on one machine without a person at it; and the pushes to `main` are waiting (`BLOCKED.md`), so the play link has not been seen to work. By the builder's own reading the weakest parts are, in order: the animals (simple solids), the flat insides of the first three buildings, and the drawn look of the outdoor sequencers.
+
 ## For the owner to judge (cannot be ticked by the builder)
 After each milestone, add here: the play link, three screenshots, and one line each on what to try. Only the owner can say whether it is what he had in mind.
 
@@ -308,3 +334,4 @@ After each milestone, add here: the play link, three screenshots, and one line e
 - M6 places: `docs/shots/m6-under-in.jpg`, `m6-tower.jpg`, `m6-tank.jpg`, `m6-church.jpg`, `m6-church-in.jpg`, `m6-rail.jpg`, `m6-green.jpg`, `m6-mast.jpg`, `m6-quarry-in.jpg`, `m6-culvert.jpg`, `m6-boat.jpg`, `m6-fill.jpg`, `m6-sub-night.jpg`, `m6-tunnel-in.jpg`. Try: strike a rail and listen down the line; pump the bellows (E, several times); stand in the tunnel and clap; be at the substation at dusk.
 - M6 beings: `m6-cattle.jpg`, `m6-dogs.jpg`, `m6-hare.jpg`, `m6-moths.jpg`, `m6-mirror.jpg`. Try: clap near the dogs; blow a pipe by the pond and watch the water; strike the dustbin at the landfill and wait for the crows; look in the tall glass in the house. Do they read as animals, or as models?
 - M6 bench: `m6-bench.jpg`. Try: a piezo disc (from the television at the landfill) and a length of wire, soldered; then I while looking at anything, and walk away with the recorder.
+- M7: `docs/shots/m7-first-minutes.jpg`, `m7-settings.jpg`, `m7-photo.jpg`. Try: "begin again" and follow the lines without reading anything else; F1 and move a key; plug in a pad; F4, fly up, Enter.

@@ -31,7 +31,7 @@ const plainInst = I => ({ id: I.id, name: I.name, d: I.d, v: I.v, b: I.b, act: I
 function snapshot() {
   const world = {}; for (const [id, b] of base) { if (gone.has(id)) continue; const o = b.o, d = {}; if (b.take && !o.take) d.noTake = 1; if (o.tears !== b.tears) { d.tears = o.tears; d.tn = o.tn; } if (!!o.auto !== b.auto) d.auto = o.auto ? 1 : -1; if (o.fill !== b.fill) d.fill = o.fill; if (Object.keys(d).length) world[id] = d; }
   const all = insts.filter(I => !I.rig).concat(carried.filter(I => !insts.includes(I)));
-  return { v: VERSION, when: Date.now(), P: { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch }, g: { tool: G.tool, hasBow: G.hasBow, tod: G.tod, day: G.day, wxT: G.wxT, mimic: G.mimic }, rec: recPlain(), space: spacePlain(), deck: deckPlain(), field: fieldPlain(), table: tablePlain(), fauna: faunaPlain(), bench: benchPlain(), wx: Object.assign({}, wx), wt: Object.assign({}, wt),
+  return { v: VERSION, when: Date.now(), P: { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch }, g: { first: G.first, tool: G.tool, hasBow: G.hasBow, tod: G.tod, day: G.day, wxT: G.wxT, mimic: G.mimic }, rec: recPlain(), space: spacePlain(), deck: deckPlain(), field: fieldPlain(), table: tablePlain(), fauna: faunaPlain(), bench: benchPlain(), wx: Object.assign({}, wx), wt: Object.assign({}, wt),
     bag: bag.map(p => Object.assign({}, p)), gone: [...gone], world, insts: all.map(plainInst), dbox: G.dbox ? Object.assign({}, G.dbox, { inst: null }) : null, seq: JSON.parse(JSON.stringify(seq)),
     ghosts: ghosts.map(g => ({ inst: g.inst.id, dens: g.dens, irr: g.irr, wander: g.wander })), tapeState: JSON.parse(JSON.stringify(tapeState)) };
 }

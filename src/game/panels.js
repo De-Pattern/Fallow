@@ -3,6 +3,7 @@ import { ghosts } from './beings.js';
 import { KIND, ACTIONS, assemble, setDown, campInsts, seq, lane, sendSeq, sendGhosts, summon, dismiss } from './build.js';
 import { need, voiceHz, solderVoice, sendBox, finishBox } from './circuit.js';
 import { benchOpen } from './bench.js';
+import { SET, drawSettings } from './settings.js';
 import { G, bag, carried, say } from './state.js';
 import { A, post } from '../core/audio.js';
 import { R as REC, newFile } from './recorder.js';
@@ -12,8 +13,8 @@ const slider = (label, v, a, b, fn, fmt) => { const w = el('div', 'sl'), s = el(
   s.style.cssText = 'flex:1;height:14px;background:#1b1e1d;border:1px solid #3a403d;position:relative;cursor:ew-resize;touch-action:none'; f.style.cssText = 'position:absolute;left:0;top:0;bottom:0;background:#8fa39a;pointer-events:none'; s.append(f); s.dataset.v = v;
   const at = e => { const r = s.getBoundingClientRect(); val = a + (b - a) * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); s.dataset.v = val; show(); fn(val); }; s.addEventListener('pointerdown', e => { s.setPointerCapture(e.pointerId); at(e); }); s.addEventListener('pointermove', e => { if (s.hasPointerCapture(e.pointerId)) at(e); }); show(); w.append(el('span', 'lab', label), s, o); return w; };
 function openPanel(name) { if (!G.started) return; G.panel = name; document.exitPointerLock && document.exitPointerLock(); $('panel').style.display = 'block'; drawPanel(); }
-function closePanel() { G.panel = null; $('panel').style.display = 'none'; }
-function drawPanel() { const p = $('pbody'); p.innerHTML = ''; $('ptitle').textContent = { bag: 'Bag', studio: 'The circle', circuit: 'Drone box', bench: 'Bench' }[G.panel];
+function closePanel() { SET.wait = null; G.panel = null; $('panel').style.display = 'none'; }
+function drawPanel() { const p = $('pbody'); p.innerHTML = ''; $('ptitle').textContent = { bag: 'Bag', studio: 'The circle', circuit: 'Drone box', bench: 'Bench', settings: 'Settings' }[G.panel];
   if (G.panel === 'bag') { const parts = bag.filter(x => x.role !== 'comp'), L = el('div', 'col'), R = el('div', 'col'); L.append(el('h3', '', 'Parts')); if (!parts.length) L.append(el('p', 'dim', 'Nothing yet. Branches, bones, bottles, pipe, wire: take them with F.'));
     for (const x of parts) L.append(el('div', 'row', x.name + ' · ' + x.mat + (x.part ? ' · ' + (x.part.L * 100).toFixed(0).padStart(3) + ' cm, worked' : ' · ' + (x.size * 30).toFixed(0).padStart(3) + ' cm') + (x.fill ? ' · ' + Math.round(x.fill * 100) + '% water' : '')));
     const comps = bag.filter(x => x.role === 'comp'); if (comps.length) { const m = {}; for (const c of comps) m[c.name] = (m[c.name] || 0) + 1; L.append(el('p', 'dim', 'Components: ' + Object.keys(m).map(k => m[k] + ' ' + k).join(', ') + '. Solder them at the bench in the lab.')); }
@@ -28,6 +29,7 @@ function drawPanel() { const p = $('pbody'); p.innerHTML = ''; $('ptitle').textC
       b.append(el('span', 'num', f.name.padEnd(12) + ' ' + f.len.toFixed(1).padStart(5) + ' s  '), el('button', st.cloud.on ? 'on' : '', 'grains', () => { st.cloud.on ^= 1; post({ type: 'cloud', i: i % 4, c: st.cloud }); drawPanel(); }), el('button', G.mimic === i ? 'on' : '', 'teach starlings', () => { G.mimic = i; post({ type: 'mimic', slot: i }); drawPanel(); })); r.append(b);
       if (st.cloud.on) { const cs = (k, lab, a, bb, fm) => r.append(slider(lab, st.cloud[k], a, bb, v => { st.cloud[k] = v; post({ type: 'cloud', i: i % 4, c: st.cloud }); }, fm)); cs('dens', 'grains / s', 1, 120, v => (+v).toFixed(0).padStart(3)); cs('dur', 'grain length', 0.008, 0.5, v => ((+v) * 1000).toFixed(0).padStart(3) + ' ms'); cs('pos', 'where in the take', 0, 1); cs('spread', 'wander', 0, 1); cs('pitch', 'pitch', 0.25, 2, v => (+v).toFixed(2) + '×'); cs('pscat', 'scatter', 0, 1); } S.append(r); }
     S.append(el('p', 'dim', 'The four-track is the machine on the crate: sit down at it (E) to lay takes onto tape, mix and bounce. Rooms and things you have kept (K) are chosen there, on the paper strip.')); p.append(S); }
+  else if (G.panel === 'settings') drawSettings(p, el, slider, drawPanel, REC);
   else if (G.panel === 'bench') { const S = el('div', 'wide'); S.style.flex = '1'; benchOpen(S); p.append(S); }
   else if (G.panel === 'circuit') { const S = el('div', 'wide'), cnt = n => need(n).length; S.append(el('p', 'dim', 'On the bench: ' + ['transistor', 'capacitor', 'resistor', 'potentiometer', 'photocell', 'delay chip', 'diode', 'speaker cone', '9V cell'].map(n => cnt(n) + ' ' + n).join(' · ')));
     if (!G.dbox || !G.dbox.built) { S.append(el('h3', '', 'Solder a voice')); S.append(el('p', 'dim', 'Two transistors, one capacitor, one resistor or potentiometer. The pair sets the pitch: f = 1 / (2π R C), brought into hearing by octaves. Voices are wired in pairs that bend each other.'));

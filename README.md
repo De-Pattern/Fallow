@@ -2,7 +2,9 @@
 
 **Play: https://de-pattern.github.io/Fallow/** (headphones; a desktop browser with a real GPU)
 
-A musique concrète game that runs in the browser. A wet, grey, post-collapse country that is almost the one you know. You walk it, make everything in it sound, gather materials, build instruments, record to a recorder, and bring it all back to the fire. Nothing is sampled: every sound is made as you go.
+A musique concrète game that runs in the browser. A wet, grey, post-collapse country that is almost the one you know. You walk it, make everything in it sound, gather materials, build instruments by hand, record to a handheld recorder, work a cassette four-track by the fire, and set things going out of doors that keep time by themselves. Nothing is sampled: every sound is made as you go, from what a thing is made of, how big it is and what you do to it.
+
+The play link is published from `main` by `.github/workflows/pages.yml`. It has not been seen to run: see `docs/BLOCKED.md`.
 
 ## Run it here
 
@@ -11,29 +13,66 @@ npm install
 npm run dev        # the game at http://localhost:5173
 npm run build      # dist/
 npm test           # engine render tests (node)
-npm run test:play  # a driven play-through of the built game in Chromium (needs: npx playwright install chromium)
+npm run test:play  # two driven play-throughs of the built game in Chromium (needs: npx playwright install chromium)
 ```
+
+The scanned picture assets (CC0, listed in `assets/CREDITS.md`) are fetched and processed into `public/scan/` by `node tools/assets.mjs`.
+
+## The first minutes
+
+There is no page of instructions. A new game gives one short line at a time, and each goes when you have done it: walk to the fire, strike the kettle, keep the sound the recorder offers, take a branch or a stone, come back to the fire. After that, **H** lists everything and **F1** is the settings.
 
 ## Controls
 
+Every key in the first table can be moved (F1). A gamepad works too (F1 lists what each button does); the first click to walk in must be the mouse.
+
 | | |
 |---|---|
-| WASD, Shift, C, Space | walk, run, crouch, jump |
-| mouse | look (click the picture to hold the pointer) |
-| left click | strike or pluck what you are looking at |
-| hold right | scrape it; with the bow in hand (3), bow it |
+| W A S D, Shift, C, Space | walk, run, crouch, jump |
+| mouse | look (click the picture to hold the pointer; Esc lets go) |
+| left button | strike or pluck what you are looking at; with a stone in the hand, hold and let go to throw |
+| hold right button | scrape it; with the bow (3), bow it; walking, drag it; with Shift, squeak it |
 | hold B | blow into it |
-| F | take it, tear from it, fill a vessel at the water |
-| G | leave it to the weather |
-| E | use (bench, four-track, bedroll, drone box) |
-| Z, X | clap, snap |
-| 1 2 3 | hands, stick, bow |
-| R, P, T | record, play the last tape, tapes |
-| Tab | bag and building |
-| H, F3 | controls, frame time |
+| Q, U | roll or shake it; crumple or crush it |
+| F, G, E | take it; leave it to the weather; use it |
+| Z, X | clap, snap fingers |
+| 1 2 3 4 | hands, stick, bow, pegs and tape |
+| R, P | record and stop; play the take |
+| hold Q | raise the recorder and aim it (wheel: input level) |
+| J | keep the sound the recorder is offering |
+| T, V, M | look at the recorder; set it down or pick it up; phones |
+| K, C | keep a room or a thing as a space; set the loudspeaker down |
+| I | use something you soldered |
+| N, Y, L, O | press a take into a stone; next stone; loop what you do; remember a passage on a built thing |
+| Tab, H | bag; the whole list |
+| F1, F2, F3, F4 | settings; headphones or loudspeakers; frame time; photo mode |
 
-The game keeps itself (IndexedDB) every twenty seconds; "begin again" on the title throws the kept game away.
+At the four-track, the recorder's own keys and the table, the keys are the machine's and the list under H gives them.
+
+The game keeps itself (IndexedDB) every twenty seconds; "begin again" on the title throws the kept game away. Picture quality (low, medium, high) is on the title and under F1.
+
+## What is in it
+
+- A country about 400 m across: a camp, a warehouse, a house, a lab hut, a pond, the growth, and twelve further places (underpass, water tower, church with an organ, rail yard, greenhouse, radio mast, quarry, culvert, boat shed and reed beds, landfill, substation, a tunnel). Rain, wind, fog, snow, storms, a thaw, day and night.
+- A sound engine in one file: banks of modes chosen by material (about fifty) and size, excited by striking, scraping, bowing, breath, rain, wind, rolling, dragging, squeaking, sizzling, hum and motors; grain clouds; coupled strings; two ears and a four-capsule recorder that each hear every sound from where they are, with walls and first reflections.
+- A handheld recorder that is always listening and offers each sound once it has rung out; takes as files with names and marks.
+- A loudspeaker that plays takes through things and rooms, and rooms and things kept as spaces.
+- A cassette four-track you sit at: knobs, faders, keys, needles, tape that hisses and wows, bounce, punch in, flip, splice.
+- Sequencing out of doors: thrown stones, stones with takes in them, a line scratched in the dirt with runners on it, a rill that carries leaves, spider webs, mycelium, tape loops round pegs.
+- A table where instruments are put together by hand from parts: strings, bars, tubes, skins, vessels, joined by lashing, pegs, bridges, holes and grafts. What you build sounds like what it is.
+- A bench where circuits are soldered joint by joint: contact microphone, spring tank, tape-head pickup, noise source, striker, spinner, light ear, drone box.
+- Beings with one thing wrong each: a deer, starlings, a tall one, hares, a heron, fish, dogs, fused cattle, moths, crows, figures in a glass, the growth.
+
+## What is not in it, or not known
+
+- **Nobody has listened to any of it.** Every sound was checked by measurement only (levels, spectra, decay, timing). How it sounds is unknown.
+- It has run only headless on one machine (RTX 4070 laptop). Frame time there is 4 to 12 ms at 1920×1080. Nothing is known about weaker or integrated graphics, other browsers, or touch.
+- The animals are simple shapes built in code, not scanned or skinned models.
+- The first load compiles shaders for some seconds behind the title ("loading", then "the light") before "walk in" appears; the first visit to a new place can still stall for a tenth of a second or two.
+- A gamepad was tested only as a simulated standard pad, not with a real one in the hand. Menus (bag, settings) and the three machines still need the mouse.
+- No touch controls, no sound without an AudioWorklet or ScriptProcessor, no multiplayer, no export of takes or tapes to files.
+- From the wish list: splitting a part along its length and gesture recording on the old kind of instrument are not built.
 
 ## State
 
-See `docs/PROGRESS.md` for what is built, what was measured and what was not checked by ear or by eye, and `docs/PLAN.md` for the whole plan.
+`docs/PROGRESS.md` says, milestone by milestone, what is built, what was measured and what was not checked. `docs/DECISIONS.md` says what was decided along the way and why. `docs/BLOCKED.md` says what could not be done. `docs/PLAN.md` is the plan it was built to.

@@ -1,3 +1,4 @@
+/* global T */
 // Drives the real page through a whole session on the built game: gather, build, set down, sequence, summon, record, loop, solder,
 // then saves, reloads and checks that everything came back. Nothing here is heard: it checks that voices start and levels move.
 import { open, enter, until } from './lib.mjs';

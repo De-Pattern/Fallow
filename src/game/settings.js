@@ -1,0 +1,40 @@
+// M7: what the player can set. Keys are remapped by exchanging two physical keys, so every action always has exactly one key
+// and no two actions ever share one. Out in the world every key goes through `remap`; at the recorder's own keys, the four-track
+// and the table the keys are the machine's and stay where they are.
+import { Q, setQuality } from '../core/quality.js';
+import { G } from './state.js';
+const ACTIONS = [['KeyW', 'walk forward'], ['KeyS', 'walk back'], ['KeyA', 'step left'], ['KeyD', 'step right'], ['Space', 'jump'], ['KeyC', 'crouch · lay down (loudspeaker, stone, peg)'],
+  ['KeyF', 'take · tear · fill'], ['KeyE', 'use'], ['KeyG', 'leave to the weather'], ['KeyB', 'blow (hold)'], ['KeyZ', 'clap'], ['KeyX', 'snap fingers'], ['KeyQ', 'raise the recorder (hold) · roll, shake'], ['KeyU', 'crumple, crush'],
+  ['KeyR', 'record / stop'], ['KeyP', 'play the take'], ['KeyJ', 'keep the offered sound'], ['KeyT', 'look at the recorder'], ['KeyV', 'set the recorder down'], ['KeyM', 'phones on / off'], ['KeyK', 'keep the room or the thing'],
+  ['KeyI', 'use a soldered device'], ['KeyN', 'press a take into a stone · retie'], ['KeyY', 'next stone'], ['KeyL', 'loop what you do'], ['KeyO', 'remember a passage'],
+  ['Digit1', 'hands'], ['Digit2', 'stick'], ['Digit3', 'bow'], ['Digit4', 'pegs and tape'], ['Tab', 'bag'], ['KeyH', 'the list of controls'], ['F4', 'photo mode']];
+const FIXED = new Set(['Escape', 'ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight', 'F1', 'F5', 'F11', 'F12']);
+const SET = { sens: 1, invY: 0, map: {}, wait: null };   // map: the action's own key -> the key that does it now (only where they differ)
+try { const s = JSON.parse(localStorage.getItem('fallow.set') || 'null'); if (s) { SET.sens = +s.sens || 1; SET.invY = s.invY ? 1 : 0; SET.map = s.map || {}; } } catch (e) { /* no storage */ }
+let inv = {}; const rebuild = () => { inv = {}; for (const a in SET.map) inv[SET.map[a]] = a; }; rebuild();
+const keep = () => { try { localStorage.setItem('fallow.set', JSON.stringify({ sens: SET.sens, invY: SET.invY, map: SET.map })); } catch (e) { /* ignore */ } };
+const keyFor = a => SET.map[a] || a, actionOf = k => inv[k] || k;
+// bind: the key `k` now does action `a`; whatever `k` did before goes to the key `a` had
+function bind(a, k) { if (FIXED.has(k)) return false; const old = keyFor(a), b = actionOf(k); if (old === k) return true; const put = (act, key) => { if (act === key) delete SET.map[act]; else SET.map[act] = key; }; put(a, k); put(b, old); rebuild(); keep(); return true; }
+function resetKeys() { SET.map = {}; rebuild(); keep(); }
+const proxy = (e, code) => ({ code, key: e.key, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, altKey: e.altKey, repeat: e.repeat, target: e.target, preventDefault: () => e.preventDefault() });
+const remap = e => { const c = actionOf(e.code); return c === e.code ? e : proxy(e, c); };
+const NAMES = { Space: 'Space', Tab: 'Tab', BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Comma: ',', Period: '.', Slash: '/', Semicolon: ';', Quote: "'", Backquote: '`', Backslash: '\\', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Enter: 'Enter', Backspace: 'Bksp', Delete: 'Del' };
+const keyName = a => { const k = keyFor(a); return NAMES[k] || k.replace(/^Key/, '').replace(/^Digit/, '').replace(/^Numpad/, 'Num '); };
+const PADHELP = [['left stick', 'walk (press: run)'], ['right stick', 'look (press: raise the recorder)'], ['RT', 'strike, pluck, throw'], ['LT', 'scrape or bow (hold)'], ['LB', 'blow (hold)'], ['RB', 'record / stop'], ['A', 'jump'], ['B', 'crouch · lay down'], ['X', 'take'], ['Y', 'use'], ['up', 'next tool'], ['down', 'keep the offered sound'], ['left', 'clap'], ['right', 'play the take'], ['Back', 'bag'], ['Start', 'settings']];
+// the panel
+function drawSettings(host, el, slider, redraw, rec) { const S = el('div', 'wide');
+  S.append(el('h3', '', 'Picture')); const q = el('div', 'btns'); for (const n of ['low', 'medium', 'high']) q.append(el('button', Q.name === n ? 'on' : '', n, () => setQuality(n))); q.append(el('span', 'dim', 'changing it loads the page again; the game is kept first')); S.append(q);
+  S.append(el('h3', '', 'Looking')); const l = el('div', 'btns'); l.append(slider('mouse and stick', SET.sens, 0.3, 3, v => { SET.sens = v; keep(); }, v => (+v).toFixed(2) + '×'), el('button', SET.invY ? 'on' : '', 'up is down', () => { SET.invY = SET.invY ? 0 : 1; keep(); redraw(); })); S.append(l);
+  S.append(el('h3', '', 'The recorder, when it has heard something')); const c = el('div', 'btns'); for (const [k, t] of [['ask', 'offer it'], ['keep', 'always keep it'], ['off', 'never offer']]) c.append(el('button', rec.catch === k ? 'on' : '', t, () => { rec.catch = k; rec.offer = null; redraw(); })); S.append(c);
+  S.append(el('h3', '', 'Keys')); S.append(el('p', 'dim', SET.wait ? 'Press the key for: ' + ACTIONS.find(a => a[0] === SET.wait)[1] + '   (Esc leaves it as it is)' : 'Click one, then press the key you want. The key it takes gives up its place in exchange. Shift, Esc and the keys on the recorder, the four-track and the table stay as they are.'));
+  const g = el('div'); g.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:3px 18px'; for (const [a, name] of ACTIONS) { const r = el('div', 'row' + (SET.wait === a ? ' on' : '') + (SET.map[a] ? ' on2' : ''), '', () => { SET.wait = SET.wait === a ? null : a; redraw(); }), k = el('span', 'num', keyName(a)); k.style.cssText = 'display:inline-block;width:52px;text-align:left'; r.append(el('span', '', name), k); r.dataset.act = a; g.append(r); } S.append(g);
+  const b = el('div', 'btns'); b.append(el('button', '', 'the keys as they were', () => { resetKeys(); SET.wait = null; redraw(); })); S.append(b);
+  S.append(el('h3', '', 'Gamepad')); const pads = (navigator.getGamepads ? [...navigator.getGamepads()] : []).filter(Boolean); S.append(el('p', 'dim', pads.length ? 'Found: ' + pads[0].id.slice(0, 60) : 'None found. Plug one in and press a button on it. The first click to walk in must still be the mouse.'));
+  const pg = el('div'); pg.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:2px 18px;opacity:.8'; for (const [k, t] of PADHELP) { const r = el('div'), kk = el('span', 'num', k); kk.style.cssText = 'display:inline-block;width:92px'; r.append(kk, el('span', '', t)); pg.append(r); } S.append(pg);
+  host.append(S); }
+// a key pressed while the panel waits for one
+function waitKey(e, redraw) { if (!SET.wait) return false; e.preventDefault(); if (e.code !== 'Escape' && !bind(SET.wait, e.code)) return true; SET.wait = null; redraw(); return true; }
+void G;
+
+export { SET, ACTIONS, PADHELP, remap, bind, resetKeys, keyFor, actionOf, keyName, drawSettings, waitKey };
