@@ -161,7 +161,7 @@ const recPrompt = () => !R.held && near() ? 'recorder' + (recording() ? '  (reco
 // ---------- every frame
 const LOW = [-0.2, -0.235, -0.44, 0.95, 0.3, 0.08], UP = [-0.12, -0.1, -0.36, 0.32, 0.04, 0], NEARP = [0.006, -0.008, -0.168, 1.44, 0, 0];
 let scrT = 0, statT = 0, syncT = 0, lastYaw = 0, lastPitch = 0, readyT = 0, chargeSaid = 0;
-function updateRecorder(dt, t) { catchTick(); g.visible = !(R.held && G.panel === 'deck');
+function updateRecorder(dt, t) { catchTick(); g.visible = !(R.held && (G.panel === 'deck' || G.panel === 'table'));
   if (G.tod < R.told - 0.5) G.day++; R.told = G.tod;
   R.raise += ((R.held && keys.KeyQ && !G.panel ? 1 : 0) - R.raise) * Math.min(1, dt * 9); R.look += ((G.panel === 'rec' ? 1 : 0) - R.look) * Math.min(1, dt * 10);
   const ang = Math.hypot(P.yaw - lastYaw, P.pitch - lastPitch) / Math.max(dt, 1e-3); lastYaw = P.yaw; lastPitch = P.pitch;

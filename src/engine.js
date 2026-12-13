@@ -48,7 +48,7 @@
   class Voice {
     constructor() { this.a1 = new Float64Array(NM); this.a2 = new Float64Array(NM); this.gi = new Float64Array(NM); this.y1 = new Float64Array(NM); this.y2 = new Float64Array(NM); this.bf = [new Svf(), new Svf(), new Svf()]; this.reset(); }
     reset() { this.key = null; this.on = 0; this.n = 0; this.y1.fill(0); this.y2.fill(0); this.se = 0; this.sl = 0; this.sd = 0.9; this.sc = 0.5; this.nz = 0.5; this.ex = 0; this.at = 0; this.am = 0; this.hold = 0; this.ph = 0; this.pe = 0; this.f0 = 200; this.ks = 0.01; this.harm = 0;
-      this.bm = 0; this.gl = 0.5; this.gr = 0.5; this.g = 1; this.snd = 0.2; this.lc = 1; this.lpz = 0; this.last = 0; this.area = 1; this.age = 0; this.en = 0; this.wsus = 2; this.br = 0; this.xin = null; this.xg = 0; this.ze = 0; this.zm = 0; this.zl = 0; this.zr = 0; this.cl = undefined; if (this.rb) { this.rb.fill(0); this.ri.fill(0); } }
+      this.bm = 0; this.gl = 0.5; this.gr = 0.5; this.g = 1; this.snd = 0.2; this.lc = 1; this.lpz = 0; this.last = 0; this.area = 1; this.age = 0; this.en = 0; this.wsus = 2; this.br = 0; this.xin = null; this.xg = 0; this.ze = 0; this.zm = 0; this.zl = 0; this.zr = 0; this.cl = undefined; this.jn = 0; this.jhot = 0; this.G = 1; if (this.jin) this.jin.fill(0); if (this.jb) this.jb.fill(0); if (this.rb) { this.rb.fill(0); this.ri.fill(0); } }
   }
 
   class Engine {
@@ -58,7 +58,7 @@
       this.es = Object.assign({}, this.env); this.gust = 0; this.gt = 0; this.wf = [new Svf(), new Svf(), new Svf()]; this.rf = [new Svf(), new Svf()]; this.ff = new Svf(); this.rl = 0; this.rr = 0; this.dr = []; for (let i = 0; i < 10; i++) this.dr.push({ e: 0, d: 0.99, f: new Svf(), p: 0, ux: 1, uz: 0 });
       this.bub = []; for (let i = 0; i < 8; i++) this.bub.push({ e: 0, ph: 0, f: 0, up: 0, d: 0.999, k: 1 }); this.humPh = 0; this.th = 0; this.thl = 0;
       // takes: what the recorder has written. Sixteen-bit, one, two or four channels, kept by number; the game keeps their names.
-      this.files = new Map(); this.none = { ch: 1, b: [new Int16Array(0)], len: 0, gen: 0 }; this.recId = -1; this.recLen = 0; this.recCh = 2; this.scr = null; this.rbN = Math.floor(this.sr * ROLL_S); this.rb = [new Int16Array(this.rbN), new Int16Array(this.rbN)]; this.rbw = 0; this.hk = null; this.henv = 0; this.hfl = 0; this.hseq = 0; this.heardN = [0, '', 0, 0, 0]; this.used = 0; this.mimic = -1;
+      this.files = new Map(); this.none = { ch: 1, b: [new Int16Array(0)], len: 0, gen: 0 }; this.recId = -1; this.recLen = 0; this.recCh = 2; this.scr = null; this.rbN = Math.floor(this.sr * ROLL_S); this.rb = [new Int16Array(this.rbN), new Int16Array(this.rbN)]; this.rbw = 0; this.rigs = new Map(); this.hk = null; this.henv = 0; this.hfl = 0; this.hseq = 0; this.heardN = [0, '', 0, 0, 0]; this.used = 0; this.mimic = -1;
       // the ears, and the recorder: two capsules crossed at ninety degrees
       this.ear = { p: [0, 1.7, 0], h: [0, 0, -1], r: [1, 0, 0] };
       this.mic = { p: [-0.2, 1.3, -0.4], aL: [-0.7071, 0, -0.7071], aR: [0.7071, 0, -0.7071], f: [0, 0, -1], r: [1, 0, 0], u: [0, 1, 0], gain: 1, mon: 0, hp: 0.8, wind: 1, handle: 0, hs: 0, indoor: 0, cut: 0, cz: new Float64Array(4), pk: [0, 0], hold: [0, 0], ht: [0, 0], clip: 0, w: new Float64Array(4), hz: new Float64Array(2), tap: 0 };
@@ -85,10 +85,12 @@
     tune(v, d) {
       const sr = this.sr, m = MATS[d.mat] || MATS.wood, f0 = clamp(m.f * (d.tune || 1) / Math.pow(d.size || 1, m.sp), 18, 9000), ring = m.t * (d.ring || 1) * (0.6 + 0.4 * (d.size || 1)); let n = 0, r1 = 0.999;
       const R = m.r === 's' || m.r === 'h' || m.r === 'o' ? null : m.r; v.harm = R ? 0 : 1;
-      for (let k = 0; k < NM; k++) { let ratio; if (R) { if (k >= R.length) break; ratio = R[k]; } else if (m.r === 's') ratio = (k + 1) * Math.sqrt(1 + (m.B || 0) * (k + 1) * (k + 1)); else if (m.r === 'h') ratio = k + 1; else ratio = 2 * k + 1;
+      // a part built on the table brings its own modes, worked out from its length, thickness, tension, fill and hold
+      if (d.modes) { const M = d.modes; for (let k = 0; k < M.f.length && n < NM; k++) { const f = M.f[k]; if (!(f > 12) || f > sr * 0.45) continue; const r = Math.exp(-6.91 / (Math.max(0.01, M.t[k]) * sr)), w = TAU * f / sr; if (!n) r1 = r; v.a1[n] = 2 * r * Math.cos(w); v.a2[n] = r * r; v.gi[n] = M.g[k] * Math.sin(w); n++; } }
+      else for (let k = 0; k < NM; k++) { let ratio; if (R) { if (k >= R.length) break; ratio = R[k]; } else if (m.r === 's') ratio = (k + 1) * Math.sqrt(1 + (m.B || 0) * (k + 1) * (k + 1)); else if (m.r === 'h') ratio = k + 1; else ratio = 2 * k + 1;
         const f = f0 * ratio * (1 + (d.det || 0) * (this.rng.next() - 0.5) * 0.02); if (f > sr * 0.45) break; const t = ring / (1 + m.hd * (ratio - 1)), r = Math.exp(-6.91 / (Math.max(0.01, t) * sr)), w = TAU * f / sr; if (k === 0) r1 = r;
         let g = 1 / (1 + 0.55 * k); if (m.r === 's') g *= Math.abs(Math.sin((k + 1) * Math.PI * (d.pluck || 0.23))) + 0.08; v.a1[n] = 2 * r * Math.cos(w); v.a2[n] = r * r; v.gi[n] = g * Math.sin(w); n++; }
-      v.n = n; v.f0 = f0; v.ks = (1 - r1) * 9; v.nz = m.nz; v.area = d.area || 1; v.wsus = d.wsus || (v.harm ? 3 : 2);
+      v.n = n; v.f0 = d.modes && d.modes.f.length ? clamp(d.modes.f[0], 18, 9000) : f0; { let G = 1e-9; for (let k = 0; k < n; k++) { const r = Math.sqrt(v.a2[k]), cw = v.a1[k] / (2 * r), sw = Math.sqrt(Math.max(1e-9, 1 - cw * cw)); G = Math.max(G, Math.abs(v.gi[k]) / sw / (2 * (1 - r))); } v.G = G; } v.ks = (1 - r1) * 9; v.nz = m.nz; v.area = d.area || 1; v.wsus = d.wsus || (v.harm ? 3 : 2);
       if (d.body) { const b = MATS[d.body] || MATS.wood, bf = b.f / Math.pow(d.bsize || 1, b.sp); for (let k = 0; k < 3; k++) v.bf[k].set(bf * (Array.isArray(b.r) ? b.r[k] || (k + 1) : k + 1), 3 + b.t * 6, sr); v.bm = d.bmix === undefined ? 0.55 : d.bmix; } else v.bm = 0;
     }
     // Every sound has a place in the world. The ears and the recorder each hear it from where they are: e* are the gains to the ears, q* to the capsules.
@@ -144,7 +146,7 @@
     // kind: 1 scrape, 2 bow, 3 breath, 4 rain falls on it, 5 wind plays it. amt 0 stops it.
     sustain(key, d, kind, amt, hold) { if (amt <= 0) { const i = this.keys.get(key); if (i !== undefined) { this.v[i].at = 0; if (kind >= 4) this.v[i].ex = 0; } return; } const v = this.voice(key, d); this.place(v, d); v.ex = kind; v.at = clamp(amt, 0, 1.5); v.hold = hold ? Math.floor(hold * this.sr) : 0; return v; }
     bank(v, n, out) {
-      const rng = this.rng, sr = this.sr, a1 = v.a1, a2 = v.a2, gi = v.gi, y1 = v.y1, y2 = v.y2, nm = v.n, xin = v.xin, xg = v.xg, gust = this.gust, rainRate = this.es.rain * this.es.rain * (1 - this.es.indoor) * v.area * 26 / sr; let en = 0;
+      const rng = this.rng, sr = this.sr, a1 = v.a1, a2 = v.a2, gi = v.gi, y1 = v.y1, y2 = v.y2, nm = v.n, xin = v.xin, xg = v.xg, jin = v.jn ? v.jin : null, gust = this.gust, rainRate = this.es.rain * this.es.rain * (1 - this.es.indoor) * v.area * 26 / sr; let en = 0;
       for (let i = 0; i < n; i++) {
         let x = 0;
         if (v.se > 1e-6 || v.sl > 1e-7 || v.sl < -1e-7) { const e = v.se * ((1 - v.nz) + v.nz * (rng.next() * 2 - 1)); v.se *= v.sd; v.sl += (e - v.sl) * v.sc; x = v.sl; }
@@ -156,13 +158,21 @@
           else if (v.ex === 4) { if (rng.next() < rainRate * am) v.se += 0.01 + 0.05 * rng.next() * rng.next(), v.sd = 0.9, v.sc = 0.7; }
           else if (v.ex === 5) { const w = am * gust * gust; if (v.wsus === 3) { v.br += ((rng.next() * 2 - 1) - v.br) * 0.25; x += w * v.ks * v.br * (0.8 + 2 * Math.max(-1, Math.min(1, v.last * 6))); } else { v.ph += v.f0 / sr; if (v.ph >= 1) v.ph -= 1; x += w * v.ks * ((2 * v.ph - 1) * 0.3 + (rng.next() - 0.5) * 0.9); } }
         }
-        if (xin) x += xin[i] * xg; let s = 0; for (let k = 0; k < nm; k++) { const y = a1[k] * y1[k] - a2[k] * y2[k] + x * gi[k]; y2[k] = y1[k]; y1[k] = y; s += y; }
+        if (xin) x += xin[i] * xg; if (jin) x += jin[i]; let s = 0; for (let k = 0; k < nm; k++) { const y = a1[k] * y1[k] - a2[k] * y2[k] + x * gi[k]; y2[k] = y1[k]; y1[k] = y; s += y; }
         v.last = s; if (v.bm > 0) s = s * (1 - v.bm) + v.bm * 1.6 * (v.bf[0].bp(s) + v.bf[1].bp(s) * 0.7 + v.bf[2].bp(s) * 0.5);
         out[i] = s; en += s * s;
       }
       return en; }
-    runVoice(v, n) { const en = this.bank(v, n, this.xb); this.emit(v, this.xb, n); v.en = Math.sqrt(en / n); v.age += n; if (v.en < 2e-5 && !v.ex && !v.xin && v.se < 1e-6 && v.age > 2000) { this.keys.delete(v.key); v.on = 0; v.key = null; }
+    runVoice(v, n) { const en = this.bank(v, n, this.xb); if (v.jn) { if (!v.jb || v.jb.length < n) v.jb = new Float32Array(Math.max(128, n)); for (let i = 0; i < n; i++) v.jb[i] = this.xb[i]; } this.emit(v, this.xb, n); v.en = Math.sqrt(en / n); v.age += n; if (v.en < 2e-5 && !v.ex && !v.xin && !v.jhot && v.se < 1e-6 && v.age > 2000) { this.keys.delete(v.key); v.on = 0; v.key = null; }
     }
+    // joints between parts of a built thing: each is a dashpot between two banks, so what one does pulls on the other and energy goes both ways (a block late).
+    // The joint acts a block late, so at some pitches it pushes where it should pull: its strength is set against the louder bank's own gain and shared among the joints that meet at a part, which keeps every loop's gain under one whatever is joined to whatever. A loose joint only bites past a gap, which rattles.
+    jbuf(v, n) { v.jn = 1; if (!v.jin || v.jin.length < n) v.jin = new Float32Array(Math.max(128, n)); else v.jin.fill(0); if (!v.jb || v.jb.length < n) v.jb = new Float32Array(Math.max(128, n)); }
+    runJoints(n) { if (!this.rigs.size) return; for (const R of this.rigs.values()) { for (const key in R.parts) { const i = this.keys.get(key); if (i !== undefined) { this.jbuf(this.v[i], n); this.v[i].jhot = 0; } }
+        for (const j of R.joints) { if (j.k <= 0) continue; let ia = this.keys.get(j.a), ib = this.keys.get(j.b); if (ia === undefined && ib === undefined) continue;
+          if (ia === undefined || ib === undefined) { const have = this.v[ia === undefined ? ib : ia]; if (have.en < 2e-4) continue; const key = ia === undefined ? j.a : j.b, d = R.parts[key]; if (!d) continue; const v = this.voice(key, d); this.place(v, d); v.age = 0; this.jbuf(v, n); ia = this.keys.get(j.a); ib = this.keys.get(j.b); if (ia === undefined || ib === undefined) continue; }
+          const a = this.v[ia], b = this.v[ib]; if (!a.jb || !b.jb || !a.jin || !b.jin) continue; const c = j.k * 0.45 / (Math.max(a.G, b.G) * j.deg), A = a.jb, B = b.jb, ja = a.jin, jb = b.jin, bz = j.buzz || 0; let env = j.env || 0; if (a.en > 1e-4 || b.en > 1e-4) a.jhot = b.jhot = 1;
+          for (let i = 0; i < n; i++) { let d = A[i] - B[i]; if (bz > 0) { const ad = d < 0 ? -d : d; env = ad > env ? ad : env * 0.9997; const gap = bz * 0.6 * env; d = ad > gap ? (d < 0 ? d + gap : d - gap) * (1 + 2 * bz) : 0; } jb[i] += c * d; ja[i] -= c * d; } j.env = env; } } }
     // ---------- instruments, the sequencer and the ghosts
     play(id, vel, pm) { const d = this.insts.get(id); if (!d) return; const key = pm && pm !== 1 ? id + '*' + pm : id, dd = pm && pm !== 1 ? Object.assign({}, d, { tune: (d.tune || 1) * pm }) : d;
       if (d.exc === 'bow') this.sustain(key, dd, 2, 0.35 + vel * 0.6, 0.25 + vel * 0.9); else if (d.exc === 'blow') this.sustain(key, dd, 3, 0.4 + vel * 0.6, 0.2 + vel * 0.7); else if (d.exc === 'scrape') this.sustain(key, dd, 1, 0.3 + vel * 0.7, 0.12 + vel * 0.3);
@@ -369,6 +379,8 @@
       case 'inst': if (m.d) this.insts.set(m.id, m.d); else this.insts.delete(m.id); break; case 'play': this.play(m.id, m.vel, m.pm); break;
       case 'seq': Object.assign(this.seq, m.seq); break; case 'ghosts': this.ghosts = m.list.map((g, i) => Object.assign({ t: 1 + i * 0.7, fl: 0, v: 0.5, ph: i * 0.37, dens: 0.4, irr: 0.5, wander: 0.25, on: 1 }, g)); break;
       case 'rec': if (m.on) { this.recStop(); const ch = m.ch === 4 ? 4 : 2; if (!this.scr || this.scr.length < ch) { this.scr = []; for (let k = 0; k < ch; k++) this.scr.push(new Int16Array(Math.floor(this.sr * REC_S))); } this.recId = m.id === undefined ? m.slot : m.id; this.recCh = ch; this.recLen = 0; } else this.recStop(); break;
+      case 'damp': { const i = this.keys.get(m.key); if (i !== undefined) { const v = this.v[i]; v.y1.fill(0); v.y2.fill(0); } break; }
+      case 'rig': if (m.del) this.rigs.delete(m.id); else { const deg = {}; for (const j of m.joints || []) { deg[j.a] = (deg[j.a] || 0) + 1; deg[j.b] = (deg[j.b] || 0) + 1; } this.rigs.set(m.id, { parts: m.parts || {}, joints: (m.joints || []).map(j => ({ a: j.a, b: j.b, k: clamp(j.k || 0, 0, 1), buzz: clamp(j.buzz || 0, 0, 1), env: 0, deg: Math.max(deg[j.a], deg[j.b]) })) }); } for (const v of this.v) { v.jn = 0; v.jhot = 0; } break;
       case 'hark': if (!this.hk) this.hk = { key: m.key, t0: this.frame / this.sr, q: this.frame / this.sr, pk: 0, fl: this.hfl }; break; case 'keep': this.keep(m); break;
       case 'fileDel': case 'tapeDel': this.delFile(m.id === undefined ? m.slot : m.id); break; case 'mimic': this.mimic = m.slot; break;
       case 'fileTrim': { const f = this.files.get(m.id); if (f) { const a = clamp(Math.floor(m.a * this.sr), 0, f.len), b = clamp(Math.floor(m.b * this.sr), a, f.len); if (b - a > 64) this.setFile(m.id, { ch: f.ch, b: f.b.map(x => x.slice(a, b)), len: b - a }); } break; }
@@ -394,7 +406,7 @@
       if (this.bL.length < n) { for (const k of this.BUS) this[k] = new Float32Array(n); for (const p of this.tp) p.ob = new Float32Array(n); } for (const k of this.BUS) this[k].fill(0, 0, n);
       const bL = this.bL, bR = this.bR, bS = this.bS, bE = this.bE, mW = this.mW, mX = this.mX, mY = this.mY, mZ = this.mZ, hL = this.hL, hR = this.hR, nL = this.nL, nR = this.nR;
       if (this.ev.length) { for (const e of this.ev) e.t -= n; const due = this.ev.filter(e => e.t <= 0); this.ev = this.ev.filter(e => e.t > 0); for (const e of due) e.f(); }
-      this.tick(n); this.runEnv(n); this.runTape(n); for (let k = 0; k < NV; k++) if (this.v[k].on) this.runVoice(this.v[k], n); this.runBirds(n); this.runCre(n); this.runLyra(n); this.runShots(n); this.runWebs(n); this.runLoops(n);
+      this.tick(n); this.runEnv(n); this.runTape(n); for (let k = 0; k < NV; k++) if (this.v[k].on) this.runVoice(this.v[k], n); this.runJoints(n); this.runBirds(n); this.runCre(n); this.runLyra(n); this.runShots(n); this.runWebs(n); this.runLoops(n);
       // first reflections: everything sounding, again, a little later, from where the nearest walls and the ground are
       { const er = this.er, eb = er.buf, T = er.taps; let ei = er.i, any = 0; for (let k = 0; k < 8; k++) if (T[k].g > 1e-4 || T[k].cg > 1e-4) any = 1;
         if (any) for (let i = 0; i < n; i++) { eb[ei] = bE[i]; let l = 0, r = 0; for (let k = 0; k < 8; k++) { const t = T[k]; t.cg += (t.g - t.cg) * 0.0006; if (t.cg < 1e-4) continue; t.cd += (t.d - t.cd) * 0.0004; const i0 = t.cd | 0, f = t.cd - i0, y = eb[(ei - i0) & 8191] * (1 - f) + eb[(ei - i0 - 1) & 8191] * f; t.z += (y - t.z) * t.c; l += t.z * t.gl * t.cg; r += t.z * t.gr * t.cg; } bL[i] += l; bR[i] += r; nL[i] += l * 0.5; nR[i] += r * 0.5; ei = (ei + 1) & 8191; }
@@ -420,7 +432,7 @@
     }
     viz() { let nv = 0; for (const v of this.v) nv += v.on; const fl = [], m = this.mic, p = this.tp[4]; for (const [id, f] of this.files) fl.push([id, +(f.len / this.sr).toFixed(2), f.ch, f.gen]);
       return { pk: this.peak, rec: this.recId, recLen: this.recLen / this.sr, files: fl, left: Math.max(0, (CARD_S * this.sr * 2 - this.used - this.recLen * this.recCh) / (2 * this.sr)), mic: [m.pk[0], m.pk[1], m.hold[0], m.hold[1], m.clip > 0 ? 1 : 0], play: [p.on, p.pos / this.sr, p.id], recCh: this.recCh, bin: this.bin, aux: [this.aux.kind || '', this.aux.pk || 0], spk: this.tp.map(q => q.on),
-        deck: this.dviz(), step: this.seq.step, nv, gust: this.gust, hits: this.hits, heard: this.heardN, frame: this.frame, t: this.frame / this.sr, ol: [...this.ol.values()].map(L => [L.id, L.N ? L.w / (L.twist ? L.N * 2 : L.N) : 0, L.lvl, L.v]), webs: [...this.webs.values()].map(w => [w.id, w.e]) }; }
+        deck: this.dviz(), step: this.seq.step, nv, gust: this.gust, hits: this.hits, jv: this.rigs.size ? this.v.filter(v => v.on && typeof v.key === 'string' && (v.jn || v.key.endsWith('w'))).slice(0, 14).map(v => [v.key, +v.en.toFixed(5), +v.f0.toFixed(1)]) : [], heard: this.heardN, frame: this.frame, t: this.frame / this.sr, ol: [...this.ol.values()].map(L => [L.id, L.N ? L.w / (L.twist ? L.N * 2 : L.N) : 0, L.lvl, L.v]), webs: [...this.webs.values()].map(w => [w.id, w.e]) }; }
     // the machine's face: [state 0 stop 1 play 2 rew 3 ff, recording, seconds from the start, seconds long, counter, side, speed, spliced, generation, loaded, reached an end], then four needles, four lamps, the two master needles and their lamp
     dviz() { const d = this.tm, TR = this.sr * TPS, e = d.end; d.end = 0; return [d.st, d.rec, d.pos / TR, d.len / TR, (d.pos - d.z) / TR, d.side, d.vel, d.lb > d.la ? 1 : 0, d.gen, d.b ? 1 : 0, e, d.tr[0].vu, d.tr[1].vu, d.tr[2].vu, d.tr[3].vu, d.tr[0].pk > 0 ? 1 : 0, d.tr[1].pk > 0 ? 1 : 0, d.tr[2].pk > 0 ? 1 : 0, d.tr[3].pk > 0 ? 1 : 0, d.mv[0], d.mv[1], d.mpk > 0 ? 1 : 0]; }
     wave(id, n) { const t = this.files.get(id), o = new Float32Array(n); if (t && t.len) { const b0 = t.b[0], b1 = t.b[t.ch > 1 ? 1 : 0]; for (let i = 0; i < n; i++) { const a = Math.floor(i * t.len / n), b = Math.floor((i + 1) * t.len / n); let m = 0; for (let k = a; k < b; k += 8) { const u = b0[k] < 0 ? -b0[k] : b0[k], w = b1[k] < 0 ? -b1[k] : b1[k]; if (u > m) m = u; if (w > m) m = w; } o[i] = m * K16; } } return o; }

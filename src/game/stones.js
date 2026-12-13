@@ -25,7 +25,7 @@ const label = s => (s.crack ? 'cracked ' : '') + s.name + (s.take != null && fil
 const wetAt = (x, z) => wx.rain > 0.35 && !(zoneAt(x, z) || {}).indoor;
 // what a stone says when something sets it off: its take from where it lies, its instrument, or just itself
 function voice(s, p, vel, wet) { const g = clamp(0.3 + s.size * 1.5, 0.3, 1.5) * (vel === undefined ? 1 : vel); if (s.take != null && fileById(s.take)) return { type: 'shot', id: s.take, p, g, lp: wet ? 1500 : 0, crack: s.crack ? 1 : 0, a: s.a || 0, dur: 4 };
-  if (s.inst && insts.find(I => I.id === s.inst)) return { type: 'play', id: s.inst, vel: clamp(g * 0.6, 0.1, 1) }; return { type: 'strike', key: 'k' + s.uid, d: { mat: 'stone', size: s.size, ring: s.crack ? 0.15 : 0.8, p }, vel: 0.45 * g, hard: wet ? 0.45 : 0.9 }; }
+  { const I = s.inst && insts.find(I => I.id === s.inst); if (I && I.rig) return G.rigMsg(I, clamp(g * 0.6, 0.1, 1)); } if (s.inst && insts.find(I => I.id === s.inst)) return { type: 'play', id: s.inst, vel: clamp(g * 0.6, 0.1, 1) }; return { type: 'strike', key: 'k' + s.uid, d: { mat: 'stone', size: s.size, ring: s.crack ? 0.15 : 0.8, p }, vel: 0.45 * g, hard: wet ? 0.45 : 0.9 }; }
 // the mark a take leaves on a stone: a few scratches, different for each take
 const marks = new Map();
 function markTex(key) { if (marks.has(key)) return marks.get(key); const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), r = dice(typeof key === 'number' ? key * 7919 + 13 : [...String(key)].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7)); x.strokeStyle = typeof key === 'number' ? '#e8c27a' : '#b9d3c4'; x.lineWidth = 5; x.lineCap = 'round';

@@ -10,7 +10,7 @@ Tick a box only when its check in `docs/PLAN.md` has been run and passed. Under 
 - [x] M3. Binaural hearing, worldizing, kept spaces
 - [x] M4. The four-track as a machine
 - [x] M4b. Throwing, bound stones, the drawing, the river, the web, the mycelium, tape loops in the open
-- [ ] M5. Building instruments by hand
+- [x] M5. Building instruments by hand
 - [ ] M6. More places, beings, materials, sounds, circuits, events
 - [ ] M7. Finish
 
@@ -187,6 +187,40 @@ Not checked
 - One air pickup serves all tape loops. Grain clouds, rain and the four-track's own loudspeaker path do not reach a record head.
 - C still crouches as well as placing.
 
+## M5. Building instruments, really
+
+Built (`src/game/rigcore.js` the laws, `src/game/table.js` the table and what stands in the world; engine: `d.modes`, `rig`, `runJoints`, `damp`)
+- The table: a flat stone at the west side of camp. E sits down at it. What you carry lies along its far edge; things are dragged onto the stone, turned with the wheel, tapped with a click, stilled with a right click. The bag no longer makes anything: it lists what you carry.
+- Every part's sound follows what it is: a string from its tension and length (and its bridge), a bar from its length and thickness, where it is struck and where it is held, a tube from its length and holes, a skin from its six pegs, a vessel from what is in it.
+- The acts, each a motion you hear: hook a cord on a stick and pull its peg (it snaps past 100 % and is shorter); slide a stone under it for a bridge; wind a lashing round two things by circling (few turns rattle); turn a tine into a tube for a hole; saw a part in two with a chitin plate (the offcut is kept); lay a hide over a jug and pull its pegs; hold sand, seeds, pebbles or water over a vessel; H hold a bar at a place, X clamp it, with dust gathering at its nodes when tapped; lay tissue from the growth across two things to graft them over a day.
+- While you work the idle hand taps the last part touched, and rain falls on what lies on the stone.
+- In the engine, joined parts pull on each other both ways; a part in tune with the struck one takes up its motion, one out of tune hardly does; a loose joint rattles.
+- Enter takes up what is joined: a tool if it is one (hard and soft mallet, bow, rasp, spike; pine resin from the stump by the table is rosin), otherwise an instrument on a stand in the circle. It is played where you look: left strikes there, right held rubs or bows with speed and weight from the mouse, B blows with the wheel as breath and 1 to 6 on the holes.
+- O remembers a passage of the hands and repeats it; - and = change its speed, Shift+O turns it backwards; a stone that stands for the instrument steps through it one touch at a time. F carries a built thing back to the table in its parts.
+- New in the world: living tissue from the growth, resin on a pine stump by the table.
+
+Measured (`node tools/test.js`, all passed; `tools/play.mjs`, ALL PASSED, 234 checks, no page errors)
+- Laws, rendered through the engine and read back by pitch: a wire 0.6 m long at a quarter tension 79.2 Hz, at full tension 158.6 Hz, at half the length 316.3 Hz. A steel bar 0.4 m long 196.4 Hz, cut to 0.2 m 787.8 Hz, twice as thick 393.3 Hz. One second after the blow: held at a node -43.4 dB, held at the middle -167.8 dB, clamped -180 dB. A bone tube 0.5 m with two holes: both open 558.3 Hz, one stopped 421.2 Hz, both stopped 338.1 Hz. A hide 0.3 m across 130.7 Hz, pegged twice as tight 184.8 Hz, pegged unevenly 9 modes where it had 6. A jug struck 1440 Hz, with water in it 1112 Hz.
+- Joints: a bar struck with a string tuned to it lashed on. The string's level as a share of the bar's: no joint 0.000, loose 0.118, tight 0.492, tight but out of tune 0.018. The other way (string plucked, the bar's share): 0.000 without, 0.266 with. A loose joint adds odd multiples of the note at -64.6 dB where a clean one has -87.7 dB.
+- Stability: three like bars in a ring at full tightness struck twenty times, and five very unequal things (a board at 168 Hz, a slack wire, a taut wire, a rib, a tube) struck fifty times, both stay bounded and die away. The second of these fails under the first joint law that was tried, which is how the fault was found: in the page a built zither's level ran away to 3e22.
+- In the page, by mouse and keys alone: a wire hooked on a board and pulled from 52 Hz to 138 Hz at 57 % tension, the readout `tension  61 %     144 Hz` while pulling; a second wire pulled past 100 % snapped from 52 cm to 30 cm and went back in the bag still short; a stone bridge at 28 %, slid, moved the wire's modes from 517 1034 1551 2069 Hz to 311 621 932 1244 Hz; a lashing at half a turn rattled, at five more was tight (stiffness 0.82, no rattle); a tapped rib moved the board it was lashed to, which had been still; H held the rib at 22.0 % (a node is at 22.4 %): its first mode rings 0.71 s there against 0.14 s held at the middle; a chitin plate sawn across it cut it, 204 Hz to 417 Hz with an offcut at 2244 Hz; three turns of a tine made a hole 51 % open, 371 Hz to 501 Hz, blown at 501.3 Hz and at 371.1 Hz with a finger on the hole; six pegs took a hide on a jug from 112 Hz to 279 Hz, unevenly, with 9 modes where it had 6; seeds ran into a bottle to 58 % and one tap gave 14 separate blows; a graft passed 0.00 at first and 0.85 a day later; left alone for 3.6 s the idle hand tapped twice.
+- A stone lashed to a branch came up as a hard mallet, a tendon pulled along a branch as a bow. A board, wire, rib and bone came up as one instrument of 4 parts and 2 joints, a jug and hide as a drum; what was not joined stayed on the table.
+- Standing in the circle: eight different aims over three parts as the view moved; a click played it and its other parts moved; rubbed with the right button held, level 0.053 with the camp otherwise quiet; a passage of three touches over 1.75 s repeated at 6 touches in two rounds' time, 12 after three steps faster, turned backwards, stopped; F put its 4 parts and 2 joints back on the table.
+- Saved, reloaded: the table, both built things, the mallet and the shortened wire in the bag all came back, and a built thing sounded.
+- Frame time at 1920×1080, medium: sitting at the table with eight parts on it and rain falling on them, 4.0 ms median, 4.9 ms worst of 40, 500 draw calls; standing at two built things in the circle, 6.1 ms median, 7.1 ms worst of 40, 769 draw calls.
+- Screenshots looked at: the table from where you stand, the table with a board, wire, bridge, lashing, graft, drum and filled bottle on it, the dust on a tapped rib, a built thing in the circle.
+
+Not checked
+- Nothing was heard. Every figure above is a pitch, a level or a count read from the engine or the page.
+- Whether a lashing by circling, a peg pulled, a hole turned feel like those things under a hand: only tried by a script moving the pointer.
+- Splitting a part along its length is not built; a cut is always across.
+- Only a chitin plate cuts and only a steel tine bores.
+- A weak part drives a strong one less than the other way round (the price of joints that cannot run away); whether a plucked string moves its board enough to the ear is not known.
+- The soft mallet, rasp, spike and rosin were recognised in the arithmetic test, not built in the page. Breath by the wheel, hard breath jumping a tube to its next mode, K stopping a tube's end, X clamping, sand, pebbles and water were not driven in the page.
+- A stone stepping a passage one touch at a time is tested in the arithmetic, not walked through in the game.
+- A grafted thing answering on its own, and drifting with rain and cold, were not observed.
+- Built things on their stands are plain: parts on a board on three legs.
+
 ## For the owner to judge (cannot be ticked by the builder)
 After each milestone, add here: the play link, three screenshots, and one line each on what to try. Only the owner can say whether it is what he had in mind.
 
@@ -237,3 +271,12 @@ After each milestone, add here: the play link, three screenshots, and one line e
 - Try: by the growth, bury two bound stones (C), E on the root, E on a stone, tap the root.
 - Try: F on the pegs by the crate, 4, three pegs with C, then C on the tape twice; clap near the red head.
 - Screenshots: docs/shots/m4b-drawing.jpg, m4b-rill.jpg, m4b-web.jpg, m4b-mycelium.jpg, m4b-tapeloop.jpg
+
+### M5
+- Try: carry a branch or a pallet board, some sinew or wire and a small stone to the flat stone at the west of camp; E. Drag the board on, drop the wire on it, pull the dark peg at its end and listen to it rise; pull until it snaps.
+- Try: drop a stone under the string and slide it.
+- Try: lay a rib across the end of the board, drop sinew where they cross, circle the pointer: stop early and tap, then wind on and tap again.
+- Try: click a rib, watch where the dust settles, press H with the pointer there; then H at its middle.
+- Try: a hide on a jug; pull the six pegs unevenly.
+- Try: Enter on the board; Esc; go to it in the circle, look along it and click; hold the right button and move the mouse; O, play something, O.
+- Screenshots: docs/shots/m5-table-far.jpg, m5-table.jpg, m5-dust.jpg, m5-instrument.jpg
