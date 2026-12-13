@@ -34,7 +34,12 @@ function helpKey(code) { const h = $('help'), page = h.clientHeight * 0.85, d = 
 function up(code) { keys[code] = 0; if (code === 'ShiftLeft') G.lope = false; if (code === 'KeyB') G.blowing = false; }
 addEventListener('keydown', e => { if (e.code === 'F1') e.preventDefault(); if (G.panel === 'settings' && waitKey(e, drawPanel)) return; down(G.panel ? e : remap(e)); });
 addEventListener('keyup', e => { const a = actionOf(e.code); keys[e.code] = 0; if (!G.panel || a === 'KeyB') up(a); else keys[a] = 0; });
-const cv = renderer.domElement; cv.addEventListener('click', () => { if (G.started && !G.panel && !G.locked && cv.requestPointerLock) { try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} } });
+// The pointer is held only by a person playing in a window that has the focus. A driven run (a test), or ?nograb in the address, never holds it;
+// and it is let go the moment the window loses focus or is hidden.
+G.nograb = /[?&]nograb\b/.test(location.search) || !!navigator.webdriver;
+const letGo = () => { if (document.pointerLockElement) { G.unlockOk = performance.now(); try { document.exitPointerLock(); } catch (e) { /* nothing held */ } } };
+addEventListener('blur', letGo); addEventListener('pagehide', letGo); document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
+const cv = renderer.domElement; cv.addEventListener('click', () => { if (G.started && !G.panel && !G.locked && !G.nograb && document.hasFocus() && cv.requestPointerLock) { try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} } });
 document.addEventListener('pointerlockchange', () => { G.locked = document.pointerLockElement === cv; });
 addEventListener('mousemove', e => { if (G.panel) return; if (G.locked || G.drag) { const mx = e.movementX || 0, my = e.movementY || 0, t = G.photo || P, k = 0.0022 * SET.sens * (G.photo ? G.photo.fov / 60 : 1); t.yaw -= mx * k; t.pitch = clamp(t.pitch - my * k * (SET.invY ? -1 : 1), -1.45, 1.45); if (!G.photo) G.mouseSp += Math.hypot(mx, my); } });
 addEventListener('wheel', e => { if (!G.started || G.panel) return; if (!G.photo && $('help').style.display !== 'none' && !(keys.KeyQ || G.blowing)) { $('help').scrollTop += e.deltaY; return; } photoWheel(e); });

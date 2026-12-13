@@ -1,4 +1,4 @@
-/* global T, PADX */
+/* global T, PADX, P0 */
 // M7, in a game that has only just begun: the first minutes, moving a key, a gamepad as the browser would report one, photo mode.
 // Run after play.mjs by "npm run test:play". Nothing here is heard.
 import { open, enter, until } from './lib.mjs';
@@ -26,7 +26,7 @@ ok(await E('fallow.G.first') === 0 && !(await E("document.getElementById('start'
   ok(/\[O\] take/.test(pr7) && b2 === b1 && await E('fallow.bag.length') === b1 + 1, 'the prompt says [O], F no longer takes, O does'); await E(() => fallow.settings.resetKeys());
   // a gamepad, as the browser would report one
   await E(() => { window.PADX = { connected: true, id: 'test pad (standard)', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }; navigator.getGamepads = () => [window.PADX]; });
-  await go(12, 12, 0, 0); await wait(300); const p0 = await E('[fallow.P.x, fallow.P.z, fallow.P.yaw]'); await E(() => { PADX.axes = [0, -1, 0.8, 0]; }); await wait(700); await E(() => { PADX.axes = [0, 0, 0, 0]; }); const p1 = await E('[fallow.P.x, fallow.P.z, fallow.P.yaw]'); ok(Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) > 0.8 && p1[2] < p0[2] - 0.2, 'the sticks walk and look: ' + Math.hypot(p1[0] - p0[0], p1[1] - p0[1]).toFixed(1) + ' m, turned ' + (p0[2] - p1[2]).toFixed(2));
+  await go(12, 12, 0, 0); await wait(300); const p0 = await E('[fallow.P.x, fallow.P.z, fallow.P.yaw]'); await E(() => { PADX.axes = [0, -1, 0.8, 0]; window.P0 = [fallow.P.x, fallow.P.z, fallow.P.yaw]; }); await until(pg, 'Math.hypot(fallow.P.x - P0[0], fallow.P.z - P0[1]) > 0.9 && fallow.P.yaw < P0[2] - 0.25', 6000); await E(() => { PADX.axes = [0, 0, 0, 0]; }); const p1 = await E('[fallow.P.x, fallow.P.z, fallow.P.yaw]'); ok(Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) > 0.8 && p1[2] < p0[2] - 0.2, 'the sticks walk and look: ' + Math.hypot(p1[0] - p0[0], p1[1] - p0[1]).toFixed(1) + ' m, turned ' + (p0[2] - p1[2]).toFixed(2));
   await E(() => { const k = fallow.first.kettle, P = fallow.P; P.x = k.pos.x; P.z = k.pos.z + 1.5; P.y = -50; P.yaw = 0; P.pitch = -0.75; }); await until(pg, "fallow.target && fallow.target.name === 'kettle'", 2500); ok(await strikes(async () => { await E(() => { PADX.buttons[7] = { pressed: true, value: 1 }; }); await wait(120); await E(() => { PADX.buttons[7] = { pressed: false, value: 0 }; }); }), 'the right trigger strikes');
   await E(() => { PADX.buttons[9] = { pressed: true, value: 1 }; }); await wait(150); await E(() => { PADX.buttons[9] = { pressed: false, value: 0 }; }); ok(await E('fallow.G.panel') === 'settings' && /test pad/.test(await pg.innerText('#pbody')), 'Start opens the settings, which name the pad'); await key('Escape'); await E(() => { navigator.getGamepads = () => []; });
   // photo mode

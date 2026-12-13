@@ -18,10 +18,12 @@ Second list (PLAN.md, from 13 December 2026):
 - [x] M8. What got in the way: help that scrolls, a faster walk, a game menu with save slots, plants with depth
 - [x] M9. A phone or tablet: touch, a menu button, options you tap
 - [x] M10. Beings again: detail and a quiet wrongness, the owl, the figures, webs with dew, skeletons
-- [ ] M11. Water you walk into: jellyfish, deep fish, water drumming, the drummers
+- [x] M11. Water you walk into: jellyfish, deep fish, water drumming, the drummers
 - [ ] M12. The cave, the house in the woods, a country that shifts
 - [ ] M13. More ways for things to sound, and the walker's voice
 - [ ] M14. The patch forest
+- [ ] M15. Playing by keys: the keyboard as a chromatic keyboard, a percussive roll mode, MIDI
+- [ ] M16. The rill, again: a proper beginning and end, a plain purpose, better handles
 
 Build machine for all measurements unless said otherwise: Windows 11 laptop, NVIDIA GeForce RTX 4070 Laptop GPU, headless Chromium (Playwright 1.66) through ANGLE/D3D11. Nothing in this file was checked by ear.
 
@@ -347,6 +349,28 @@ Not checked
 - The skeleton against the tree was photographed only from the side, where the trunk hides most of it.
 - Dew is small: at two metres a drop is a few pixels, and it was not picked out in the picture taken (`docs/shots/m10-web.jpg`).
 - "A shadow that lags" from the plan was not built. Cattle, deer and starlings have none of the new eyes.
+
+## M11. Water you walk into
+
+**Built**
+- **The mere** (`MERE` in `land.js`): a second water in a hollow between the lab and the quarry path, 64 cm deep at its middle, about sixteen metres of open water across. It is not one of the listed places, so nothing else in the seeded world moved. `waterAt` answers for any water; wading (slow, with rings from the legs and the sound of it) now works wherever water stands.
+- **Drumming on water** (engine event `wdrum`): a flat slap (left button), a scoop that rises (right button), a cupped hand driven under (Q), whose note goes lower the more steeply you reach down. Works in the mere and the pond once you are standing in them.
+- **Jellyfish** (nine): bells that beat, tentacles, a faint light of their own that flares when sound reaches them; each sounds a small high note on its beat when you are near; they can be touched.
+- **Lantern fish** (five): pale, a hand long, a jaw of teeth, a lit lure on a stalk, blind eyes that still turn to you. They drift, come to where the water is being drummed, bolt when touched, and now and then one sounds a very low note.
+- **The drummers** (four, about a metre tall, thigh-deep): built like the dark figures but solid, heads too large, a fish's eyes, a frill at the throat. They drum the water in four parts on a pulse of 0.165 s: a twelve-pulse bell line, a low part of three blows that sits across it, a scoop on every fourth pulse with a pick-up, and a part eight pulses long that drifts against the twelve. Each blow is started on the exact sample. Come within four metres, or run at them, and they stop and sink to the eyes; stand off, be still, and they begin again. Drum to them, near and facing them, and one takes your blows, laid on their grid, as its part. That part is kept with the game.
+
+**Measured** (`tools/play11.mjs`, 22 of 22, no page errors; engine tests pass)
+- Depth 64 cm at the middle, 24 cm half way out; no water reported on the bank or at the camp. Standing in it, 59 cm up the legs; wading 2.0 m/s against 3.8 on land, 25 rings and 5 sounded steps in 1.9 s.
+- Three blows from the three controls, heard at 0.022; the cupped hand at 80 Hz reaching steeply down against 98 Hz reaching shallow.
+- The nearest jellyfish went from 1.04 to 2.24 in brightness when the water was drummed beside it; its bell moved over three seconds; touched, it sounded. After eight blows the two nearest fish were 0.8 and 2.2 m away.
+- The drummers' pulse ran at 6.02 to 6.22 a second by the engine's clock (6.06 intended), 1.44 blows to a pulse across the four; five blows played to them became the part 111000000110; at 2.5 m they stopped and sank 27 cm; left alone they began again.
+- In the engine: all four water sounds within range with no bad samples; the cupped hand is the dullest, duller still when deeper; twelve-pulse low part asked for at exact times was heard within 4 ms of each.
+
+**Not checked**
+- Nothing heard. Whether the parts lock as a rhythm, and whether the hand sounds are anything like water, is for the ear.
+- The drummers' arms dip on their blows but they were only seen standing in one picture (`docs/shots/m11-drummers.jpg`).
+- Trees and plants that already stood in the hollow now stand in or under water; not gone through by eye.
+- The pond: drumming was only tried in the mere.
 
 ## After the list: the weakest milestone, again
 

@@ -168,3 +168,16 @@ All of it in the one engine, all of it reachable from things in the world, measu
 - Each kind of tree is a kind of module: function generator, clock, low-pass gate, filter, allpass network, frequency shifter, resonator, plate, tapped delay, logic, a matrix mixer and crossfader, a binary set (signal to bits, bits rotated and combined, bits to signal), a drone voice, the complex oscillator, the chamber.
 - You tie rope from one tree to another to patch them (out of one, into another), turn what sticks out of the bark by hand, and the lamps glow with what passes through. The whole stand plays through the air from where each tree stands, so that it can be walked through and recorded.
 - Patches are kept with the game.
+
+## M15. Playing by keys (asked for on 13 December 2026, while M11 was being built)
+- An instrument mode, opened by a key and by a button on the screen, in which the thing you are looking at (or a built instrument) is played from the computer keyboard: the two upper rows of letters are a chromatic keyboard laid out as on a piano (the row of letters is the white notes, the row above it the black), and Z and X move it down and up an octave.
+- Two ways to play in it. Melodic: each key is a pitch, the thing retuned to it. Percussive: the keys are places and hardnesses on the thing rather than pitches, so that fingers rolled along a row, as when drumming on a table, give a roll with each blow a little different.
+- A MIDI keyboard, if one is plugged in, plays the same way: note number is pitch, how hard the key is struck is how hard the blow.
+- A root note and a mode (major, minor, the pentatonics, and so on) may be chosen, so that the white row walks the scale. Say how it is set.
+- What is played this way is heard from where the thing is, and can be recorded like anything else.
+
+## M16. The rill, again
+The owner's words: it is clever and good but it is hard to tell what the goal is or what the musical result is, and its end is abrupt. So:
+- The stream has a beginning and an end you can read: it rises from a spring among stones and ends at something (a fall over a lip of stones into a small pool, or a dam), not at a cut edge.
+- What it is for is plain from looking at it and from the first thing you do: something visibly travels down it, and where it passes a stone, that stone sounds. The round, its length and where you are in it can be seen.
+- Better handles: how fast it runs, where it turns back, what a backwater does, all changed by things you do with your hands in the water, each with a result you can hear at once. Decide the controls afresh rather than keep the old ones because they are there, and write down why.

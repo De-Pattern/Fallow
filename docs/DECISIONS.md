@@ -159,3 +159,8 @@ Calls made during the build, newest milestone last. Each says what was chosen an
 - **The grass is thinned by the one free patch of cleared ground**, which follows the nearest skeleton. Only one can be near at a time.
 - **The spider is large** (a body of about five centimetres) so that its legs can be seen walking from where the web is played.
 - **The recorder's capsules sit side by side with tips meeting**, not crossed one over the other: crossed, the upper hid the lower from where the recorder is held.
+
+## The mouse (13 December 2026)
+- The owner's cursor was being confined to a box at the top left of the screen. The cause was the test runs: each opens the game in a hidden browser, the game asked to hold the pointer when play began, and a hidden Chromium window really does clip the system cursor to itself. Fixed three ways: the game never asks for the pointer when it is being driven or when the address has `?nograb`; it asks only when its window has the focus, and lets go on blur, on being hidden and on leaving; and the test helper adds `?nograb=1` to every run and kills its browser on exit, on a signal, and on any uncaught error.
+- There is no `--no-grab` flag as such because the game is a web page, not a program with arguments: the address parameter is its equivalent. Screen scaling (150 %) is the browser's business; the game never sets a clip rectangle itself.
+- The recorder could not be read at night: the walker's lamp sat a hand's width from it. The lamp now turns aside when the recorder is lifted and the screen is lit from within in the dark.

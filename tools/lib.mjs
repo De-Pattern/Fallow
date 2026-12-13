@@ -9,9 +9,11 @@ export const GPU_ARGS = ['--autoplay-policy=no-user-gesture-required', '--use-an
 export const SOFT_ARGS = ['--autoplay-policy=no-user-gesture-required', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 export async function open({ soft = false, width = 1280, height = 720, headed = false, query = '', touch = false } = {}) {
   const { srv, url } = await serve(); const browser = await chromium.launch({ headless: !headed, args: soft ? SOFT_ARGS : GPU_ARGS });
+  // however the run ends (finished, failed, thrown, stopped), the browser it opened is closed
+  const bye = () => { try { const p = browser.process && browser.process(); if (p && !p.killed) p.kill(); } catch (e) { /* gone already */ } }; process.on('exit', bye); for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => { bye(); process.exit(130); }); process.on('uncaughtException', e => { console.error(e); bye(); process.exit(1); }); process.on('unhandledRejection', e => { console.error(e); bye(); process.exit(1); });
   const ctx = await browser.newContext(touch ? { viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width, height } }), page = await ctx.newPage(), errs = [];
   page.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)); else if (m.type() === 'warning' && !/GPU stall|Automatic fallback|WebGL-0x|X3595/.test(m.text())) errs.push('WARN ' + m.text().slice(0, 300)); }); page.on('pageerror', e => errs.push('PAGEERR ' + String(e.stack || e).slice(0, 600)));
-  await page.goto(url + query); await page.waitForFunction('window.fallow', null, { timeout: 30000 });
+  await page.goto(url + (query ? query + '&nograb=1' : '?nograb=1')); await page.waitForFunction('window.fallow', null, { timeout: 30000 });
   const gpu = await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'), e = g && g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'; });
   return { browser, ctx, page, errs, url, gpu, close: async () => { await browser.close(); srv.close(); } };
 }
