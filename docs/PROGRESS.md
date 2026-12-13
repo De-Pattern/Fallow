@@ -22,7 +22,7 @@ Second list (PLAN.md, from 13 December 2026):
 - [x] M12. The cave, the house in the woods, a country that shifts
 - [ ] M13. More ways for things to sound, and the walker's voice
 - [ ] M14. The patch forest
-- [ ] M15. Playing by keys: the keyboard as a chromatic keyboard, a percussive roll mode, MIDI
+- [x] M15. Playing by keys: the keyboard as a chromatic keyboard, a percussive roll mode, MIDI
 - [ ] M16. The rill, again: a proper beginning and end, a plain purpose, better handles
 
 Build machine for all measurements unless said otherwise: Windows 11 laptop, NVIDIA GeForce RTX 4070 Laptop GPU, headless Chromium (Playwright 1.66) through ANGLE/D3D11. Nothing in this file was checked by ear.
@@ -389,6 +389,28 @@ Not checked
 - The cave was seen in two pictures and is flatter and greyer than a cave should be: it is lit by the same sky light as outdoors with the air darkened, since adding a lamp of its own would have cost a long freeze while every material was rebuilt. After the pictures the air below was made thicker and the shifting fog's range was narrowed (to about 0.8 to 1.7); neither was looked at again.
 - The house stands in open grass rather than close among trunks; trees were not planted round it.
 - The inside of the house was not seen in a picture that was read. Being kept while underground or indoors and coming back there was written but not tried.
+
+## M15. Playing by keys
+
+**Built** (`src/game/keys.js`)
+- The backquote key, or "play by keys" in the Esc menu, turns the keyboard into an instrument for the thing you are looking at; it keeps playing that thing when you look away. Walking and every other key are out of the way until backquote or Esc gives them back.
+- **Melodic**: A S D F G H J K L ; ' are the white notes from C, W E T Y U O P the black; Z and X move it an octave (three either way). The thing is retuned to each note; the C in the middle is the thing at its own pitch. Each note has its own voice, so chords ring.
+- **Root and scale**: left and right arrows move the root, up and down choose among chromatic, major, minor, dorian, phrygian, lydian, mixolydian, the two pentatonics, whole tone and hirajoshi. With a scale chosen the white row walks it from the root.
+- **Percussive** (Tab): three rows are hard, middling and soft blows; along a row is along the thing (a little brighter and higher to one end); blows that follow within 140 ms are lighter, so four fingers rolled along a row are a roll and not four equal hits. Six voices take turns so that a roll overlaps itself.
+- **MIDI**: on first entering the mode the browser is asked for MIDI; any keyboard plugged in plays the same thing, note 60 being the thing's own pitch and velocity the force.
+- A strip on the screen shows the mode, what is being played, octave, root, scale, the keys with their note names, and which are down. Shift strikes harder.
+
+**Measured** (`tools/play15.mjs`, 15 of 15, no page errors)
+- With the mode on, W held for half a second moved the walker 0.00 m and played C sharp. A to K gave 0 2 4 5 7 9 11 12 semitones; X and Z gave 12 and −12; root D with minor gave 2 4 5 7 9 10 12 14.
+- Four keys rolled at 55 ms gave hardnesses 0.54 0.56 0.58 0.59 and forces 0.80 0.61 0.61 0.62 (the spread along a row was widened after this run); the three rows gave 0.84, 0.54, 0.26.
+- MIDI notes 67 and 48 (fed in as the browser would report them) played a fifth up and an octave down, the second at 0.31 of full force; a note-off played nothing.
+- Looking away still played the kettle; leaving the mode gave W back; the settings are kept with the game.
+
+**Not checked**
+- Nothing heard: that a retuned kettle sounds like a kettle at another pitch, and that a roll feels like one, is for the ear and the hands.
+- No real MIDI keyboard, and the browser's permission prompt was not seen.
+- Things built on the table are played through their plain sound here, not through their joints and holes. Bowed and blown notes cannot be held from the keys yet: the keys strike and pluck.
+- No button for it on a phone (there are no keys there).
 
 ## After the list: the weakest milestone, again
 
