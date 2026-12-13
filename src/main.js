@@ -82,7 +82,7 @@ function frame(now) { requestAnimationFrame(frame); const raw = now - last, dt =
   for (const s of CAMP.slots) s.flame.visible = !!s.inst;
   // picture
   pu.dofAmt.value += ((G.panel === 'rec' ? 0.35 : G.panel === 'deck' ? 0.22 : G.panel === 'table' ? 0.12 : G.panel ? 0.9 : 0) - pu.dofAmt.value) * Math.min(1, dt * 6); pu.focus.value = G.panel === 'rec' ? 0.16 : G.panel === 'deck' ? 0.42 : G.panel === 'table' ? 1.1 : 0.6; shaft.amt = light.shafts * 0.2; shaft.col.copy(sun.color);
-  updateFirst(dt); photoCam(camera, dt); render(scene, camera, shaft); photoAfter(cv);
+  updateFirst(dt); photoCam(camera, dt); render(scene, camera, shaft); forest.drawPanel(); photoAfter(cv);
   // the way in is offered only once the sky's light has arrived and every material has been made for it: that one long frame happens behind the title
   if (!warm.done && scene.environment && ++warm.n > 3) { warm.done = 1; $('go').style.display = ''; $('load').textContent = ''; } else if (!warm.done && !$('load').textContent) $('load').textContent = 'the light';
   // words
