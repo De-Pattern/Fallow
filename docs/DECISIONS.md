@@ -151,3 +151,11 @@ Calls made during the build, newest milestone last. Each says what was chosen an
 - **Running on glass** is the stick pushed to its edge; the long stride is a second quick touch of the stick, or its entry under the round button.
 - **Quality on a phone.** With nothing chosen, a device whose only pointer is coarse starts on the light picture. That is a guess from the kind of device, so it is backed by a measurement on every machine: the frames from 5 to 13 s into play are timed, and if they average over 40 ms and nobody chose the quality, the next visit starts one step lighter and a line says so. It does not reload under the player.
 - **What touch does not have:** photo mode, moving keys (there are none), and the wheel (turning a part on the table, the lens). Said in PROGRESS.
+
+## M10 (beings again)
+- **What is wrong with the figures is in the joints, not the face.** They have no face. The wrongness is two measures (forearm, knee) and the way the head is carried, because those survive fog, distance and the dark, and a face does not.
+- **One wrongness each, and quiet.** Eyes that keep to you without the head moving is the one all the animals share; the blink differs by animal. Nothing was added that reads at a glance.
+- **Things made by the second list are loaded last and carry names of their own** (`bk1r0`, `mere`, `jel3`), so that everything made before them keeps the number it had in games already kept. Their part of a kept game goes through a small register (`MORE` in `save.js`) that the main file fills in after everything else is made.
+- **The grass is thinned by the one free patch of cleared ground**, which follows the nearest skeleton. Only one can be near at a time.
+- **The spider is large** (a body of about five centimetres) so that its legs can be seen walking from where the web is played.
+- **The recorder's capsules sit side by side with tips meeting**, not crossed one over the other: crossed, the upper hid the lower from where the recorder is held.

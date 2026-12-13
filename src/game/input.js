@@ -15,10 +15,12 @@ import { fieldKey, fieldDown, fieldUp } from './field.js';
 import { sitTable, tableKey, rigKey } from './table.js';
 import { actKey, useObj } from './acts.js';
 import { deviceKey } from './bench.js';
+// keys and mouse buttons offered first to whatever was made after this file: each returns true if it took it
+const HOOKS = { key: [], mouse: [] };
 function down(e) { if (e.code === 'Tab') e.preventDefault(); if (!G.started) return; if (e.repeat) return; if (!G.panel && photoKey(e, camera)) return; keys[e.code] = 1; if (catchKey(e)) return;
   if (G.panel === 'rec') { recKey(e); return; } if (G.panel === 'deck') { deckKey(e); return; } if (G.panel === 'table') { tableKey(e); return; } if (e.code === 'Escape') { if (G.panel) closePanel(); else if ($('help').style.display !== 'none') $('help').style.display = 'none'; else if (!G.photo) openPanel('menu'); return; } if (G.panel) { if (e.code === 'Tab') closePanel(); return; }
   if ($('help').style.display !== 'none' && helpKey(e.code)) return; if (e.code === 'ShiftLeft') { const t = performance.now(); G.lope = t - (G.shiftT || 0) < 380; G.shiftT = t; }
-  if (rigKey(e)) return; if (fieldKey(e)) return; if (deviceKey(e)) return; if (actKey(e)) return;
+  for (const h of HOOKS.key) if (h(e)) return; if (rigKey(e)) return; if (fieldKey(e)) return; if (deviceKey(e)) return; if (actKey(e)) return;
   switch (e.code) { case 'Tab': openPanel('bag'); break; case 'F1': e.preventDefault(); openPanel('settings'); break; case 'KeyT': lookToggle(); break; case 'KeyV': placeToggle(); break; case 'KeyM': monToggle(); break; case 'BracketLeft': gainStep(-2, e.shiftKey); break; case 'BracketRight': gainStep(2, e.shiftKey); break; case 'F3': e.preventDefault(); G.debug = !G.debug; $('dbg').style.display = G.debug ? 'block' : 'none'; break; case 'KeyH': $('help').style.display = $('help').style.display === 'none' ? 'block' : 'none'; $('helpnote').textContent = Object.keys(SET.map).length ? 'Some keys have been changed. This list shows them as they were: F1 shows yours.\n' : ''; break;
     case 'Digit1': G.tool = 0; break; case 'Digit2': if (hasStick() || G.mallet) G.tool = 1; else say('You have nothing to hit with. A branch would do.'); break; case 'Digit3': if (G.hasBow) G.tool = 2; else say('No bow yet: a stick and a length of sinew or wire.'); break;
     case 'KeyZ': postEvent('clap', { pan: 0, dist: 0.4 }); G.clapT = performance.now(); break; case 'KeyX': postEvent('snap', { pan: 0.2, dist: 0.3 }); G.clapT = performance.now(); break;
@@ -38,11 +40,11 @@ addEventListener('mousemove', e => { if (G.panel) return; if (G.locked || G.drag
 addEventListener('wheel', e => { if (!G.started || G.panel) return; if (!G.photo && $('help').style.display !== 'none' && !(keys.KeyQ || G.blowing)) { $('help').scrollTop += e.deltaY; return; } photoWheel(e); });
 // Esc lets the pointer go before the page hears the key: when it goes and nothing else took it, that was Esc
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement || !G.started || G.panel || G.photo) return; const t = performance.now(); if (t - (G.unlockOk || 0) < 400) return; setTimeout(() => { if (!document.pointerLockElement && !G.panel && !G.photo && G.started && document.hasFocus()) openPanel('menu'); }, 60); });
-cv.addEventListener('mousedown', e => { if (!G.started || G.panel) return; if (!G.locked) G.drag = true; if (G.photo) { if (e.button === 0 && G.locked) G.photo.snap = 1; return; } if (fieldDown(e)) return; if (e.button === 0 && G.target) strikeObj(G.target); else if (e.button === 0) { postEvent('step', { pan: 0, dist: 1 }, { ground: P.ground, vel: 0.5 }); } if (e.button === 2) G.rmb = true; });
+cv.addEventListener('mousedown', e => { if (!G.started || G.panel) return; if (!G.locked) G.drag = true; if (G.photo) { if (e.button === 0 && G.locked) G.photo.snap = 1; return; } for (const h of HOOKS.mouse) if (h(e.button)) return; if (fieldDown(e)) return; if (e.button === 0 && G.target) strikeObj(G.target); else if (e.button === 0) { postEvent('step', { pan: 0, dist: 1 }, { ground: P.ground, vel: 0.5 }); } if (e.button === 2) G.rmb = true; });
 addEventListener('mouseup', e => { G.drag = false; if (e.button === 0 && G.started) fieldUp(); if (e.button === 2) G.rmb = false; }); cv.addEventListener('contextmenu', e => e.preventDefault());
 $('pclose').addEventListener('click', closePanel);
 
 // the same doors for a gamepad: actions by their own names, and the two mouse buttons
 const io = { down: (code, shift) => down({ code, shiftKey: !!shift, repeat: false, preventDefault() {} }), up, mouse: (b, on) => { if (on) cv.dispatchEvent(new MouseEvent('mousedown', { button: b, bubbles: true })); else dispatchEvent(new MouseEvent('mouseup', { button: b, bubbles: true })); } };
 
-export { cv, io };
+export { cv, io, HOOKS };

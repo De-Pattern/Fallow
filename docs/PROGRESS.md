@@ -17,7 +17,7 @@ Tick a box only when its check in `docs/PLAN.md` has been run and passed. Under 
 Second list (PLAN.md, from 13 December 2026):
 - [x] M8. What got in the way: help that scrolls, a faster walk, a game menu with save slots, plants with depth
 - [x] M9. A phone or tablet: touch, a menu button, options you tap
-- [ ] M10. Beings again: detail and a quiet wrongness, the owl, the figures, webs with dew, skeletons
+- [x] M10. Beings again: detail and a quiet wrongness, the owl, the figures, webs with dew, skeletons
 - [ ] M11. Water you walk into: jellyfish, deep fish, water drumming, the drummers
 - [ ] M12. The cave, the house in the woods, a country that shifts
 - [ ] M13. More ways for things to sound, and the walker's voice
@@ -321,6 +321,32 @@ Not checked
 - Sound on a phone (starting on a touch was tested only in the emulation; iOS in particular has its own rules).
 - The four-track, the table and the bench by finger: the relay from fingers to their mouse handling was written but not driven in the test.
 - Photo mode and the wheel (turning a part on the table, the lens) have no touch equivalent yet.
+
+## M10. Beings, again
+
+**Built**
+- **The dark figures** (`humanModel`, `shadowMat` in `creature.js`): no longer sticks. A lofted body with a head, arms that bend at the elbow and legs that bend at the knee, right in every measure but two: the forearm is a hand too long and the knees give backward. The head is carried to one side and turns slowly on its own. What they are made of thins and thickens as they stand (a third of it is not there at any moment). The tall one outdoors and the two in the glass in the house are both this.
+- **Eyes** (`eye`, `tickCreatures`): every hare, dog, heron and crow has wet eyes whose pupils turn to you whatever the head is doing, as far round as an eye goes. Blinks are wrong, a different way for each: the hare's and dog's lids take a second and a half, a pale skin crosses the crow's eye and stays, the heron never blinks. Flanks swell on one count and deepen on another.
+- **A little more to each animal**: whiskers on the hare, ribs showing on the dogs, toes on the heron.
+- **The owl** (`owl.js`): five dead trees to sit on. Absent by day. At night it calls in four notes, its head follows you all the way round and keeps going, it leaves without a sound for another tree if you come within seven metres, and a note blown in the dark is answered a third lower.
+- **Webs** (`webLines` in `field.js`): threads hang, the spiral is close-wound (eighteen turns, a few missing), lines hold it to the posts, dew sits along every thread and shows more in fog and rain. The spider has two body parts and eight jointed legs, walks four and four, and turns to face the way it goes.
+- **Skeletons** (`bones.js`): six, of three kinds: lying with saplings up through the ribs, sat against a dead tree that has closed over the chest, and in the weeds with a root along the spine. Skull, jawbone, ribs and long bones are things: they ring where they lie and can be taken to the table (a rib is a bar, a long bone a tube, a skull a vessel). The grass thins round whichever is nearest.
+- **The recorder's microphones** (asked for separately): two capsules side by side with their tips meeting, each a knurled collar, a bright ring, a barrel with three rows of slots over dark gauze and a rimmed face, on their own stalks, with a wire hoop either side from the face of the body over to its back. No maker's name.
+
+**Measured** (`tools/play10.mjs`, 22 of 22, no page errors)
+- The tall one: 15 parts, 2.34 m, nowhere wider than 0.63 m from its middle; its head moved 0.045 rad in 2.5 s.
+- 26 eyes with pupils, 10 breathing bodies; a pupil slid 13.9 mm across a 28 mm eye as the viewer went past, and stayed inside it.
+- The owl: hidden at noon, on a perch at night; called; its head turned 7.9 rad while the walker went once round; answered a blown note; left for another tree at four metres.
+- Webs: 1150 and 1855 pieces of thread, 703 and 1151 drops; the spider walked and its legs moved.
+- Skeletons: six in three kinds; the first said its line once; 12 of its bones are things; a rib rang; a rib and the skull went into the bag as a bar and a body, the skull's teeth and sockets went with it, and the kept game recorded both.
+- The long play-through still passes in full (253 of 253) with all of this in.
+
+**Not checked**
+- Nothing heard: the owl's call and answer, bones struck.
+- The figures in the glass in the house were not looked at in a picture after the change, only the tall one outdoors (`docs/shots/m10-figure.jpg`). The slow blinks and the crow's film were not watched, only counted.
+- The skeleton against the tree was photographed only from the side, where the trunk hides most of it.
+- Dew is small: at two metres a drop is a few pixels, and it was not picked out in the picture taken (`docs/shots/m10-web.jpg`).
+- "A shadow that lags" from the plan was not built. Cattle, deer and starlings have none of the new eyes.
 
 ## After the list: the weakest milestone, again
 

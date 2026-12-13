@@ -49,7 +49,9 @@ function eye(parent, x, y, z, r, iris, kind, pupil) { const b = add(parent, ball
   const e = { parent, b, p, r, c: new THREE.Vector3(x, y, z), kind: kind || 'slow', next: 4 + Math.random() * 12, ph: -1, iris: new THREE.Color(iris), side: Math.sign(z) || 1 }; living.push(e); return e; }
 // flanks that swell on one count and deepen on another: breath a little out of step with itself
 function breathe(m, a) { living.push({ breath: m, a: a || 0.02, o: Math.random() * 6 }); return m; }
-function tickCreatures(t, dt, cam) { for (const e of living) { if (e.breath) { e.breath.scale.z = 1 + e.a * Math.sin(t * 1.9 + e.o); e.breath.scale.y = 1 + e.a * 0.6 * Math.sin(t * 1.33 + e.o * 2); continue; }
+const figures = [];
+function tickCreatures(t, dt, cam) { shade.t.value = t; figures.forEach((J, i) => { if (J.h0 === undefined) { J.h0 = J.head.rotation.y; J.a0 = J.arms.map(a => a.rotation.z); } J.head.rotation.y = J.h0 + 0.28 * Math.sin(t * 0.11 + i * 2.1); J.arms.forEach((a, k) => { a.rotation.z = J.a0[k] + 0.03 * Math.sin(t * 0.23 + k * 1.7 + i); }); });
+  for (const e of living) { if (e.breath) { e.breath.scale.z = 1 + e.a * Math.sin(t * 1.9 + e.o); e.breath.scale.y = 1 + e.a * 0.6 * Math.sin(t * 1.33 + e.o * 2); continue; }
     if (!e.parent.parent) continue; _v.copy(cam); e.parent.worldToLocal(_v); _v.sub(e.c); const d = _v.length() || 1; if (d > 60) continue; _v.multiplyScalar(1 / d);
     // the pupil keeps to its own side of the head: it slides as far round as it can toward you and no further
     if (_v.z * e.side < 0.15) { _q.set(_v.x, _v.y, 0.15 * e.side); _q.z = 0.15 * e.side; _v.copy(_q).normalize(); } e.p.position.copy(e.c).addScaledVector(_v, e.r * 0.62);
@@ -67,13 +69,13 @@ function shadowMat(o) { const m = new THREE.MeshStandardMaterial(Object.assign({
 // o: { tall (scale), lean, arm (how the arms hang, radians), head ([tilt to the side, turn]) }. Faces +x, stands on y = 0. Returns the joints that can move.
 function humanModel(g, mat, o) { o = o || {}; const K = 0x070808, S = (p, R, n) => add(p, loft(R, K, K, n || 10), mat), J = { arms: [], legs: [] };
   const body = new THREE.Group(); body.rotation.z = -(o.lean || 0.04); g.add(body);
-  S(body, [[0, 0.86, 0, 0.03, 0.07], [-0.005, 0.92, 0, 0.1, 0.158], [0, 1.0, 0, 0.104, 0.162], [0.012, 1.1, 0, 0.092, 0.138], [0.02, 1.22, 0, 0.102, 0.152], [0.016, 1.34, 0, 0.104, 0.178], [0.004, 1.42, 0, 0.082, 0.168], [0, 1.47, 0, 0.05, 0.07], [0.008, 1.52, 0, 0.046, 0.05], [0.014, 1.565, 0, 0.044, 0.048]], 12);
+  S(body, [[0, 0.86, 0, 0.03, 0.07], [-0.005, 0.92, 0, 0.1, 0.15], [0, 1.0, 0, 0.104, 0.15], [0.012, 1.1, 0, 0.09, 0.122], [0.02, 1.22, 0, 0.1, 0.14], [0.016, 1.34, 0, 0.104, 0.168], [0.004, 1.42, 0, 0.08, 0.15], [0, 1.47, 0, 0.05, 0.07], [0.008, 1.52, 0, 0.046, 0.05], [0.014, 1.565, 0, 0.044, 0.048]], 12);
   const head = new THREE.Group(); head.position.set(0.014, 1.555, 0); const ht = o.head || [0.2, 0.3]; head.rotation.set(ht[0], ht[1], 0.06); body.add(head); J.head = head;
   S(head, [[0, 0, 0, 0.044, 0.048], [0.012, 0.04, 0, 0.074, 0.064], [0.022, 0.09, 0, 0.096, 0.074], [0.02, 0.15, 0, 0.1, 0.078], [0.008, 0.205, 0, 0.082, 0.068], [0, 0.238, 0, 0.04, 0.036], [0, 0.246, 0, 0.004, 0.004]], 12);
   add(head, ball(0.02, 1.6, 0.9, 1), mat, 0.108, 0.09, 0);   // a nose, and that is all the face there is
   for (const s of [-1, 1]) { add(head, ball(0.022, 0.5, 1.3, 0.6), mat, 0.01, 0.105, 0.078 * s);
     // an arm: the upper arm is right, the forearm is a hand too long
-    const sh = new THREE.Group(); sh.position.set(0.004, 1.405, 0.196 * s); sh.rotation.set(0.07 * s, 0, (o.arm || 0.06) * (s > 0 ? 1 : 1.9)); body.add(sh); J.arms.push(sh);
+    const sh = new THREE.Group(); sh.position.set(0.004, 1.405, 0.196 * s); sh.rotation.set(-0.14 * s, 0, (o.arm || 0.06) * (s > 0 ? 1 : 1.9)); body.add(sh); J.arms.push(sh);
     S(sh, [[0, 0.03, 0, 0.03, 0.03], [0, 0, 0, 0.052, 0.05], [0.004, -0.14, 0, 0.044, 0.042], [0, -0.3, 0, 0.036, 0.035]], 8); const el = new THREE.Group(); el.position.set(0, -0.3, 0); el.rotation.z = 0.1 + (s > 0 ? 0.05 : 0.16); sh.add(el);
     S(el, [[0, 0.01, 0, 0.036, 0.035], [0.004, -0.13, 0, 0.036, 0.032], [0, -0.3, 0, 0.026, 0.025], [0, -0.4, 0, 0.022, 0.024], [0.004, -0.46, 0, 0.02, 0.036], [0.01, -0.54, 0, 0.014, 0.034], [0.016, -0.63, 0, 0.008, 0.022], [0.018, -0.66, 0, 0.002, 0.004]], 8);
     // a leg: the knee gives backward
@@ -104,10 +106,10 @@ function skullModel(g, moss) { const top = moss ? MOSS : BONE; add(g, loft([[-0.
   for (let i = -3; i <= 3; i++) add(g, new THREE.BoxGeometry(0.008, 0.014, 0.007), boneFlat, 0.118 - Math.abs(i) * 0.006, 0.028, i * 0.0085, false); return g; }
 function jawModel(g) { const j = add(g, new THREE.TorusGeometry(0.046, 0.008, 5, 12, Math.PI * 1.05), boneFlat, 0, 0.008, 0); j.rotation.x = Math.PI / 2; j.rotation.z = -Math.PI * 0.52; for (let i = -3; i <= 3; i++) add(g, new THREE.BoxGeometry(0.007, 0.012, 0.006), boneFlat, 0.044 - Math.abs(i) * 0.005, 0.016, i * 0.008, false); return g; }
 // a rib: most of a hoop, standing over the spine. r: its radius; returns the mesh
-function ribModel(g, r, open) { const m = add(g, new THREE.TorusGeometry(r, 0.0065, 5, 14, Math.PI * (open || 1.55)), boneFlat, 0, 0, 0); m.rotation.y = Math.PI / 2; m.rotation.x = 0; m.rotation.z = Math.PI * (1.5 - (open || 1.55) / 2 + 1); return m; }
+function ribModel(g, r, open) { const m = add(g, new THREE.TorusGeometry(r, 0.0065, 5, 14, Math.PI * (open || 1.55)), boneFlat, 0, 0, 0); m.rotation.y = Math.PI / 2; m.rotation.x = 0; m.rotation.z = -Math.PI / 2 - Math.PI * (open || 1.55) / 2; return m; }
 function longBone(g, L, r, moss) { const top = moss ? MOSS : BONE; add(g, loft([[-L / 2 - r * 1.2, 0, 0, r * 0.4, r * 0.5], [-L / 2 - r * 0.4, 0, 0, r * 1.7, r * 2], [-L / 2 + r * 1.4, 0, 0, r * 1.05, r * 1.05], [0, 0, 0, r * 0.85, r * 0.85], [L / 2 - r * 1.4, 0, 0, r * 1.05, r * 1.05], [L / 2 + r * 0.3, 0, 0, r * 1.6, r * 1.9], [L / 2 + r * 1.1, 0, 0, r * 0.4, r * 0.6]], top, BONE, 8), boneMat); return g; }
 function spineModel(g, n, L) { for (let i = 0; i < n; i++) { const x = (i / (n - 1) - 0.5) * L; add(g, ball(0.016, 0.8, 1, 1.25), boneFlat, x, 0, 0); add(g, new THREE.BoxGeometry(0.012, 0.028, 0.006), boneFlat, x, 0.02, 0, false).rotation.z = -0.4; } return g; }
 function pelvisModel(g) { for (const s of [-1, 1]) { const w = add(g, ball(0.085, 0.9, 0.28, 1), boneFlat, 0, 0.05, 0.062 * s); w.rotation.x = 0.9 * s; w.rotation.z = 0.3; const h = add(g, new THREE.TorusGeometry(0.03, 0.008, 5, 10), boneFlat, 0.03, -0.01, 0.045 * s); h.rotation.y = 0.5 * s; } add(g, ball(0.03, 1.6, 0.8, 0.9), boneFlat, -0.05, 0.04, 0); return g; }
 
-export { loft, skin, leg2, hareModel, dogModel, heronModel, crowModel, eye, breathe, tickCreatures, living, shade, shadowMat, humanModel, owlModel, spiderModel, skullModel, jawModel, ribModel, longBone, spineModel, pelvisModel, boneFlat, boneMat };
+export { figures, loft, skin, leg2, hareModel, dogModel, heronModel, crowModel, eye, breathe, tickCreatures, living, shade, shadowMat, humanModel, owlModel, spiderModel, skullModel, jawModel, ribModel, longBone, spineModel, pelvisModel, boneFlat, boneMat };
 

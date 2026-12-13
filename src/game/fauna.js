@@ -18,7 +18,7 @@ import { zoneAt } from './recorder.js';
 import { now, at, LEAD } from './stones.js';
 import { humOn } from './acts.js';
 import { light } from './weather.js';
-import { hareModel, dogModel, heronModel, crowModel } from './creature.js';
+import { hareModel, dogModel, heronModel, crowModel, humanModel, shadowMat, figures, tickCreatures } from './creature.js';
 
 const V3 = THREE.Vector3, heard = { x: 0, z: 0, t: 0, n: 0, o: null }, loud = { x: SITES.camp[0], z: SITES.camp[1], w: 0 };
 const call = (pos, o) => { const r = rel(pos); if (r.dist < 110) post(Object.assign({ type: 'creature', pan: r.pan, dist: r.dist, p: r.p }, o)); return r; };
@@ -113,8 +113,8 @@ function runCrows(dt, t) { const C = crows, near = dist(P, SITES.fill[0], SITES.
 
 // ---------- the figures in the house. They stand behind you in the glass. Turn round and the room is empty; you are not in the glass at all.
 const mirror = (() => { const [cx, cz, , y] = SITES.manor, mx = cx + 0.15, mz = cz - 3.6, y0 = y + 0.55, y1 = y + 2.25, hw = 0.42; mesh(box(0.05, y1 - y0 + 0.14, hw * 2 + 0.14), MAT3.wood, mx - 0.01, (y0 + y1) / 2, mz); const gl = mesh(new THREE.PlaneGeometry(hw * 2, y1 - y0), SM({ color: 0x66747a, roughness: 0.12, metalness: 0.55, envMapIntensity: 0.9 }), mx + 0.02, (y0 + y1) / 2, mz, scene, false); gl.rotation.y = Math.PI / 2;
-  addObj({ name: 'a tall glass', mat: 'glass', size: 1.6, mesh: gl, verbs: 'sr', r: 0.6, d: { ring: 0.5 } }); const planes = [0, 1, 2, 3].map(() => new THREE.Plane()), fm = new THREE.MeshBasicMaterial({ color: 0x070909, transparent: true, opacity: 0.88, depthTest: false, clippingPlanes: planes }), figs = [];
-  for (let i = 0; i < 2; i++) { const g = new THREE.Group(); mesh(cyl(0.15, 0.2, 0.95, 8), fm, 0, 1.2, 0, g, false); mesh(sph(0.11, 8, 6).scale(0.9, 1.2, 1), fm, 0, 1.86, 0, g, false); mesh(cyl(0.11, 0.14, 0.75, 6), fm, 0, 0.38, 0, g, false); g.traverse(o => { o.renderOrder = 6; }); g.visible = false; scene.add(g); figs.push(g); }
+  addObj({ name: 'a tall glass', mat: 'glass', size: 1.6, mesh: gl, verbs: 'sr', r: 0.6, d: { ring: 0.5 } }); const planes = [0, 1, 2, 3].map(() => new THREE.Plane()), fm = shadowMat({ transparent: true, opacity: 0.92, depthTest: false, clippingPlanes: planes }), figs = [];
+  for (let i = 0; i < 2; i++) { const g = new THREE.Group(); const J = humanModel(g, fm, i ? { tall: 1.12, lean: 0.02, arm: 0.1, head: [-0.3, -0.5] } : { tall: 1.0, lean: 0.07, arm: 0.05, head: [0.22, 0.2] }); figures.push(J); g.traverse(o => { o.castShadow = false; o.receiveShadow = false; }); g.traverse(o => { o.renderOrder = 6; }); g.visible = false; scene.add(g); figs.push(g); }
   renderer.localClippingEnabled = true; return { mx, mz, y0, y1, hw, planes, figs, floor: y + 0.18, seen: 0, cs: [new V3(mx, y0, mz - hw), new V3(mx, y0, mz + hw), new V3(mx, y1, mz + hw), new V3(mx, y1, mz - hw)], mid: new V3(mx, (y0 + y1) / 2, mz) }; })();
 function runMirror(dt) { const m = mirror, show = eye.x > m.mx + 0.3 && Math.hypot(eye.x - m.mx, eye.z - m.mz) < 7.5 && Math.abs(eye.y - m.mid.y) < 2; m.figs.forEach(f => { f.visible = show; }); if (!show) { m.seen = Math.max(0, m.seen - dt); return; }
   for (let i = 0; i < 4; i++) { const pl = m.planes[i].setFromCoplanarPoints(eye, m.cs[i], m.cs[(i + 1) % 4]); if (pl.distanceToPoint(m.mid) < 0) pl.negate(); }
@@ -148,7 +148,7 @@ function runMigration(dt, night) { if (mig.on < 0) { if (night > 0.75) { mig.t -
   put('cattle bones', 'bone', -134, -78, bn, [part('horn', 'horn', 0.5, 'tube', { many: 2 }), part('tail hair', 'hair', 1, 'string', { many: 3 }), part('shoulder blade', 'bone', 0.6, 'plate'), part('bladder', 'bladder', 0.6, 'membrane')], 4); })();
 
 let lastT = 0;
-function updateFauna(dt, t) { const night = light.night || 0; // what was last sounded, and where; and where, over the whole sitting, most of the sound has been made
+function updateFauna(dt, t) { tickCreatures(t, dt, eye); const night = light.night || 0; // what was last sounded, and where; and where, over the whole sitting, most of the sound has been made
   let nt = lastT, no = null; for (const [, v] of touched) if (v.t > nt && v.o && v.o.pos && !v.o.being) { nt = v.t; no = v.o; } if (no) { lastT = nt; heard.t = nt; heard.x = no.pos.x; heard.z = no.pos.z; heard.o = no; heard.n++; loud.w = Math.min(60, loud.w + 0.02); loud.x += (heard.x - loud.x) * 0.004; loud.z += (heard.z - loud.z) * 0.004; }
   if (G.clapT > lastT) { lastT = G.clapT; heard.t = G.clapT; heard.x = P.x; heard.z = P.z; heard.o = null; heard.n++; loud.w = Math.min(60, loud.w + 0.3); loud.x += (P.x - loud.x) * 0.03; loud.z += (P.z - loud.z) * 0.03; }
   runHares(dt); runHeron(dt, t); runFish(dt); runDogs(dt, night); runCattle(dt, t); runMoths(dt, t); runCrows(dt, t); runMirror(dt); runAntler(dt); runTendrils(dt); runMigration(dt, night); }

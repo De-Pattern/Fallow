@@ -1,7 +1,7 @@
 // The ground: six scanned layers (mud, mud with leaves, wet leaves, forest floor, gravel, snow) blended by a splat map and by the
 // height in each scan, so stones and leaf edges stand up through the mud. Water stands in the low parts when it has rained, and dries.
 import * as THREE from 'three';
-import { FLOORS, SITES, POND_Y, groundH, groundMix, forest } from './land.js';
+import { MERE, FLOORS, SITES, POND_Y, groundH, groundMix, forest } from './land.js';
 import { sstep } from '../core/util.js';
 import { GROUND } from './assets.js';
 import { scene, mesh, SM, tex } from './gfx.js';
@@ -12,7 +12,7 @@ const TW = 560, TS = 176, SP = 384;
 const splat = (() => { const d = new Uint8Array(SP * SP * 4); for (let j = 0; j < SP; j++) for (let i = 0; i < SP; i++) { const x = (i / (SP - 1) - 0.5) * TW, z = (j / (SP - 1) - 0.5) * TW, m = groundMix(x, z), k = (j * SP + i) * 4; d[k] = m.mud * 255; d[k + 1] = m.leaves * 255; d[k + 2] = m.gravel * 255; d[k + 3] = m.pool * 255; }
   const t = new THREE.DataTexture(d, SP, SP, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
 // a map of the land for anything that grows or lands on it: height, whether plants may stand there, how thick the wood is, how marshy
-const HT = 384, hmap = (() => { const d = new Uint16Array(HT * HT * 4), hf = THREE.DataUtils.toHalfFloat; for (let j = 0; j < HT; j++) for (let i = 0; i < HT; i++) { const x = (i / (HT - 1) - 0.5) * TW, z = (j / (HT - 1) - 0.5) * TW, hh = groundH(x, z), m = groundMix(x, z), k = (j * HT + i) * 4; let ok = hh < POND_Y + 0.1 && Math.hypot(x - SITES.pond[0], z - SITES.pond[1]) < SITES.pond[2] * 1.6 ? 0 : 1;
+const HT = 384, hmap = (() => { const d = new Uint16Array(HT * HT * 4), hf = THREE.DataUtils.toHalfFloat; for (let j = 0; j < HT; j++) for (let i = 0; i < HT; i++) { const x = (i / (HT - 1) - 0.5) * TW, z = (j / (HT - 1) - 0.5) * TW, hh = groundH(x, z), m = groundMix(x, z), k = (j * HT + i) * 4; let ok = hh < POND_Y + 0.1 && Math.hypot(x - SITES.pond[0], z - SITES.pond[1]) < SITES.pond[2] * 1.6 ? 0 : 1; if (hh < MERE.y + 0.06 && Math.hypot(x - MERE.x, z - MERE.z) < MERE.r * 1.3) ok = 0;
     for (const s of ['ware', 'manor', 'lab']) { const S = SITES[s], w = s === 'ware' ? 14 : s === 'manor' ? 9 : 5.5, dd = s === 'ware' ? 9 : s === 'manor' ? 7 : 4.5; if (Math.abs(x - S[0]) < w && Math.abs(z - S[1]) < dd) ok = 0; } for (const f of FLOORS) if (x > f[0] && x < f[2] && z > f[1] && z < f[3]) ok = 0;
     ok *= 1 - 0.97 * m.trod; ok *= 1 - 0.6 * m.gravel; d[k] = hf(hh); d[k + 1] = hf(ok); d[k + 2] = hf(sstep(0.36, 0.52, forest(x, z))); d[k + 3] = hf(m.marsh); }
   const t = new THREE.DataTexture(d, HT, HT, THREE.RGBAFormat, THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
@@ -49,7 +49,7 @@ const water = (() => { const mat = new THREE.MeshStandardMaterial({ color: 0x0b0
   mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, { gt: U.time, rainAmt: U.rain, windAmt: U.wind });
     sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xyz;');
     sh.fragmentShader = `varying vec3 vWp; uniform float gt,rainAmt,windAmt; ${NOISE} ${RINGS}\n` + sh.fragmentShader.replace('#include <normal_fragment_maps>', `{ vec2 p=vWp.xz; vec2 s=rings(p,gt,rainAmt*.6); float a=.02+windAmt*.07; s+=vec2(gn(p*3.+vec2(gt*.5,gt*.2))-gn(p*3.+vec2(gt*.5,gt*.2)+vec2(.15,0.)),gn(p*3.+vec2(gt*.5,gt*.2))-gn(p*3.+vec2(gt*.5,gt*.2)+vec2(0.,.15)))*a*6.; s+=vec2(gn(p*9.-gt*.7)-.5,gn(p*9.+gt*.6+4.)-.5)*a; normal=normalize((viewMatrix*vec4(normalize(vec3(s.x,1.,s.y)),0.)).xyz); }`); };
-  return mesh(new THREE.CircleGeometry(SITES.pond[2] * 1.25, 48).rotateX(-Math.PI / 2), mat, SITES.pond[0], POND_Y, SITES.pond[1], scene, false); })();
+  mesh(new THREE.CircleGeometry(MERE.r * 1.3, 56).rotateX(-Math.PI / 2), mat, MERE.x, MERE.y, MERE.z, scene, false); return mesh(new THREE.CircleGeometry(SITES.pond[2] * 1.25, 48).rotateX(-Math.PI / 2), mat, SITES.pond[0], POND_Y, SITES.pond[1], scene, false); })();
 
 // ---------- footprints: pressed into mud and snow, wet and dark, fading as they fill
 const FN = 180, foot = (() => { const t = tex(64, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(w / 2, h * 0.3, w * 0.36, h * 0.25, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(w / 2, h * 0.78, w * 0.27, h * 0.16, 0, 0, 7); g.fill(); g.fillRect(w * 0.2, h * 0.3, w * 0.56, h * 0.45); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 3; for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(w * 0.1, h * (0.1 + i * 0.1)); g.lineTo(w * 0.9, h * (0.13 + i * 0.1)); g.stroke(); } });

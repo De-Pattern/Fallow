@@ -10,12 +10,18 @@ const QUARRY_D = 6;
 const FLOORS = (() => { const r = (k, w, d, ox, oz) => { const s = k === 'boat' ? [SITES.pond[0] - SITES.pond[2] * 0.78, SITES.pond[1] + SITES.pond[2] * 0.42] : SITES[k]; return [s[0] + (ox || 0) - w, s[1] + (oz || 0) - d, s[0] + (ox || 0) + w, s[1] + (oz || 0) + d]; };
   return [r('under', 10, 4), r('church', 6.5, 10.5), r('rail', 5, 2.6, 6, 0), r('rail', 59, 1.7), r('green', 4.2, 8), r('mast', 2.6, 2.3, 4, -3), r('mast', 1.2, 1.2), r('culvert', 8, 2), r('sub', 7, 7), r('tunnel', 14, 2.8), r('boat', 3, 2.4), r('tower', 3.5, 3.5), r('quarry', 9, 9), r('fill', 8, 8)]; })();
 const POND_Y = -1.2;
-function groundH(x, z) {
+function baseH(x, z) {
   let h = (fbm(x * 0.012 + 3, z * 0.012 + 9, 5) - 0.5) * 22 + (fbm(x * 0.06, z * 0.06, 3) - 0.5) * 2.2;
   for (const k in SITES) { const s = SITES[k], d = k === 'rail' ? Math.hypot(Math.max(0, Math.abs(x - s[0]) - 50), z - s[1]) : Math.hypot(x - s[0], z - s[1]), m = 1 - sstep(s[2] * 0.6, s[2] * 1.5, d); if (m > 0) h = lerp(h, k === 'pond' ? POND_Y - 1.4 * (1 - sstep(0, s[2] * 0.7, d)) : k === 'quarry' ? s[3] - QUARRY_D * (1 - sstep(s[2] * 0.35, s[2] * 0.75, d)) : s[3], m); }
   return h;
 }
+// M11: a second water, a mere in a hollow, shallow enough to wade across. It is not one of the places above, so nothing else is laid out by it.
+const MERE = { x: 110, z: 90, r: 21, y: 0 };
+function groundH(x, z) { const h = baseH(x, z), d = Math.hypot(x - MERE.x, z - MERE.z); if (d > MERE.r * 1.3) return h; return lerp(h, MERE.y - 0.14 - 0.5 * (1 - sstep(0, MERE.r * 0.7, d)), 1 - sstep(MERE.r * 0.72, MERE.r * 1.28, d)); }
+// the level of the water standing at a point, if there is any: gy is the ground there
+function waterAt(x, z, gy) { if (gy < POND_Y - 0.05 && Math.hypot(x - SITES.pond[0], z - SITES.pond[1]) < SITES.pond[2] * 1.3) return POND_Y; if (gy < MERE.y - 0.03 && Math.hypot(x - MERE.x, z - MERE.z) < MERE.r * 1.3) return MERE.y; return null; }
 for (const k in SITES) { const s = SITES[k]; s[3] = 0; } for (const k in SITES) { const s = SITES[k]; s[3] = k === 'pond' ? POND_Y : (fbm(s[0] * 0.012 + 3, s[1] * 0.012 + 9, 5) - 0.5) * 22; }
+{ let mn = 1e9; for (let i = 0; i < 400; i++) { const a = i * 2.39996, r = Math.sqrt(i / 400) * MERE.r * 1.3; mn = Math.min(mn, baseH(MERE.x + Math.cos(a) * r, MERE.z + Math.sin(a) * r)); } MERE.y = mn - 0.1; }
 
 
 // ---------- paths: trodden mud from the camp to each place, never quite straight
@@ -35,4 +41,4 @@ const forest = (x, z) => fbm(x * 0.02 + 70, z * 0.02, 3);
 // the one word the feet need
 function groundKind(x, z) { const m = groundMix(x, z); return m.mud > 0.5 ? 'mud' : m.gravel > 0.45 ? 'gravel' : m.leaves > 0.4 ? 'leaves' : 'earth'; }
 
-export { FLOORS, QUARRY_D, SITES, POND_Y, groundH, PATHS, pathDist, groundMix, groundKind, forest };
+export { MERE, waterAt, FLOORS, QUARRY_D, SITES, POND_Y, groundH, PATHS, pathDist, groundMix, groundKind, forest };

@@ -307,5 +307,14 @@ const fhf = (e, id) => hf(Float32Array.from(e.files.get(id).b[0]));
   const hum = (pkOn, z) => run((e, b) => { if (b === 0) e.msg({ type: 'pickup', on: pkOn }); if (b % 8 === 0) e.sustain('tf', { mat: 'iron', size: 2, p: [0, 1.4, z] }, 11, 1); }, 1.2);
   const h0 = hum(0, -6), h1 = hum(1, -6), h2 = hum(1, -0.4); ok(h1 >= h0 && h1 < h0 * 1.6 && h2 > h0 * 3, 'a tape head hears a transformer only from close: ' + db(h0) + ' without it at six metres, ' + db(h1) + ' with it there, ' + db(h2) + ' held against the case');
 }
+// M11: water drummed with the hands, and timed parts that lock
+{ const one = (kind, f) => { const e = new Engine(SR, 31); quiet(e); const c = cap(e, 0.7, (b, e) => { if (b === 2) e.msg({ type: 'event', ev: 'wdrum', kind, vel: 0.9, f, pan: 0, dist: 1 }); }); return { pk: Math.max(...c.l.map(Math.abs)), hf: hf(c.l), bad: c.bad, r: rms(c.l) }; };
+  const slap = one(0, 110), deep = one(1, 85), high = one(1, 150), scoop = one(2, 120), wade = one(3, 110);
+  ok(!slap.bad && !deep.bad && !scoop.bad && !wade.bad && [slap, deep, scoop, wade].every(x => x.pk > 0.01 && x.pk < 0.95), 'water under the hands: slap ' + db(slap.pk) + ', cupped hand ' + db(deep.pk) + ', scoop ' + db(scoop.pk) + ', wading ' + db(wade.pk) + ' at their peaks');
+  ok(deep.hf < slap.hf * 0.45 && deep.hf < high.hf * 0.8 && scoop.hf > deep.hf * 1.5, 'the cupped hand is the low one and goes lower with a deeper reach: brightness ' + deep.hf.toFixed(3) + ' deep, ' + high.hf.toFixed(3) + ' shallow, scoop ' + scoop.hf.toFixed(3) + ', slap ' + slap.hf.toFixed(3));
+  // two parts on one grid: blows asked for at exact times land within a sample or two of them
+  const e = new Engine(SR, 32); quiet(e); const P = 0.165, want = []; for (let n = 0; n < 12; n++) { if ([1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0][n]) { want.push(0.2 + n * P); e.msg({ type: 'at', t: 0.2 + n * P, m: { type: 'event', ev: 'wdrum', kind: 1, vel: 0.9, f: 90, pan: 0, dist: 1 } }); } }
+  const c = cap(e, 2.4), on = []; let env = 0, armed = true; for (let i = 0; i < c.l.length; i++) { const a2 = Math.abs(c.l[i]); env = Math.max(a2, env * 0.9995); if (armed && a2 > 0.02) { on.push(i / SR); armed = false; } else if (!armed && env < 0.004) armed = true; }
+  const err = want.map((w, i) => on[i] === undefined ? 9 : Math.abs(on[i] - w)); ok(on.length === want.length && Math.max(...err) < 0.004, 'the low part of the twelve, asked for at ' + want.map(w => w.toFixed(3)).join(' ') + ' s, is heard at ' + on.map(w => w.toFixed(3)).join(' ')); }
 console.log(fail ? fail + ' FAILED' : 'all passed');
 process.exit(fail ? 1 : 0);

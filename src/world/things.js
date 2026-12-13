@@ -10,6 +10,6 @@ const wallBox = (x0, z0, x1, z1, y, h, mat) => { const m = mesh(box(Math.abs(x1 
 
 const gone = new Set();
 // take a thing out of the world for good (dyn things are the player's own and are saved another way)
-function removeObj(o) { const i = objs.indexOf(o); if (i >= 0) objs.splice(i, 1); if (o.mesh && !o.dyn) o.mesh.visible = false; if (!o.dyn) gone.add(o.id); }
+function removeObj(o) { const i = objs.indexOf(o); if (i >= 0) objs.splice(i, 1); if (o.mesh && !o.dyn) o.mesh.visible = false; if (o.also) for (const m of o.also) m.visible = false; if (!o.dyn) gone.add(o.id); }
 
 export { walls, gone, removeObj, colliders, zones, eaves, eave, objs, addObj, part, wallBox };
