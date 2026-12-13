@@ -8,7 +8,7 @@ Tick a box only when its check in `docs/PLAN.md` has been run and passed. Under 
 - [x] M1. The picture
 - [x] M2. The recorder as an object
 - [x] M3. Binaural hearing, worldizing, kept spaces
-- [ ] M4. The four-track as a machine
+- [x] M4. The four-track as a machine
 - [ ] M4b. Throwing, bound stones, the drawing, the river, the web, the mycelium, tape loops in the open
 - [ ] M5. Building instruments by hand
 - [ ] M6. More places, beings, materials, sounds, circuits, events
@@ -108,6 +108,37 @@ Not checked
 - The reflections are one set for all sounds, and the reverb is that of the listener's place, not the recorder's.
 - No seed pods. No per-source reflections. Roofs do not block sound.
 
+## M4. The four-track is a machine
+
+Built
+- A cassette four-track on the crate at camp (`src/game/deck.js`). E sits you down: the camera moves in over it, the pointer is free, the fire lights it at night and its meters glow.
+- Worked by hand, with the pointer: knobs turn by dragging (Shift for fine, double-click back to the mark, wheel to nudge), long faders slide along their slots, transport keys latch down and pop up with a clunk, slide switches for input (MIC / LINE / BOUNCE) and speed (NORMAL / HALF), a pitch wheel with a centre notch, record-arm buttons with lamps, a three-drum counter with ZERO, SPLICE, EJECT, a phones knob, an aux-return knob, and two paper strips you click: what the sends return through (a kept room or thing from M3) and which of the recorder's takes is on the line.
+- Per track: trim, high and low EQ, send, pan, fader. Master fader. Six VU needles with mass and spring, and peak lamps.
+- The tape is in the engine: four tracks at half the sample rate, a motor with inertia (the pitch runs up and falls away), wow and flutter, hiss only while the tape moves, saturation, head bump, loss of the top at half speed, a thump on punch-in, loss and added noise with every bounce.
+- Punch in and out (REC while playing), bounce (input BOUNCE: armed tracks take the mix of the others), turn the cassette over (everything backwards, tracks change places), splice a loop between the counter's zero and where the tape stands.
+- Cassettes are things: a blank C-60 to start with; three more lie in the manor, the laboratory and the warehouse (C-45 with something already on it, C-90, C-30). F takes one; it goes on the tray beside the machine. With the lid up, click the one in the well to turn it over, or one on the tray to change them. Reels turn at tape speed and the packs grow and shrink.
+- The recorder's takes go onto tape in real time through the line. Saving keeps every cassette as audio, and the machine's settings.
+- The old four-track panel, its loops and all HTML range inputs are gone. What is left at the fire (sequencer, ghosts, grains) uses bars you drag, until M4b takes the sequencer outdoors.
+
+Measured (`npm test`, engine only; levels in dB re full scale)
+- 1 kHz laid on track 1 comes back at 1000.7 Hz; at half speed 501.8 Hz; pitch wheel up 1120.2 Hz. Wow and flutter 0.69 % peak to peak over a second. Stopping, the pitch falls 637 -> 163 Hz.
+- Hiss on blank moving tape -58.9; stopped, silence.
+- Saturation: twelve times the input comes back 5.6 times as loud, third harmonic at -15.6.
+- 5 kHz recorded at normal speed -17.2, at half speed -27.2. Head bump: 60 Hz -11.0 against 1 kHz -13.3 for equal input.
+- Bounce three to one: 400 Hz -17.4, 3 kHz -20.7, 6.5 kHz -29.3. Two more generations: 6.5 kHz -41.0, noise -58.4 -> -56.4.
+- Punch-in thump -24.0 over a floor of -58.8. Flip: left and right change places, counter 2.00 -> 4.00 of a 6 s tape. Splice: the tape goes round between 1.00 and 1.41 s.
+- A cassette taken out and put back reads the same (-17.9); written at 48 kHz and played in a machine at 44.1 kHz, 700 Hz stays 700 Hz. The found cassette plays at -18.0. A track sent through a kept hall rings on at -24.3 a second after it stops (floor -58.8). Recording from the air beside the machine works (-19.9).
+- Play-through (`npm run test:play`, 121 checks, passed twice running): sits down; every control is on screen; knob drag, double-click, fader travel (73 px at 720p) and the fixed-width readout; a take laid onto track 1 through the line (needle moved); rewind; playback; bounce to track 4; ZERO and SPLICE; speed switch; lid, turning the cassette over; finding a cassette in the manor and changing cassettes; the found one has sound on it; after a reload both cassettes still hold their audio and the settings are back. No page errors.
+- Frame, seated, 1920x1080 medium: 5.0 ms median.
+
+Not checked
+- Nothing by ear: not the tape sound, the clunks, nor whether the needles read as VU meters do.
+- Screenshots were read at day and at night, seated only. The lid, the key travel and the reels were not judged in motion.
+- Legends are small at 1280x720; they were read at 1920x1080.
+- A take goes to tape through the line at its own speed only; it cannot be slowed or reversed on the way in (it can afterwards, on the tape).
+- A cassette's length is per side at normal speed; at half speed it lasts twice as long, as on a real machine. The two sides are the same tape backwards, not separate recordings (decided: see DECISIONS).
+- First-click-strike problem from 0.1 was not revisited here.
+
 ## For the owner to judge (cannot be ticked by the builder)
 After each milestone, add here: the play link, three screenshots, and one line each on what to try. Only the owner can say whether it is what he had in mind.
 
@@ -135,3 +166,13 @@ After each milestone, add here: the play link, three screenshots, and one line e
 - Try: record a few hits, carry the loudspeaker (F) to a pipe or a drum, C, E, and record it again beside it. Then play that take through something else.
 - Try: clap in the warehouse, K; at the circle put a track's send up and choose the warehouse.
 - Try: ► on the recorder's home screen for four channels, record while something sounds to one side, then AIM.
+
+### M4
+- Screenshots: `docs/shots/m4-fourtrack-night.jpg`, `docs/shots/m4-fourtrack-recording.jpg`, `docs/shots/m4-fourtrack-lid-open.jpg`, `docs/shots/m4-fourtrack-found-cassette.jpg`.
+- Try: record a take (R), go to the crate at camp, E. Click the LINE strip until it shows the take, slide INPUT to LINE, arm track 1, REC, PLAY.
+- Try: push a trim right up while recording and listen to the tape give. Then the same at HALF speed.
+- Try: three tracks down, arm the fourth, INPUT to BOUNCE, record. Do it again onto another track and listen to what each generation loses.
+- Try: ZERO, play a second or two, STOP, SPLICE. Then turn the pitch wheel.
+- Try: EJECT, click the cassette to turn it over, close, PLAY.
+- Try: the cassette on the manor floor.
+- Does it feel like a machine under the hand? Are the knobs the right size, the drag the right speed?

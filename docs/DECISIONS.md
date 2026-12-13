@@ -57,3 +57,16 @@ Calls made during the build, newest milestone last. Each says what was chosen an
 - **Keeping.** Clap (Z) or snap (X), then K within six seconds: the place is kept under its name, as its size, its damping, and the reflections measured from the geometry where you stood. Look at a thing and press K: the thing is kept as its material and size. Up to 24. At the circle, each track has a send, and one kept room or thing is chosen for all sends to return through.
 - **Bursting a seed pod** as a third way to sound a room is not built: there are no seed pods yet (they belong with the new plants in M6).
 - The studio controls for sends are still plain sliders; they are replaced with the machine in M4.
+
+## M4
+- **One machine, in the engine.** The four loops of 0.1 are gone. There is one cassette in the machine: four tracks of 16-bit tape at half the sample rate, written and read through one model (motor, heads, saturation, hiss). Everything the plan lists as tape behaviour comes from that model, so bouncing really is re-recording.
+- **Turning the cassette over** plays the same tape backwards and tracks 1-4 become 4-1, as on a real four-track cassette. There is no separate side B.
+- **Length** is seconds per side at normal speed (30, 45, 60, 90). Short on purpose: it is a limit to work against. At half speed it lasts twice as long and loses its top.
+- **Splice** makes a loop from the counter's zero to where the tape stands; pressing it again undoes it. The tape is not destroyed.
+- **Input** is one switch for the whole machine: MIC (the air at the machine, so anything played nearby goes to tape), LINE (the take shown on the strip plays in while REC and PLAY are down), BOUNCE (the other tracks).
+- **The sends** return through one kept room or thing, chosen by clicking the paper strip. The return and the tape are heard in the phones while seated, and from the machine's place in the world.
+- **Where it is.** The machine sits on the crate at camp. The fire is now the thing you press E on for the sequencer, ghosts and grains, until M4b replaces them. Grass is kept off a metre and a half round the crate so no blade crosses the panel.
+- **No range inputs anywhere**: the remaining panels use a bar you drag.
+- **Cassettes** found in the world go straight to the tray by the machine; they are not carried in the bag. One has been recorded on: its content is synthesized from a seed (slow decaying notes from a seven-note scale on two tracks), not sampled.
+- **Keys** when seated: Space play, R rec, S stop, arrows wind, 1-4 arm, Esc or E stand up.
+- Saves from before M4 are not read (save version 4).

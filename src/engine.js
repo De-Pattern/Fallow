@@ -3,7 +3,7 @@
 // "exciter": a strike, a scrape, a bow, breath, rain, wind. A recorder with two capsules hears it all from where it is held or left; its takes become loops and grain clouds.
 (function (root) {
   'use strict';
-  const TAU = Math.PI * 2, NV = 30, NM = 10, REC_S = 90, CARD_S = 480, LOOP_S = 40, K16 = 1 / 32768;
+  const TAU = Math.PI * 2, NV = 30, NM = 10, REC_S = 90, CARD_S = 480, TPS = 0.5, K16 = 1 / 32768;   // TPS: tape samples per output sample at normal speed (the cassette holds half the band)
   const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
   // f: Hz of the lowest mode at size 1 (about 30 cm). r: mode ratios ('s' stiff string, 'h' open tube, 'o' stopped tube).
   // t: seconds the lowest mode rings. hd: how much faster the upper modes die. sp: how pitch falls with size. nz: noise in the contact.
@@ -66,16 +66,18 @@
       this.bin = 1; this.hc = 1 - Math.exp(-TAU * 1250 / sr); this.walls = []; this.er = { buf: new Float32Array(8192), i: 0, taps: [] }; for (let i = 0; i < 8; i++) this.er.taps.push({ d: 100, cd: 100, g: 0, cg: 0, gl: 0.7, gr: 0.7, c: 0.5, z: 0 });
       this.aux = { kind: null, sp: null, v: new Voice(), ret: 1 };
       this.sF = { p: null, k: 1 }; this.sH = { p: null, k: 0.75 }; this.sW = null; this.dk = { p: null, k: 1, g: 1, qW: 0, qX: 0, qY: 0, qZ: 0 };
-      this.tp = []; for (let i = 0; i < 6; i++) this.tp.push({ on: 0, id: -1, pos: 0, rate: 1, loop: 0, vol: 1, gl: 0.7071, gr: 0.7071, a: 0, b: 0, p: null, spk: 0, own: 0, hd: 0, k: 1, f1: new Svf(), f2: new Svf(), ob: new Float32Array(128), drv: null, send: 0, ax: [0, 0, -1], ay: [0, 0, -1] });
+      this.tp = []; for (let i = 0; i < 6; i++) this.tp.push({ on: 0, id: -1, pos: 0, rate: 1, loop: 0, vol: 1, gl: 0.7071, gr: 0.7071, a: 0, b: 0, p: null, spk: 0, own: 0, hd: 0, k: 1, f1: new Svf(), f2: new Svf(), ob: new Float32Array(128), drv: null, send: 0, line: 0, ax: [0, 0, -1], ay: [0, 0, -1] });
       this.clouds = []; for (let i = 0; i < 4; i++) this.clouds.push({ on: 0, slot: 0, dens: 12, dur: 0.08, pos: 0.5, spread: 0.3, pitch: 1, pscat: 0.2, g: 0.8, pan: 0, width: 0.8 });
       this.grains = []; for (let i = 0; i < 48; i++) this.grains.push({ on: 0, slot: 0, pos: 0, rate: 1, len: 0, i: 0, a: 0, gl: 0, gr: 0 });
-      this.loops = []; for (let i = 0; i < 4; i++) this.loops.push({ buf: new Float32Array(Math.floor(sr * LOOP_S)), len: 0, pos: 0, st: 0, rate: 1, rev: 0, lvl: 0.8, pan: (i - 1.5) * 0.4, pk: 0, gen: 0, send: 0 });
+      // the four-track: one cassette, four tracks side by side, one transport
+      this.tm = { b: null, len: 0, pos: 0, z: 0, la: -1, lb: -1, side: 0, st: 0, rec: 0, vel: 0, half: 0, pitch: 0, inp: 0, master: 0.8, mon: 0, wp: 0, fp: 0, fr: 0, thump: 0, thp: 0, gen: 0, mot: 0, mz: 0, end: 0, mv: [0, 0], mpk: 0,
+        tr: [0, 1, 2, 3].map(i => ({ arm: 0, trim: 1, hi: 0, lo: 0, send: 0, pan: (i - 1.5) * 0.4, lvl: 0.8, vu: 0, pk: 0, zl: 0, zh: 0, zb: 0, zr: 0, zr2: 0, wi: -1 })) };
       this.birds = []; for (let i = 0; i < 5; i++) this.birds.push({ on: 0, syl: [], si: 0, t: 0, ph: 0, mp: 0, ap: 0, gl: 0, gr: 0, g: 0, kind: 0, tpos: 0 });
       this.cre = []; for (let i = 0; i < 3; i++) this.cre.push({ on: 0, t: 0, dur: 1, ph: 0, f0: 90, f1: 70, sub: 0, br: 0.1, fa: [new Svf(), new Svf(), new Svf()], va: [600, 1000, 2400], vb: [300, 800, 2200], gl: 0, gr: 0, g: 0, k: 0, vib: 0, jit: 0 });
       this.ly = { on: 0, n: 0, f: new Float64Array(8), hold: new Float64Array(8), env: new Float64Array(8), ph: new Float64Array(8), o: new Float64Array(8), fm: 0.2, cross: 0.1, drive: 1, dmix: 0.3, dt: 0.31, dfb: 0.5, dmod: 0.2, k: 1, dl: new Float32Array(sr * 2 | 0), dw: 0, lf: 0, lp: 0 };
       // reverb: eight delay lines mixed by a Householder matrix
       this.rvl = [1423, 1637, 1877, 2053, 2281, 2543, 2797, 3041].map(n => new Float32Array(Math.floor(n * sr / 44100 * 2.2) + 8)); this.rvi = new Int32Array(8); this.rvz = new Float64Array(8); this.rvn = new Int32Array(8);
-      this.seq = { on: 0, bpm: 84, swing: 0, t: 0, step: 0, lanes: [] }; this.ghosts = []; this.BUS = ['bL', 'bR', 'bS', 'bE', 'mW', 'mX', 'mY', 'mZ', 'hL', 'hR', 'xA', 'xb', 'fb', 'hb', 'nL', 'nR']; for (const k of this.BUS) this[k] = new Float32Array(128);
+      this.seq = { on: 0, bpm: 84, swing: 0, t: 0, step: 0, lanes: [] }; this.ghosts = []; this.BUS = ['bL', 'bR', 'bS', 'bE', 'mW', 'mX', 'mY', 'mZ', 'hL', 'hR', 'xA', 'xb', 'fb', 'hb', 'nL', 'nR', 'xLn']; for (const k of this.BUS) this[k] = new Float32Array(128);
       this.hear(this.ly, [0, 1.7, -0.6], 6, 1.5); this.hear(this.dk, [0, 1.7, -2], 12);
       this.peak = 0; this.frame = 0; this.out = null; this.last = 0; this.ev = []; this.hits = 0;
     }
@@ -237,15 +239,15 @@
     // ---------- tape: recording, playing, grains (Roads: a cloud is many short windowed pieces, scattered in time, place and pitch)
     // a four-channel take is a point in space with its directions kept: aim two capsules into it afterwards. turn: to the right, tilt: up, wid: half the angle between them
     aim(turn, tilt, wid) { const t = turn || 0, e = tilt || 0, w = wid === undefined ? Math.PI / 4 : wid, c = Math.cos(e); return [[Math.cos(t - w) * c, Math.sin(t - w) * c, Math.sin(e)], [Math.cos(t + w) * c, Math.sin(t + w) * c, Math.sin(e)]]; }
-    runTape(n) { const L = this.bL, R = this.bR, S = this.bS, W = this.mW, X = this.mX, Y = this.mY, Z = this.mZ, HL = this.hL, HR = this.hR, XA = this.xA, sr = this.sr, rng = this.rng, dk = this.dk, dg = dk.g, qw = dk.qW, qx = dk.qX, qy = dk.qY, qz = dk.qZ;
+    runTape(n) { const L = this.bL, R = this.bR, S = this.bS, W = this.mW, X = this.mX, Y = this.mY, Z = this.mZ, HL = this.hL, HR = this.hR, XA = this.xA, LN = this.xLn, sr = this.sr, rng = this.rng, dk = this.dk, dg = dk.g, qw = dk.qW, qx = dk.qX, qy = dk.qY, qz = dk.qZ;
       // players: in the phones (hd), out of a speaker somewhere in the world (p), or in the air from the deck at camp.
       // A speaker held against a thing (drv) drives that thing: what was on the tape becomes what excites its modes.
       for (const p of this.tp) { if (p.dv && (!p.on || !p.drv || p.dv.key !== p.drv)) { if (p.dv.key === p.drv || p.dv.xin === p.ob) p.dv.xin = null; p.dv = null; } if (!p.on) continue; const tp = this.files.get(p.id); if (!tp || tp.len < 64) { p.on = 0; continue; }
-        const four = tp.ch === 4, b0 = tp.b[0], b1 = tp.b[tp.ch > 1 ? 1 : 0], b2 = four ? tp.b[2] : b0, b3 = four ? tp.b[3] : b0, a = p.a, b = p.b > a ? Math.min(p.b, tp.len) : tp.len, st = tp.ch > 1 ? 1.4142 : 1, ob = p.ob, world = p.p && !p.hd, ax = p.ax, ay = p.ay, vol = K16 * p.vol, snd = p.send; let i = 0;
+        const four = tp.ch === 4, b0 = tp.b[0], b1 = tp.b[tp.ch > 1 ? 1 : 0], b2 = four ? tp.b[2] : b0, b3 = four ? tp.b[3] : b0, a = p.a, b = p.b > a ? Math.min(p.b, tp.len) : tp.len, st = tp.ch > 1 ? 1.4142 : 1, ob = p.ob, world = p.p && !p.hd && !p.line, ax = p.ax, ay = p.ay, vol = K16 * p.vol, snd = p.send; let i = 0;
         for (; i < n; i++) { const i0 = p.pos | 0, i1 = i0 + 1 < b ? i0 + 1 : a, fr = p.pos - i0; let yl, yr;
           if (four) { const w = b0[i0] + (b0[i1] - b0[i0]) * fr, f = b1[i0] + (b1[i1] - b1[i0]) * fr, r = b2[i0] + (b2[i1] - b2[i0]) * fr, u = b3[i0] + (b3[i1] - b3[i0]) * fr; yl = (w + f * ax[0] + r * ax[1] + u * ax[2]) * 0.5 * vol; yr = (w + f * ay[0] + r * ay[1] + u * ay[2]) * 0.5 * vol; }
           else { yl = (b0[i0] + (b0[i1] - b0[i0]) * fr) * vol; yr = (b1[i0] + (b1[i1] - b1[i0]) * fr) * vol; } p.pos += p.rate;
-          if (p.hd) { HL[i] += yl; HR[i] += yr; } else if (world) { let y = (yl + yr) * 0.5; if (p.spk) y = Math.tanh(p.f2.lp(p.f1.hp(y)) * 2.2) * 0.6; ob[i] = y; }
+          if (p.line) LN[i] += (yl + yr) * 0.5; else if (p.hd) { HL[i] += yl; HR[i] += yr; } else if (world) { let y = (yl + yr) * 0.5; if (p.spk) y = Math.tanh(p.f2.lp(p.f1.hp(y)) * 2.2) * 0.6; ob[i] = y; }
           else { const ym = (yl + yr) * 0.5; L[i] += yl * p.gl * st * dg; R[i] += yr * p.gr * st * dg; S[i] += ym * 0.25 * dg; W[i] += ym * qw; X[i] += ym * qx; Y[i] += ym * qy; Z[i] += ym * qz; XA[i] += ym * snd; }
           if (p.pos >= b || p.pos < a) { if (p.loop) p.pos = clamp(p.pos >= b ? a + (p.pos - b) : b - (a - p.pos), a, b - 1e-3); else { p.on = 0; i++; break; } } }
         if (world) { for (; i < n; i++) ob[i] = 0; this.emit(p, ob, n); if (p.drv) { let v = p.dv; if (!v) { v = this.voice(p.drv, p.dd); this.place(v, p.dd); p.dv = v; p.dgc = 0.002; }
@@ -261,20 +263,51 @@
     delFile(id) { const o = this.files.get(id); if (o) { this.used -= o.len * o.ch; this.files.delete(id); } }
     recStop() { if (this.recId < 0) return; const n = this.recLen, b = []; for (let k = 0; k < this.recCh; k++) b.push(this.scr[k].slice(0, n)); if (n > 64) this.setFile(this.recId, { ch: this.recCh, b, len: n }); this.recId = -1; this.recLen = 0; }
     // ---------- four tracks. First press records, second closes the loop and plays; dub lays over; each has its own length, speed and direction.
-    runLoops(n, inp) { const L = this.bL, R = this.bR, W = this.mW, X = this.mX, Y = this.mY, Z = this.mZ, XA = this.xA, dk = this.dk, dg = dk.g; for (const t of this.loops) { if (t.st === 0 || t.st === 4) continue; const b = t.buf, a = (t.pan + 1) * Math.PI / 4, gl = Math.cos(a) * t.lvl * dg, gr = Math.sin(a) * t.lvl * dg, qw = dk.qW * t.lvl, qx = dk.qX * t.lvl, qy = dk.qY * t.lvl, qz = dk.qZ * t.lvl, snd = t.send * t.lvl; let pk = 0;
-        if (t.st === 1) { for (let i = 0; i < n; i++) { if (t.len < b.length) b[t.len++] = inp[i]; } if (t.len >= b.length) { t.st = 2; t.pos = 0; t.gen++; } continue; }
-        const d = (t.rev ? -1 : 1) * t.rate; for (let i = 0; i < n; i++) { const i0 = t.pos | 0, i1 = (i0 + 1) % t.len, y = b[i0] + (b[i1] - b[i0]) * (t.pos - i0); if (t.st === 3) b[i0] = Math.tanh(b[i0] * 0.98 + inp[i] * Math.min(1, Math.abs(d))); t.pos += d; if (t.pos >= t.len) t.pos -= t.len; else if (t.pos < 0) t.pos += t.len; L[i] += y * gl; R[i] += y * gr; W[i] += y * qw; X[i] += y * qx; Y[i] += y * qy; Z[i] += y * qz; XA[i] += y * snd; const ay = y < 0 ? -y : y; if (ay > pk) pk = ay; } t.pk = Math.max(pk, t.pk * 0.9); } }
+    // The machine. Tape moves under the heads at a speed that is never quite steady (wow, flutter); what is armed is written, and written tape replaces what was there;
+    // what goes on is rounded off as it gets louder, and loses its top (more at half speed); what comes off has a bump in the bass and hiss on it. Every bounce is another pass through all of that.
+    runDeck(n, inp) { const d = this.tm, sr = this.sr, rng = this.rng, L = this.bL, R = this.bR, HL = this.hL, HR = this.hR, W = this.mW, X = this.mX, Y = this.mY, Z = this.mZ, XA = this.xA, LN = this.xLn, dk = this.dk, dg = dk.g, T = d.tr, kb = 1 - Math.exp(-n / (sr * 0.065));
+      if (d.b && (d.st === 2 || d.st === 3)) { d.pos += (d.st === 3 ? 1 : -1) * n * TPS * 16; d.rec = 0; if (d.pos <= 0) { d.pos = 0; d.st = 0; d.end = 1; } else if (d.pos >= d.len - 1) { d.pos = d.len - 1; d.st = 0; d.end = 1; } }
+      const tgt = d.b && d.st === 1 ? 1 : 0, run = d.b && (tgt || d.vel > 1e-4); d.mot += ((d.b && d.st > 1 ? 1 : tgt ? 0.3 : 0) - d.mot) * 0.08;
+      if (run) { const kv = 1 - Math.exp(-1 / (sr * (tgt ? 0.09 : 0.05))), sp = 1 + d.pitch * 0.12, base = (d.half ? 0.5 : 1) * sp * TPS, len = d.len, side = d.side, b = d.b, rec = d.rec && d.st === 1, inp2 = d.inp, mon = d.mon, ms = d.master;
+        const cl = 1 - Math.exp(-TAU * 180 / sr), ch = 1 - Math.exp(-TAU * 3200 / sr), cb = 1 - Math.exp(-TAU * 90 / sr), cr = 1 - Math.exp(-TAU * (d.half ? 4200 : 8500) * sp / sr), sq = [0, 0, 0, 0]; let mq0 = 0, mq1 = 0;
+        for (const c of T) { c.gl = Math.pow(10, c.lo * 0.6) - 1; c.gh = Math.pow(10, c.hi * 0.6) - 1; const a = (c.pan + 1) * Math.PI / 4; c.pl = Math.cos(a) * 1.4142; c.pr = Math.sin(a) * 1.4142; }
+        for (let i = 0; i < n; i++) { d.vel += (tgt - d.vel) * kv; d.wp += TAU * 0.55 / sr; d.fp += TAU * 7.3 / sr; d.fr += ((rng.next() - 0.5) - d.fr) * 0.002;
+          const v = d.vel * base * (1 + 0.0016 * Math.sin(d.wp) + 0.0007 * Math.sin(d.wp * 2.37 + 1) + 0.0005 * Math.sin(d.fp) + d.fr * 0.004), p = d.pos, i0 = p | 0, fr = p - i0, i1 = i0 + 1 < len ? i0 + 1 : i0, a0 = side ? len - 1 - i0 : i0, a1 = side ? len - 1 - i1 : i1;
+          let l = 0, r = 0, snd = 0, mix = 0, thv = 0; if (d.thump > 1e-5) { d.thp += TAU * 48 / sr; thv = d.thump * Math.sin(d.thp); d.thump *= 0.9985; }
+          for (let t = 0; t < 4; t++) { const c = T[t]; if (rec && c.arm) continue; const bt = b[side ? 3 - t : t]; let y = (bt[a0] + (bt[a1] - bt[a0]) * fr) * K16 * d.vel; c.zb += (y - c.zb) * cb; y += c.zb * 0.4 + (rng.next() - 0.5) * 0.0018 * d.vel;
+            c.zl += (y - c.zl) * cl; c.zh += (y - c.zh) * ch; y = (y + c.zl * c.gl + (y - c.zh) * c.gh) * c.lvl; sq[t] += y * y; if (y > 0.7 || y < -0.7) c.pk = sr * 0.5; l += y * c.pl; r += y * c.pr; snd += y * c.send; mix += y; }
+          if (rec) for (let t = 0; t < 4; t++) { const c = T[t]; if (!c.arm) continue; const bt = b[side ? 3 - t : t], x = (inp2 === 2 ? mix : inp2 === 1 ? LN[i] : inp[i]) * c.trim + thv; c.zr += (x - c.zr) * cr; c.zr2 += (c.zr - c.zr2) * cr;
+            if (i0 !== c.wi) { bt[a0] = (Math.tanh(c.zr2 * 1.4) * 0.72 + (rng.next() - 0.5) * 0.0036) * 32767; c.wi = i0; } const y = c.zr2 * c.lvl; sq[t] += y * y; if (c.zr2 > 0.7 || c.zr2 < -0.7) c.pk = sr * 0.5; l += y * c.pl; r += y * c.pr; snd += y * c.send; }
+          d.pos = p + v; if (d.lb > d.la && d.pos >= d.lb) { d.pos = d.la + (d.pos - d.lb); d.thump = 0.05; d.thp = 0; } if (d.pos >= len - 1) { d.pos = len - 1; d.st = 0; d.vel = 0; d.rec = 0; d.end = 1; }
+          l *= ms; r *= ms; mq0 += l * l; mq1 += r * r; if (l > 0.9 || l < -0.9 || r > 0.9 || r < -0.9) d.mpk = sr * 0.5; const m = (l + r) * 0.5; L[i] += l * dg; R[i] += r * dg; W[i] += m * dk.qW; X[i] += m * dk.qX; Y[i] += m * dk.qY; Z[i] += m * dk.qZ; HL[i] += l * mon; HR[i] += r * mon; XA[i] += snd; }
+        if (rec) d.gen++; for (let t = 0; t < 4; t++) T[t].vu += (Math.sqrt(sq[t] / n) - T[t].vu) * kb; d.mv[0] += (Math.sqrt(mq0 / n) - d.mv[0]) * kb; d.mv[1] += (Math.sqrt(mq1 / n) - d.mv[1]) * kb; }
+      else { for (const c of T) c.vu *= 1 - kb; d.mv[0] *= 1 - kb; d.mv[1] *= 1 - kb; }
+      for (const c of T) if (c.pk > 0) c.pk -= n; if (d.mpk > 0) d.mpk -= n;
+      // the motor and the spools can be heard, a little
+      if (d.mot > 0.01) { const a = d.mot * 0.006, c = 1 - Math.exp(-TAU * (300 + 900 * d.mot) / sr); for (let i = 0; i < n; i++) { d.mz += ((rng.next() - 0.5) - d.mz) * c; const y = d.mz * a; L[i] += y * dg; R[i] += y * dg; W[i] += y * dk.qW; } } }
+    deckCmd(m) { const d = this.tm, TR = this.sr * TPS, k = m.k;
+      if (k === 'insert') { const len = Math.max(64, Math.floor((m.len || 30) * TR)), q = m.sr && m.sr !== this.sr ? m.sr / this.sr : 0; d.b = []; for (let t = 0; t < 4; t++) { let s = m.b && m.b[t]; if (s && q) { const o = new Int16Array(Math.min(len, Math.floor(s.length / q))); for (let i = 0; i < o.length; i++) { const p = i * q, i0 = p | 0; o[i] = s[i0] + ((s[i0 + 1] || 0) - s[i0]) * (p - i0); } s = o; } if (s && s.length === len) d.b.push(s); else { const a = new Int16Array(len); if (s) a.set(s.subarray(0, Math.min(len, s.length))); d.b.push(a); } }
+        d.len = len; d.side = m.side ? 1 : 0; d.pos = clamp((m.pos || 0) * TR, 0, len - 1); d.z = (m.z || 0) * TR; d.la = m.la >= 0 && m.lb > m.la ? m.la * TR : -1; d.lb = d.la >= 0 ? Math.min(len - 1, m.lb * TR) : -1; d.st = 0; d.rec = 0; d.vel = 0; d.gen++; if (m.pre) this.ghostTape(d, m.pre); return; }
+      if (k === 'eject') { const b = d.b, o = { b, side: d.side, pos: d.pos / TR, z: d.z / TR, la: d.la < 0 ? -1 : d.la / TR, lb: d.lb < 0 ? -1 : d.lb / TR, sr: this.sr }; d.b = null; d.len = 0; d.st = 0; d.rec = 0; d.vel = 0; d.pos = 0; d.la = d.lb = -1; return o; }
+      if (k === 'dump') return d.b ? { b: d.b.map(x => x.slice()), side: d.side, pos: d.pos / TR, z: d.z / TR, la: d.la < 0 ? -1 : d.la / TR, lb: d.lb < 0 ? -1 : d.lb / TR, sr: this.sr } : null;
+      if (k === 'play') { if (d.b) { d.st = 1; d.end = 0; if (d.pos >= d.len - 2) { d.st = 0; d.end = 1; } } } else if (k === 'stop') { d.st = 0; d.rec = 0; } else if (k === 'rew' || k === 'ff') { if (d.b) { d.st = k === 'rew' ? 2 : 3; d.rec = 0; d.end = 0; } }
+      else if (k === 'rec') { const on = m.v === undefined ? !d.rec : !!m.v; if (on && !d.rec && d.st === 1 && d.tr.some(c => c.arm)) { d.thump = 0.22; d.thp = 0; } if (on) for (const c of d.tr) c.wi = -1; d.rec = on ? 1 : 0; }
+      else if (k === 'zero') d.z = d.pos; else if (k === 'splice') { if (d.lb > d.la) { d.la = d.lb = -1; } else if (d.pos > d.z + TR * 0.2 && d.z >= 0) { d.la = d.z; d.lb = d.pos; d.pos = d.la; } }
+      else if (k === 'flip') { if (d.b && d.st === 0) { const n = d.len - 1; d.side ^= 1; d.pos = n - d.pos; d.z = clamp(n - d.z, 0, n); if (d.lb > d.la) { const a = n - d.lb, b = n - d.la; d.la = a; d.lb = b; } } }
+      else if (k === 'seek') { if (d.b) d.pos = clamp(m.v * TR, 0, d.len - 1); }
+      else if (m.i !== undefined) { const c = d.tr[m.i]; if (c && k in c) c[k] = m.v; } else if (k in d) d[k] = m.v; }
+    // a cassette someone left: slow notes with a wobble on two tracks and a low drone on a third. Made here, from nothing.
+    ghostTape(d, seed) { const r = new Rng(seed), TR = this.sr * TPS, N = d.len, sc = [196, 220, 261.6, 293.7, 349.2, 392, 440]; let t = 0.4;
+      while (t < N / TR - 2) { const f = sc[(r.next() * 7) | 0] * (r.next() < 0.3 ? 0.5 : 1), b = d.b[r.next() < 0.5 ? 0 : 1], m = Math.floor(TR * (1.5 + r.next() * 2)), s0 = Math.floor(t * TR), a = 0.12 + r.next() * 0.15;
+        for (let i = 0; i < m && s0 + i < N; i++) { const u = i / TR, w = 1 + 0.004 * Math.sin(u * 3.1 + t), y = (Math.sin(TAU * f * u * w) + 0.5 * Math.sin(TAU * f * 2.76 * u * w) * Math.exp(-u * 3) + 0.25 * Math.sin(TAU * f * 5.4 * u) * Math.exp(-u * 8)) * Math.exp(-u * 1.6) * a * Math.min(1, i / 40); b[s0 + i] = clamp(b[s0 + i] + y * 32767, -23000, 23000); } t += 0.4 + r.next() * r.next() * 3; }
+      for (let i = 0; i < N; i++) { const u = i / TR; d.b[2][i] = (Math.sin(TAU * 65.4 * u) * 0.5 + Math.sin(TAU * 98.1 * 1.003 * u) * 0.3) * (0.5 + 0.5 * Math.sin(u * 0.4)) * 0.12 * 32767; for (let k = 0; k < 3; k++) d.b[k][i] += (r.next() - 0.5) * 260; } }
     // what was sent comes back through the kept space, or through the kept thing, out of the deck
     runAux(n) { const x = this.aux, XA = this.xA, L = this.bL, R = this.bR, W = this.mW, X = this.mX, Y = this.mY, Z = this.mZ, dk = this.dk, dg = dk.g, fb = this.fb, hb = this.hb; if (!x.kind) return; let pk = 0;
       if (x.kind === 'space') { fb.fill(0, 0, n); hb.fill(0, 0, n); x.sp.run(XA, n, fb, hb, x.ret); }
       else { const v = x.v; let q = 0; for (let i = 0; i < n; i++) q += XA[i] * XA[i]; q = Math.sqrt(q / n); v.xin = XA; v.xg = x.drive; const en = Math.sqrt(this.bank(v, n, fb) / n); if (q > 1e-4 && en > 1e-7) x.drive = clamp(x.drive * Math.pow(clamp(q / en, 0.25, 4), 0.06), 1e-5, 2); for (let i = 0; i < n; i++) { fb[i] *= x.ret; hb[i] = fb[i]; } }
-      for (let i = 0; i < n; i++) { const l = fb[i], r = hb[i], m = (l + r) * 0.5; L[i] += l * dg; R[i] += r * dg; W[i] += m * dk.qW; X[i] += m * dk.qX; Y[i] += m * dk.qY; Z[i] += m * dk.qZ; const a = m < 0 ? -m : m; if (a > pk) pk = a; } x.pk = Math.max(pk, (x.pk || 0) * 0.9); }
+      const HL = this.hL, HR = this.hR, mon = this.tm.mon; for (let i = 0; i < n; i++) { const l = fb[i], r = hb[i], m = (l + r) * 0.5; L[i] += l * dg; R[i] += r * dg; HL[i] += l * mon; HR[i] += r * mon; W[i] += m * dk.qW; X[i] += m * dk.qX; Y[i] += m * dk.qY; Z[i] += m * dk.qZ; const a = m < 0 ? -m : m; if (a > pk) pk = a; } x.pk = Math.max(pk, (x.pk || 0) * 0.9); }
     setAux(m) { const x = this.aux; if (m.ret !== undefined) x.ret = m.ret; if (m.kind === undefined) return; if (!m.kind) { x.kind = null; return; }
       if (m.kind === 'space') { if (!x.sp) x.sp = new Space(this.sr); x.sp.set(m); x.kind = 'space'; } else { x.v.reset(); x.v.on = 1; this.tune(x.v, m.d); x.drive = 0.002; x.kind = 'object'; } }
-    loopCmd(i, c, v) { const t = this.loops[i]; if (!t) return; if (c === 'rec' || c === 'clear' || c === 'tape') t.gen++; if (c === 'rec') { if (t.st === 0 || t.st === 4 && !t.len) { t.len = 0; t.pos = 0; t.st = 1; } else if (t.st === 1) { t.st = t.len > 256 ? 2 : 0; t.pos = 0; } else if (t.st === 2) t.st = 3; else if (t.st === 3) t.st = 2; else { t.st = 3; } }
-      else if (c === 'play') { if (t.len) { t.st = t.st === 2 || t.st === 3 ? 4 : 2; if (t.st === 1) t.pos = 0; } } else if (c === 'clear') { t.st = 0; t.len = 0; t.pos = 0; t.buf.fill(0); } else if (c === 'rev') t.rev ^= 1; else if (c === 'rate') t.rate = clamp(v, 0.125, 4); else if (c === 'lvl') t.lvl = clamp(v, 0, 1.5); else if (c === 'send') t.send = clamp(v, 0, 1.5); else if (c === 'pan') t.pan = clamp(v, -1, 1);
-      else if (c === 'tape') { const tp = this.files.get(v); if (tp && tp.len > 256) { const m = Math.min(tp.len, t.buf.length), b0 = tp.b[0], b1 = tp.b[tp.ch > 1 ? 1 : 0]; if (tp.ch === 4) for (let k = 0; k < m; k++) t.buf[k] = b0[k] * 0.5 * K16; else for (let k = 0; k < m; k++) t.buf[k] = (b0[k] + b1[k]) * 0.5 * K16; t.len = m; t.pos = 0; t.st = 2; } }
-      else if (c === 'bounce') { if (t.len) { const m = t.len, b = new Int16Array(m); for (let k = 0; k < m; k++) b[k] = clamp(t.buf[k], -1, 1) * 32767; this.setFile(v, { ch: 1, b: [b], len: m }); } } }
     // ---------- messages from the world
     msg(m) {
       if (m.type === 'wave') return { type: 'wave', slot: m.slot, w: this.wave(m.slot, m.n || 240) };
@@ -292,20 +325,19 @@
       case 'fileDel': case 'tapeDel': this.delFile(m.id === undefined ? m.slot : m.id); break; case 'mimic': this.mimic = m.slot; break;
       case 'fileTrim': { const f = this.files.get(m.id); if (f) { const a = clamp(Math.floor(m.a * this.sr), 0, f.len), b = clamp(Math.floor(m.b * this.sr), a, f.len); if (b - a > 64) this.setFile(m.id, { ch: f.ch, b: f.b.map(x => x.slice(a, b)), len: b - a }); } break; }
       case 'tapePlay': { const p = this.tp[m.i || 0]; if (m.on === 0) { p.on = 0; break; } const id = m.id === undefined ? m.slot : m.id, f = this.files.get(id); if (!f) break; const sr = this.sr, a = m.a ? clamp(Math.floor(m.a * sr), 0, f.len - 2) : 0, b = m.b ? clamp(Math.floor(m.b * sr), a + 1, f.len) : 0, rate = m.rate || 1, end = b || f.len;
-        Object.assign(p, { on: 1, id, rate, loop: m.loop ? 1 : 0, vol: m.g === undefined ? 1 : m.g, a, b, pos: m.at !== undefined ? clamp(m.at * sr, a, end - 2) : rate < 0 ? end - 2 : a, spk: m.spk ? 1 : 0, own: m.own ? 1 : 0, hd: m.hd ? 1 : 0, p: null, k: (m.k || 1) * (m.drv ? 0.35 : 1), drv: m.drv || null, dd: m.dd || null, dg: m.dg === undefined ? 1.5 : m.dg, send: m.send || 0 }); this.fresh(p); { const q = this.aim(m.turn, m.tilt, m.wid); p.ax = q[0]; p.ay = q[1]; } const an = ((m.pan || 0) + 1) * Math.PI / 4; p.gl = Math.cos(an); p.gr = Math.sin(an);
+        Object.assign(p, { on: 1, id, rate, loop: m.loop ? 1 : 0, vol: m.g === undefined ? 1 : m.g, a, b, pos: m.at !== undefined ? clamp(m.at * sr, a, end - 2) : rate < 0 ? end - 2 : a, spk: m.spk ? 1 : 0, own: m.own ? 1 : 0, hd: m.hd ? 1 : 0, p: null, k: (m.k || 1) * (m.drv ? 0.35 : 1), drv: m.drv || null, dd: m.dd || null, dg: m.dg === undefined ? 1.5 : m.dg, send: m.send || 0, line: m.line ? 1 : 0 }); this.fresh(p); { const q = this.aim(m.turn, m.tilt, m.wid); p.ax = q[0]; p.ay = q[1]; } const an = ((m.pan || 0) + 1) * Math.PI / 4; p.gl = Math.cos(an); p.gr = Math.sin(an);
         if (m.own) this.hear(p, this.mic.p, 5); else if (m.p) this.hear(p, m.p, 5); if (p.spk) { p.f1.set(m.spk === 2 ? 110 : 420, 0.8, sr); p.f2.set(m.spk === 2 ? 6500 : 5200, 0.8, sr); } break; }
-      case 'cloud': Object.assign(this.clouds[m.i || 0], m.c); break; case 'loop': this.loopCmd(m.i, m.cmd, m.v); break;
+      case 'cloud': Object.assign(this.clouds[m.i || 0], m.c); break; case 'deck': { const o = this.deckCmd(m); if (m.rid) return { type: 'reply', rid: m.rid, data: o || null, _t: o && o.b ? o.b.map(x => x.buffer) : [] }; break; }
       case 'lyra': { const y = this.ly; if (m.f) { y.n = Math.min(8, m.f.length); for (let k = 0; k < y.n; k++) y.f[k] = m.f[k]; } if (m.hold) for (let k = 0; k < 8; k++) y.hold[k] = m.hold[k] || 0; if (m.touch !== undefined) y.env[m.touch] = 1; for (const k of ['on', 'fm', 'cross', 'drive', 'dmix', 'dt', 'dfb', 'dmod']) if (m[k] !== undefined) y[k] = m[k]; if (m.p) this.hear(y, m.p, 6, 1.5); break; } }
       return null; }
     // ---------- keeping: what is on tape goes out to be saved, and comes back
-    dump(m) { const data = { sr: this.sr, files: {}, loops: {}, loopState: this.loops.map(t => ({ len: t.len, st: t.st === 1 ? 0 : t.st === 3 ? 2 : t.st, rate: t.rate, rev: t.rev, lvl: t.lvl, pan: t.pan, send: t.send })) }, tr = [];
-      for (const id of m.files || []) { const f = this.files.get(id); if (!f) continue; const b = f.b.map(x => x.slice()); data.files[id] = { ch: f.ch, b }; for (const x of b) tr.push(x.buffer); } for (const i of m.loops || []) { const t = this.loops[i], b = t.buf.slice(0, t.st === 1 ? 0 : t.len); data.loops[i] = b; tr.push(b.buffer); }
+    dump(m) { const data = { sr: this.sr, files: {} }, tr = [];
+      for (const id of m.files || []) { const f = this.files.get(id); if (!f) continue; const b = f.b.map(x => x.slice()); data.files[id] = { ch: f.ch, b }; for (const x of b) tr.push(x.buffer); }
       return { type: 'reply', rid: m.rid, data, _t: tr }; }
     restore(d) { const k = (d.sr || this.sr) / this.sr, fit = (src, dst) => { if (!src || !src.length) return 0; const n = Math.min(dst.length, Math.floor(src.length / k)); if (k === 1) dst.set(src.subarray(0, n)); else for (let i = 0; i < n; i++) { const p = i * k, i0 = p | 0; dst[i] = src[i0] + ((src[i0 + 1] || 0) - src[i0]) * (p - i0); } return n; };
       const fit16 = src => { if (k === 1) return src; const n = Math.floor(src.length / k), o = new Int16Array(n); for (let i = 0; i < n; i++) { const p = i * k, i0 = p | 0; o[i] = src[i0] + ((src[i0 + 1] || 0) - src[i0]) * (p - i0); } return o; };
       for (const id in d.files || {}) { const f = d.files[id], b = f.b.map(fit16); if (b[0] && b[0].length) this.setFile(+id, { ch: f.ch, b, len: b[0].length }); }
-      for (const i in d.loops || {}) { const t = this.loops[i]; if (!t) continue; t.len = fit(d.loops[i], t.buf); t.pos = 0; if (!t.len) t.st = 0; }
-      (d.loopState || []).forEach((s, i) => { const t = this.loops[i]; if (!t) return; t.rate = s.rate; t.rev = s.rev; t.lvl = s.lvl; t.pan = s.pan; t.send = s.send || 0; t.st = t.len ? s.st : 0; }); }
+    }
     process(L, R, n) {
       if (this.bL.length < n) { for (const k of this.BUS) this[k] = new Float32Array(n); for (const p of this.tp) p.ob = new Float32Array(n); } for (const k of this.BUS) this[k].fill(0, 0, n);
       const bL = this.bL, bR = this.bR, bS = this.bS, bE = this.bE, mW = this.mW, mX = this.mX, mY = this.mY, mZ = this.mZ, hL = this.hL, hR = this.hR, nL = this.nL, nR = this.nR;
@@ -321,7 +353,7 @@
       for (let i = 0; i < n; i++) { let sum = 0; const o = this._o || (this._o = new Float64Array(8)); for (let k = 0; k < 8; k++) { const b = this.rvl[k], y = b[ix[k]]; z[k] += (y - z[k]) * (1 - dmp); o[k] = z[k]; sum += z[k]; } sum *= 0.25; const x = bS[i];
         for (let k = 0; k < 8; k++) { this.rvl[k][ix[k]] = x + (o[k] - sum) * fbk; if (++ix[k] >= this.rvn[k]) ix[k] = 0; }
         const wl = (o[0] + o[2] - o[4] + o[6]) * wet * 0.5, wr = (o[1] - o[3] + o[5] + o[7]) * wet * 0.5, l = bL[i] + wl, r = bR[i] + wr; bL[i] = l; bR[i] = r; nL[i] += wl; nR[i] += wr; li[i] = (l + r) * 0.5; }
-      this.runLoops(n, li); this.runAux(n); this.runMic(n);
+      this.runDeck(n, li); this.runAux(n); this.runMic(n);
       // the recorder: two capsules aimed into the sound at its point (or all four directions kept), gain, the hard ceiling of a digital input, the card. With the phones on, the recorder is what you hear.
       const m = this.mic, g = m.gain, hp = m.hp, mon = m.mon ? 1 : 0, leak = mon ? 0.1 : 1, rec = this.recId >= 0 ? this.scr : null, four = rec && this.recCh === 4, room = CARD_S * sr * 2 - this.used, aL = m.aL, aR = m.aR, mf = m.f, mr = m.r, mu = m.u, cz = m.cz, cut = m.cut ? 1 - Math.exp(-TAU * 120 / sr) : 0; let p0 = 0, p1 = 0, full = 0;
       for (let i = 0; i < n; i++) { const w = mW[i] * 1.4142, X = mX[i], Y = mY[i], Z = mZ[i]; let x0 = ((w + X * aL[0] + Y * aL[1] + Z * aL[2]) * 0.5 + nL[i]) * g, x1 = ((w + X * aR[0] + Y * aR[1] + Z * aR[2]) * 0.5 + nR[i]) * g;
@@ -336,7 +368,9 @@
     }
     viz() { let nv = 0; for (const v of this.v) nv += v.on; const fl = [], m = this.mic, p = this.tp[4]; for (const [id, f] of this.files) fl.push([id, +(f.len / this.sr).toFixed(2), f.ch, f.gen]);
       return { pk: this.peak, rec: this.recId, recLen: this.recLen / this.sr, files: fl, left: Math.max(0, (CARD_S * this.sr * 2 - this.used - this.recLen * this.recCh) / (2 * this.sr)), mic: [m.pk[0], m.pk[1], m.hold[0], m.hold[1], m.clip > 0 ? 1 : 0], play: [p.on, p.pos / this.sr, p.id], recCh: this.recCh, bin: this.bin, aux: [this.aux.kind || '', this.aux.pk || 0], spk: this.tp.map(q => q.on),
-        loops: this.loops.map(t => [t.st, t.len ? t.pos / t.len : 0, +(t.len / this.sr).toFixed(1), t.pk, t.rev, t.rate]), step: this.seq.step, nv, gust: this.gust, hits: this.hits, frame: this.frame, lgens: this.loops.map(t => t.gen) }; }
+        deck: this.dviz(), step: this.seq.step, nv, gust: this.gust, hits: this.hits, frame: this.frame }; }
+    // the machine's face: [state 0 stop 1 play 2 rew 3 ff, recording, seconds from the start, seconds long, counter, side, speed, spliced, generation, loaded, reached an end], then four needles, four lamps, the two master needles and their lamp
+    dviz() { const d = this.tm, TR = this.sr * TPS, e = d.end; d.end = 0; return [d.st, d.rec, d.pos / TR, d.len / TR, (d.pos - d.z) / TR, d.side, d.vel, d.lb > d.la ? 1 : 0, d.gen, d.b ? 1 : 0, e, d.tr[0].vu, d.tr[1].vu, d.tr[2].vu, d.tr[3].vu, d.tr[0].pk > 0 ? 1 : 0, d.tr[1].pk > 0 ? 1 : 0, d.tr[2].pk > 0 ? 1 : 0, d.tr[3].pk > 0 ? 1 : 0, d.mv[0], d.mv[1], d.mpk > 0 ? 1 : 0]; }
     wave(id, n) { const t = this.files.get(id), o = new Float32Array(n); if (t && t.len) { const b0 = t.b[0], b1 = t.b[t.ch > 1 ? 1 : 0]; for (let i = 0; i < n; i++) { const a = Math.floor(i * t.len / n), b = Math.floor((i + 1) * t.len / n); let m = 0; for (let k = a; k < b; k += 8) { const u = b0[k] < 0 ? -b0[k] : b0[k], w = b1[k] < 0 ? -b1[k] : b1[k]; if (u > m) m = u; if (w > m) m = w; } o[i] = m * K16; } } return o; }
   }
   root.FallowEngine = Engine; root.FALLOW_MATS = MATS;

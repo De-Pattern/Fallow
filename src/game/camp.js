@@ -12,7 +12,7 @@ const CAMP = { x: SITES.camp[0], z: SITES.camp[1], y: SITES.camp[3], slots: [] }
   addObj({ name: 'bedroll', mat: 'skin', size: 2, pos: new THREE.Vector3(x - 6.5, y + 0.3, z + 3), r: 1.2, sleep: 1, verbs: 's' });
   { const c = prop('wooden_crate_02', null, { wx: 1 }); c.position.set(x + 2.2, y, z - 5.6); c.rotation.y = 1.57; c.scale.set(1.25, 1.33, 0.8); scene.add(c); const lg = prop('dead_tree_trunk', null, { wx: 1 }); lg.position.set(x + 2.6, y - 0.05, z + 2.4); lg.rotation.y = 0.5; lg.scale.setScalar(0.9); scene.add(lg); colliders.push({ x: x + 2.6, z: z + 2.4, r: 0.5 });
     const ol = prop('vintage_oil_lamp', null, { wx: 1 }); ol.position.set(x - 5.2, y, z + 2.2); scene.add(ol); const bk = prop('wooden_bucket_01', null, { wx: 1 }); bk.position.set(x - 4.6, y, z + 4.6); scene.add(bk); }
-  const deck = mesh(box(0.55, 0.07, 0.38), MAT3.dark, x + 2.2, y + 0.64, z - 5.6); for (let i = 0; i < 4; i++) mesh(box(0.03, 0.02, 0.16), MAT3.steel, x + 2.02 + i * 0.09, y + 0.685, z - 5.55, scene, false); colliders.push({ x: x + 2.2, z: z - 5.6, r: 0.7 });
-  addObj({ name: 'four-track', mat: 'wood', size: 1.5, mesh: deck, r: 0.6, studio: 1, verbs: 's' }); })();
+  // the fire is where the circle is worked from (the four-track is its own thing now: deck.js)
+  addObj({ name: 'the fire', mat: 'stone', size: 2, pos: new THREE.Vector3(x, y + 0.3, z), r: 0.9, studio: 1, verbs: 's' }); })();
 
 export { CAMP };
