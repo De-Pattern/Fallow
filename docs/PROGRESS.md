@@ -25,7 +25,16 @@ Second list (PLAN.md, from 13 December 2026):
 - [x] M15. Playing by keys: the keyboard as a chromatic keyboard, a percussive roll mode, MIDI
 - [x] M16. The rill, again: a proper beginning and end, a plain purpose, better handles
 - [x] M17. Hands you can see: an arm and hand that do each action
-- [x] M18. Things as they are (a first pass; what is left is listed under it): materials that look and behave like the real ones, a fire with body
+- [x] M18. Things as they are (a first pass; what is left is listed under it)
+
+Third list (PLAN.md, from later on 13 December 2026):
+- [x] M19. Recording from the keys, deleting takes quickly, quiet feet
+- [ ] M20. Cables, and control from weather, water and wire; the reel-to-reel; the barrel
+- [ ] M21. Leaves that fall as patterns; penned deer
+- [ ] M22. The deer taken apart, and the mandolin
+- [ ] M23. Striking and throwing with what is in the hand
+- [ ] M24. Four loops that do not agree
+- [ ] M25. The picture, toward a console game: materials that look and behave like the real ones, a fire with body
 
 Build machine for all measurements unless said otherwise: Windows 11 laptop, NVIDIA GeForce RTX 4070 Laptop GPU, headless Chromium (Playwright 1.66) through ANGLE/D3D11. Nothing in this file was checked by ear.
 
@@ -525,6 +534,17 @@ Not checked
 - Seen in two stills: the fire by day (a tongue of flame, smoke above it) and one flower pot close up (rim, wall, inside). The fire at night, the sparks, a bottle, a stone and the footprints were photographed and not read. Nothing was watched moving.
 - This is a first pass at what was asked. Not done: water seen moving in a vessel, a bottle that falls over and rolls when hit hard, a thrown stone that skips, sand and ash that take a mark from the hand, strings that hang between two points, a pot that breaks. Everything else in the world (boards, pipes, sheet, the machines) is as it was.
 - The new shapes use the materials the old ones had; glass is still not see-through in the way glass is.
+
+## M19. The recorder made easy, and quiet feet
+
+**Built**
+- In "play by keys", **Enter** starts and stops the recorder; while it runs the strip shows a red mark and the time, and says Enter stops it.
+- The Esc menu has a recorder line: how many takes and how many under ten seconds, "delete every take", "delete takes under 10 s" (each asks once, on the same button), and a setting "let go of takes under 10 s by themselves", which drops them a few seconds after they are made. That setting also drops the short sounds the recorder offers to keep, since those are short by nature.
+- Footsteps are at 0.4 of what they were, each one a little different in force, with a slider for them in the menu.
+
+**Measured** (`tools/play19.mjs`, 11 of 11, no page errors): three takes of 1.4 to 1.8 s made from the keys without leaving them; the menu counted "3 takes, 3 under ten seconds"; delete-short asked once and removed three; delete-all removed two in two clicks; with the setting on a 0.8 s take was gone within nine seconds.
+
+**Not checked**: nothing heard, so whether the feet are now quiet enough, or natural, is not known.
 
 ## After the list: the weakest milestone, again
 

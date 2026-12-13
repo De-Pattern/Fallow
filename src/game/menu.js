@@ -3,6 +3,7 @@ import { $ } from '../core/util.js';
 import { SITES } from '../world/land.js';
 import { G, P, say } from './state.js';
 import { keysOn } from './keys.js';
+import { R as REC, delAll, delShort } from './recorder.js';
 import { save, slots, saveSlot, loadSlot, wipe, exportGame, importGame } from './save.js';
 
 const NAMES = { camp: 'the camp', ware: 'the warehouse', manor: 'the house', lab: 'the lab', pond: 'the pond', carcass: 'the carcass', growth: 'the growth', stones: 'the stones', under: 'the underpass', tower: 'the water tower', church: 'the church', rail: 'the rail yard', green: 'the greenhouse', mast: 'the mast', quarry: 'the quarry', culvert: 'the culvert', fill: 'the landfill', sub: 'the substation', tunnel: 'the tunnel' };
@@ -12,7 +13,7 @@ function whereName(x, z) { let best = null, bd = 1e9; for (const k in SITES) { c
 function slotLine(s) { if (!s) return 'empty'; const g = s.g || {}, hr = Math.floor((g.tod || 0) * 24), mn = Math.floor(((g.tod || 0) * 24 % 1) * 60), n = s.rec && s.rec.files ? s.rec.files.length : 0, d = new Date(s.when);
   return 'day ' + String(g.day || 1).padStart(3) + '  ' + String(hr).padStart(2, '0') + ':' + String(mn).padStart(2, '0') + '  ' + String(n).padStart(3) + ' takes  ' + (s.where || whereName(s.P.x, s.P.z)).padEnd(34).slice(0, 34) + '  kept ' + d.toISOString().slice(0, 16).replace('T', ' '); }
 const M = { arm: null, busy: '', list: null };
-function drawMenu(p, el, redraw, open) {
+function drawMenu(p, el, redraw, open, slider) {
   const S = el('div', 'wide'); S.id = 'menu'; if (!M.list) { slots().then(l => { M.list = l; if (G.panel === 'menu') redraw(); }); }
   const act = async (label, fn) => { if (M.busy) return; M.busy = label; redraw(); try { await fn(); } finally { M.busy = ''; M.list = null; M.arm = null; if (G.panel === 'menu') redraw(); } };
   const top = el('div', 'btns'); top.append(el('button', 'go', 'carry on', () => open(null)), el('button', '', 'settings', () => open('settings')), el('button', '', 'bag', () => open('bag')), el('button', '', 'play by keys', () => { open(null); keysOn(true); }), el('button', '', 'the list of keys', () => { open(null); const h = $('help'); h.style.display = 'block'; h.scrollTop = 0; })); S.append(top);
@@ -27,6 +28,10 @@ function drawMenu(p, el, redraw, open) {
   S.append(el('h3', '', 'A file')); const fb = el('div', 'btns');
   fb.append(el('button', '', 'write the game to a file', () => act('writing', async () => { const b = await exportGame(); if (!b) { say('Nothing to write yet.'); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'fallow-day' + (G.day || 1) + '.fallow'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); })),
     el('button', M.arm === 'f' ? 'on' : '', M.arm === 'f' ? 'it replaces the game in play: choose the file' : 'read a game from a file', () => { if (M.arm !== 'f') { M.arm = 'f'; redraw(); return; } const i = document.createElement('input'); i.type = 'file'; i.accept = '.fallow'; i.onchange = () => { const f = i.files[0]; if (f) act('reading', async () => { if (await importGame(f)) location.reload(); else say('That file is not a game of this.'); }); }; i.click(); })); S.append(fb);
+  S.append(el('h3', '', 'The recorder'));
+  { const rb = el('div', 'btns'), n = REC.files.length, sh = REC.files.filter(f => f.len > 0 && f.len < 10).length; rb.append(el('span', 'num', String(n).padStart(3) + ' takes, ' + String(sh).padStart(3) + ' under ten seconds  '), el('button', M.arm === 'da' ? 'on' : '', M.arm === 'da' ? 'all ' + n + ' gone for good?' : 'delete every take', () => { if (M.arm !== 'da') { M.arm = 'da'; redraw(); return; } const k = delAll(); M.arm = null; say(k + ' takes deleted.'); redraw(); }),
+      el('button', M.arm === 'ds' ? 'on' : '', M.arm === 'ds' ? sh + ' short takes gone for good?' : 'delete takes under 10 s', () => { if (M.arm !== 'ds') { M.arm = 'ds'; redraw(); return; } const k = delShort(10); M.arm = null; say(k + ' short takes deleted.'); redraw(); }), el('button', REC.tidy ? 'on' : '', 'let go of takes under 10 s by themselves: ' + (REC.tidy ? 'on' : 'off'), () => { REC.tidy = !REC.tidy; redraw(); })); S.append(rb);
+    if (slider && G.steps) { const fs2 = el('div', 'btns'); fs2.append(slider('footsteps', G.steps.v, 0, 1, v => { G.steps.v = v; try { localStorage.setItem('fallow.steps', String(v)); } catch (e) { /* none */ } })); S.append(fs2); } }
   S.append(el('h3', '', 'Begin again')); const nb = el('div', 'btns'); nb.append(el('button', M.arm === 'new' ? 'on' : '', M.arm === 'new' ? 'the game in play is lost, kept games stay: begin' : 'a new game', () => { if (M.arm !== 'new') { M.arm = 'new'; redraw(); return; } act('clearing', async () => { await wipe(); G.started = false; location.reload(); }); })); S.append(nb);
   p.append(S); void save; void P;
 }

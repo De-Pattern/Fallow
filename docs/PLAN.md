@@ -193,3 +193,34 @@ The owner's words: the materials, the stones, the pots, the strings, the objects
 - Looks: stones, pots, bottles, bones, wire, sheet and the fire redrawn with real shape and surface (scanned stone and wood where there is any, turned and broken profiles for pots, strings that hang and are seen to vibrate when plucked, sand and ash that take a mark).
 - Behaviour: things struck move as struck things do (a hung thing swings, a bottle rocks and can fall and roll, a stone thrown skips and settles, a pot with water in it shows the water move), and what they do is what is heard.
 - The fire: flames with body, embers that breathe with the wind, smoke that goes where the wind goes, light that moves on what is near.
+
+# Third list (asked for on 13 December 2026, after playing the second)
+
+The owner's words, in short: it should look like a console game of the last generation; things and animals much more detailed; a real hand on a real arm; sounds more complex, interesting and meaningful; actions that make sense in the hands even when the sound they make does not make sense; our world with a slight bit of magic in it, for very deep sound design and pattern making. Most sounds organic and esoteric.
+
+## M19. The recorder made easy, and quiet feet
+- In "play by keys", one key starts and stops recording, with a red mark and a running time on the strip.
+- Delete every take at once, and delete every take under ten seconds, each asked once; a setting that lets go of takes under ten seconds by itself.
+- Footsteps are heard the whole game: make them quiet, varied and natural, with a setting for how loud.
+
+## M20. Cables, and what runs along them
+- He carries patch cables. A cable joins two things that have nothing visible to join them, and unlocks what they can do to each other: a sound sent through a barrel of water, a wire into a dead engine.
+- "Control voltage" comes from the world: the wind's strength, a stream's flow, lightning, the fire's heat, how wet it is. A hose laid from the rill and dammed with stones is a gate; a downed telephone line stripped and clipped to an engine makes it turn over slowly as a cycling generator.
+- A reel-to-reel machine, found, that plays a take as tape; the tape can be set alight, and what it plays burns with it.
+- What a cable does should be plain to the hands and strange to the ears.
+
+## M21. Patterns from what falls and what gathers
+- Shake a tree and its leaves come down; where and when each lands is a pattern of notes and triggers that can be caught and kept.
+- Deer can be driven into a pen. Crowded, they agitate one another and make rhythm between them; calmer, they slow. Not comic.
+
+## M22. The deer, taken apart
+- A lifelike, slightly wrong deer that can be skinned, a bone pulled from it, tendon drawn, and with an aluminium plate as the body, a small mandolin made: each step done with the hands and seen.
+
+## M23. What is in the hand
+- Pick up different things and strike with them (what you hold changes the blow), and throw any of them at any other thing; what it hits sounds as that thing struck by this one.
+
+## M24. Four loops that do not agree
+- A looper of four tracks, each its own length, that never line up the same way twice; recorded and overdubbed by hand out of doors.
+
+## M25. The picture
+- Toward a console game of the last generation: say what that needs, do what can be done in a browser on this machine, and say what cannot.
