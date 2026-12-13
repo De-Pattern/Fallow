@@ -34,7 +34,7 @@ Measured
 Not checked
 - Nothing was listened to. The tests show that voices start, levels move and stay bounded; they say nothing about how it sounds.
 - The picture was compared with 0.1 by reading screenshots at the camp, the warehouse and the growth, by day and at the fire at night. It is close, not identical: lighting is now computed in linear light.
-- The Pages deployment itself (whether the repository has Pages switched on) is checked after the first push; see `BLOCKED.md` if it is not.
+- The Pages deployment itself (whether the repository has Pages switched on) was switched on by the owner on 13 December 2026; see `BLOCKED.md`.
 - `npm run dev` was not driven by the play-through; the play-through runs against `npm run build` output.
 - Only this one GPU. No integrated-graphics or mid-range laptop measurement yet.
 
@@ -281,13 +281,13 @@ Not checked
 - Not seen moving: the dogs' new legs swing from the hip with a fixed knee, which was not watched. The standing hare was photographed only as a copy without its ear joint. No frame-time run was made after this change (the new models are a few thousand triangles in all).
 
 ## Where it stands
-Every milestone in `PLAN.md` has its box ticked on the strength of the checks named under it. The same three things are true of all of them: nothing has been listened to; it has run on one machine without a person at it; and the pushes to `main` are waiting (`BLOCKED.md`), so the play link has not been seen to work. By the builder's own reading the weakest parts are now, in order: the animals that were not rebuilt (cattle, deer, starlings) and how all of them move, the flat insides of the first three buildings, and the drawn look of the outdoor sequencers.
+Every milestone in `PLAN.md` has its box ticked on the strength of the checks named under it. The same three things are true of all of them: nothing has been listened to; it has run on one machine without a person at it; and the play link has been seen to load and draw only by a headless browser on that same machine (13 December 2026), not by a person. By the builder's own reading the weakest parts are now, in order: the animals that were not rebuilt (cattle, deer, starlings) and how all of them move, the flat insides of the first three buildings, and the drawn look of the outdoor sequencers.
 
 ## For the owner to judge (cannot be ticked by the builder)
 After each milestone, add here: the play link, three screenshots, and one line each on what to try. Only the owner can say whether it is what he had in mind.
 
 ### M0
-- Play link: https://de-pattern.github.io/Fallow/ (only once Pages is switched on for the repository).
+- Play link: https://de-pattern.github.io/Fallow/ (Pages switched on and seen to load, 13 December 2026).
 - Try: walk, strike something, build an instrument, record a tape, reload the page: everything should come back as you left it. "begin again" on the title screen wipes the save.
 - Try: F3 shows the frame time.
 

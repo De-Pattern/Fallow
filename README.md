@@ -4,7 +4,7 @@
 
 A musique concrète game that runs in the browser. A wet, grey, post-collapse country that is almost the one you know. You walk it, make everything in it sound, gather materials, build instruments by hand, record to a handheld recorder, work a cassette four-track by the fire, and set things going out of doors that keep time by themselves. Nothing is sampled: every sound is made as you go, from what a thing is made of, how big it is and what you do to it.
 
-The play link is published from `main` by `.github/workflows/pages.yml`. It has not been seen to run: see `docs/BLOCKED.md`.
+The play link is published from `main` by `.github/workflows/pages.yml`. It was last seen to load and draw on 13 December 2026 (headless; a first visit took about 40 seconds to reach "walk in").
 
 ## Run it here
 
