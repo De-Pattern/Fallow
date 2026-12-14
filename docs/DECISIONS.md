@@ -199,3 +199,11 @@ Calls made during the build, newest milestone last. Each says what was chosen an
 - Sympathetic ringing is fed through the neighbour's own modes and held under 45 % of the source's level, so two identical things cannot run away with each other.
 - The supplied animals without separate limbs are not used: a body that slides is worse than a plain one that walks. Buildings likewise stay.
 - Oliver is one dog at the walker's side, at his real size, not the feral pack. His legs are moved in the shader because his model has no walk.
+
+## The receiver and real radio (14 December)
+
+- The handoff's order was kept: an offline source first, live behind a switch and a replaceable gateway, never simulated sound called live. The strip under the set names what is playing in every state.
+- The WebSDR's own stream was not read or worked out: its script says all rights reserved and it offers no interface. The game speaks only to a gateway of the owner's.
+- Live sound goes through the engine, not a separate Web Audio path, so that it comes from where the set stands and one switch (`mon`) decides whether the recorder may have it. The owner asked both that the receiver be recordable and (in the handoff) that live sound be kept off recordings until cleared: the set's own band is always recordable; live sound is recordable only when the gateway says the receiver's owner allows it.
+- LIMITER, which the model has and the set had no use for, chooses between made-here and live. The handoff's hairline over the printed scale was not built; the readout is the strip under the set.
+- The gain follows the handoff (60 dB over the turn), so the knob now starts at 0.8 where it started at 0.55.

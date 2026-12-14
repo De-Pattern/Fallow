@@ -28,7 +28,7 @@ It is not signed, so Windows will show "Windows protected your PC" the first tim
 > - Water to drum on, and a forest of old trees that is a modular synthesizer
 > - Save your takes, tape and patterns as WAV files
 >
-> Windows, 64-bit. Headphones. Free. It also runs in a browser at https://de-pattern.github.io/Fallow/
+> Windows, 64-bit. Best heard on headphones. Free. It also runs in a browser at https://de-pattern.github.io/Fallow/
 
 **Cover:** `docs/Fallow.png` (1672 by 941). **Thumbnail:** `public/icon-512.png`.
 

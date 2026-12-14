@@ -11,7 +11,7 @@
 
 ![Fallow: the handheld recorder, raised](docs/Fallow.png)
 
-**Play: https://de-pattern.github.io/Fallow/** (headphones; a desktop browser with a real GPU is best, a phone works)
+**Play: https://de-pattern.github.io/Fallow/** (best heard on headphones: each ear hears every sound from where it is. A desktop browser with a real GPU is best; a phone works)
 
 **[The manual](docs/MANUAL.md)**: a quick start, every control, and a walkthrough of each thing in depth.
 
