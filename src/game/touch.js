@@ -47,7 +47,7 @@ function showActs(text) { const box = $('tacts'); box.innerHTML = ''; T.btns = [
     while ((m = re.exec(line))) { const act = keyOf(m[1]), label = m[2].replace(/\s+·\s*$/, '').trim() || m[1]; if (!act) { const s = el('span', '', label); s.className = 'tnote'; row.append(s); continue; } const b = press(el('button', '', (act[0] === 'hold' || act[0] === 'holdm' ? 'hold: ' : '') + label), act); row.append(b); T.btns.push(label); any = true; }
     if (!any && !row.childNodes.length) { const s = el('span', '', line.trim()); s.className = 'tname'; if (line.trim()) row.append(s); } if (row.childNodes.length) box.append(row); } }
 function updateTouch() { if (!T.on) return; const pr = $('prompt').textContent, offer = REC.offer && !G.panel ? '\n[J] keep that sound' : '', text = G.started && !G.panel && !G.photo ? pr + offer : ''; if (text !== T.shown) { T.shown = text; showActs(text); }
-  $('tback').style.display = G.started && (G.panel === 'rec' || G.panel === 'deck' || G.panel === 'table') ? 'block' : 'none'; $('tmenu').style.display = G.started && !G.panel ? 'block' : 'none'; if (G.panel && T.pop) setPop(false);
+  $('tback').style.display = 'none'; $('tmenu').style.display = G.started && !G.panel ? 'block' : 'none'; if (G.panel && T.pop) setPop(false);
   if (G.panel && (T.stick || T.look)) { if (T.look && T.look.hold) io.mouse(2, false); T.stick = T.look = null; G.padX = G.padZ = 0; keys.ShiftLeft = 0; $('tstick').style.display = 'none'; } }
 function enableTouch() { if (T.on) return; T.on = true; G.touch = true; document.body.classList.add('touch'); build(); }
 // the teaching lines name keys: on glass they name what the fingers do
