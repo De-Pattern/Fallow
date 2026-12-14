@@ -29,7 +29,7 @@ const AR = { act: 'idle', t: 0, dur: 0, pos: REST.clone(), rot: new THREE.Euler(
 // time according to what the hand is doing. It hangs on the same wrist the drawn hand moved, so everything the arm does is unchanged; only what is seen is.
 const POSES = {}; { const rest = MODELS.made_arm_right_rest; if (rest) { const mats = []; rest.traverse(c => { if (c.isMesh) mats.push(c.material); }); const skin = new THREE.Group(); skin.position.set(0.004, 0.006, 0.3); hand.add(skin);
     for (const nm of ['rest', 'grip', 'grip_wide', 'pinch', 'open']) { const src = MODELS['made_arm_right_' + nm]; if (!src) continue; const g = src.clone(true); let i = 0; g.traverse(c => { if (c.isMesh) { if (nm !== 'rest' && mats[i]) c.material = mats[i]; i++; c.frustumCulled = false; c.castShadow = false; } }); g.visible = nm === 'rest'; skin.add(g); POSES[nm] = g; }
-    if (POSES.rest) { for (const c of hand.children) if (c !== skin && c !== stick && c !== bow) c.visible = false; fore.visible = false; AR.real = 1; AR.pose = 'rest'; AR.skin = skin; } } }
+    if (POSES.rest) { for (const c of hand.children) if (c !== skin && c !== stick && c !== bow) c.visible = false; AR.real = 1; AR.pose = 'rest'; AR.skin = skin; } } }
 // where the thing looked at is, as the arm sees it: in the camera's own space, and no further off than an arm reaches
 function reach(out, slack) { const o = G.target; if (!o || !o.pos) { out.set(0.08, -0.12, -0.5); return false; } out.copy(o.pos); camera.worldToLocal(out); const d = out.length(), far = 0.62; if (d > far) out.multiplyScalar(far / d); out.z += 0.085; out.y -= 0.012 + (slack || 0); out.x += 0.02; AR.has = d <= 0.75; return true; }
 function start(name, dur, kind) { AR.act = name; AR.t = 0; AR.dur = dur; AR.kind = kind || 0; AR.n++; AR.log.push(name); if (AR.log.length > 30) AR.log.shift(); reach(AR.tp); }
@@ -68,6 +68,9 @@ function updateArm(dt, t) { const A0 = AR, tool = G.tool, o = G.target, holding 
   for (const [k1, k2, i] of FING) { const c = A0.curl * (1 + (i - 1.5) * 0.06); k1.rotation.x = -c * 1.35; k2.rotation.x = -c * 1.5; } TH[0].rotation.x = -A0.curl * 0.5; TH[1].rotation.y = A0.curl * 0.9;
   // the sleeve runs from the wrist back to the elbow
   _e.copy(A0.pos).add(_q.setFromEuler(A0.rot) && new V3(0, 0, 0.012).applyQuaternion(_q)); fore.position.copy(_e); _m.lookAt(_e, ELBOW, _up); fore.quaternion.setFromRotationMatrix(_m); fore.rotateY(Math.PI); foreM.scale.x = clamp(_e.distanceTo(ELBOW) / 0.46, 0.6, 1.7);
+  // With the made arm, the forearm is one piece with the hand, so it is the whole of it that is aimed: it lies along the line from the elbow (which stays out of sight,
+  // down and behind) to the wrist, turned about that line as the hand was turned. Its cut end would show, so the sleeve takes over from the cuff and runs on back out of view.
+  if (A0.real) { _m.lookAt(A0.pos, ELBOW, _up); hand.quaternion.setFromRotationMatrix(_m); hand.rotateY(Math.PI); hand.rotateZ(A0.rot.z * 0.8); hand.rotateX(clamp(A0.rot.x - 0.3, -0.35, 0.5) * 0.35); const dE = A0.pos.distanceTo(ELBOW), cut = 0.2; _e.copy(ELBOW).sub(A0.pos).multiplyScalar(cut / Math.max(0.01, dE)).add(A0.pos); fore.position.copy(_e); _m.lookAt(_e, ELBOW, _up); fore.quaternion.setFromRotationMatrix(_m); fore.rotateY(Math.PI); foreM.scale.set(clamp((dE - cut + 0.45) / 0.46, 0.5, 2.4), 1.75, 1.75); }
   // where the finger ends are, in the world, for whoever wants to know
   A0.tip.set(0, 0, -0.14).applyQuaternion(_q).add(A0.pos); camera.localToWorld(A0.tip); }
 

@@ -37,5 +37,7 @@ S['sympathy-only'] = [4, null, (t, e, b) => { if (b === 8) { e.strike('a', { mat
 const pant = (e, k, p) => e.strike('opant' + (k & 1), { mat: 'air', size: k & 1 ? 0.34 : 0.4, ring: 0.5, p }, k & 1 ? 0.3 : 0.22, 0.08), whim = (e, p, u) => e.creature({ dur: 0.16 + 0.2 * u, f0: 760 + 240 * u, f1: 1020 + 420 * u, sub: 0, br: 0.12, va: [900, 1700, 3100], vb: [1100, 2100, 3300], vib: 0.02, jit: 0.03, gain: 0.035, p });
 S['oliver-pant'] = [3, null, (t, e, b) => { const k = Math.floor(t * 7), k0 = Math.floor((t - 128 / SR) * 7); if (k !== k0) pant(e, k, [0.3, 0.3, -0.8]); }];
 S['oliver-whimper'] = [2.5, null, (t, e, b) => { if (b === 8) whim(e, [0.3, 0.3, -0.8], 0.2); if (b === 300) whim(e, [0.3, 0.3, -0.8], 0.9); if (b === 420) whim(e, [0.3, 0.3, -0.8], 0.5); }];
+// footsteps: eight of them on each kind of ground
+for (const gr of ['earth', 'leaves', 'gravel', 'mud', 'wood', 'stone']) S['steps-' + gr] = [4, null, (t, e, b) => { if (b % 170 === 8) e.msg({ type: 'event', ev: 'step', ground: gr, wet: 0.3, vel: 0.3 * 0.4, pan: b % 340 ? 0.25 : -0.25, dist: 1.2 }); }];
 export { render, wav, S, SR };
 if (process.argv[1] && process.argv[1].endsWith('listen.mjs')) for (const nm of Object.keys(S)) { if (pick && !pick.test(nm)) continue; const [sec, setup, at] = S[nm], out = render(sec, setup, at); wav(nm, out); console.log(line(nm, describe(out))); }
