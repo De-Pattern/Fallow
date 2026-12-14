@@ -9,7 +9,7 @@
 
 # Fallow
 
-![Fallow: the handheld recorder, raised](docs/fallow.png)
+![Fallow: the handheld recorder, raised](docs/Fallow.png)
 
 **Play: https://de-pattern.github.io/Fallow/** (headphones; a desktop browser with a real GPU is best, a phone works)
 
