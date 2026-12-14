@@ -62,6 +62,8 @@ function updateArm(dt, t) { const A0 = AR, tool = G.tool, o = G.target, holding 
       default: break; } }
   if (A0.rmb && o && o.water && G.wading > 0.08) { W.set(0.02 + 0.2 * Math.sin(t * 6), -0.4, -0.5); R.set(1.0, 0.4, 0.5); curl = 0.5; show = true; A0.cur = 'scoop'; }
   // the arm follows what it is asked to do, quickly but not at once
+  // on a screen taller than it is wide there is little room to either side: the arm keeps nearer the middle
+  { const nar = G.narrow === undefined ? 1 : G.narrow; if (nar < 1) { W.x *= 0.35 + 0.65 * nar; W.z -= (1 - nar) * 0.06; } }
   const f = 1 - Math.exp(-dt * 38); A0.pos.lerp(W, f); A0.rot.x += (R.x - A0.rot.x) * f; A0.rot.y += (R.y - A0.rot.y) * f; A0.rot.z += (R.z - A0.rot.z) * f; A0.curl += (curl - A0.curl) * (1 - Math.exp(-dt * 30)); if (!A0.rmb) A0.rub *= Math.exp(-dt * 6);
   const vis = show || A0.pos.distanceTo(REST) > 0.03; arm.visible = vis; if (!vis) return; hand.position.copy(A0.pos); hand.rotation.copy(A0.rot);
   if (A0.real) { const c = A0.curl, a = A0.cur, pin = a === 'pluck' || a === 'tie' || a === 'turn' || a === 'touch' || a === 'lay', want = holding ? 'grip' : c < 0.12 ? 'open' : c < 0.4 ? 'rest' : pin ? 'pinch' : c < 0.72 ? 'grip_wide' : 'grip'; if (want !== A0.pose) { for (const q in POSES) POSES[q].visible = q === want; A0.pose = want; } }

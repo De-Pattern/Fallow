@@ -755,3 +755,8 @@ Checked: engine tests (a slice once, looped, let go, backwards, self-cutting, ec
 slices) and tools/play23.mjs (21 of 21), and two stills (docs/shots/sampler-*.jpg). Not checked: by ear; with a real hand on real keys for timing; on a phone
 (mouse and keys only). The four-track is still there. Not done from what was asked: the pattern is one for all tracks (no chaining of patterns), and there is
 no per-step pitch.
+
+**A phone held upright.** The recorder was held at a fixed place to the left, which on a screen taller than it is wide is off the picture. Its place (and the
+right arm's) now follows the shape of the screen: at 390 by 760 the whole recorder is in view, lower left of centre; on its side nothing changes. A new game
+starts with it in the hand on a phone as on a desk (it always did; it could not be seen). The teaching line now wraps where it used to run off both edges.
+Checked on an emulated phone both ways and in one still (docs/shots/phone-upright.jpg), and by tools/play9.mjs. Not checked on a real phone.

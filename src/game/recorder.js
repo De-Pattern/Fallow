@@ -175,7 +175,7 @@ function updateRecorder(dt, t) { catchTick(); g.visible = !(R.held && (G.panel =
   if (G.tod < R.told - 0.5) G.day++; R.told = G.tod;
   R.raise += ((R.held && keys.KeyQ && !G.panel ? 1 : 0) - R.raise) * Math.min(1, dt * 9); R.look += ((G.panel === 'rec' ? 1 : 0) - R.look) * Math.min(1, dt * 10); G.recLook = R.look; G.recRaise = R.raise; smat.emissiveIntensity = 0.1 + 0.55 * (G.night || 0) * Math.max(R.look, 0.35);   // at night the screen's own light is what you read it by
   const ang = Math.hypot(P.yaw - lastYaw, P.pitch - lastPitch) / Math.max(dt, 1e-3); lastYaw = P.yaw; lastPitch = P.pitch;
-  if (R.held) { const a = R.raise, b = R.look, sw = P.speed ? Math.sin(t * 7.5) * 0.004 : 0, L = i => (LOW[i] + (UP[i] - LOW[i]) * a) * (1 - b) + NEARP[i] * b; g.position.set(L(0), L(1) + sw + Math.sin(t * 0.9) * 0.0015, L(2)); g.rotation.set(L(3), L(4), L(5)); }
+  if (R.held) { const a = R.raise, b = R.look, sw = P.speed ? Math.sin(t * 7.5) * 0.004 : 0, L = i => (LOW[i] + (UP[i] - LOW[i]) * a) * (1 - b) + NEARP[i] * b, nar = clamp(camera.aspect / 1.6, 0.3, 1); G.narrow = nar; g.position.set(L(0) * (nar + (1 - nar) * b), L(1) + sw + Math.sin(t * 0.9) * 0.0015 + (1 - nar) * 0.03 * (1 - b), L(2) - (1 - nar) * 0.1 * (1 - b)); g.rotation.set(L(3), L(4), L(5)); }
   else if (R.at && R.at.how === 'hung') g.rotation.set(R.at.pitch + Math.sin(t * 1.3) * 0.03, R.at.yaw + Math.sin(t * 0.7) * 0.06, 0, 'YXZ');
   // where the capsules are and where they point
   g.updateWorldMatrix(true, true); v1.set(0, 0.004, -0.11).applyMatrix4(dev.matrixWorld); dev.getWorldQuaternion(q1); v2.set(0, 0, -1).applyQuaternion(q1);
