@@ -80,7 +80,7 @@ If the sound is ever too much: the small mark under the clock, or the `0` key, s
 | four-track | drag knobs and faders, click keys; `Space` play, `R` record, `S` stop, `1`-`4` arm a track |
 | sampler | pads `1`-`8` and `Q`-`I`; `Space` run; `Enter` arm recording; arrows turn the bank; `M` steps; `P` patterns |
 | reel-to-reel | `E` play / stop; `F` thread the next take; hold right and move the mouse to pull the tape; `U` set it alight / smother it |
-| any close view | , or the small ESC at the upper left (a tap on a phone) steps back |
+| any close view | `Esc`, or the small ESC at the upper left (a tap on a phone), steps back |
 | receiver | drag knobs; the large one tunes (wheel 100 Hz, Shift 10); arrows, `B` band, `M` mode, `[` `]` width, `K` keep, `G` recall, `R` record, `O` power |
 | table | lay parts out and join them by hand into instruments |
 | bedroll | sleep, and save your work as files |
