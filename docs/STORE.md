@@ -50,3 +50,9 @@ In its address: `?bg=0b0d0e` gives it a background colour (without it, it is see
 ## Not made
 
 An Android package. The game runs in a phone's browser and can be added to the home screen from there (it has an icon and a manifest now); a real package would be that same page in a wrapper, and is for later.
+
+## Where it is listed
+
+- The product: https://depatterning.gumroad.com/l/fallow (free, pay what you want from zero). Its download is `release/Fallow-win64.zip`; upload a new zip there when the program is rebuilt.
+- The store's home page lists it first, with the recorder in the rain drawn in the page's own line style. That page is custom HTML kept by Gumroad: `gumroad pages pull profile`, edit, `gumroad pages preview <file>`, `gumroad pages push profile <file>`. Copies of the page before and after Fallow was added, and the script that added it, are in `release/landing/` (not in the repository).
+- `docs/store-thumb.png` is the product's square thumbnail (the recorder icon at 1024 px).
