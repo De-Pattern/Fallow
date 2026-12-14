@@ -65,7 +65,7 @@ function updateArm(dt, t) { const A0 = AR, tool = G.tool, o = G.target, holding 
   // on a screen taller than it is wide there is little room to either side: the arm keeps nearer the middle
   { const nar = G.narrow === undefined ? 1 : G.narrow; if (nar < 1) { W.x *= 0.35 + 0.65 * nar; W.z -= (1 - nar) * 0.06; } }
   const f = 1 - Math.exp(-dt * 38); A0.pos.lerp(W, f); A0.rot.x += (R.x - A0.rot.x) * f; A0.rot.y += (R.y - A0.rot.y) * f; A0.rot.z += (R.z - A0.rot.z) * f; A0.curl += (curl - A0.curl) * (1 - Math.exp(-dt * 30)); if (!A0.rmb) A0.rub *= Math.exp(-dt * 6);
-  const vis = show || A0.pos.distanceTo(REST) > 0.03; arm.visible = vis; if (!vis) return; hand.position.copy(A0.pos); hand.rotation.copy(A0.rot);
+  const vis = show || A0.pos.distanceTo(REST) > 0.03; arm.visible = vis && !G.under; if (!vis) return; hand.position.copy(A0.pos); hand.rotation.copy(A0.rot);
   if (A0.real) { const c = A0.curl, a = A0.cur, pin = a === 'pluck' || a === 'tie' || a === 'turn' || a === 'touch' || a === 'lay', want = holding ? 'grip' : c < 0.12 ? 'open' : c < 0.4 ? 'rest' : pin ? 'pinch' : c < 0.72 ? 'grip_wide' : 'grip'; if (want !== A0.pose) { for (const q in POSES) POSES[q].visible = q === want; A0.pose = want; } }
   for (const [k1, k2, i] of FING) { const c = A0.curl * (1 + (i - 1.5) * 0.06); k1.rotation.x = -c * 1.35; k2.rotation.x = -c * 1.5; } TH[0].rotation.x = -A0.curl * 0.5; TH[1].rotation.y = A0.curl * 0.9;
   // the sleeve runs from the wrist back to the elbow

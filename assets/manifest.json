@@ -65,7 +65,7 @@
     "rusted_spade_01": 3000,
     "wooden_barrels_01": 8000
   },
-  "whole": ["dog", "oliver_sleep", "fawn_spotted", "fawn_plain", "ham_radio", "headphones", "spider", "sampler", "small_flame"],
+  "whole": ["dog", "oliver_sleep", "fawn_spotted", "fawn_plain", "ham_radio", "headphones", "spider", "sampler", "small_flame", "angel_vesper", "angel_vigil", "angel_requiem", "candle_lit", "candle_unlit", "lighter", "lighter_flame", "fish_blackdevil", "fish_gulper", "fish_viperfish"],
   "made": ["arm_right_rest", "arm_right_grip", "arm_right_grip_wide", "arm_right_pinch", "arm_right_open", "wind_vane", "engine", "reel_to_reel", "barrel_water", "telephone_pole", "cable_coil", "deer_dead_1", "deer_dead_2", "deer_dead_3", "deer_hide", "mandolin", "plate_aluminium"],
   "later": ["deer_bone", "deer_sinew", "jellyfish", "lanternfish", "fish", "cairn", "pen_hurdle", "pen_gate", "skeleton_tree", "skeleton_ground"]
 }

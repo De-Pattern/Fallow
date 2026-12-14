@@ -81,6 +81,7 @@ If the sound is ever too much: the small mark under the clock, or the `0` key, s
 | sampler | pads `1`-`8` and `Q`-`I`; `Space` run; `Enter` arm recording; arrows turn the bank; `M` steps; `P` patterns |
 | reel-to-reel | `E` play / stop; `F` thread the next take; hold right and move the mouse to pull the tape; `U` set it alight / smother it |
 | any close view | `Esc`, or the small ESC at the upper left (a tap on a phone), steps back |
+| candle in the church | `E` lights it (the lighter lies beside it) |
 | receiver | drag knobs; the large one tunes (wheel 100 Hz, Shift 10); arrows, `B` band, `M` mode, `[` `]` width, `K` keep, `G` recall, `Enter` record, `O` power |
 | table | lay parts out and join them by hand into instruments |
 | bedroll | sleep, and save your work as files |
@@ -133,6 +134,8 @@ It is in your left hand from the start, and it is always keeping the last thirty
 
 **The receiver** is an old radio set on a crate. `E` leans in. It is tuned in hertz: the large knob is an endless dial (the wheel goes 100 Hz a click, 10 with Shift; a quick drag goes far), BAND has five ranges and each remembers where you left it, MODE is LSB, USB or AM, SELECTIVITY is the width of the slice let through (a signal outside it is not heard), AUDIO GAIN is loudness (nothing at its stop), BFO PITCH shifts the whistle of a signal off its mark, RF GAIN is how much static comes with it. A press on the dial keeps the frequency; a long press goes to the next one kept. From the keys: arrows tune and set the gain, `B` band, `M` mode, `[` `]` width, `K` keep, `G` go to a kept one, `O` power. The strip under the set always says what is playing. The stations are nobody's and are made here: talk you cannot make out, a hand on a key, tones that count, a held chord; a talker on the other sideband comes through turned over or not at all. It sounds from where it stands, so the handheld records it: `Enter` (or `R`) starts and stops a recording from inside this view, and a red REC with the time shows under the set while it runs. A live receiver can be wired to a build (LIMITER or `L` chooses it); none is wired to the published game. See [RADIO-LIVE.md](RADIO-LIVE.md).
 
+What is on each band is its own lot. The low bands (160 and 80 m) have weather in them (falling whistles from far lightning), a buzzer, a thing that knocks, a voice counting in no language. Thirty metres is machines talking to machines. Twenty and forty have a few struck notes repeated before a broadcast that never begins, held chords, and broadcasts from very far. None of them says the same thing twice: the tunes turn slowly into other tunes and change key, the counting voice pauses and resumes, the buzzer's pitch drops. The low bands are fullest at night and the high ones by day, so the same place on the dial is not the same at noon and at midnight. Off its frequency a station goes off its pitch, all of it together, as a real one does.
+
 **The table** is the flat stone. `E` sits you at it. Drag what you carry onto it and join parts by hand: cord on a stick is a string, hide on a jug is a drum, a tine on a tube is a hole. What you build stands in the world and is played where you look.
 
 **The bedroll** under the tarp: see [Keeping your work](#keeping-your-work-and-taking-it-away).
@@ -181,6 +184,10 @@ A small dog who goes where you go. He trots to keep up, runs if left behind, swi
 ### Further out
 
 Paths lead from the camp to a warehouse, a manor, a lab hut (the soldering bench is there, and the recorder charges there), a pond, a church, a rail yard, a quarry, a water tower, a mast, a tunnel. There is a hole that goes down to a cave, a house in the woods, a pen of fawns west of the fire (walk them in and shut the gate), and skeletons grown into the ground whose bones can be taken. The country shifts a little every day.
+
+**The candle in the church.** A stone stands before the organ with a candle on it and a lighter beside it. Look at the candle and press `E`. When the wick takes, the church is not the church for thirty-six seconds: light spreads into everything, the outside goes quiet, and three things with wings swim through the walls, round your head and through it, each with a voice like an organ pipe that goes where it goes. You can look about and walk. Afterward the candle is burning and the recorder has a take on it that you did not make, called `alive`. It is what you heard, and nothing else heard it: a take you make by hand during it will not have it. The candle burns down by the next day and can be lit again; the notes are never quite the same twice. If your system is set to reduce motion the picture does not lean.
+
+**Going under.** Walk through the very middle of the pool at the bottom of the quarry (the pit with the tall stones round it), or of the pond, and for twenty-six seconds you sink: the surface going away above you, long splinters of coloured light coming down through the water, and fish from a mile down coming out of the dark and past you. You can look about; you cannot walk. Then you are standing in the water again. Once a day at each.
 
 ### Keeping your work and taking it away
 

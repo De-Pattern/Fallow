@@ -27,20 +27,25 @@ const upM = pass(`uniform sampler2D tD, tA; uniform vec2 px; void main(){ vec3 s
 const shaftM = pass(`uniform sampler2D tZ; uniform vec2 sunUV; uniform vec3 col; uniform float amt;
   void main(){ vec2 d = sunUV - v; float n = 0.; vec2 st = d / 28.; vec2 u = v + st * h(gl_FragCoord.xy); for (int i = 0; i < 28; i++) { float open = step(.999999, texture2D(tZ, clamp(u, 0., 1.)).r); float fall = exp(-length((sunUV - u) * vec2(res.x / res.y, 1.)) * 2.6); n += open * fall; u += st; }
     float a = n / 28.; gl_FragColor = vec4(col * a * amt * exp(-length(d * vec2(res.x / res.y, 1.)) * .9), 1.); }`, { tZ: { value: rt.depthTexture }, sunUV: { value: new THREE.Vector2(0.5, 0.8) }, col: { value: new THREE.Color(1, 0.9, 0.75) }, amt: { value: 0 } });
-const pu = { tD: { value: rt.texture }, tZ: { value: rt.depthTexture }, tAO: { value: rtAO.texture }, tB: { value: up[0].texture }, tSh: { value: rtSh.texture }, tH: { value: rtH.texture }, time: { value: 0 }, shimmer: { value: 0 }, wet: { value: 0 }, flash: { value: 0 }, expo: { value: 0.8 }, aoAmt: { value: Q.ao ? 0.85 : 0 }, bloomAmt: { value: 0.16 }, dofAmt: { value: 0 }, focus: { value: 0.6 }, shOn: { value: 0 } };
-const compM = pass(`uniform sampler2D tD, tZ, tAO, tB, tSh, tH; uniform float time, shimmer, wet, flash, expo, aoAmt, bloomAmt, dofAmt, focus, shOn;
+const pu = { tD: { value: rt.texture }, tZ: { value: rt.depthTexture }, tAO: { value: rtAO.texture }, tB: { value: up[0].texture }, tSh: { value: rtSh.texture }, tH: { value: rtH.texture }, time: { value: 0 }, shimmer: { value: 0 }, wet: { value: 0 }, flash: { value: 0 }, expo: { value: 0.8 }, aoAmt: { value: Q.ao ? 0.85 : 0 }, bloomAmt: { value: 0.16 }, dofAmt: { value: 0 }, focus: { value: 0.6 }, shOn: { value: 0 }, haze: { value: 0 }, hazeD: { value: 0 }, deep: { value: 0 }, veil: { value: 0 } };
+const compM = pass(`uniform sampler2D tD, tZ, tAO, tB, tSh, tH; uniform float time, shimmer, wet, flash, expo, aoAmt, bloomAmt, dofAmt, focus, shOn, haze, hazeD, deep, veil;
   float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
   vec3 raw(vec2 u){ return min(texture2D(tD, u).rgb, vec3(16.)); }
   void main(){ vec2 uv = v; vec2 asp = vec2(res.x / res.y, 1.);
     // the wrong air: the picture is seen through something that bends it, slowly
     vec2 bend = vec2(0.); if (shimmer > .002) { vec2 q = uv * asp * 3.2; float t = time * .07; bend = vec2(n2(q + vec2(.11, 0.) + t) - n2(q - vec2(.11, 0.) + t), n2(q + vec2(0., .11) - t) - n2(q - vec2(0., .11) - t)); bend += .35 * vec2(sin(uv.y * 21. + time * .9) + .4 * sin(uv.y * 57. - time * 1.4), cos(uv.x * 17. - time * .8)) * .1; uv += bend * shimmer * .022; }
-    vec2 c = uv - .5; float r2 = dot(c, c), ab = .0009 + shimmer * .006 + r2 * .0035; vec2 pr = c * ab + bend * shimmer * .004;
+    // the dream: the whole picture leaning slowly, three pixels in a thousand at most. Under water: more, and quicker
+    if (hazeD > .001) uv += vec2(sin(uv.y * 5.3 + time * .55) + .5 * sin(uv.y * 11. - time * .37), cos(uv.x * 4.1 - time * .43) + .5 * cos(uv.x * 9. + time * .29)) * hazeD * .0019;
+    if (deep > .001) uv += vec2(sin(uv.y * 14. + time * 1.1), cos(uv.x * 11. - time * .9)) * deep * .0032;
+    vec2 c = uv - .5; float r2 = dot(c, c), ab = .0009 + shimmer * .006 + r2 * .0035 + hazeD * .0028 + deep * .002; vec2 pr = c * ab + bend * shimmer * .004;
     vec3 col = vec3(raw(uv + pr).r, raw(uv).g, raw(uv - pr).b); float z = lin(texture2D(tZ, uv).r);
     if (dofAmt > .001) { float coc = clamp(abs(1. / focus - 1. / z) * dofAmt, 0., 1.); vec3 b = vec3(0.); float a0 = h(gl_FragCoord.xy) * 6.28; for (int i = 0; i < 8; i++) { float a = a0 + float(i) * .7854; b += texture2D(tH, uv + vec2(cos(a), sin(a)) / asp * coc * (.006 + .006 * mod(float(i), 2.))).rgb; } col = mix(col, b / 8., smoothstep(.04, .5, coc)); }
     if (aoAmt > 0.) { vec2 e = 2. / res; float ao = (texture2D(tAO, uv + e * vec2(-1., -.5)).r + texture2D(tAO, uv + e * vec2(1., .5)).r + texture2D(tAO, uv + e * vec2(-.5, 1.)).r + texture2D(tAO, uv + e * vec2(.5, -1.)).r) * .25; col *= mix(1., ao, aoAmt * exp(-z * .025)); }
     // a second, fainter world laid a little to one side
     if (shimmer > .002) { vec3 g = raw(uv + vec2(.016, -.007) + bend * .02); col = mix(col, max(col, g * vec3(.9, 1.05, 1.1)), shimmer * .2); }
-    col += texture2D(tB, uv).rgb * bloomAmt + texture2D(tSh, uv).rgb * shOn;
+    if (haze > .001) { float hz = haze * (1. - exp(-z * .16)); col = mix(col, vec3(1.1, .86, .58) * (.34 + .8 * dot(col, vec3(.33))), clamp(hz * .78, 0., .96)); col += texture2D(tB, uv).rgb * min(haze, 1.) * .8; }
+    if (deep > .001) { col = mix(col, col * vec3(.5, .95, 1.08), deep * .75); col += texture2D(tB, uv).rgb * deep * .7; }
+    col += texture2D(tB, uv).rgb * bloomAmt + texture2D(tSh, uv).rgb * shOn; col *= 1. - veil;
     col *= expo; col = mix(col, .8 + (col - .8) / (1. + (col - .8) * 1.2), step(.8, col)); col = pow(clamp(col, 0., 2.5), vec3(.4545)); // to display values, with a soft shoulder
     float l = dot(col, vec3(.3, .59, .11));
     if (shimmer > .002) { float edge = clamp(length(vec2(dFdx(l), dFdy(l))) * res.y * .02, 0., 1.); vec3 rb = .5 + .5 * cos(6.283 * (uv.x * 1.3 + uv.y * .8 + l * 2. + dot(bend, vec2(3.)) + time * .04 + vec3(0., .33, .67))); col += shimmer * rb * (.035 * smoothstep(.15, .8, l) + .1 * edge * edge); }

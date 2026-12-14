@@ -207,3 +207,13 @@ Calls made during the build, newest milestone last. Each says what was chosen an
 - Live sound goes through the engine, not a separate Web Audio path, so that it comes from where the set stands and one switch (`mon`) decides whether the recorder may have it. The owner asked both that the receiver be recordable and (in the handoff) that live sound be kept off recordings until cleared: the set's own band is always recordable; live sound is recordable only when the gateway says the receiver's owner allows it.
 - LIMITER, which the model has and the set had no use for, chooses between made-here and live. The handoff's hairline over the printed scale was not built; the readout is the strip under the set.
 - The gain follows the handoff (60 dB over the turn), so the knob now starts at 0.8 where it started at 0.55.
+
+## The air, the candle and the deep (14 December)
+- The new stations are patches of the existing modules, not new oscillators: the owner asked that the radio use the synthesis the game already has. Each ends in the frequency shifter, set to how far off tune the set is, which is what mistuning a sideband signal really does.
+- Day and night move the bands (low bands at night, high by day). The receiver now tells the engine the time of day.
+- The supplied church recordings are not in the game. The project's rule is that nothing is sampled, and the owner's later message called the recording an influence and asked for an organ voice with reverb. The stems were measured and the voice built to match: a stopped flute pipe (a nachthorn is one), because the reference's tones are nearly all fundamental.
+- The dream is heard in the head and kept by the engine directly as a take, so it is saved whether or not the recorder was running, never interrupts a take being made by hand, and is on no other take. The handoff asked for the dream to be counted as had only once the take exists; that is how it is.
+- The handoff's dither fade was kept, with a second fade by how near each surface is to the eye, since a wing can be at the eye while the body is a metre off.
+- One permanent light for the candle and one for the deep. A light added to or taken from the scene makes every material be compiled again (the eight-second stall met earlier), so neither is ever removed; the deep's one light rides with the nearest fish.
+- Under water the eye is taken 600 m below the country inside a shell that writes depth, so nothing of the country, the sky or the weather can show; the walker himself does not move.
+- "The pond down in the trench with tall rocks round it" was taken to be the quarry pool. The pond does the same, in case it was meant.
