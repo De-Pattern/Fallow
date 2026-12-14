@@ -778,3 +778,10 @@ Asked for across several messages. What was built, each checked as said; nothing
 - **A manual** (docs/MANUAL.md), linked from the Esc menu and the README; the README has a text logo, the picture, and what is in the game.
 
 Not done or not as asked: the live radio feed; MP3; a close-up for the reel (not needed, as said); the four-track's controls on an upright phone.
+
+## A program, an icon, and a piece for a site (14 December)
+
+- **Icon.** The game's own recorder, rendered by itself from above, is the browser tab's icon (favicon.ico, 16 to 48 px), the home-screen icon (192, 512, 180 px on a dark tile) and the program's icon. Seen at 512 px.
+- **A Windows program.** `npm run pack` puts the built game in a window of its own (Electron 45.7.0) as release/Fallow-win32-x64/Fallow.exe, zipped to 217 MB. Started once here: it stayed up, its window was titled Fallow, and its page answered. The game was not seen drawing inside it, and nothing was played in it. It is not signed.
+- **The recorder in the rain** (card.html): the same recorder, exported from the game as a model, turning slowly with its meters moving and its lamp blinking, rain round it. Seen in one still. Its look was not matched against the other models on the owner's site, which was not found (see below).
+- **Not done:** the storefront product and the site listing. The site could not be found at the addresses tried, and making a product needs the storefront account. docs/STORE.md has the text, the files and the frame to use. No Android package.

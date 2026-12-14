@@ -5,3 +5,5 @@ shots/
 Userssicze*/
 listen/
 assets/in/**/*.glb
+release/
+build/

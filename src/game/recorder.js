@@ -3,7 +3,7 @@
 // whether it is in the hand, raised and aimed, or left somewhere while you walk away.
 import * as THREE from 'three';
 import { clamp } from '../core/util.js';
-import { scene, camera } from '../world/gfx.js';
+import { scene, camera, renderer } from '../world/gfx.js';
 import { groundH, SITES, POND_Y } from '../world/land.js';
 import { zones, colliders } from '../world/things.js';
 import { CAMP } from './camp.js';
@@ -212,4 +212,9 @@ const plain = () => ({ catch: R.catch, tidy: !!R.tidy, ch: R.ch, held: R.held, a
 function restoreRec(s) { if (!s) return; Object.assign(R, { catch: CATCH.includes(s.catch) ? s.catch : 'ask', tidy: !!s.tidy, offer: null, ch: s.ch === 4 ? 4 : 2, gain: s.gain, mon: false, hp: s.hp, batt: s.batt, files: s.files || [], sel: s.sel, nextId: s.nextId, last: s.last, recId: -1, screen: 'home' }); if (!s.held && s.at) placeAt(s.at); else pickUp(); }
 
 export { catchKey, keepOffer, catchCycle };
-export { placeAt, pickUp, delAll, delShort, recording, floorAt, zoneAt, R, updateRecorder, recToggle, playToggle, placeToggle, monToggle, gainStep, lookToggle, recKey, recPrompt, recLine, micLevel, newFile, fileById, press, keyXY, plain as recPlain, restoreRec };
+// The recorder by itself, for use outside the game: a picture of it from above on nothing (for an icon), and the thing itself as a model file.
+function recIcon(size) { const sc = new THREE.Scene(), c = dev.clone(true), rd = renderer, rt = new THREE.WebGLRenderTarget(size, size, { samples: 4 }); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.scale.setScalar(1); sc.add(c); sc.environment = scene.environment; sc.add(new THREE.HemisphereLight(0xffffff, 0x555555, 1.6)); const d = new THREE.DirectionalLight(0xffffff, 2.4); d.position.set(-0.4, 1, 0.5); sc.add(d);
+  const cam = new THREE.OrthographicCamera(-0.1, 0.1, 0.1, -0.1, 0.01, 4); cam.position.set(0.035, 0.6, 0.14); cam.up.set(0, 0, -1); cam.lookAt(0, 0, -0.012); const col = new THREE.Color(), a0 = rd.getClearAlpha(); rd.getClearColor(col); const tg = rd.getRenderTarget(); rd.setRenderTarget(rt); rd.setClearColor(0x000000, 0); rd.clear(); rd.render(sc, cam); const px = new Uint8Array(size * size * 4); rd.readRenderTargetPixels(rt, 0, 0, size, size, px); rd.setRenderTarget(tg); rd.setClearColor(col, a0); rt.dispose();
+  const cv = document.createElement('canvas'); cv.width = cv.height = size; const g2 = cv.getContext('2d'), im = g2.createImageData(size, size); for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const i = ((size - 1 - y) * size + x) * 4, o = (y * size + x) * 4, al = px[i + 3] / 255 || 1; for (let k = 0; k < 3; k++) im.data[o + k] = Math.round(255 * Math.pow(Math.min(1, px[i + k] / 255 / al) , 1 / 2.2)); im.data[o + 3] = px[i + 3]; } g2.putImageData(im, 0, 0); return cv.toDataURL('image/png'); }
+async function recGlb() { const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js'), c = dev.clone(true); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.scale.setScalar(1); const buf = await new Promise((res, rej) => new GLTFExporter().parse(c, res, rej, { binary: true })); let bin = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(bin); }
+export { recIcon, recGlb, placeAt, pickUp, delAll, delShort, recording, floorAt, zoneAt, R, updateRecorder, recToggle, playToggle, placeToggle, monToggle, gainStep, lookToggle, recKey, recPrompt, recLine, micLevel, newFile, fileById, press, keyXY, plain as recPlain, restoreRec };
