@@ -1,10 +1,34 @@
+```
+  ███████╗ █████╗ ██╗     ██╗      ██████╗ ██╗    ██╗
+  ██╔════╝██╔══██╗██║     ██║     ██╔═══██╗██║    ██║
+  █████╗  ███████║██║     ██║     ██║   ██║██║ █╗ ██║
+  ██╔══╝  ██╔══██║██║     ██║     ██║   ██║██║███╗██║
+  ██║     ██║  ██║███████╗███████╗╚██████╔╝╚███╔███╔╝
+  ╚═╝     ╚═╝  ╚═╝╚══════╝╚══════╝ ╚═════╝  ╚══╝╚══╝      a field recording game
+```
+
 # Fallow
 
-**Play: https://de-pattern.github.io/Fallow/** (headphones; a desktop browser with a real GPU)
+![Fallow: the handheld recorder, raised](docs/fallow.png)
 
-A musique concrète game that runs in the browser. A wet, grey, post-collapse country that is almost the one you know. You walk it, make everything in it sound, gather materials, build instruments by hand, record to a handheld recorder, work a cassette four-track by the fire, and set things going out of doors that keep time by themselves. Nothing is sampled: every sound is made as you go, from what a thing is made of, how big it is and what you do to it.
+**Play: https://de-pattern.github.io/Fallow/** (headphones; a desktop browser with a real GPU is best, a phone works)
 
-The play link is published from `main` by `.github/workflows/pages.yml`. It was last seen to load and draw on 13 December 2026 (headless; a first visit took about 40 seconds to reach "walk in").
+**[The manual](docs/MANUAL.md)**: a quick start, every control, and a walkthrough of each thing in depth.
+
+A musique concrète game that runs in the browser. A wet, grey, post-collapse country that is almost the one you know. You walk it with a handheld recorder and a small dog, make everything in it sound, record what you make, and work it into pieces of music with machines at a camp and with things out of doors that keep time by themselves. Nothing is sampled: every sound is made as you go, from what a thing is made of, how big it is and what you do to it.
+
+## What is in it
+
+- **Hands on things.** Strike, scrape, bow, blow, roll, crumple, throw. Where you hit, how hard, what with, and whether your hand stays on it all change the sound, and things nearby ring in sympathy.
+- **A recorder you hold.** It is always listening and offers each distinct sound to keep. Aim it, set it down, play takes back through pipes, drums and rooms.
+- **A camp of machines.** A cassette four-track; a sampler that puts every take on a pad, with a step sequencer, recorded knob movements, eight patterns and chains; a reel-to-reel whose tape you can pull by hand and set alight into grains; an old receiver with a band of stations that are nobody's; a table where instruments are assembled by hand.
+- **Time kept out of doors.** A rill whose stones are notes and whose leaves are the playhead, lines scratched in the dirt, spider webs, cairns that loop, patch cables between objects driven by wind, fire, water and an engine, birches whose falling leaves are a phrase.
+- **Water to drum on**, with floating vessels that answer each stroke when its ripple reaches them, and drummers who follow your tempo.
+- **A forest that is a modular synthesizer**: twenty-four old trees with knobs grown into them, patched with rope.
+- **Oliver**, who goes where you go.
+- **Your work, taken away**: takes, tape and sampler captures saved as WAV files from the bedroll.
+
+The play link is published from `main` by `.github/workflows/pages.yml`.
 
 ## Run it here
 

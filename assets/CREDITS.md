@@ -98,3 +98,5 @@ The files are produced by `node tools/assets.mjs` from `assets/manifest.json`.
 
 ## Models made for the game (public/scan/models/made_*.glb)
 Procedural meshes and textures generated for this project by the owner with an outside generator; no external model or texture packs. The dog (made_dog.glb) is modelled on the owner's own photographs of his dog. Reduced by tools/made.mjs (textures to 512 or 1024 px WebP, meshopt).
+
+Field set (14 December): made_dog.glb (with a walk), made_oliver_sleep.glb, made_fawn_spotted.glb, made_fawn_plain.glb, made_ham_radio.glb, made_headphones.glb, made_spider.glb, made_sampler.glb, made_small_flame.glb. Original procedural geometry and materials for FALLOW by ChatGPT, based on the supplied equipment references; Oliver uses the owner's dog photographs. The props use fictional markings.

@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { clamp } from '../core/util.js';
 import { groundH, waterAt } from '../world/land.js';
 import { scene } from '../world/gfx.js';
+import { U as UNI } from '../world/uniforms.js';
 import { MODELS, CLIPS } from '../world/assets.js';
 import { addObj } from '../world/things.js';
 import { A, post } from '../core/audio.js';
@@ -29,7 +30,7 @@ HOOKS.key.push(e => { if (e.code !== 'KeyE' || !obj || G.target !== obj) return 
 // his voice: breath in and out a little over three times a second while he pants, and under a hand small rising whimpers, nearly cries, quiet
 const mouth = () => [O.x - Math.sin(O.yaw) * 0.16, O.y + 0.24, O.z - Math.cos(O.yaw) * 0.16], pantS = k => post({ type: 'strike', key: 'opant' + (k & 1), d: { mat: 'air', size: k & 1 ? 0.34 : 0.4, ring: 0.5, p: mouth() }, vel: (k & 1 ? 0.3 : 0.22) * (O.sitting ? 1 : 0.6), hard: 0.08 }), whimper = u => { post({ type: 'creature', dur: 0.16 + 0.2 * u, f0: 760 + 240 * u, f1: 1020 + 420 * u, sub: 0, br: 0.12, va: [900, 1700, 3100], vb: [1100, 2100, 3300], vib: 0.02, jit: 0.03, gain: 0.035, p: mouth() }); O.whimpers = (O.whimpers || 0) + 1; };
 const SIT = [-1.0, 1.9, -0.9], HEADUP = 0.55, turn = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
-function updateDog(dt, t) { if (!src) return; if (!G.started) { g.visible = false; return; } g.visible = true; let dx = P.x - O.x, dz = P.z - O.z, d = Math.hypot(dx, dz); const pg = groundH(P.x, P.z), off = Math.abs(P.y - pg) > 2.5;
+function updateDog(dt, t) { if (!src) return; if (!G.started || O.asleep) { g.visible = false; return; } g.visible = true; UNI.clear.value[2].set(O.x, O.z, 0.6); let dx = P.x - O.x, dz = P.z - O.z, d = Math.hypot(dx, dz); const pg = groundH(P.x, P.z), off = Math.abs(P.y - pg) > 2.5;
   // taken somewhere at a step, or left far behind: he is at your heel again
   if (d > 55 || (off && Math.abs(O.y - P.y) > 3) || (!off && O.under)) { O.x = P.x + Math.sin(P.yaw) * 1.3 + 0.6; O.z = P.z + Math.cos(P.yaw) * 1.3; O.y = off ? P.y : groundH(O.x, O.z); O.sp = 0; O.went++; dx = P.x - O.x; dz = P.z - O.z; d = Math.hypot(dx, dz); } O.under = off;
   if (O.sitting && d > 3.6) { O.sitting = 0; O.until = 0; } if (O.sitting) O.going = 0; else if (d > 2.3) O.going = 1; else if (d < 1.35) O.going = 0; O.sitK = (O.sitK || 0) + ((O.sitting ? 1 : 0) - (O.sitK || 0)) * Math.min(1, dt * 5); U.sit.value = O.sitK; const ts = O.going ? clamp((d - 1.1) * 2.1, 1.1, d > 9 ? 8.6 : 5.4) : 0; O.sp += (ts - O.sp) * Math.min(1, dt * 5); O.far = Math.max(O.far, d);

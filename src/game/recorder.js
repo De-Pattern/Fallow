@@ -212,4 +212,4 @@ const plain = () => ({ catch: R.catch, tidy: !!R.tidy, ch: R.ch, held: R.held, a
 function restoreRec(s) { if (!s) return; Object.assign(R, { catch: CATCH.includes(s.catch) ? s.catch : 'ask', tidy: !!s.tidy, offer: null, ch: s.ch === 4 ? 4 : 2, gain: s.gain, mon: false, hp: s.hp, batt: s.batt, files: s.files || [], sel: s.sel, nextId: s.nextId, last: s.last, recId: -1, screen: 'home' }); if (!s.held && s.at) placeAt(s.at); else pickUp(); }
 
 export { catchKey, keepOffer, catchCycle };
-export { delAll, delShort, recording, floorAt, zoneAt, R, updateRecorder, recToggle, playToggle, placeToggle, monToggle, gainStep, lookToggle, recKey, recPrompt, recLine, micLevel, newFile, fileById, press, keyXY, plain as recPlain, restoreRec };
+export { placeAt, pickUp, delAll, delShort, recording, floorAt, zoneAt, R, updateRecorder, recToggle, playToggle, placeToggle, monToggle, gainStep, lookToggle, recKey, recPrompt, recLine, micLevel, newFile, fileById, press, keyXY, plain as recPlain, restoreRec };

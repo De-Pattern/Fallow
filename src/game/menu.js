@@ -23,7 +23,7 @@ addEventListener('keydown', e => { if (e.code === 'Digit0' && !e.repeat && G.sta
 function drawMenu(p, el, redraw, open, slider) { M.close = () => open(null);
   const S = el('div', 'wide'); S.id = 'menu'; if (!M.list) { slots().then(l => { M.list = l; if (G.panel === 'menu') redraw(); }); }
   const act = async (label, fn) => { if (M.busy) return; M.busy = label; redraw(); try { await fn(); } finally { M.busy = ''; M.list = null; M.arm = null; if (G.panel === 'menu') redraw(); } };
-  const top = el('div', 'btns'); top.append(el('button', 'go', 'carry on', () => open(null)), el('button', '', 'settings', () => open('settings')), el('button', '', 'bag', () => open('bag')), el('button', '', 'play by keys  [P]', () => { open(null); keysOn(true); }), el('button', '', 'the list of keys', () => { open(null); const h = $('help'); h.style.display = 'block'; h.scrollTop = 0; })); S.append(top);
+  const top = el('div', 'btns'); top.append(el('button', 'go', 'carry on', () => open(null)), el('button', '', 'settings', () => open('settings')), el('button', '', 'bag', () => open('bag')), el('button', '', 'play by keys  [P]', () => { open(null); keysOn(true); }), el('button', '', 'the manual', () => { try { window.open('https://github.com/De-Pattern/Fallow/blob/main/docs/MANUAL.md', '_blank', 'noopener'); } catch (e) { /* no window */ } }), el('button', '', 'the list of keys', () => { open(null); const h = $('help'); h.style.display = 'block'; h.scrollTop = 0; })); S.append(top);
   if (M.busy) S.append(el('p', '', M.busy + ' …'));
   S.append(el('h3', '', 'Kept games')); S.append(el('p', 'dim', 'The game in play keeps itself every twenty seconds. A kept game is a copy of it, with its takes and tapes, that stays as it was.'));
   const L = M.list || [];

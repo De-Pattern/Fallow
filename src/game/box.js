@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { clamp } from '../core/util.js';
 import { groundH } from '../world/land.js';
 import { scene, renderer } from '../world/gfx.js';
+import { U } from '../world/uniforms.js';
 import { prop, MODELS } from '../world/assets.js';
 import { addObj, colliders } from '../world/things.js';
 import { A, post, ask } from '../core/audio.js';
@@ -25,6 +26,7 @@ import { CAMP } from './camp.js';
 
 const V3 = THREE.Vector3, X0 = CAMP.x + 4.3, Z0 = CAMP.z - 4.9, Y0 = groundH(X0, Z0), NPAT = 8;
 const BX = { open: false, k: 0, tracks: [], sel: 0, bank: 0, mode: 0, page: 0, pat: 0, lens: new Array(NPAT).fill(16), chain: [], chainOn: false, chainArm: false, chainPos: 0, nextPat: -1, take: 0, bpm: 96, play: false, rec: false, next: 0, n: 0, step: -1, time: 0.3, fb: 0.35, rv: 0.6, eq: [0.5, 0.5, 0.5], drive: 0, synced: 0, hits: 0, wrote: 0, moves: 0, saved: null, pos: [X0, Y0 + 0.62, Z0], dirty: 1, sent: 0, capOn: false, cap: null };
+U.clear.value[3].set(X0 + 1.6, Z0 + 1.9, 3.6);   // trodden ground round the sampler's crate and the receiver's
 const flash = new Map(), peaks = new Map(), held = new Set(), queue = [];
 let FAT = 1; try { FAT = matchMedia('(pointer: coarse)').matches ? 1.5 : 1; } catch (e) { /* old browser */ }
 // ---------- the thing in the world

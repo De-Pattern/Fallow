@@ -1,0 +1,199 @@
+# Fallow: the manual
+
+Play it at **https://de-pattern.github.io/Fallow/** with headphones. In the game, **H** shows every key and **Esc** opens the menu.
+
+- [Quick start](#quick-start): the first ten minutes
+- [Quick reference](#quick-reference): every control, by what you are doing
+- [The walkthrough](#the-walkthrough): each thing in depth
+  - [Making sound by hand](#making-sound-by-hand)
+  - [The recorder](#the-recorder)
+  - [The camp](#the-camp): four-track, sampler, reel-to-reel, receiver, table, bedroll
+  - [Things that keep time by themselves](#things-that-keep-time-by-themselves): the rill, lines in the dirt, webs, cairns, cables, birches
+  - [The mere](#the-mere)
+  - [The patch forest](#the-patch-forest)
+  - [Oliver](#oliver)
+  - [Further out](#further-out)
+  - [Keeping your work and taking it away](#keeping-your-work-and-taking-it-away)
+  - [On a phone](#on-a-phone)
+
+---
+
+## Quick start
+
+1. **Walk in.** Click the picture so it holds the pointer. `W A S D` walks, the mouse looks, `Shift` runs.
+2. **Hit something.** Look at the kettle by the fire and click. Where you look on a thing is where you strike it: the middle is low, the edge is bright. Moving the view quickly as you click hits harder.
+3. **Keep the sound.** The recorder in your left hand is always listening. When a sound has rung out it offers to keep it: press `J`. That is a *take*.
+4. **Record on purpose.** `R` starts recording, `R` stops. `P` plays the take back in your headphones.
+5. **Make a beat of it.** Walk to the black box on a crate by the fire, look at it, press `E`. Your takes are on its pads. Press `Space` to run, `Enter` to arm recording, and tap pads.
+6. **Wander.** Oliver, the small dog, comes with you. Everything can be struck, scraped (hold the right button), blown (hold `B`) or taken (`F`). The rill by the camp plays itself. East is a stand of old trees with knobs in them. There is water to drum on.
+7. **Sleep.** `E` at the bedroll under the tarp. While asleep you can save your takes, your tape and your sampler's capture as files.
+
+If the sound is ever too much: the small mark under the clock, or the `0` key, shuts it off.
+
+---
+
+## Quick reference
+
+### Moving and looking
+| Key | Does |
+|---|---|
+| `W A S D`, mouse | walk, look |
+| `Shift` | run. Twice and hold: a long stride for crossing country |
+| `C`, `Space` | crouch, jump |
+| `Esc` | the menu (and lets go of the pointer). In the menu, `P` goes straight to playing by keys |
+| `H` | the full list of keys |
+| `0` | sound off / on (also the mark under the clock) |
+| `F1` | settings: move any key, gamepad, picture quality |
+| `F4` | photo mode |
+
+### Hands
+| Key | Does |
+|---|---|
+| left click | strike or pluck what you look at. Keep the button down and your hand stays on it and stops it |
+| hold right | scrape it; with the bow in hand (`3`), bow it |
+| hold `B` | blow into it |
+| `F` | take it; tear from it; fill a vessel |
+| `Q`, `U` | roll or shake it; crumple or crush it |
+| `G` | leave it to the weather: rain strikes it, wind bows it |
+| `E` | use it; sit at it; lean in to it |
+| `1 2 3 4` | bare hands, stick, bow, pegs and tape |
+| `'` | hold the next thing from your bag: click strikes with it, hold and release throws it |
+| `` ` `` | play by keys: the keyboard becomes an instrument for what you look at (`Tab` switches melodic and percussive; `Z X` octave; `Enter` records) |
+| `.` `,` | hold to sing; eat what you look at (it changes your voice) |
+| `Z`, `X` | clap, snap |
+
+### The recorder
+| Key | Does |
+|---|---|
+| `R` | record / stop |
+| `P` | play the chosen take (in the phones while it is in your hand; aloud from its own speaker when it is set down) |
+| `J` | keep the sound it is offering. `Shift+J`: always keep, ask, or never |
+| hold `Q` | raise it and aim it; the wheel sets the input level |
+| `T` | look at its screen, keys and takes |
+| `V` | set it down, or pick it up |
+| `M` | phones on / off |
+| `K` | keep the room (after a clap) or the thing you look at, to play takes through later |
+
+### At the camp
+| Thing | Sit or lean in with `E`, then |
+|---|---|
+| four-track | drag knobs and faders, click keys; `Space` play, `R` record, `S` stop, `1`-`4` arm a track |
+| sampler | pads `1`-`8` and `Q`-`I`; `Space` run; `Enter` arm recording; arrows turn the bank; `M` steps; `P` patterns |
+| reel-to-reel | `E` play / stop; `F` thread the next take; hold right and move the mouse to pull the tape; `U` set it alight / smother it |
+| receiver | drag knobs; the large one tunes; the lever at the lower left is the power |
+| table | lay parts out and join them by hand into instruments |
+| bedroll | sleep, and save your work as files |
+
+---
+
+## The walkthrough
+
+### Making sound by hand
+
+Nothing in Fallow is a recording of anything. Every sound is made as you go, from what a thing is made of, how big it is, and what you do to it. So what you do matters:
+
+- **Where you hit.** The point you look at on a thing is the point you strike. The middle wakes its lowest note; the edge wakes its upper ones.
+- **How hard.** The faster the view is moving when you click, the harder the blow.
+- **What with.** `2` takes the stick, which is harder than a hand and has a sound of its own. `'` holds whatever is next in your bag (a stone, a bone) to strike or throw with. Hard on hard chatters.
+- **Leaving your hand on it.** Keep the button down and the thing is stopped under your hand. Let go and it is free again.
+- **What is near.** Things within a few steps ring in sympathy, but only at the pitches they share with what you struck. Two bottles alike will sing to each other.
+
+Hold the right button to scrape or rub (the mouse moves your hand). With the bow (`3`) the right button bows. Hold `B` to blow across pipes, bottles, bones and jugs.
+
+### The recorder
+
+It is in your left hand from the start, and it is always keeping the last thirty seconds it heard.
+
+- When something distinct has rung out, a band on its screen offers it. `J` keeps it as a take, trimmed to that sound. Left alone, the offer goes.
+- `R` records for as long as you like. The takes are named by what made the sound and when.
+- `T` raises it so you can read its screen and work its keys with the mouse: choose a take, trim it, delete it.
+- Hold `Q` to aim its two capsules at something. The wheel sets the input level; too hot and it clips.
+- `P` plays the chosen take. In your hand you hear it in the phones (they go on by themselves). Set the recorder down with `V` and it plays aloud from its small speaker, and if it is set against a thing, *through* that thing: a pipe, a drum, a room.
+- Wind reaches the capsules as a low rumble. Turn your back to it, or go indoors.
+
+### The camp
+
+**The four-track** is a cassette machine on a crate. `E` sits you at it. One switch chooses what goes to tape: the air at the machine (MIC), a take from the recorder (LINE, click the paper strip to choose which), or the other tracks mixed down (BOUNCE). Arm a track (`1`-`4`), press `R` then `Space`. `S` stops, `←` rewinds.
+
+**The sampler** is the black box on a crate beside the reel-to-reel. `E` sits you at it and plugs the recorder in: every take becomes a track on a pad, sixteen to a bank, with the arrows turning to the next sixteen.
+
+- A pad plays its take and makes it the track the left-hand knobs work on.
+- *Left-hand knobs (the track):* START and END (or drag the two markers on the screen, which shows the take's outline), PITCH (which also changes speed), LEVEL, FILTER and RESO, and how much goes to the ECHO and the HALL.
+- *Right-hand knobs (all of it):* TEMPO, the echo's TIME and FEEDBACK, the hall's DECAY, LOW / MID / HIGH, DRIVE.
+- LOOP makes a take go round until you press its pad again, for drones. REV plays it backwards.
+- `Space` runs the pattern. With REC down (`Enter`), pads you press are written where they fall, **and so is any left-hand knob you turn**: the movement is kept on the steps and plays back. The dots under the steps on the screen show where movements are.
+- CLR TRIGS empties the track's steps. CLR MOVES removes recorded movements from this track, CLR TAKE removes what the last recording pass wrote, CLR ALL removes them from the whole pattern.
+- STEPS (`M`) makes the pads the sixteen steps of the chosen track. LENGTH is 16, 32 or 64.
+- PATTERN (`P`) makes the first eight pads eight patterns. While running, the one you pick comes in when the current one ends.
+- CHAIN, then pattern pads in order, then CHAIN again, plays them one after another. CHAIN once more turns the chain off (it is kept). CHAIN twice with nothing between empties it.
+- CAPTURE keeps what the sampler plays until you press it again; SAVE downloads that as a WAV.
+
+**The reel-to-reel** stands on a stump. `E` plays the chosen take round and round; `F` threads the next one. Hold the right button on it and you have hold of the tape: mouse up pulls it faster, down drags it slower, and it comes back to speed when you let go. `U` puts a flame to the tape: it is not lost, but comes apart into a cloud of grains of itself, denser and more scattered the longer it burns. `U` again smothers it. Clip a cable (`;`) from the reel to a thing and the tape is heard through that thing.
+
+**The receiver** is an old radio set on a crate. `E` leans in. The large knob tunes (it is geared: Shift or the wheel goes finely), BAND chooses one of four bands, AUDIO GAIN is loudness, SELECTIVITY is how wide a slice it lets through, BFO PITCH shifts the whistle of a signal off its mark, RF GAIN is how much static comes with it. The stations are nobody's: talk you cannot make out, a hand on a key, tones that count, a held chord. It sounds from where it stands, so it can be recorded.
+
+**The table** is the flat stone. `E` sits you at it. Drag what you carry onto it and join parts by hand: cord on a stick is a string, hide on a jug is a drum, a tine on a tube is a hole. What you build stands in the world and is played where you look.
+
+**The bedroll** under the tarp: see [Keeping your work](#keeping-your-work-and-taking-it-away).
+
+### Things that keep time by themselves
+
+**The rill** is the small stream by the camp. Seven stones lie in it, of seven sizes. A leaf comes down every few seconds, and each stone it floats past sounds: a wet knock and a plink, lower for a bigger stone. Which stones a leaf finds depends on whether it rides the middle or a bank, so the tune changes by itself.
+
+- `E` sets a leaf where you look. `C` drops the stone in your hand into it (`F` takes one out).
+- `G` wedges a branch across: leaves turn back there and go round, so what you have set becomes a loop.
+- `Q` and `U` open and close the spring: faster, slower.
+
+**Lines in the dirt.** With the stick (`2`), hold the left button on trodden ground to scratch a line. Lay stones on it (`C`). `E` sets a runner going along it; each stone it passes sounds.
+
+**Webs.** Click a strand to pluck it. `E` wakes the spider, which walks the web and sounds whatever hangs on each strand it reaches.
+
+**The cairns** by the rill are four loopers. `E` has one listen; strike things; `E` closes its round; `E` again adds to it; `F` empties it. Each has its own length, so they drift against each other.
+
+**Patch cables.** You carry three (more coils lie about). `;` clips one end to what you look at, then the other to another thing: the second answers when the first sounds, after the time the wire takes. The wind vane, the fire, the foot of the rill, lightning, and the old engine (once the downed telephone line is clipped to it) drive whatever they are cabled to.
+
+**The birches.** `Q` shakes one; each leaf sounds a note where it lands. `E` has the same fall repeat.
+
+### The mere
+
+Shallow water west of the camp. Wade in and look down.
+
+- Left button: the flat of the hand, a crack. Right button: the hand cupped, a low boom. Both together: two hands, lower still.
+- Looking steeply down is a deep, low stroke; looking out ahead is shallow and high. A fast look is a hard stroke.
+- Hold a button and the hand stays under: move the view to stir. It drips when it comes out. `Q` draws the hand through.
+- **Five upturned vessels float there.** Each stroke travels the water and each vessel answers when it arrives, so where they float is a rhythm. Push them (`E`, or walk into them) to change it. Strike them for their own notes. Look at one and it tells you how far it is and how late it answers.
+- **The drummers** on the far side play interlocking parts. Keep off and be still or they go under. Play steadily and they come to your tempo; they leave you room; one of them takes up what you play, hand shapes and all.
+
+### The patch forest
+
+East of the camp: twenty-four old trees with the workings of an instrument grown into them. Each is one module (an oscillator, a filter, a clock, an echo...). Knock on one to strike it. `E` leans in to its workings:
+
+- Drag a knob up or down (Shift for fine, the wheel, double-click to reset).
+- The brass plate names the tree. Click it to make the tree any of the 24 kinds.
+- Rings on the right send a signal out. Click one to take up a rope, `Esc`, lean in to another tree, click a ring on its left. Right-click a ring to untie. The wheel over a ring slackens the rope.
+- VOICE is how loud that tree speaks into the air. A tree can be working with its voice down: watch its lamp.
+
+### Oliver
+
+A small dog who goes where you go. He trots to keep up, runs if left behind, swims where it is deep for him, and tilts his head at sounds. Look at him and press `E`: he sits, looks up at you, and pants until you walk off.
+
+### Further out
+
+Paths lead from the camp to a warehouse, a manor, a lab hut (the soldering bench is there, and the recorder charges there), a pond, a church, a rail yard, a quarry, a water tower, a mast, a tunnel. There is a hole that goes down to a cave, a house in the woods, a pen of fawns west of the fire (walk them in and shut the gate), and skeletons grown into the ground whose bones can be taken. The country shifts a little every day.
+
+### Keeping your work and taking it away
+
+The game keeps itself every twenty seconds. `Esc` has three places to keep a copy as it is, a file to carry a game between machines, and "begin again".
+
+At the **bedroll**, `E` lies you down. The phones and recorder go down beside you and Oliver settles. While asleep you can:
+
+- save **the recorder's takes** as one zip of WAV files;
+- save **the four-track's tape** as a zip: a stereo mix, and the four tracks apart;
+- save **what the sampler last caught** (press CAPTURE at the sampler first);
+- wake later the same day, or at first light.
+
+Files are WAV. The game cannot make MP3.
+
+### On a phone
+
+The left thumb walks, the right thumb looks, a tap strikes, a held finger scrapes. What can be done to the thing you look at comes up as buttons; the round button opens the rest. The sampler, the tree faces and the receiver turn on their side to fill an upright screen: drag knobs with a finger, tap pads and buttons. The four-track is easier with the phone on its side.
