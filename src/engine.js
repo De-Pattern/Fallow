@@ -371,7 +371,7 @@
       if (fire > 0.001) this.emit(F, fb, n); if (e.hum > 0.001) this.emit(H, hb, n); const xb = this.xb;
       for (const b of this.bub) { if (b.e < 1e-4) continue; for (let i = 0; i < n; i++) { b.ph += TAU * b.f / sr; b.f *= b.up; xb[i] = Math.sin(b.ph) * b.e; b.e *= b.d; } this.emit(b, xb, n); } }
     // what the recorder adds of its own: wind across the capsules (a low rumble, different in each), and the hand on the case
-    runMic(n) { const m = this.mic, M0 = this.nL, M1 = this.nR, rng = this.rng, sr = this.sr, gu = Math.max(0, this.gust), wa = gu * gu * m.wind * (1 - m.indoor * 0.9) * 8, a = 1 - Math.exp(-TAU * 70 / sr), w = m.w; m.hs += (m.handle - m.hs) * 0.05; const h = m.hs, ha = 1 - Math.exp(-TAU * 140 / sr), tp = h * 7 / sr;
+    runMic(n) { const m = this.mic, M0 = this.nL, M1 = this.nR, rng = this.rng, sr = this.sr, gu = Math.max(0, this.gust), wa = gu * gu * m.wind * (1 - m.indoor * 0.9) * 2.2, a = 1 - Math.exp(-TAU * 70 / sr), w = m.w; m.hs += (m.handle - m.hs) * 0.05; const h = m.hs, ha = 1 - Math.exp(-TAU * 140 / sr), tp = h * 7 / sr;
       if (wa < 1e-4 && h < 1e-3 && m.tap < 1e-4) return;
       for (let i = 0; i < n; i++) { const n0 = rng.next() * 2 - 1, n1 = rng.next() * 2 - 1; w[0] += (n0 - w[0]) * a; w[1] += (w[0] - w[1]) * a; w[2] += (n1 - w[2]) * a; w[3] += (w[2] - w[3]) * a;
         if (rng.next() < tp) m.tap = 0.3 + rng.next() * 0.7; m.tap *= 0.9985; m.hz[0] += (n0 * (h * 0.5 + m.tap * h) - m.hz[0]) * ha; m.hz[1] += (m.hz[0] - m.hz[1]) * ha; const hn = m.hz[1] * 9;

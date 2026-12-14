@@ -2,6 +2,7 @@
 import { $ } from '../core/util.js';
 import { SITES } from '../world/land.js';
 import { G, P, say } from './state.js';
+import { A, setMute } from '../core/audio.js';
 import { keysOn } from './keys.js';
 import { R as REC, delAll, delShort } from './recorder.js';
 import { save, slots, saveSlot, loadSlot, wipe, exportGame, importGame } from './save.js';
@@ -12,11 +13,17 @@ function whereName(x, z) { let best = null, bd = 1e9; for (const k in SITES) { c
 // one line for a kept game, every field a fixed width so the lines stand in columns
 function slotLine(s) { if (!s) return 'empty'; const g = s.g || {}, hr = Math.floor((g.tod || 0) * 24), mn = Math.floor(((g.tod || 0) * 24 % 1) * 60), n = s.rec && s.rec.files ? s.rec.files.length : 0, d = new Date(s.when);
   return 'day ' + String(g.day || 1).padStart(3) + '  ' + String(hr).padStart(2, '0') + ':' + String(mn).padStart(2, '0') + '  ' + String(n).padStart(3) + ' takes  ' + (s.where || whereName(s.P.x, s.P.z)).padEnd(34).slice(0, 34) + '  kept ' + d.toISOString().slice(0, 16).replace('T', ' '); }
-const M = { arm: null, busy: '', list: null };
-function drawMenu(p, el, redraw, open, slider) {
+const M = { arm: null, busy: '', list: null, close: null };
+// with the menu open, P goes straight to playing by keys
+addEventListener('keydown', e => { if (G.panel === 'menu' && e.code === 'KeyP' && !e.repeat && M.close && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); M.close(); keysOn(true); } });
+// a way to shut the sound off, always there: the small mark under the clock, or the 0 key
+const muteEl = document.createElement('div'); muteEl.id = 'mute'; const showMute = () => { muteEl.textContent = A.muted ? 'sound off  [0]' : 'sound on   [0]'; muteEl.className = A.muted ? 'off' : ''; }; const toggleMute = () => { setMute(!A.muted); showMute(); try { localStorage.setItem('fallow-mute', A.muted ? '1' : '0'); } catch (e) { /* no store */ } };
+try { A.muted = localStorage.getItem('fallow-mute') === '1'; } catch (e) { /* no store */ } showMute(); document.body.appendChild(muteEl); muteEl.addEventListener('click', e => { e.stopPropagation(); toggleMute(); }); muteEl.addEventListener('touchstart', e => { e.stopPropagation(); e.preventDefault(); toggleMute(); }, { passive: false });
+addEventListener('keydown', e => { if (e.code === 'Digit0' && !e.repeat && G.started && G.panel !== 'box' && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) toggleMute(); });
+function drawMenu(p, el, redraw, open, slider) { M.close = () => open(null);
   const S = el('div', 'wide'); S.id = 'menu'; if (!M.list) { slots().then(l => { M.list = l; if (G.panel === 'menu') redraw(); }); }
   const act = async (label, fn) => { if (M.busy) return; M.busy = label; redraw(); try { await fn(); } finally { M.busy = ''; M.list = null; M.arm = null; if (G.panel === 'menu') redraw(); } };
-  const top = el('div', 'btns'); top.append(el('button', 'go', 'carry on', () => open(null)), el('button', '', 'settings', () => open('settings')), el('button', '', 'bag', () => open('bag')), el('button', '', 'play by keys', () => { open(null); keysOn(true); }), el('button', '', 'the list of keys', () => { open(null); const h = $('help'); h.style.display = 'block'; h.scrollTop = 0; })); S.append(top);
+  const top = el('div', 'btns'); top.append(el('button', 'go', 'carry on', () => open(null)), el('button', '', 'settings', () => open('settings')), el('button', '', 'bag', () => open('bag')), el('button', '', 'play by keys  [P]', () => { open(null); keysOn(true); }), el('button', '', 'the list of keys', () => { open(null); const h = $('help'); h.style.display = 'block'; h.scrollTop = 0; })); S.append(top);
   if (M.busy) S.append(el('p', '', M.busy + ' …'));
   S.append(el('h3', '', 'Kept games')); S.append(el('p', 'dim', 'The game in play keeps itself every twenty seconds. A kept game is a copy of it, with its takes and tapes, that stays as it was.'));
   const L = M.list || [];
@@ -36,4 +43,4 @@ function drawMenu(p, el, redraw, open, slider) {
   p.append(S); void save; void P;
 }
 const menuReset = () => { M.arm = null; M.list = null; };
-export { drawMenu, menuReset, whereName, slotLine, M as MENU };
+export { toggleMute, drawMenu, menuReset, whereName, slotLine, M as MENU };

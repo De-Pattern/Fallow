@@ -10,7 +10,7 @@ import { CAMP } from './camp.js';
 import { G, P, keys, eye, fwd, say } from './state.js';
 import { A, post, getWave } from '../core/audio.js';
 
-const R = { catch: 'ask', offer: null, kept: null, held: true, raise: 0, look: 0, at: null, gain: 50, mon: false, hp: 8, batt: 1, files: [], sel: -1, nextId: 1, last: -1, screen: 'home', row: 0, name: '', nc: 0, tin: 0, tout: 0, head: 0,
+const R = { catch: 'ask', offer: null, kept: null, held: true, raise: 0, look: 0, at: null, gain: 50, mon: false, hp: 5, batt: 1, files: [], sel: -1, nextId: 1, last: -1, screen: 'home', row: 0, name: '', nc: 0, tin: 0, tout: 0, head: 0,
   ch: 2, wave: null, waveKey: '', lit: 1, recId: -1, recT0: 0, tap: 0, mic: [0, 1.4, 0, 0, 0], told: 0 };
 G.rec = R; G.day = G.day || 1;
 const MENU = ['PLAY', 'SET IN', 'SET OUT', 'TRIM', 'MARK', 'RENAME', 'DELETE', 'BACK'];
@@ -115,6 +115,8 @@ function recToggle() {
   stopPlay(); const f = newFile(undefined, R.ch); R.recId = f.id; R.last = f.id; R.recT0 = performance.now(); post({ type: 'rec', on: 1, id: f.id, ch: R.ch }); R.screen = 'home'; wake(); say('Recording ' + f.name + '.');
 }
 function playToggle() { const f = cur(); if (!near()) return say('The recorder is where you left it.'); if (R.batt <= 0 || recording()) return; if (playing()) return stopPlay(); if (!f || !f.len) return say('Nothing recorded yet. R records.');
+  // in the hand a take is heard in the phones, and they go on for it; set down, the recorder plays aloud from its own small speaker
+  if (R.held && !R.mon) { R.mon = true; say('Phones on. (Set the recorder down and it plays aloud.)', 4); }
   const a = R.tout > R.tin ? R.tin : 0, b = R.tout > R.tin ? R.tout : 0, at = R.head > a && R.head < (b || f.len) - 0.05 ? R.head : undefined;
   post(Object.assign({ type: 'tapePlay', i: 4, id: f.id, own: R.mon ? 0 : 1, spk: R.mon ? 0 : 1, hd: R.mon ? 1 : 0, g: R.mon ? R.hp / 8 : 1, a, b, at, turn: rad(f.turn), tilt: rad(f.tilt) }, !R.mon && R.driveFn ? R.driveFn() : {})); wake(); }
 function mark() { const f = recording() ? fileById(R.recId) : cur(); if (!f) return; const t = recording() ? A.viz.recLen : playing() ? A.viz.play[1] : R.head; if (f.marks.length >= 9) return say('Nine marks is all it holds.'); f.marks.push(+t.toFixed(2)); f.marks.sort((a, b) => a - b); say('Marked ' + f.name + ' at ' + fmtT(t) + '.'); }
