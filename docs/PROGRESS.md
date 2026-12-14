@@ -731,3 +731,27 @@ whimpers now and then (1.06 kHz rising, 0.26 s, -21.8 dB), until you walk off. C
 **Not checked, plainly.** Nothing heard. The water, the floats and the drummers were not watched in motion, only measured and photographed once. The
 tempo and density checks in play11 depend on the machine's load and were loosened; on this machine the engine's clock ran at about half real time in the
 hidden browser (the engine shares the page's thread there). The long first play-through (tools/play.mjs) has still not been re-run.
+
+## After the fourth pass: the arm's end, the walking noise, the silver sampler
+
+**The arm.** The made forearm ended in a cut stub that came into view. The whole arm is now aimed along the line from an elbow that stays out of sight to the
+wrist, and a dark sleeve takes over from the cuff and runs on back out of the picture. Seen in one still (docs/shots/made-arm.jpg).
+
+**The noise while walking.** Two causes, both mine. On grass every step added a short scrape on a wooden resonator the size of a matchbox (several kHz, in
+fits): gone. Oliver's paws fired twice a stride, which at a trot is about eighteen a second: his paws are now silent on land. A step is now one soft low thump
+with no note in it on every kind of ground (peak -30 dB, 78 to 100 % of it under 200 Hz; a board or iron sheet adds a dull give at -27 dB; mud a few quiet
+bubbles). Measured with `npm run listen steps`; not heard.
+
+**The silver sampler** (src/game/box.js; no maker's name on it). A small silver box on a crate at camp by the reel-to-reel. E sits at it: the recorder is
+plugged in, and every take on it is a track on a pad, sixteen to a bank, the arrows turning to the next sixteen for as many banks as there are takes. Its
+front fills the view, drawn as the tree faces are: brushed metal, ten knobs, ten buttons, sixteen pads with lamps, and a screen. The screen shows the chosen
+take's outline with its start and end markers (drag them there, or use START and END), its figures in fixed columns, and the chosen track's steps. PITCH is
+24 semitones either way and changes speed with it. LEVEL, FILTER. LOOP makes a take go round until its pad is pressed again; REV plays it backwards. PLAY
+runs a pattern of 16, 32 or 64 steps, given to the engine a little ahead and started on the sample; with REC down, pads pressed in time are written where
+they fall; STEPS makes the pads the steps of the chosen track. ECHO, TIME, FEEDBACK (one delay line whose length wanders, fed back through a limit so it
+thickens and does not run away) and DRIVE are for all of it. A track struck again cuts itself off. The sound comes from where the box stands, so it can be
+recorded again with the handheld. Kept with the game. Engine: `shot` gained key, loop, rev, drive and a send; `shotOff`, `peaks`, `box` are new.
+Checked: engine tests (a slice once, looped, let go, backwards, self-cutting, echo at a quarter second, bounded with feedback past full and twelve driven
+slices) and tools/play23.mjs (21 of 21), and two stills (docs/shots/sampler-*.jpg). Not checked: by ear; with a real hand on real keys for timing; on a phone
+(mouse and keys only). The four-track is still there. Not done from what was asked: the pattern is one for all tracks (no chaining of patterns), and there is
+no per-step pitch.

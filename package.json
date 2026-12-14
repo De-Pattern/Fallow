@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node tools/test.js",
-    "test:play": "node tools/play.mjs && node tools/play7.mjs && node tools/play8.mjs && node tools/play9.mjs && node tools/play10.mjs && node tools/play11.mjs && node tools/play12.mjs && node tools/play13.mjs && node tools/play17.mjs && node tools/play18.mjs && node tools/play19.mjs && node tools/play20.mjs && node tools/play21.mjs && node tools/play22.mjs && node tools/play15.mjs && node tools/play16.mjs",
+    "test:play": "node tools/play.mjs && node tools/play7.mjs && node tools/play8.mjs && node tools/play9.mjs && node tools/play10.mjs && node tools/play11.mjs && node tools/play12.mjs && node tools/play13.mjs && node tools/play17.mjs && node tools/play18.mjs && node tools/play19.mjs && node tools/play20.mjs && node tools/play21.mjs && node tools/play22.mjs && node tools/play23.mjs && node tools/play15.mjs && node tools/play16.mjs",
     "shots": "node tools/shot.mjs",
     "lint": "eslint src tools",
     "listen": "node tools/listen.mjs",
