@@ -106,3 +106,5 @@ Church dream and depths (14 December): made_angel_vesper.glb, made_angel_vigil.g
 Astra set (15 December): ninety-two models made for the game with an outside generator from the owner's briefs (made_<name>.glb: the two dark figures with their rigs, and ninety things from aerial_rod to watering_can), procedural and weathered, no scans; the four-track among them was not used. The oak that is shaken, its six leaves, the four water drummers and the dew web came the same way on the same day (made_oak.glb, made_oakleaf_*.glb, made_water_drummer_0*.glb, made_dew_web.glb). The helper scripts that came with them were read and not used: the game moves them its own way.
 
 Bench set (15 December): made_bench_drum.glb, made_bench_drone.glb, made_bench_drawer.glb, made_ic_drum.glb, made_ic_drone.glb, and the ten part pictures in public/bench/ (reduced to 256 px). Made for the game with an outside generator from the owner's briefs; visual props only, the wiring shown has no electrical meaning.
+
+Lean-to (15 December): made_lean_to.glb, made for the game by the owner; it stands over the bedroll at camp in place of the drawn tarp.
