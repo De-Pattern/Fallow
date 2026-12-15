@@ -2,6 +2,7 @@
 // orb webs whose spider is the playhead, a mycelium that passes pulses between buried stones, and loops of tape strung round pegs.
 // The arithmetic is in seqcore.js; the sound is in engine.js (at, shot, web, pluck, oloop). This is the things themselves and the hands on them.
 import * as THREE from 'three';
+import { MODELS, CLIPS } from '../world/assets.js';
 import { clamp } from '../core/util.js';
 import { scene, camera, MAT3 } from '../world/gfx.js';
 import { U } from '../world/uniforms.js';
@@ -23,7 +24,7 @@ TOOLS[3] = 'pegs and tape';
 // where the eyes meet the ground, within reach
 function lookGround(max) { look.set(0, 0, -1).applyQuaternion(camera.quaternion); if (look.y > -0.05) return null; let px = eye.x, py = eye.y, pz = eye.z; for (let d = 0.15; d < (max || 3.6); d += 0.1) { const x = eye.x + look.x * d, y = eye.y + look.y * d, z = eye.z + look.z * d, g = floorAt(x, z); if (y <= g) { const k = (py - floorAt(px, pz)) / Math.max(1e-4, (py - floorAt(px, pz)) - (y - g)); return { x: px + (x - px) * k, y: g, z: pz + (z - pz) * k, d }; } px = x; py = y; pz = z; } return null; }
 const flashes = [], F = { seen: 0, ctx: {} };
-function fireStone(t, s, vel) { if (!s) return; const o = lying.get(s.uid), p = o ? [o.grp.position.x, o.grp.position.y, o.grp.position.z] : s.at || [eye.x, eye.y, eye.z]; at(t, voice(s, p, vel, (o && o.where === 'rill') || wetAt(p[0], p[2]))); if (o) flashes.push({ t, g: o.grp }); }
+function fireStone(t, s, vel) { if (!s) return; const o = lying.get(s.uid), p = o ? [o.grp.position.x, o.grp.position.y, o.grp.position.z] : s.at || [eye.x, eye.y, eye.z]; { const m = voice(s, p, vel, (o && o.where === 'rill') || wetAt(p[0], p[2])); if (o && o.where === 'rill') { m.rf = 12; m.pw = 1.05; if (m.d) { m.d.rf = 12; m.d.pw = 1.05; } } at(t, m); } if (o) flashes.push({ t, g: o.grp }); }
 // ---------- a looper for each: what the hands did there, done again
 const LP = { draw: new Looper(), rill: new Looper(), myc: new Looper() };
 const noteTo = (lp, what) => { if (lp && lp.state !== 'off') lp.note(now(), what); };
@@ -88,7 +89,11 @@ function makeWeb(id, ax, az, bx, bz, hy, R, n, base) { const dx = bx - ax, dz = 
   W.pt = (i, k) => { const a = i / n * 6.283 + 0.1, u = Math.cos(a) * W.len[i] * k, v = Math.sin(a) * W.len[i] * k * 0.85; return new THREE.Vector3(cx + d[0] * u, gy + hy + v, cz + d[1] * u); };
   W.spider = new THREE.Group(); W.spiderM = spiderModel(W.spider, n > 14 ? 3.4 : 2.6); W.spider.position.set(cx, gy + hy, cz); scene.add(W.spider); W.spPh = 0; W.sdir = new THREE.Vector3(0, -1, 0);
   W.obj = addObj({ name: n > 14 ? 'great web' : 'web', mat: 'wood', size: R, pos: W.hub.clone(), r: R * 0.85, far: 4.2, dyn: 1, web: W, verbs: '', field: () => { const i = strandAt(W), h = i >= 0 && W.hung.get(i); return ['[LMB] pluck a strand', G.hand ? '[C] hang the stone on it' : h ? '[F] take the ' + label(h.s) + ' down' : '', '[E] ' + (W.seq.on ? 'still' : 'wake') + ' the spider', '[N] retie this strand with the next', '[Del] cut / mend it', '[L] ' + loopWord(W.lp)]; } });
-  webLines(W); WEBS.push(W); return W; }
+  webLines(W); dewWeb(W); WEBS.push(W); return W; }
+// the made web, with its dew: it hangs in the web's own plane about the hub, moves in the breeze, and gives when a strand is plucked. The strands that are played, hung on and cut are still the drawn ones, now faint inside it.
+function dewWeb(W) { const src = MODELS.made_dew_web; if (!src) return; const g = new THREE.Group(), m = src.clone(true), k = W.R / 1.2; m.traverse(c => { if (c.isMesh) { c.frustumCulled = false; c.castShadow = false; } }); g.add(m); g.scale.setScalar(k); g.rotation.y = Math.atan2(-W.d[1], W.d[0]); g.position.copy(W.hub); const off = new THREE.Vector3(-0.062, 1.09, 0.044).multiplyScalar(k).applyAxisAngle(new THREE.Vector3(0, 1, 0), g.rotation.y); g.position.sub(off); scene.add(g); webMat.opacity = 0.16;
+  const mx = new THREE.AnimationMixer(m), cl = CLIPS.made_dew_web || [], br = cl.find(c => c.name === 'breeze'), pl = cl.find(c => c.name === 'pluck'); if (br) mx.clipAction(br).play(); const pluck = pl ? mx.clipAction(pl) : null; if (pluck) { pluck.setLoop(THREE.LoopOnce, 1); } W.dweb = { g, mx, pluck, e: 0, n: 0 }; }
+function dewTick(dt) { for (const W of WEBS) { const D = W.dweb; if (!D) continue; D.mx.update(dt * (0.6 + 0.9 * clamp(wx.wind, 0, 1))); const q = (A.viz.webs || []).find(x => x[0] === W.id), e = q ? q[1] : 0; if (D.pluck && e > D.e * 1.6 + 0.002 && !D.pluck.isRunning()) { D.pluck.reset().play(); D.n++; } D.e += (e - D.e) * Math.min(1, dt * 6); } }
 // M10: threads hang (each is drawn in five pieces with a dip in the middle), the spiral is close-wound and not quite even, and dew sits on all of it
 const dewMat = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(235,244,248,.85)'); gr.addColorStop(1, 'rgba(235,244,248,0)'); x.fillStyle = gr; x.fillRect(0, 0, 32, 32);
   return new THREE.PointsMaterial({ size: 0.024, map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, color: 0xe8f1f5, sizeAttenuation: true, opacity: 0.8 }); })();
@@ -188,7 +193,7 @@ function fieldUp() { handUp(); scratchEnd(); }
 
 // ---------- every frame
 let washT = 0, wxT = 0, dropT = 3;
-function updateField(dt, tm) { updateStones(dt); const t = now(), to = t + LEAD; look.set(0, 0, -1).applyQuaternion(camera.quaternion);
+function updateField(dt, tm) { updateStones(dt); dewTick(dt); const t = now(), to = t + LEAD; look.set(0, 0, -1).applyQuaternion(camera.quaternion);
   // what the eyes are on, on the ground
   { const c = F.ctx = {}; if (!G.panel && !G.target) { const g = lookGround(3.6); if (g) { c.g = g; if (inRill(g.x, g.z)) c.rill = rillL(g.x, g.z); else { let bd = 0.32; for (const st of DR.strokes) { const d = nearOn(st, g.x, g.z); if (d[0] < bd) { bd = d[0]; c.line = { st, s: d[1] }; } } } } } }
   scratchMove();
@@ -201,7 +206,7 @@ function updateField(dt, tm) { updateStones(dt); const t = now(), to = t + LEAD;
     for (const W of WEBS) if (W.day !== G.day) { W.day = G.day; const r = dice(G.day * 131 + W.id); W.tens = 1 + 0.06 * clamp(wx.cold, 0, 1) - 0.05 * wx.rain + 0.03 * (r() - 0.5); for (let i = 0; i < W.n; i++) W.f[i] *= 1 + 0.02 * (r() - 0.5); webSync(W); } }
   if (wx.rain > 0.3) { dropT -= dt * wx.rain; if (dropT < 0) { dropT = 2.5 + rnd() * 4; const W = WEBS[rnd() < 0.5 ? 0 : 1]; if (Math.hypot(W.hub.x - P.x, W.hub.z - P.z) < 40) runDown(W, Math.floor(rnd() * W.n), 0.22); } }
   // ask each a little way ahead
-  if (A.ready) { if (to - F.seen > 1) F.seen = to - 0.05; if (to > F.seen) { const a = F.seen; DR.step(a, to, (tt, s) => fireStone(tt, s, 1)); RV.step(a, to, (tt, s, f) => { fireStone(tt, s, 1.6); RILL.fired++; { const q = lying.get(s.uid), px = q ? q.grp.position : null; if (px) { const fq = 1150 / (0.5 + 2.2 * s.size); at(tt, { type: 'bubble', f: fq, a: 0.42, p: [px.x, CAMP.y, px.z] }); at(tt + 0.045, { type: 'bubble', f: fq * 1.5, a: 0.2, p: [px.x, CAMP.y, px.z] }); } } const o = lying.get(s.uid); if (o && G.ripple) G.ripple(o.grp.position.x, CAMP.y - 0.005, o.grp.position.z, 0.45, 0.6); void f; });
+  if (A.ready) { if (to - F.seen > 1) F.seen = to - 0.05; if (to > F.seen) { const a = F.seen; DR.step(a, to, (tt, s) => fireStone(tt, s, 1)); RV.step(a, to, (tt, s, f) => { fireStone(tt, s, 1.6); RILL.fired++; { const q = lying.get(s.uid), px = q ? q.grp.position : null; if (px) { const fq = 1150 / (0.5 + 2.2 * s.size); at(tt, { type: 'bubble', f: fq, a: 0.42, p: [px.x, CAMP.y, px.z], rf: 12, pw: 1.05 }); at(tt + 0.045, { type: 'bubble', f: fq * 1.5, a: 0.2, p: [px.x, CAMP.y, px.z], rf: 12, pw: 1.05 }); } } const o = lying.get(s.uid); if (o && G.ripple) G.ripple(o.grp.position.x, CAMP.y - 0.005, o.grp.position.z, 0.45, 0.6); void f; });
       for (const W of WEBS) { W.seq.step(a, to, (tt, s, x) => { at(tt, { type: 'pluck', id: W.id, i: x.strand, vel: 0.16 }); if (s) fireStone(tt, s, 1); W.sp = x.strand; }); W.lp.step(a, to, playWhat); }
       MY.step(a, to, (tt, s, n) => { if (s) fireStone(tt, s, 1); else at(tt, { type: 'strike', key: 'root', d: { mat: 'earth', size: 1.4, ring: 0.6, p: [n.x, groundH(n.x, n.z), n.z] }, vel: 0.25, hard: 0.2 }); flashes.push({ t: tt, n }); }); for (const k in LP) LP[k].step(a, to, playWhat); F.seen = to; } }
   // what shows

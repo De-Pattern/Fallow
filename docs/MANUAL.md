@@ -50,7 +50,8 @@ If the sound is ever too much: the small mark under the clock, or the `0` key, s
 | Key | Does |
 |---|---|
 | left click | strike or pluck what you look at. Keep the button down and your hand stays on it and stops it |
-| hold right | scrape it; with the bow in hand (`3`), bow it |
+| hold right | hold on to it: scrape, lean, rub or scratch, by the shape of the hand; brush, with leaves or a branch in it; with the bow (`3`), bow it |
+| `1` | bare hands; pressed again, turns the hand over: as it comes, fingertip, knuckle, palm, fingernail |
 | hold `B` | blow into it |
 | `F` | take it; tear from it; fill a vessel |
 | `Q`, `U` | roll or shake it; crumple or crush it |
@@ -100,7 +101,22 @@ Nothing in Fallow is a recording of anything. Every sound is made as you go, fro
 - **Leaving your hand on it.** Keep the button down and the thing is stopped under your hand. Let go and it is free again.
 - **What is near.** Things within a few steps ring in sympathy, but only at the pitches they share with what you struck. Two bottles alike will sing to each other.
 
-Hold the right button to scrape or rub (the mouse moves your hand). With the bow (`3`) the right button bows. Hold `B` to blow across pipes, bottles, bones and jugs.
+Hold the right button to hold on to a thing; the mouse moves your hand. What it does depends on the hand (`1` turns it over):
+
+| Hand | Left click | Held right |
+|---|---|---|
+| as it comes | a blow | scrape |
+| fingertip | a light, short tap with little at the bottom | scrape |
+| knuckle | a knock | lean on it: it holds, then gives in a run of cracks |
+| palm | a slap that damps as it lands | rub: slow and low |
+| fingernail | a bright click | scratch: fine and high |
+
+With leaves or a branch in the hand, holding on brushes. Scraping and scratching follow the surface: the faster the hand, the closer the ridges come, so a slow hand ticks along a sheet of corrugated iron and a fast one sings; wood gives its grain; smooth glass, pressed, squeals. With the bow (`3`) the right button bows. Hold `B` to blow across pipes, bottles, bones and jugs.
+
+- **No two blows alike.** Every thing is itself (two planks are two planks) and no blow on it is quite the last one.
+- **Trees.** Any trunk, stump or fallen log you walk up to can be played. A thick trunk is low; living wood is short and dull under its bark, dead standing wood is brighter and longer, a hollow one is a drum, a rotten one hardly sounds. All wood is duller in the wet.
+- **Glass.** A table of it stands by the tall glass in the house: three stemmed glasses (Shift and hold right on a rim and it sings), two dead bulbs, a jar, a cloche. There is a cracked pane at the end of the greenhouse that buzzes, and what fell from its roof crunches underfoot. The small things can break, rarely, if struck hard with a stick.
+- **Now and then** a thing you strike does something a little wrong: a note that slides, a tail that hangs on, an answer from somewhere else. More at night, in fog, and near the growth. It goes onto the recorder like everything else.
 
 ### The recorder
 
@@ -156,7 +172,7 @@ What is on each band is its own lot. The low bands (160 and 80 m) have weather i
 
 **Patch cables.** You carry three (more coils lie about). `;` clips one end to what you look at, then the other to another thing: the second answers when the first sounds, after the time the wire takes. The wind vane, the fire, the foot of the rill, lightning, and the old engine (once the downed telephone line is clipped to it) drive whatever they are cabled to.
 
-**The birches.** `Q` shakes one; each leaf sounds a note where it lands. `E` has the same fall repeat.
+**The oaks.** Five bare oaks about the camp still have their leaves. `Q` shakes one (the tree sways and shivers); each leaf sounds a note where it lands, and lies there. `E` has the same fall repeat. (`Q` held also raises the recorder; a tap of it shakes.)
 
 ### The mere
 
@@ -166,14 +182,15 @@ Shallow water west of the camp. Wade in and look down.
 - Looking steeply down is a deep, low stroke; looking out ahead is shallow and high. A fast look is a hard stroke.
 - Hold a button and the hand stays under: move the view to stir. It drips when it comes out. `Q` draws the hand through.
 - **Five upturned vessels float there.** Each stroke travels the water and each vessel answers when it arrives, so where they float is a rhythm. Push them (`E`, or walk into them) to change it. Strike them for their own notes. Look at one and it tells you how far it is and how late it answers.
-- **The drummers** on the far side play interlocking parts. Keep off and be still or they go under. Play steadily and they come to your tempo; they leave you room; one of them takes up what you play, hand shapes and all.
+- **The drummers** on the far side play interlocking parts. Keep off and be still or they go under. Play steadily and they come to your tempo; they leave you room; one of them takes up what you play, hand shapes and all. In the water yourself: left button a flat hand, right button a cupped one, both together two hands deep, and `Q` pulls a hand through the water (a scoop).
 
 ### The patch forest
 
-East of the camp: twenty-four old trees with the workings of an instrument grown into them. Each is one module (an oscillator, a filter, a clock, an echo...). Knock on one to strike it. `E` leans in to its workings:
+East of the camp: thirty-one old trees with the workings of an instrument grown into them. Each is one module (an oscillator, a filter, a clock, an echo...). Knock on one to strike it. `E` leans in to its workings:
 
 - Drag a knob up or down (Shift for fine, the wheel, double-click to reset).
-- The brass plate names the tree. Click it to make the tree any of the 24 kinds.
+- The brass plate names the tree. Click it to make the tree any other kind. Among them: the struck tree (a body of any of the world's materials, struck or driven), the hand tree (a hand that strikes, scrapes, bows or breathes), and the weather tree (the wind, the rain, the dark and the fire as slow signals). Four more stand on an outer ring, each the heart of one of the maker's own instruments: the breathing tree, the glinting tree, the carved tree and the pipe tree (an organ: its STOP knob chooses flute, nachthorn, principal, gamba or trumpet).
+- A patch cable (`;`) from any thing in the world to a tree brings that thing's sound into the tree; from a tree to a thing, the tree plays the thing (a ticking tree strikes it, a sounding one drives it as a hand would).
 - Rings on the right send a signal out. Click one to take up a rope, `Esc`, lean in to another tree, click a ring on its left. Right-click a ring to untie. The wheel over a ring slackens the rope.
 - VOICE is how loud that tree speaks into the air. A tree can be working with its voice down: watch its lamp.
 
@@ -184,6 +201,10 @@ A small dog who goes where you go. He trots to keep up, runs if left behind, swi
 ### Further out
 
 Paths lead from the camp to a warehouse, a manor, a lab hut (the soldering bench is there, and the recorder charges there), a pond, a church, a rail yard, a quarry, a water tower, a mast, a tunnel. There is a hole that goes down to a cave, a house in the woods, a pen of fawns west of the fire (walk them in and shut the gate), and skeletons grown into the ground whose bones can be taken. The country shifts a little every day.
+
+**The tall one.** Sometimes, in open country, something makes a sound off to one side: a call, a footfall, a knock on something that is really there, a few notes of your own singing, a piece of your last take. Whenever it does, it is standing where the sound came from, far off and small. It stays a few seconds. It is never the same sound twice running, and it is not always the same body.
+
+**The two in the glass.** In the house there is a tall glass. They are only ever in the glass.
 
 **The candle in the church.** A stone stands before the organ with a candle on it and a lighter beside it. Look at the candle and press `E`. When the wick takes, the church is not the church for thirty-six seconds: light spreads into everything, the outside goes quiet, and three things with wings swim through the walls, round your head and through it, each with a voice like an organ pipe that goes where it goes. You can look about and walk. Afterward the candle is burning and the recorder has a take on it that you did not make, called `alive`. It is what you heard, and nothing else heard it: a take you make by hand during it will not have it. The candle burns down by the next day and can be lit again; the notes are never quite the same twice. If your system is set to reduce motion the picture does not lean.
 

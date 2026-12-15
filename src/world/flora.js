@@ -13,7 +13,7 @@ import { colliders } from './things.js';
 // flora has its own dice, so changing what grows never moves what was placed by hand
 let seed = 90210; const R = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, RR = (a, b) => a + (b - a) * R();
 const V3 = THREE.Vector3, UP = new V3(0, 1, 0), near = (x, z, k) => { for (const n in SITES) { const s = SITES[n]; if (Math.hypot(x - s[0], z - s[1]) < s[2] * (n === 'growth' ? 0.5 : (k || 1.05))) return true; } const r = SITES.rail; if (Math.abs(x - r[0]) < 62 && Math.abs(z - r[1]) < 3.5) return true; for (const f of FLOORS) if (x > f[0] - 1 && x < f[2] + 1 && z > f[1] - 1 && z < f[3] + 1) return true; return false; };
-const flora = { trees: 0, cards: 0, rocks: 0, layers: [], plants: [], fronds: [], frondGeo: [] };
+const flora = { trees: 0, cards: 0, rocks: 0, layers: [], plants: [], fronds: [], frondGeo: [], trunks: [] };
 
 // ---------- a card baked from a scanned plant seen from the side
 function bake(id, pick, w, h, turns) { const ps = parts(id).filter(p => pick(p.grp)); if (!ps.length) return null; const bb = new THREE.Box3(); ps.forEach(p => bb.union(p.box)); const sc = new THREE.Scene(), cx0 = (bb.min.x + bb.max.x) / 2, cz0 = (bb.min.z + bb.max.z) / 2;
@@ -54,7 +54,7 @@ function broadleaf() { const geos = [], leaves = [], H = RR(9, 13);
 
 (function trees() { const kinds = [spruce(0), spruce(0), spruce(0), spruce(1), spruce(1), broadleaf(), broadleaf(), broadleaf()], per = kinds.map(() => []), bM = [], sM = [], lM = [], N = Math.floor(680 * Q.trees), o = new THREE.Object3D();
   let n = 0; for (let i = 0; i < 9000 && n < N; i++) { const x = RR(-252, 252), z = RR(-252, 252), f = forest(x, z); if (near(x, z) || f < 0.43 - 0.06 * R() || pathDist(x, z) < 2.6) continue; const r = R(), k = r < 0.52 ? (R() * 3) | 0 : r < 0.7 ? 3 + ((R() * 2) | 0) : 5 + ((R() * 3) | 0), K = kinds[k], h = k < 5 ? RR(9, 21) : RR(8, 15), s = h / 14, lean = RR(-0.05, 0.05);
-    o.position.set(x, groundH(x, z), z); o.rotation.set(lean, R() * 7, lean * 0.6); o.scale.setScalar(s); o.updateMatrix(); const M = o.matrix.clone(); per[k].push(M); colliders.push({ x, z, r: 0.32 * s + 0.08 }); n++;
+    o.position.set(x, groundH(x, z), z); o.rotation.set(lean, R() * 7, lean * 0.6); o.scale.setScalar(s); o.updateMatrix(); const M = o.matrix.clone(); per[k].push(M); colliders.push({ x, z, r: 0.32 * s + 0.08 }); flora.trunks.push({ kind: 't', x, z, r: 0.32 * s, k, h }); n++;
     for (const b of K.boughs) bM.push(_m.multiplyMatrices(M, b).clone()); for (const b of K.sprays) sM.push(_m.multiplyMatrices(M, b).clone());
     if (k >= 5 && R() < 0.55) for (const [p, w, yaw] of K.leaves) { if (R() < 0.6) { o.position.copy(p).applyMatrix4(M); o.position.y -= w * s * 0.35; o.rotation.set(RR(-0.3, 0.3), yaw, RR(-0.3, 0.3)); o.scale.set(w * s, w * s * RR(0.7, 1), w * s); o.updateMatrix(); lM.push(o.matrix.clone()); } } }
   const bark = [pbr('pine_bark', { wx: 1 }), pbr('bark_willow', { wx: 1 })]; flora.trees = n;
@@ -78,10 +78,10 @@ function broadleaf() { const geos = [], leaves = [], H = RR(9, 13);
       o.position.set(x, groundH(x, z) - w * s.h * 0.22, z); o.rotation.set(RR(-0.12, 0.12), R() * 7, RR(-0.12, 0.12)); o.scale.set(w, w * RR(0.8, 1.25), w); o.updateMatrix(); s.list.push(o.matrix.clone()); if (w > 1.1) colliders.push({ x, z, r: w * 0.42 }); } flush(rocks); }
   const stumps = shapes(['tree_stump_01', 'tree_stump_02']);
   if (stumps.length) { for (let i = 0; i < 900 && stumps.reduce((a, s) => a + s.list.length, 0) < 70; i++) { const x = RR(-240, 240), z = RR(-240, 240); if (near(x, z) || forest(x, z) < 0.4 || pathDist(x, z) < 2.4) continue; const s = stumps[(R() * stumps.length) | 0], w = RR(0.8, 1.5);
-      o.position.set(x, groundH(x, z) - w * s.h * 0.12, z); o.rotation.set(0, R() * 7, 0); o.scale.setScalar(w); o.updateMatrix(); s.list.push(o.matrix.clone()); colliders.push({ x, z, r: w * 0.3 }); } flush(stumps); }
+      o.position.set(x, groundH(x, z) - w * s.h * 0.12, z); o.rotation.set(0, R() * 7, 0); o.scale.setScalar(w); o.updateMatrix(); s.list.push(o.matrix.clone()); colliders.push({ x, z, r: w * 0.3 }); flora.trunks.push({ kind: 's', x, z, r: w * 0.3 }); } flush(stumps); }
   const logs = shapes(['dead_tree_trunk']);
   if (logs.length) { for (let i = 0; i < 900 && logs[0].list.length < 46; i++) { const x = RR(-240, 240), z = RR(-240, 240); if (near(x, z) || forest(x, z) < 0.41 || pathDist(x, z) < 4) continue; const w = RR(3.2, 6.5), a = R() * 7, e = 0.4, sl = (groundH(x + Math.cos(a) * e, z - Math.sin(a) * e) - groundH(x - Math.cos(a) * e, z + Math.sin(a) * e)) / (2 * e);
-      o.position.set(x, groundH(x, z) - 0.03 * w, z); o.rotation.set(0, a, Math.atan(sl), 'YXZ'); o.scale.setScalar(w); o.updateMatrix(); logs[0].list.push(o.matrix.clone()); for (const t of [-0.3, 0, 0.3]) colliders.push({ x: x + Math.cos(a) * t * w, z: z - Math.sin(a) * t * w, r: 0.05 * w }); } flush(logs); }
+      o.position.set(x, groundH(x, z) - 0.03 * w, z); o.rotation.set(0, a, Math.atan(sl), 'YXZ'); o.scale.setScalar(w); o.updateMatrix(); logs[0].list.push(o.matrix.clone()); flora.trunks.push({ kind: 'l', x, z, r: 0.05 * w + 0.06 }); for (const t of [-0.3, 0, 0.3]) colliders.push({ x: x + Math.cos(a) * t * w, z: z - Math.sin(a) * t * w, r: 0.05 * w }); } flush(logs); }
   const roots = shapes(['root_cluster_01', 'pine_roots']);
   if (roots.length) { for (let i = 0; i < 400 && roots.reduce((a, s) => a + s.list.length, 0) < 16; i++) { const x = RR(-230, 230), z = RR(-230, 230); if (near(x, z, 1.3) || forest(x, z) < 0.45 || pathDist(x, z) < 4) continue; const s = roots[(R() * roots.length) | 0], w = RR(2.2, 3.6);
       o.position.set(x, groundH(x, z) - 0.1, z); o.rotation.set(0, R() * 7, 0); o.scale.setScalar(w); o.updateMatrix(); s.list.push(o.matrix.clone()); colliders.push({ x, z, r: w * 0.3 }); } flush(roots); }

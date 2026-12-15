@@ -34,7 +34,14 @@ Third list (PLAN.md, from later on 13 December 2026):
 - [x] M22. The deer taken apart, and the mandolin
 - [x] M23. Striking and throwing with what is in the hand
 - [x] M24. Four loops that do not agree
-- [ ] M25 (begun: the arm, the forest trees, Oliver, twelve supplied models placed; ten still to place, and the living animals and buildings still drawn in code). The picture, toward a console game: materials that look and behave like the real ones, a fire with body
+- [ ] M25 (begun: the arm, the forest trees, Oliver, the supplied models placed, and now ninety-two more on their things with the oak, the drummers, the figures and the web; the living animals other than the deer and Oliver, and the buildings themselves, are still drawn in code)
+- [x] M26. No two blows alike
+- [x] M27. Wood and glass
+- [x] M28. More in the hand
+- [x] M29. The edge
+- [x] M30. Things into patches, patches onto things
+- [x] M31. The tall one, and the two in the glass
+- [x] M32. The made models
 
 Build machine for all measurements unless said otherwise: Windows 11 laptop, NVIDIA GeForce RTX 4070 Laptop GPU, headless Chromium (Playwright 1.66) through ANGLE/D3D11. Nothing in this file was checked by ear.
 
@@ -808,3 +815,59 @@ Not done or not as asked: the live radio feed; MP3; a close-up for the reel (not
 - [x] `tools/play26.mjs`: 24 checks, all pass. Frames: 16 to 20 ms in the dream, 17 to 19 ms going under, at 1280 by 720 on this machine (headless, RTX 4070).
 
 Not checked: none of it has been heard. The dream's notes were compared with the reference by measurement only; whether it is "gorgeous" is for the owner's ears. The angels and fish were seen in stills, not watched moving. Not tried on a phone (the candle needs `E`, which the phone's buttons give for any thing looked at, but this was not run). The lighter is shown in the air by the wick; the arm does not hold it. Which water the owner meant was a guess (the quarry pool has the tall stones and the low ground), so the pond does it too.
+
+## The fourth list (15 December 2026): M26 to M32, and what was asked on the way
+
+Nothing here was heard. Every claim about sound is a measurement; the pictures were looked at as stills, not in motion. Forty-odd renders for the ear are made by `npm run listen` (names below).
+
+### M26. No two blows alike
+- Every thing has a number of its own from its name and place, and from it fixed small departures from its kind. Every blow departs again (pitch of each mode, level, ring, aim, hardness, contact).
+- Measured (engine test): ten blows at one aim, distance between their log spectra among themselves against the nearest other material, and against the same ten with the variation off: plank 0.155 against 0.559 (off 0.087); glass 0.243 against 0.562 (off 0.195); metal 0.329 against 0.728 (off 0.237); stone 0.174 against 0.562 (off 0.154); living wood 0.096 against 0.559 (off 0.071). Two planks are further apart than one plank's blows and nearer than plank and glass.
+- For the ear: `ten plank`, `ten plank, as it was`, `ten glass`, `ten metal`, `ten stone`, `ten livewood`, `ten deadwood`, `ten hollow`, `ten rotwood`, `two planks turn about`.
+
+### M27. Wood and glass
+- Five woods in the engine (living, dead, rotten, hollow, plank) beside the old one. 694 trunks, stumps and fallen logs are things when walked up to: pitch from girth, kind from the tree; one trunk in ten is hollow. Wood is duller, shorter and a hair lower when wet (`wet wood, dry then soaked`). Old wooden things were sorted into plank and dead wood by name. Six fence posts, a hollow log, a branch and a resin stump were added near the camp.
+- Glass: a table in the house (three stemmed glasses whose rims sing, two dead bulbs, a jar, a cloche), a cracked pane in the greenhouse that buzzes (`a cracked pane`), shards along both sides of the greenhouse that crunch underfoot (`shards underfoot`), and breaking (`glass breaks`): a small glass thing struck hard with something hard goes one time in six.
+- Not done from the handoff's list: mirrors and window panes in the buildings as separate things (the house's windows are drawn broken already), doors as playable leaves.
+
+### M28. More in the hand
+- `1` turns the bare hand over: as it comes, fingertip, knuckle, palm, fingernail. Each has its own blow; held, they scrape, scrape, lean, rub, scratch; leaves or a branch in the hand brush. Scrape and scratch meet each material's ridges at the hand's speed (`scrape plank`, `scrape corrugated`, `scrape glass`, `scrape stone`, `scratch plank`, `rub trunk`, `brush plank`, `lean on a plank`, `hands on plank`...).
+- Levels were set from the renders: the palm's rub was 12 dB too loud at first and the fingernail 20 dB too quiet.
+- Not done: the stick, bow and other tools have no new gestures; on a phone the hand's shape cannot be changed (there is no key).
+
+### M29. The edge
+- Seven small wrongnesses in the engine, one blow in about twenty-two by default (17 at noon in light fog on the first day, by the test), never the same twice running, all through ordinary voices and so recorded. `edge 0 …` to `edge 6 …` render each on a pipe and a plank.
+- By measurement only the long tail shows plainly (8.0 s against 3.2 s); the others are small by design and were not confirmed by ear.
+
+### M30. Things into patches, patches onto things
+- Three new kinds of tree: the struck tree (a body of any of eighteen materials), the hand tree (strike, scrape, bow, breath), the weather tree (wind, rain, dark, fire).
+- A patch cable from a thing to a tree carries the thing's sound into the tree; from a tree to a thing the tree plays it. Engine test: nothing before a blow, sound after; a clock struck a drum; an oscillator drove a sheet of metal.
+- Four voices from the owner's own instruments, each the core of one as a single module, each with a tree of its own on a new fourth ring of the forest (31 trees now): the breathing tree, the glinting tree, the carved tree, the pipe tree (an organ of seven ranks and five stops, the nachthorn among them). Each was written from the owner's public source by a helper and checked by numbers only: finite and bounded over every knob's range, and sounding (`tree pulp`, `tree flake`, `tree cut`, `tree reed`, and `hand tree, struck tree, plate`). None was compared sample for sample with its original. What each kept and left out is in DECISIONS.
+- Not done: Silt (no access); the cable's two-way sound was tested in the engine but not clipped by hand in the built game; a cable kept in a saved game is rejoined but its sound was not checked after loading.
+
+### M31. The tall one, and the two in the glass
+- Six soundings in the driven test, each on screen with the head clear: 39° 40 m 5% of the screen's height, 32° 20 m 9%, 37° 29 m 6%, 48° 23 m 8%, 37° 34 m 5%, 26° 44 m 4%. Kinds: sung back, call, breath, knock, footfall, sung back (no kind twice running; six kinds in all, each made new from the day and the count). Left alone it stayed 4.0 s after the sound ended every time; looked at, it went after 1.3 s. The drawn body and the made one took turns.
+- The two in the glass are the made figures; six visits gave six different breaths (1.7 to 3.9 s, 84 to 132 Hz); they sometimes stand elsewhere in it.
+- Pictures: `docs/shots/fourth-tall-1.jpg`, `fourth-tall-looked-at.jpg`, `fourth-glass-1.jpg`.
+- Not done: it does not walk (the walk clip is unused); standing in a doorway or half behind a tree is not sought, only standing near trees.
+
+### M32. The made models
+- 92 models processed (39 MB in all with the earlier ones); 310 things wear 88 of them, fitted to the shapes they replace. The five scanned models that were waiting are used (cassette player, bed frame, wheel rim, dustbin, tin can). Contact sheets: `docs/shots/dress-sheet-0.jpg` to `-5.jpg` (`node tools/dress.mjs` remakes them).
+- Looked at: about half of the kinds could be judged on the sheets and looked right; the rest were photographed from inside a wall or through grass and were not judged.
+- Not fitted: the four-track (left as asked), stones, the tall glass, the loose floorboards, the pegs; `door`, `mirror`, `shed_tine`, `circuit_board` have no thing of that name with a shape.
+- Cost, measured headless at 1280 by 720 on a busy machine, without and with them: camp 27.4 and 28.7 ms, church 17.9 and 20.0, landfill 26.8 and 31.5, warehouse 21.5 and 24.7, greenhouse 18.3 and 20.3, substation 17.9 and 20.3, house 22.3 and 23.6.
+
+### Asked on the way
+- **Rain** about 2 dB lower (hiss and drops). **Oliver's hind legs**: a turn added after his animation was piling up every frame he stood still; the bones are now put back first. Seen in the owner's clip; the fix was not watched in motion.
+- **The oak** stands in for the birch, with its shake, leaves on its twigs, and leaves that lie where they land (`docs/shots/fourth-oak.jpg`, `fourth-oak-lain.jpg`). It looks thin and sparse in the stills.
+- **The drummers** are the made ones (`docs/shots/fourth-drummers.jpg`): 43 strokes for 43 blows in four seconds. The water's prompt now says what each hand and `Q` do.
+- **The rill and the web** carry: at 40 m they are about 11 dB down where they were 29 dB down.
+- **The dew web** hangs in each web's plane with its breeze and its pluck (`docs/shots/fourth-web.jpg`).
+- **The recorder's two side dials** are 2 mm proud of the case where they were 11 mm. Not looked at.
+
+### Checks
+- Engine tests: all pass, with new ones for M26 (ten blows; two of a kind) and M30 (hand, body, taps both ways, weather), and the module sweep now over 31 kinds.
+- Driven tests of the built game, each run alone after the last change or in one batch before it: 7, 8, 9, 11, 12, 13, 15, 17, 18, 19, 20, 21, 22, 24, 25, 27 and 28 pass (27 and 28 are new: 18 and 14 checks).
+- Failing, and failing the same way on the commit before this work: play10 (the spider is counted as having no legs, and its walk is not seen: the made spider of 14 December has no legs the test can count), play16 (looking along the rill the look lands on a stone lying in it, so the rill's own line and its Q, U and G are not reached: five checks), play23 (one check of the sampler's chain), play26 (the take "alive" did not arrive inside the test's wait on this machine today; it passed 24 of 24 yesterday). Not fixed here.
+- The long first play-through (`tools/play.mjs`) was not run.
+- Not checked on a phone, in the packaged app, or with a real MIDI keyboard or gamepad.

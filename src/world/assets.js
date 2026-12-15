@@ -24,6 +24,9 @@ const tame = g => { g.scene.traverse(c => { if (c.isMesh && c.material && c.mate
 for (const id in MAN.models) jobs.push(track(gl.loadAsync(`${BASE}models/${id}.glb`), id).then(g => { if (g) MODELS[id] = tame(g); }));
 // models made for the game outside it (tools/made.mjs): the same loader, under made_<name>
 const CLIPS = {}; for (const id of (MAN.made || []).concat(MAN.whole || [])) jobs.push(track(gl.loadAsync(`${BASE}models/made_${id}.glb`), 'made ' + id).then(g => { if (g) { MODELS['made_' + id] = tame(g); if (g.animations && g.animations.length) CLIPS['made_' + id] = g.animations; } }));
+// the plain things of the fourth list are many and are not needed to begin: they come in a few at a time once the game is up, and whoever asked is told as each arrives
+const LATE = { list: (MAN.props || []).slice(), got: 0, fns: [], on: 0 };
+function lateModels(fn) { LATE.fns.push(fn); for (const id of MAN.props || []) if (MODELS['made_' + id]) fn(id); if (LATE.on) return; LATE.on = 1; const next = () => { const id = LATE.list.shift(); if (!id) return; gl.loadAsync(BASE + 'models/made_' + id + '.glb').then(g => { MODELS['made_' + id] = tame(g); LATE.got++; for (const f of LATE.fns) { try { f(id); } catch (e) { console.warn('made ' + id, e); } } }, () => { LATE.got++; }).then(() => setTimeout(next, 30)); }; for (let i = 0; i < 3; i++) next(); }
 for (const id of MAN.hdris) jobs.push(track(hl.loadAsync(`${BASE}hdr/${id}.hdr`), id).then(t => { if (t) { t.mapping = THREE.EquirectangularReflectionMapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = THREE.RepeatWrapping; HDR[id] = t; } }));
 // ground layers are packed into two array textures: colour with height in alpha, and normal.xy with roughness and occlusion
 const GS = Q.tex, GROUND = { n: MAN.ground.length, ids: MAN.ground, alb: null, nrm: null };
@@ -62,4 +65,4 @@ function prop(id, pick, o) { o = o || {}; const key = id + '|' + (pick ? pick.so
 // the size of a scanned object as it comes
 function sizeOf(id) { const b = new THREE.Box3(); if (MODELS[id]) b.setFromObject(MODELS[id]); return b; }
 
-export { TEXS, MODELS, CLIPS, HDR, GROUND, pbr, model, parts, prop, sizeOf, wxOf, failed as assetsFailed };
+export { LATE, lateModels, TEXS, MODELS, CLIPS, HDR, GROUND, pbr, model, parts, prop, sizeOf, wxOf, failed as assetsFailed };

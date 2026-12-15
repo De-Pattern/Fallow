@@ -224,3 +224,28 @@ The owner's words, in short: it should look like a console game of the last gene
 
 ## M25. The picture
 - Toward a console game of the last generation: say what that needs, do what can be done in a browser on this machine, and say what cannot.
+
+# The fourth list (handed over on 15 December 2026)
+
+The owner played it and wrote: tap and rub mostly work, scrape sometimes; materials differ, but the same thing sounds identical every time; there is no wood for trees, hardly any glass, and nothing is quite uncanny. The rules stand: nothing sampled, no maker's names, the same quiet, wet, slightly wrong country. This list comes before the rest of M25 because the new models it brings (M32) are most of what M25 was waiting for.
+
+## M26. No two blows alike
+Every thing is itself (small fixed departures from its kind in size, tuning, grain and damping, from where and what it is), and every blow on it departs a little again: each mode's pitch by a fraction of a percent (least for metal and glass), its level by a decibel or two, its ring by a few hundredths; where the hand lands, how hard and for how long. Ten blows at one aim differ measurably and stay nearer each other than to another material. A set rendered by `npm run listen`.
+
+## M27. Wood and glass
+Trees are playable: a trunk's pitch from its girth, living wood low and short under bark, dead standing wood brighter and longer, hollow trunks drums, rotten wood dull; stumps, fallen logs, branches, posts, planks, doors. Wet weather damps wood. Glass: bottles and jars, panes, a rim that sings when rubbed, bulbs, shards that crunch underfoot, a cracked pane that buzzes, and, rarely, glass that breaks.
+
+## M28. More in the hand
+The bare hand has four shapes (fingertip, knuckle, palm, fingernail), each with its own blow and its own way of holding on (scrape, lean, rub, scratch); leaves or a branch in the hand brush. Scraping and scratching follow each material's surface, so the hand's speed and direction set the pitch.
+
+## M29. The edge
+Rarely (more at night, in fog, near the growth, and differently each day) a struck thing does one small deniable thing: a mode drifts or settles onto a note, a tail hangs on, an answer comes late or from elsewhere, something rings along that is not its pitch, wood has a moment of bell. All of it is recorded. A seed makes it repeatable for checking.
+
+## M30. Things into patches, patches onto things
+Exciter and body as modules of the patch forest; a cable carries any thing's sound into a tree and a tree's output onto any thing; the weather as a module. The owner's own instruments (their engines are public in his repositories) brought in as modules under names of the game's own.
+
+## M31. The tall one, and the two in the glass
+Never the same sound twice running; whenever it sounds it is on screen, small, off-centre, far, unblocked, and stays about four seconds, going a beat after it is looked at. The two in the glass stay in the glass, breathe differently each visit, and sometimes stand elsewhere in it. Every sounding is logged for the test, with pictures.
+
+## M32. The made models
+The ninety-odd supplied models stand in for code shapes of the same name (not the four-track, which stays), each thing keeping its sound, size and behaviour; the two figures take the supplied rigs; the five scanned models already in the manifest are used.

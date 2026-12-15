@@ -50,8 +50,8 @@ function key(name, txt, x, z, w, d, red) { const k = new THREE.Group(); k.positi
 key('menu', 'MENU', -0.023, 0.003, 0.017, 0.009); key('mark', 'MARK', 0.023, 0.003, 0.017, 0.009); key('up', '▲', 0, 0.004, 0.013, 0.01); key('left', '◄', -0.0155, 0.0175, 0.013, 0.01); key('enter', 'OK', 0, 0.0175, 0.013, 0.01); key('right', '►', 0.0155, 0.0175, 0.013, 0.01); key('down', '▼', 0, 0.031, 0.013, 0.01);
 key('stop', '■', -0.021, 0.052, 0.016, 0.012); key('play', '▶', 0, 0.052, 0.016, 0.012); const recKeyMesh = key('rec', '●', 0.021, 0.052, 0.016, 0.012, 1);
 // the gain wheel on the right edge, the phones wheel on the left
-const wheelG = add(new THREE.CylinderGeometry(0.013, 0.013, 0.006, 20), MT.grille, 0.0335, 0.001, -0.02); add(new THREE.BoxGeometry(0.003, 0.0065, 0.004), MT.dark, 0.0115, 0, 0, wheelG); wheelG.userData.key = 'gain';
-const wheelP = add(new THREE.CylinderGeometry(0.009, 0.009, 0.006, 16), MT.key, -0.0335, 0.001, 0.03); add(new THREE.BoxGeometry(0.003, 0.0065, 0.003), MT.grille, 0.0075, 0, 0, wheelP); wheelP.userData.key = 'phones';
+const wheelG = add(new THREE.CylinderGeometry(0.0075, 0.0075, 0.005, 20), MT.grille, 0.0295, 0.001, -0.02); add(new THREE.BoxGeometry(0.002, 0.0055, 0.003), MT.dark, 0.0064, 0, 0, wheelG); wheelG.userData.key = 'gain';
+const wheelP = add(new THREE.CylinderGeometry(0.0065, 0.0065, 0.005, 16), MT.key, -0.0305, 0.001, 0.03); add(new THREE.BoxGeometry(0.002, 0.0055, 0.0025), MT.grille, 0.0054, 0, 0, wheelP); wheelP.userData.key = 'phones';
 // the hand under it: a dark glove, enough to say it is held
 const hand = new THREE.Group(); g.add(hand); add(new THREE.BoxGeometry(0.086, 0.03, 0.1), MT.glove, 0.002, -0.026, 0.03, hand); for (let i = 0; i < 4; i++) { const f = add(new THREE.CapsuleGeometry(0.0085, 0.03, 3, 8), MT.glove, 0.04, -0.004, -0.008 + i * 0.021, hand); f.rotation.z = 0.35; }
 { const th = add(new THREE.CapsuleGeometry(0.0105, 0.034, 3, 8), MT.glove, -0.041, -0.006, 0.012, hand); th.rotation.set(1.2, 0, -0.3); const arm = add(new THREE.CylinderGeometry(0.036, 0.05, 0.42, 10), MT.glove, -0.02, -0.11, 0.26, hand); arm.rotation.x = 1.15; }
