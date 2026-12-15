@@ -7,6 +7,8 @@ const LEVELS = {
 let name = 'medium';
 try { const q = new URLSearchParams(location.search).get('q') || localStorage.getItem('fallow.quality'); if (LEVELS[q]) name = q; else if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) name = 'low'; } catch (e) { /* no storage */ }
 const Q = Object.assign({ name }, LEVELS[name]);
+// pictures are made smaller only where memory is short: a phone or tablet. Low quality on a desk machine keeps them whole, so lettering stays sharp
+try { Q.phone = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch (e) { Q.phone = false; } if (!Q.phone) { Q.mtex = 0; Q.load = 0; }
 function setQuality(n) { if (!LEVELS[n] || n === Q.name) return; try { localStorage.setItem('fallow.quality', n); } catch (e) { /* ignore */ } const u = new URL(location.href); u.searchParams.delete('q'); location.href = u.toString(); }
 
 export { Q, LEVELS, setQuality };
