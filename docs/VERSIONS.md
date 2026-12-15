@@ -13,5 +13,6 @@ On GitHub a pushed tag makes the release: `git tag v0.6` then `git push origin v
 | 0.3 | 15 December 2026, early | The fourth list (no two blows alike, wood and glass, the hand's shapes, the edge, the tall one, ninety made models, the oak, the made drummers, the dew web), and the rill's prompt and the spider's legs. |
 | 0.4 | 15 December 2026, midday | The fifth list: the bench's drawer and the two boards, the quarry pool, the reel alight, webs from the keys, a slower sleep, the sampler's head, the engine keeping time in dry weather, smaller pictures on a phone. |
 | 0.5 | 15 December 2026, afternoon | The drawer in its place, captions on the receiver on a phone, Enter and Backspace for the boards, the wheel one step a notch, the two scenes on the recorder. The first to carry its number (in the code; the zip uploaded that afternoon was packed just before the number was added). |
+| 0.6 | 15 December 2026, evening | The lean-to over the bedroll is the made model. Loading waits for everything and says to wait once the count is full, naming what is still coming. Releases on GitHub by tag. |
 
-The next build is 0.6.
+The next build is 0.7.
