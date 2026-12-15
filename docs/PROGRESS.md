@@ -871,3 +871,8 @@ Nothing here was heard. Every claim about sound is a measurement; the pictures w
 - Failing, and failing the same way on the commit before this work: play10 (the spider is counted as having no legs, and its walk is not seen: the made spider of 14 December has no legs the test can count), play16 (looking along the rill the look lands on a stone lying in it, so the rill's own line and its Q, U and G are not reached: five checks), play23 (one check of the sampler's chain), play26 (the take "alive" did not arrive inside the test's wait on this machine today; it passed 24 of 24 yesterday). Not fixed here.
 - The long first play-through (`tools/play.mjs`) was not run.
 - Not checked on a phone, in the packaged app, or with a real MIDI keyboard or gamepad.
+
+### After the fourth list: the rill's prompt and the spider's legs (16 December 2026)
+- **The rill.** With the look on a stone lying in the rill, only the stone's line showed and Q, U, G and E went to the stone, so the rill could not be read or worked wherever a stone lay near the look (seven lie in it from the start). The rill's own line now shows under the stone's, and its keys work there. play16: 12 of 12; its round check was brought up to date (it assumed one stone in the round; four lie in it, each sounding a round apart from itself: 4.20, 4.15, 3.96, 3.96, 3.81 s against 4.00).
+- **The spider.** The made spider's eight thighs are now its legs for whoever asks; woken, it walked its round and five of the eight turned in the 2.6 s watched. play10: 23 of 23. Not watched in motion.
+- Still failing as before, not looked into: one sampler check (play23) and the candle's take arriving late on this machine (play26).
