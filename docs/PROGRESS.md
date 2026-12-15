@@ -923,3 +923,4 @@ Nothing here was heard. Pictures were looked at as stills.
 - Engine tests: all pass, with new ones for the two boards and the small-number fault.
 - `tools/play29.mjs`: 31 checks, all pass, the step board soldered by the mouse leg by leg.
 - The twenty-one other driven tests (play7 to play28) all pass on this build. The two that had been failing, a sampler chain check (play23) and the candle's take arriving late (play26), pass now; the engine falling behind in dry weather is the likely reason they failed, since both wait on the engine's clock. The long first play-through (play.mjs) was not run.
+- **The drawer in its place.** The parts drawer first hung in the kneehole beside the right pedestal at its own small size. It now takes the place of the desk's own top right drawer (measured on the desk model: 0.596 m wide, 0.182 m high, front at z -2.179), at that size, with that drawer hidden, and pulls out 0.4 m. Seen in one still.
