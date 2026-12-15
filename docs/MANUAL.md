@@ -11,6 +11,7 @@ Play it at **https://de-pattern.github.io/Fallow/** with headphones. In the game
   - [Things that keep time by themselves](#things-that-keep-time-by-themselves): the rill, lines in the dirt, webs, cairns, cables, birches
   - [The mere](#the-mere)
   - [The patch forest](#the-patch-forest)
+  - [The bench in the lab hut](#the-bench-in-the-lab-hut): a drawer of parts, the step board, the drone board
   - [Oliver](#oliver)
   - [Further out](#further-out)
   - [Keeping your work and taking it away](#keeping-your-work-and-taking-it-away)
@@ -166,7 +167,7 @@ What is on each band is its own lot. The low bands (160 and 80 m) have weather i
 
 **Lines in the dirt.** With the stick (`2`), hold the left button on trodden ground to scratch a line. Lay stones on it (`C`). `E` sets a runner going along it; each stone it passes sounds.
 
-**Webs.** Click a strand to pluck it. `E` wakes the spider, which walks the web and sounds whatever hangs on each strand it reaches.
+**Webs.** Click a strand to pluck it. `` ` `` plays the web from the keys: notes on the strand you look at, or (Tab) plucks round the web. `E` wakes the spider, which walks the web and sounds whatever hangs on each strand it reaches.
 
 **The cairns** by the rill are four loopers. `E` has one listen; strike things; `E` closes its round; `E` again adds to it; `F` empties it. Each has its own length, so they drift against each other.
 
@@ -194,6 +195,23 @@ East of the camp: thirty-one old trees with the workings of an instrument grown 
 - Rings on the right send a signal out. Click one to take up a rope, `Esc`, lean in to another tree, click a ring on its left. Right-click a ring to untie. The wheel over a ring slackens the rope.
 - VOICE is how loud that tree speaks into the air. A tree can be working with its voice down: watch its lamp.
 
+### The bench in the lab hut
+
+`E` at the soldering bench. Its drawer of parts slides out. Three tabs:
+
+- **The step board** and **the drone board** are made one part at a time. The bench lights the bin to take from and draws an outline where the part goes: drag it there (or click the bin). Then hold the iron (left button) on each bright leg until the solder flows. Lift too soon and the joint is cold: do it again. One line says what each part is for.
+- Each board needs one chip that is not in the drawer. The step board's (sixteen legs) lies on a scrap of board in the heap outside the hut. The drone board's (fourteen legs) is in the wagon at the rail yard. `F` takes them.
+- **Free soldering** is the old bench: parts from your bag, joined as you like.
+
+A finished board stands on the desk. Look at it there:
+
+| | |
+|---|---|
+| the step board | `E` start / stop; click to shake it into another pattern; `N` chooses a knob (TEMPO, WANDER, TONE, LENGTH, LEVEL); `[` `]` turn it, or hold the right button and move the mouse |
+| the drone board | click to touch the next plate (a voice starts and stays); `` ` `` plays it from the keys; `E` lets everything go, or holds again; `N`, `[` `]` for PITCH, DRIFT, SHAPE, BLEND, TONE, LEVEL |
+
+Both sound from the desk, so the recorder hears them like anything else.
+
 ### Oliver
 
 A small dog who goes where you go. He trots to keep up, runs if left behind, swims where it is deep for him, and tilts his head at sounds. Look at him and press `E`: he sits, looks up at you, and pants until you walk off.
@@ -214,7 +232,7 @@ Paths lead from the camp to a warehouse, a manor, a lab hut (the soldering bench
 
 The game keeps itself every twenty seconds. `Esc` has three places to keep a copy as it is, a file to carry a game between machines, and "begin again".
 
-At the **bedroll**, `E` lies you down. The phones and recorder go down beside you and Oliver settles. While asleep you can:
+At the **bedroll**, `E` lies you down. The phones and recorder go down beside you and Oliver settles; after a few seconds it goes dark. While asleep you can:
 
 - save **the recorder's takes** as one zip of WAV files;
 - save **the four-track's tape** as a zip: a stereo mix, and the four tracks apart;

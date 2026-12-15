@@ -156,7 +156,7 @@ addEventListener('wheel', e => { if (!G.started || !(G.panel === 'rec' || (R.hel
 
 // ---------- leaving it somewhere, taking it back
 const zoneAt = (x, z) => zones.find(q => x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1 && (q.need ? G[q.need] : !G.aloft));
-const floorAt = (x, z) => { const zn = zoneAt(x, z); return zn ? (zn.y !== undefined ? zn.y - 0.16 : SITES[zn.name === 'the warehouse' ? 'ware' : zn.name === 'the house' ? 'manor' : 'lab'][3]) + 0.16 : groundH(x, z); };
+const floorAt = (x, z) => { const zn = zoneAt(x, z); return zn && (zn.y !== undefined || zn.indoor) ? (zn.y !== undefined ? zn.y - 0.16 : SITES[zn.name === 'the warehouse' ? 'ware' : zn.name === 'the house' ? 'manor' : 'lab'][3]) + 0.16 : groundH(x, z); };
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), q1 = new THREE.Quaternion(), e1 = new THREE.Euler(0, 0, 0, 'YXZ');
 function setStand() { const a = R.at; stand.visible = false; if (!a || R.held) return; const fl = floorAt(a.x, a.z); if (a.how === 'hung') { stand.visible = true; stand.scale.set(0.25, 0.9, 0.25); stand.position.set(a.x, a.y + 0.5, a.z); } else if (a.y - fl > 0.12) { stand.visible = true; stand.scale.set(1, a.y - fl, 1); stand.position.set(a.x, (a.y + fl) / 2 - 0.012, a.z); } }
 function placeAt(a) { R.held = false; R.at = a; scene.add(g); hand.visible = false; g.position.set(a.x, a.y, a.z); g.rotation.set(a.pitch, a.yaw, 0, 'YXZ'); g.scale.setScalar(1); setStand(); }

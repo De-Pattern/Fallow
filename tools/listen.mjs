@@ -35,6 +35,12 @@ for (const [nm, tune] of [['near', 1.01], ['far', 1.37]]) S['sympathy-' + nm] = 
 S['sympathy-only'] = [4, null, (t, e, b) => { if (b === 8) { e.strike('a', { mat: 'glass', size: 1, p: P0 }, 0.9, 0.8); e.msg({ type: 'sym', from: 'a', to: [['b', { mat: 'glass', size: 1, tune: 1.01, p: [1, 0.6, -1.2] }, 0.2]] }); } if (b === 40) e.msg({ type: 'damp', key: 'a' }); }];
 // Oliver under a hand: panting (breath in and out, a little over three to the second), and small rising whimpers
 const pant = (e, k, p) => e.strike('opant' + (k & 1), { mat: 'air', size: k & 1 ? 0.34 : 0.4, ring: 0.5, p }, k & 1 ? 0.3 : 0.22, 0.08), whim = (e, p, u) => e.creature({ dur: 0.16 + 0.2 * u, f0: 760 + 240 * u, f1: 1020 + 420 * u, sub: 0, br: 0.12, va: [900, 1700, 3100], vb: [1100, 2100, 3300], vib: 0.02, jit: 0.03, gain: 0.035, p });
+{ const bp = [0.4, 1.4, -0.9];
+  S['step board'] = [12, e => e.msg({ type: 'bdrum', on: 1, seed: 3, p: bp, wander: 0.35 }), null];
+  S['step board, wandering far'] = [12, e => e.msg({ type: 'bdrum', on: 1, seed: 3, p: bp, wander: 0.95, bpm: 126, tone: 0.7 }), null];
+  S['step board, steady and low'] = [10, e => e.msg({ type: 'bdrum', on: 1, seed: 11, p: bp, wander: 0, bpm: 84, tone: 0.15, len: 0.8 }), null];
+  S['drone board'] = [14, e => e.msg({ type: 'bdrone', p: bp, drift: 0.6, shape: 0.3, blend: 0.4, tone: 0.45 }), (t, e, b) => { const N = [[8, 'a', 65.4], [600, 'b', 98], [1300, 'c', 130.8], [2300, 'd', 155.6]]; for (const [at, k, f] of N) if (b === at) e.msg({ type: 'bdrone', note: [k, f, 0.8] }); if (b === 3600) for (const k of 'abcd') e.msg({ type: 'bdrone', off: k }); }];
+  S['drone board, folded and bright'] = [10, e => e.msg({ type: 'bdrone', p: bp, drift: 0.9, shape: 0.95, blend: 0.1, tone: 0.8, hold: 1 }), (t, e, b) => { if (b === 8) e.msg({ type: 'bdrone', note: ['a', 55, 0.9] }); if (b === 700) e.msg({ type: 'bdrone', note: ['b', 82.4, 0.8] }); }]; }
 S['oliver-pant'] = [3, null, (t, e, b) => { const k = Math.floor(t * 7), k0 = Math.floor((t - 128 / SR) * 7); if (k !== k0) pant(e, k, [0.3, 0.3, -0.8]); }];
 S['oliver-whimper'] = [2.5, null, (t, e, b) => { if (b === 8) whim(e, [0.3, 0.3, -0.8], 0.2); if (b === 300) whim(e, [0.3, 0.3, -0.8], 0.9); if (b === 420) whim(e, [0.3, 0.3, -0.8], 0.5); }];
 // footsteps: eight of them on each kind of ground

@@ -42,6 +42,10 @@ Third list (PLAN.md, from later on 13 December 2026):
 - [x] M30. Things into patches, patches onto things
 - [x] M31. The tall one, and the two in the glass
 - [x] M32. The made models
+- [x] M33. Faults put right
+- [x] M34. The bench: a drawer of parts and two boards
+- [x] M35. What the boards sound like
+- [x] M36. A phone that can hold it (not tried on a real phone)
 
 Build machine for all measurements unless said otherwise: Windows 11 laptop, NVIDIA GeForce RTX 4070 Laptop GPU, headless Chromium (Playwright 1.66) through ANGLE/D3D11. Nothing in this file was checked by ear.
 
@@ -876,3 +880,46 @@ Nothing here was heard. Every claim about sound is a measurement; the pictures w
 - **The rill.** With the look on a stone lying in the rill, only the stone's line showed and Q, U, G and E went to the stone, so the rill could not be read or worked wherever a stone lay near the look (seven lie in it from the start). The rill's own line now shows under the stone's, and its keys work there. play16: 12 of 12; its round check was brought up to date (it assumed one stone in the round; four lie in it, each sounding a round apart from itself: 4.20, 4.15, 3.96, 3.96, 3.81 s against 4.00).
 - **The spider.** The made spider's eight thighs are now its legs for whoever asks; woken, it walked its round and five of the eight turned in the 2.6 s watched. play10: 23 of 23. Not watched in motion.
 - Still failing as before, not looked into: one sampler check (play23) and the candle's take arriving late on this machine (play26).
+
+## The fifth list (15 December 2026): M33 to M36
+
+Nothing here was heard. Pictures were looked at as stills.
+
+### A fault found on the way, older than this list: the sound engine fell behind in dry, still weather
+- Values that creep toward nothing for ever (the weather's smoothed rain and wind, a gust, a filter left ringing down, a high mode of a struck thing long after it is inaudible) become numbers so small that every sum with them costs many times a normal one. With rain and wind at nought, sixteen things left to the weather each held a voice like that.
+- Measured in the test browser: the audio clock ran at 0.53 to 0.69 of real time once this set in (heard as breaking up and slowing), and 1.00 after the fix. Replayed in node: the engine's cost in the lab fell from about 27% of real time to about 10%; the weather alone after three dry minutes from 2.0% to 0.2%.
+- Fix: a voice whose block is under 1e-13 is zeroed; each mode is zeroed under 1e-18; the weather's values snap to their targets; its filters settle. A new engine test holds a hundred dry seconds and finds no such number left.
+- This may be what the owner heard as the sampler "not working very well". Not confirmed.
+
+### M33. Faults put right
+- **Web.** Where the dew web hangs, the drawn lines and drawn dew are hidden.
+- **Quarry.** Its floor zone had no height of its own and was given the lab's: the walker stood at the lab's height all over the quarry floor. It now stands on the ground. The pool is a bowl 1.5 m deep with water standing in it: 0.24 m deep near the edge, 1.45 m at the middle, the eye 0.23 m over the water there. The pond can be gone into as deep (it stopped the walker at 0.9 m before).
+- **Reel.** The flame's light was inside the flame's own hidden group, so lighting it changed the number of lights and every material was compiled again. The light now stays in the scene, dark. Worst frame alight 37 ms against 36 ms before lighting (busy machine). The fire takes hold in 6 s (was 12), its grains are louder, and the prompt names the take on the reel.
+- **Web from the keys.** Melodic: the strand under the look, retuned to each note (the middle C is the strand's own pitch). Percussive: along a row is round the web.
+- **Sleep.** The picture stays clear for 4.5 s and is dark at 9.5 s (was 3.2 s), and the bed is no longer blurred. On waking the bed's things are put away at once: one Oliver.
+- **Sampler.** play23 passes as it stood (26 of 26). Added: a red head on the take's outline wherever it is sounding, and pads about twice as loud.
+
+### M34. The bench
+- `src/game/boards.js`. The drawer model under the desk slides out 0.27 m when the bench is looked at or open; a bin's stock is hidden when it is empty.
+- E at the bench: three tabs (the step board, the drone board, free soldering as before). A board shows the drawer's bins with counts, the next part's outline, its traces, and one line on what the part is for.
+- A part is taken from its lit bin (dragged, or clicked) onto its outline; then each bright leg is held under the iron for 0.42 s. Lifted too soon it is a cold joint and has to be done again.
+- The step board is 13 parts and 48 legs; the drone board 14 parts and 47 legs.
+- The chip with sixteen legs lies on a scrap of board in the heap outside the lab hut; the chip with fourteen legs in the wagon at the rail yard.
+- A finished board stands on the desk: E, a tap, N and [ ] (or the right button held and the mouse moved) work it from where you stand.
+
+### M35. What the boards sound like (measured, not heard)
+- Step board, as it starts: peak -7.6 dB, 28 onsets in 12 s; 33 steps in 4 s at 120 a minute. WANDER up: weight moves to 3 kHz and the share under 200 Hz falls from 87% to 61%.
+- Drone board: four notes held, peak -11.9 dB, 95% of it under 200 Hz at the starting TONE; let go, silent within 3.5 s.
+- In the game: 19 steps in 2.6 s at 104 a minute with one lamp lit at a time; a 2.5 s take of it on the handheld peaking at 0.164; two plates and two keys gave four voices.
+- A first mistake, caught by the test: the step counter was kept under a name the placing code uses for a source's gain, so the board was up to fifteen times too loud and clipped.
+- The reference recording the owner pointed to was not listened to (it cannot be from here). The patterns and voices are built from the description: clicks, a filtered thump, noise snaps, glitches.
+
+### M36. A phone
+- The friend's picture is of a phone's browser giving up on the page ("A problem repeatedly occurred") as loading finished, which is what running out of memory looks like. Discord is not the cause.
+- Every model's pictures were held at full size: 356 megapixels in all, near 1.9 GB if all were drawn. On low quality they are now made 256 across as they land (35 megapixels), the surfaces 512, and things load four at a time. 219 textures on the card against 319 on the desktop.
+- Checked on an emulated phone only (it loads, looks as before at that size). Not tried on a real phone, and whether this is enough for hers is not known.
+
+### Checks
+- Engine tests: all pass, with new ones for the two boards and the small-number fault.
+- `tools/play29.mjs`: 31 checks, all pass, the step board soldered by the mouse leg by leg.
+- The twenty-one other driven tests (play7 to play28) all pass on this build. The two that had been failing, a sampler chain check (play23) and the candle's take arriving late (play26), pass now; the engine falling behind in dry weather is the likely reason they failed, since both wait on the engine's clock. The long first play-through (play.mjs) was not run.

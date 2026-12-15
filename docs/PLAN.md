@@ -249,3 +249,17 @@ Never the same sound twice running; whenever it sounds it is on screen, small, o
 
 ## M32. The made models
 The ninety-odd supplied models stand in for code shapes of the same name (not the four-track, which stays), each thing keeping its sound, size and behaviour; the two figures take the supplied rigs; the five scanned models already in the manifest are used.
+
+# The fifth list (asked on 15 December 2026, after playing the fourth)
+
+## M33. Faults put right
+The drawn web is not seen over the dew web. The quarry pool is a bowl you walk down into (and the quarry floor is the ground). A flame to the reel's tape stalls nothing, the fire is heard sooner and louder, and the reel says what is threaded on it. A web is played from the keys. Lying down, the bed is seen before it goes dark, and there is one Oliver on waking. The sampler's screen shows where the take is as it sounds.
+
+## M34. The bench: a drawer of parts and two boards
+A drawer of ordinary parts at the soldering bench (blue cans, orange discs, yellow blocks, resistors, diodes, transistors, lamps, small chips), which slides out when you are there. Two boards soldered a part at a time, the bench showing where each part goes, what it is for and which legs to flow: the step board (needs a chip found in the heap outside the hut) and the drone board (needs a chip found in the wagon). A finished board stands on the desk.
+
+## M35. What the boards sound like
+The step board: a clock of sixteen steps with rows of bits that wander; a thump that falls in pitch, hiss through a band, clicks ringing small filters tuned by a shift register; stutters and short steps; its lamps follow the engine's count. The drone board: six voices of two oscillators and one an octave under, each drifting by itself, folded, through one low-pass that breathes; played from its plates and from the keys. Both sound from the desk and are recorded.
+
+## M36. A phone that can hold it
+On low quality (the default on a phone) assets load a few at a time and every model's pictures are made smaller as they land.

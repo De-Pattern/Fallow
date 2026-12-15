@@ -17,9 +17,10 @@ function baseH(x, z) {
 }
 // M11: a second water, a mere in a hollow, shallow enough to wade across. It is not one of the places above, so nothing else is laid out by it.
 const MERE = { x: 110, z: 90, r: 21, y: 0 };
-function groundH(x, z) { const h = baseH(x, z), d = Math.hypot(x - MERE.x, z - MERE.z); if (d > MERE.r * 1.3) return h; return lerp(h, MERE.y - 0.14 - 0.5 * (1 - sstep(0, MERE.r * 0.7, d)), 1 - sstep(MERE.r * 0.72, MERE.r * 1.28, d)); }
+const QPOOL = { x: SITES.quarry[0] - 2.5, z: SITES.quarry[1] + 2, r: 2.6, d: 1.5, y: 0 };
+function groundH(x, z) { let h = baseH(x, z); const qd = Math.hypot(x - QPOOL.x, z - QPOOL.z); if (qd < QPOOL.r * 1.1) return h - QPOOL.d * (1 - sstep(QPOOL.r * 0.2, QPOOL.r * 1.05, qd)); const d = Math.hypot(x - MERE.x, z - MERE.z); if (d > MERE.r * 1.3) return h; return lerp(h, MERE.y - 0.14 - 0.5 * (1 - sstep(0, MERE.r * 0.7, d)), 1 - sstep(MERE.r * 0.72, MERE.r * 1.28, d)); }
 // the level of the water standing at a point, if there is any: gy is the ground there
-function waterAt(x, z, gy) { if (gy < POND_Y - 0.05 && Math.hypot(x - SITES.pond[0], z - SITES.pond[1]) < SITES.pond[2] * 1.3) return POND_Y; if (gy < MERE.y - 0.03 && Math.hypot(x - MERE.x, z - MERE.z) < MERE.r * 1.3) return MERE.y; return null; }
+function waterAt(x, z, gy) { if (gy < QPOOL.y - 0.03 && Math.hypot(x - QPOOL.x, z - QPOOL.z) < QPOOL.r * 1.1) return QPOOL.y; if (gy < POND_Y - 0.05 && Math.hypot(x - SITES.pond[0], z - SITES.pond[1]) < SITES.pond[2] * 1.3) return POND_Y; if (gy < MERE.y - 0.03 && Math.hypot(x - MERE.x, z - MERE.z) < MERE.r * 1.3) return MERE.y; return null; }
 for (const k in SITES) { const s = SITES[k]; s[3] = 0; } for (const k in SITES) { const s = SITES[k]; s[3] = k === 'pond' ? POND_Y : (fbm(s[0] * 0.012 + 3, s[1] * 0.012 + 9, 5) - 0.5) * 22; }
 { let mn = 1e9; for (let i = 0; i < 400; i++) { const a = i * 2.39996, r = Math.sqrt(i / 400) * MERE.r * 1.3; mn = Math.min(mn, baseH(MERE.x + Math.cos(a) * r, MERE.z + Math.sin(a) * r)); } MERE.y = mn - 0.1; }
 
@@ -41,4 +42,5 @@ const forest = (x, z) => fbm(x * 0.02 + 70, z * 0.02, 3);
 // the one word the feet need
 function groundKind(x, z) { const m = groundMix(x, z); return m.mud > 0.5 ? 'mud' : m.gravel > 0.45 ? 'gravel' : m.leaves > 0.4 ? 'leaves' : 'earth'; }
 
-export { MERE, waterAt, FLOORS, QUARRY_D, SITES, POND_Y, groundH, PATHS, pathDist, groundMix, groundKind, forest };
+QPOOL.y = SITES.quarry[3] - QUARRY_D + 0.02;
+export { MERE, QPOOL, waterAt, FLOORS, QUARRY_D, SITES, POND_Y, groundH, PATHS, pathDist, groundMix, groundKind, forest };

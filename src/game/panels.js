@@ -2,7 +2,7 @@ import { $ } from '../core/util.js';
 import { ghosts } from './beings.js';
 import { KIND, ACTIONS, assemble, setDown, campInsts, seq, lane, sendSeq, sendGhosts, summon, dismiss } from './build.js';
 import { need, voiceHz, solderVoice, sendBox, finishBox } from './circuit.js';
-import { benchOpen } from './bench.js';
+import { benchPanel } from './boards.js';
 import { SET, drawSettings } from './settings.js';
 import { drawMenu, menuReset } from './menu.js';
 import { G, bag, carried, say } from './state.js';
@@ -34,7 +34,7 @@ function drawPanel() { const p = $('pbody'); p.innerHTML = ''; $('ptitle').textC
     S.append(el('p', 'dim', 'The four-track is the machine on the crate: sit down at it (E) to lay takes onto tape, mix and bounce. Rooms and things you have kept (K) are chosen there, on the paper strip.')); p.append(S); }
   else if (G.panel === 'settings') drawSettings(p, el, slider, drawPanel, REC);
   else if (G.panel === 'menu') drawMenu(p, el, drawPanel, n => { if (n) openPanel(n); else closePanel(); }, slider);
-  else if (G.panel === 'bench') { const S = el('div', 'wide'); S.style.flex = '1'; benchOpen(S); p.append(S); }
+  else if (G.panel === 'bench') { const S = el('div', 'wide'); S.style.flex = '1'; benchPanel(S); p.append(S); }
   else if (G.panel === 'circuit') { const S = el('div', 'wide'), cnt = n => need(n).length; S.append(el('p', 'dim', 'On the bench: ' + ['transistor', 'capacitor', 'resistor', 'potentiometer', 'photocell', 'delay chip', 'diode', 'speaker cone', '9V cell'].map(n => cnt(n) + ' ' + n).join(' · ')));
     if (!G.dbox || !G.dbox.built) { S.append(el('h3', '', 'Solder a voice')); S.append(el('p', 'dim', 'Two transistors, one capacitor, one resistor or potentiometer. The pair sets the pitch: f = 1 / (2π R C), brought into hearing by octaves. Voices are wired in pairs that bend each other.'));
       const rs = bag.filter(x => x.name === 'resistor' || x.name === 'potentiometer'), cs = bag.filter(x => x.name === 'capacitor'), fmtR = v => v >= 1e6 ? (v / 1e6) + ' MΩ' : (v / 1e3) + ' kΩ', fmtC = v => v >= 1e-6 ? (v * 1e6) + ' µF' : (v * 1e9).toFixed(1).replace('.0', '') + ' nF', r1 = el('div', 'btns'), r2 = el('div', 'btns');

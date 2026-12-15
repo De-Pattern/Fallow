@@ -13,26 +13,30 @@ let done = 0, total = 0; const failed = [];
 const tick = () => { done++; if (bar) bar.textContent = 'loading ' + String(done).padStart(3) + ' / ' + String(total).padStart(3); };
 const track = (p, what) => { total++; return p.then(v => { tick(); return v; }, e => { tick(); failed.push(what); return null; }); };
 const tl = new THREE.TextureLoader(), gl = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), hl = new HDRLoader();
+// a small machine cannot hold every picture at once, nor at full size: there (quality low) they come in a few at a time and each is made smaller as it lands
+const lim = (n => { let a = 0; const q = []; const next = () => { while (a < n && q.length) { a++; const [f, res, rej] = q.shift(); f().then(res, rej).finally(() => { a--; next(); }); } }; return f => new Promise((res, rej) => { q.push([f, res, rej]); next(); }); })(Q.load || 32), SHRUNK = { n: 0, px: 0, was: 0 };
+function shrink(t, max) { const im = t && t.image; if (!im || !im.width) return t; SHRUNK.was += im.width * im.height; if (!max || Math.max(im.width, im.height) <= max) { SHRUNK.px += im.width * im.height; return t; } const k = max / Math.max(im.width, im.height), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); if (im.close) im.close(); t.image = c; t.needsUpdate = true; SHRUNK.n++; SHRUNK.px += c.width * c.height; return t; }
+const MAPS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap'];
 const grey = (r, g, b) => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 const FLAT = { map: grey(128, 128, 128), nor: grey(128, 128, 255), arm: grey(255, 220, 0) }; FLAT.map.colorSpace = THREE.SRGBColorSpace;
 const setup = (t, srgb) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Q.aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
 
 const TEXS = {}, MODELS = {}, HDR = {}, jobs = [];
-for (const id of MAN.textures) { TEXS[id] = Object.assign({}, FLAT); for (const [m, srgb] of [['map', 1], ['nor', 0], ['arm', 0]]) jobs.push(track(tl.loadAsync(`${BASE}tex/${id}_${m === 'map' ? 'diff' : m}.webp`), id + ' ' + m).then(t => { if (t) TEXS[id][m] = setup(t, srgb); })); }
+for (const id of MAN.textures) { TEXS[id] = Object.assign({}, FLAT); for (const [m, srgb] of [['map', 1], ['nor', 0], ['arm', 0]]) jobs.push(track(lim(() => tl.loadAsync(`${BASE}tex/${id}_${m === 'map' ? 'diff' : m}.webp`)), id + ' ' + m).then(t => { if (t) TEXS[id][m] = setup(shrink(t, Q.tex < 1024 ? Q.tex : 0), srgb); })); }
 // glass in the scans asks for a second drawing of the whole world behind it; plain see-through is enough here
-const tame = g => { g.scene.traverse(c => { if (c.isMesh && c.material && c.material.transmission > 0) { c.material.transmission = 0; c.material.transparent = true; c.material.opacity = 0.35; c.material.roughness = Math.min(c.material.roughness, 0.1); c.material.depthWrite = false; } }); return g.scene; };
-for (const id in MAN.models) jobs.push(track(gl.loadAsync(`${BASE}models/${id}.glb`), id).then(g => { if (g) MODELS[id] = tame(g); }));
+const tame = g => { if (Q.mtex) { const seen = new Set(); g.scene.traverse(c => { if (!c.isMesh) return; for (const m of Array.isArray(c.material) ? c.material : [c.material]) if (m) for (const k of MAPS) { const t = m[k]; if (t && !seen.has(t)) { seen.add(t); shrink(t, Q.mtex); } } }); } g.scene.traverse(c => { if (c.isMesh && c.material && c.material.transmission > 0) { c.material.transmission = 0; c.material.transparent = true; c.material.opacity = 0.35; c.material.roughness = Math.min(c.material.roughness, 0.1); c.material.depthWrite = false; } }); return g.scene; };
+for (const id in MAN.models) jobs.push(track(lim(() => gl.loadAsync(`${BASE}models/${id}.glb`)), id).then(g => { if (g) MODELS[id] = tame(g); }));
 // models made for the game outside it (tools/made.mjs): the same loader, under made_<name>
-const CLIPS = {}; for (const id of (MAN.made || []).concat(MAN.whole || [])) jobs.push(track(gl.loadAsync(`${BASE}models/made_${id}.glb`), 'made ' + id).then(g => { if (g) { MODELS['made_' + id] = tame(g); if (g.animations && g.animations.length) CLIPS['made_' + id] = g.animations; } }));
+const CLIPS = {}; for (const id of (MAN.made || []).concat(MAN.whole || [])) jobs.push(track(lim(() => gl.loadAsync(`${BASE}models/made_${id}.glb`)), 'made ' + id).then(g => { if (g) { MODELS['made_' + id] = tame(g); if (g.animations && g.animations.length) CLIPS['made_' + id] = g.animations; } }));
 // the plain things of the fourth list are many and are not needed to begin: they come in a few at a time once the game is up, and whoever asked is told as each arrives
 const LATE = { list: (MAN.props || []).slice(), got: 0, fns: [], on: 0 };
 function lateModels(fn) { LATE.fns.push(fn); for (const id of MAN.props || []) if (MODELS['made_' + id]) fn(id); if (LATE.on) return; LATE.on = 1; const next = () => { const id = LATE.list.shift(); if (!id) return; gl.loadAsync(BASE + 'models/made_' + id + '.glb').then(g => { MODELS['made_' + id] = tame(g); LATE.got++; for (const f of LATE.fns) { try { f(id); } catch (e) { console.warn('made ' + id, e); } } }, () => { LATE.got++; }).then(() => setTimeout(next, 30)); }; for (let i = 0; i < 3; i++) next(); }
-for (const id of MAN.hdris) jobs.push(track(hl.loadAsync(`${BASE}hdr/${id}.hdr`), id).then(t => { if (t) { t.mapping = THREE.EquirectangularReflectionMapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = THREE.RepeatWrapping; HDR[id] = t; } }));
+for (const id of MAN.hdris) jobs.push(track(lim(() => hl.loadAsync(`${BASE}hdr/${id}.hdr`)), id).then(t => { if (t) { t.mapping = THREE.EquirectangularReflectionMapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = THREE.RepeatWrapping; HDR[id] = t; } }));
 // ground layers are packed into two array textures: colour with height in alpha, and normal.xy with roughness and occlusion
 const GS = Q.tex, GROUND = { n: MAN.ground.length, ids: MAN.ground, alb: null, nrm: null };
-const pixels = async url => { const im = await createImageBitmap(await (await fetch(url)).blob()), c = new OffscreenCanvas(GS, GS), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, GS, GS); return g.getImageData(0, 0, GS, GS).data; };
+const pixels = async url => { const im = await createImageBitmap(await (await fetch(url)).blob()), c = new OffscreenCanvas(GS, GS), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, GS, GS); const d = g.getImageData(0, 0, GS, GS).data; if (im.close) im.close(); return d; };
 { const n = GROUND.n, alb = new Uint8Array(GS * GS * 4 * n), nrm = new Uint8Array(GS * GS * 4 * n); alb.fill(128); nrm.fill(128);
-  MAN.ground.forEach((id, L) => { const o = L * GS * GS * 4, put = (m, fn) => jobs.push(track(pixels(`${BASE}tex/${id}_${m}.webp`), id + ' ' + m).then(d => { if (d) fn(d); }));
+  MAN.ground.forEach((id, L) => { const o = L * GS * GS * 4, put = (m, fn) => jobs.push(track(lim(() => pixels(`${BASE}tex/${id}_${m}.webp`)), id + ' ' + m).then(d => { if (d) fn(d); }));
     put('diff', d => { for (let i = 0; i < GS * GS; i++) { alb[o + i * 4] = d[i * 4]; alb[o + i * 4 + 1] = d[i * 4 + 1]; alb[o + i * 4 + 2] = d[i * 4 + 2]; } }); put('disp', d => { for (let i = 0; i < GS * GS; i++) alb[o + i * 4 + 3] = d[i * 4]; });
     put('nor', d => { for (let i = 0; i < GS * GS; i++) { nrm[o + i * 4] = d[i * 4]; nrm[o + i * 4 + 1] = d[i * 4 + 1]; } }); put('arm', d => { for (let i = 0; i < GS * GS; i++) { nrm[o + i * 4 + 2] = d[i * 4 + 1]; nrm[o + i * 4 + 3] = d[i * 4]; } }); });
   const mk = (data, srgb) => { const t = new THREE.DataArrayTexture(data, GS, GS, n); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = Q.aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
@@ -65,4 +69,4 @@ function prop(id, pick, o) { o = o || {}; const key = id + '|' + (pick ? pick.so
 // the size of a scanned object as it comes
 function sizeOf(id) { const b = new THREE.Box3(); if (MODELS[id]) b.setFromObject(MODELS[id]); return b; }
 
-export { LATE, lateModels, TEXS, MODELS, CLIPS, HDR, GROUND, pbr, model, parts, prop, sizeOf, wxOf, failed as assetsFailed };
+export { SHRUNK, LATE, lateModels, TEXS, MODELS, CLIPS, HDR, GROUND, pbr, model, parts, prop, sizeOf, wxOf, failed as assetsFailed };

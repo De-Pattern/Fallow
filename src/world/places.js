@@ -3,7 +3,7 @@
 // What a thing can have done to it is in its verbs: s strike, r scrape, b bow, w blow, p pluck, and (M6) o roll, d drag, q squeak, c crumple, k shake.
 // `edge` is a tone the wind draws from it, `hum` means it hums when the power is on, `use` is what E does. Drips and ambient voices are listed for acts.js to run.
 import * as THREE from 'three';
-import { SITES, POND_Y, QUARRY_D, groundH } from './land.js';
+import { SITES, POND_Y, QUARRY_D, QPOOL, groundH } from './land.js';
 import { scene, SM, MAT3, mesh, box, cyl, sph, place } from './gfx.js';
 import { prop } from './assets.js';
 import { colliders, zones, walls, addObj, part, wallBox } from './things.js';
@@ -97,7 +97,7 @@ function passage(name, cx, cz, y, L, W, H, mat, top, zone) { wb(cx - L / 2, cz -
   ob('aerial rod', 'tine', 1.2, mk(cyl(0.006, 0.01, 1.3, 5), MAT3.steel, hx - 1.2, y + 0.7, hz + 1.0, 0, 0.3, 0.2), 'srbp', { take: part('aerial rod', 'tine', 1.2, 'bar') }); })();
 
 // ---------- 7. the quarry: a pit of slate with an echo, a pool at the bottom, a hopper that booms
-(function quarry() { const [cx, cz, r, y0] = SITES.quarry, y = y0 - QUARRY_D; PLACE.quarry = [cx + r * 0.8, cz]; zones.push({ x0: cx - r * 0.5, z0: cz - r * 0.5, x1: cx + r * 0.5, z1: cz + r * 0.5, indoor: 0, ground: 'gravel', size: 0.88, damp: 0.22, wet: 0.55, h: 30, name: 'the quarry floor' }); pool('quarry pool', cx - 2.5, groundH(cx - 2.5, cz + 2) + 0.12, cz + 2, 2.6);
+(function quarry() { const [cx, cz, r, y0] = SITES.quarry, y = y0 - QUARRY_D; PLACE.quarry = [cx + r * 0.8, cz]; zones.push({ x0: cx - r * 0.5, z0: cz - r * 0.5, x1: cx + r * 0.5, z1: cz + r * 0.5, indoor: 0, ground: 'gravel', size: 0.88, damp: 0.22, wet: 0.55, h: 30, name: 'the quarry floor' }); pool('quarry pool', QPOOL.x, QPOOL.y, QPOOL.z, QPOOL.r * 1.04);
   for (let i = 0; i < 9; i++) { const a = i * 0.7 + 0.2, d = r * 0.42 + (i % 3) * 1.1, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d, gy = groundH(x, z), w = 2.5 + (i % 4), h = 3 + (i * 5 % 4); const f = prop(['boulder_01', 'rock_07', 'namaqualand_boulder_02'][i % 3], null, WX), sz = f.userData.size; f.scale.set(w / sz.x, h / sz.y, 2.4 / sz.z); place(f, x, gy - 0.5, z, -a + 1.571 + (i % 2) * 3.14); addObj({ name: 'quarry face', mat: 'slate', size: 3, pos: new THREE.Vector3(x - Math.cos(a) * 1.1, gy + 1.3, z - Math.sin(a) * 1.1), r: 1.3, verbs: 'sr', far: 3.5, d: { ring: 0.7 } }); coll(x, z, 1.2); }
   for (let i = 0; i < 8; i++) { const x = cx + 3 + (i % 4) * 0.9, z = cz - 4 + (i / 4 | 0) * 1.1, sz = 0.5 + (i * 3 % 5) * 0.12, m = mk(box(sz, 0.035, sz * 0.7), MAT3.slate, x, groundH(x, z) + 0.05 + (i % 2) * 0.04, z, i * 0.8); ob('slate', 'slate', sz, m, 'sr', { lookDown: 1, take: part('slate', 'slate', sz, 'plate') }); }
   const hop = mk(cyl(1.3, 0.5, 2, 4, 1, true), MAT3.rust, cx - 5, y + 2.6, cz - 4, 0.785); for (const [ax, az] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) mk(box(0.1, 1.8, 0.1), M.iron, cx - 5 + ax * 0.8, y + 0.9, cz - 4 + az * 0.8); ob('hopper', 'corrugated', 3.2, hop, 'srb', { r: 1.2, far: 4, edge: 52, d: { ring: 1.6 } }); coll(cx - 5, cz - 4, 1.2);
