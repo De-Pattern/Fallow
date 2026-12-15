@@ -4,6 +4,8 @@ One number for each build that people could get. The number is shown on the titl
 
 When a new build goes to the store: raise `version` in `package.json` and `app/package.json`, add a line here, then build, pack and upload.
 
+On GitHub a pushed tag makes the release: `git tag v0.6` then `git push origin v0.6` (after the commit that raises the number is pushed). `.github/workflows/release.yml` builds and packs the Windows program on a Windows machine and attaches it as `Fallow-0.6-win64.zip`, with that version's line from the table below as its notes. The tag must match the number in both package files or the run stops.
+
 | | when | what |
 |---|---|---|
 | 0.1 | 12 December 2026 | The first playable: one page, kept as `fallow-0.1.html`. |

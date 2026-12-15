@@ -1,0 +1,49 @@
+# A numbered build: when a tag like v0.6 is pushed, the game is built and packed as the Windows program on a Windows machine, and the zip is put
+# on a release of that name. The tag has to match "version" in package.json. No secret is needed: the token every run is given is enough.
+#   git tag v0.6
+#   git push origin v0.6
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: The tag is the version
+        run: |
+          node -e "
+          const v = require('./package.json').version.replace(/\.0$/, ''), a = require('./app/package.json').version.replace(/\.0$/, ''), t = process.env.GITHUB_REF_NAME.replace(/^v/, '');
+          if (t !== v || t !== a) { console.error('tag ' + t + ', package.json ' + v + ', app/package.json ' + a + ': these must be the same'); process.exit(1); }
+          const rows = require('fs').readFileSync('docs/VERSIONS.md', 'utf8').split('\n').filter(l => l.startsWith('| ' + v + ' |')), c = rows.length ? rows[0].split('|').map(s => s.trim()) : null;
+          require('fs').writeFileSync('notes.md', (c ? c[3] + '\n\n' : '') + 'Windows: unzip and run Fallow.exe. Nothing to install. It is not signed, so Windows asks once (More info, then Run anyway).\n\nIn a browser, and on a phone: https://de-pattern.github.io/Fallow/\n');
+          "
+          cat notes.md
+      - run: npm test
+      - run: npm run build
+      - run: npm run pack
+      - name: The release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          cp release/Fallow-win64.zip "release/Fallow-$V-win64.zip"
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "release/Fallow-$V-win64.zip" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "release/Fallow-$V-win64.zip" --title "Fallow $V" --notes-file notes.md
+          fi
