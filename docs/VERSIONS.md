@@ -1,0 +1,15 @@
+# Versions
+
+One number for each build that people could get. The number is shown on the title screen, in the Esc menu's heading and in the Windows program's read-me. The zip keeps one name (`Fallow-win64.zip`) so that the product's download does not change under buyers.
+
+When a new build goes to the store: raise `version` in `package.json` and `app/package.json`, add a line here, then build, pack and upload.
+
+| | when | what |
+|---|---|---|
+| 0.1 | 12 December 2026 | The first playable: one page, kept as `fallow-0.1.html`. |
+| 0.2 | 14 December 2026 | The first Windows program on the store. The plan's lists up to the third: the recorder, the four-track, the sampler, the receiver, Oliver, the water, the patch forest. |
+| 0.3 | 15 December 2026, early | The fourth list (no two blows alike, wood and glass, the hand's shapes, the edge, the tall one, ninety made models, the oak, the made drummers, the dew web), and the rill's prompt and the spider's legs. |
+| 0.4 | 15 December 2026, midday | The fifth list: the bench's drawer and the two boards, the quarry pool, the reel alight, webs from the keys, a slower sleep, the sampler's head, the engine keeping time in dry weather, smaller pictures on a phone. |
+| 0.5 | 15 December 2026, afternoon | The drawer in its place, captions on the receiver on a phone, Enter and Backspace for the boards, the wheel one step a notch, the two scenes on the recorder. The first to carry its number (in the code; the zip uploaded that afternoon was packed just before the number was added). |
+
+The next build is 0.6.
