@@ -152,7 +152,8 @@ function recKey(e) { const c = e.code; if (c === 'Escape' && R.screen === 'name'
   if (c === 'KeyM') monToggle(); else if (c === 'BracketLeft' || c === 'Minus') gainStep(-2, e.shiftKey); else if (c === 'BracketRight' || c === 'Equal') gainStep(2, e.shiftKey); else if (c === 'Delete' && cur()) { R.screen = 'del'; wake(); } }
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 addEventListener('mousedown', e => { if (G.panel !== 'rec' || e.button !== 0) return; ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); const hit = ray.intersectObjects([...keyMeshes, wheelG, wheelP], true)[0]; if (!hit) return; let o = hit.object; while (o && !o.userData.key) o = o.parent; if (!o) return; const k = o.userData.key; if (k === 'gain') gainStep(e.shiftKey ? -5 : 5); else if (k === 'phones') gainStep(e.shiftKey ? -1 : 1, true); else press(k); });
-addEventListener('wheel', e => { if (!G.started || !(G.panel === 'rec' || (R.held && keys.KeyQ && !G.panel))) return; gainStep(e.deltaY < 0 ? 2 : -2, e.shiftKey); }, { passive: true });
+addEventListener('wheel', e => { if (!G.started || !(G.panel === 'rec' || (R.held && keys.KeyQ && !G.panel))) return; const now = performance.now(); if (now - whl.t > 400) whl.a = 0; whl.t = now; whl.a += e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY; while (Math.abs(whl.a) >= 100) { const up = whl.a < 0; whl.a -= up ? -100 : 100; if (e.shiftKey) { if (now - whl.p < 120) continue; whl.p = now; } gainStep(up ? 2 : -2, e.shiftKey); } }, { passive: true });
+const whl = { a: 0, t: 0, p: 0 };
 
 // ---------- leaving it somewhere, taking it back
 const zoneAt = (x, z) => zones.find(q => x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1 && (q.need ? G[q.need] : !G.aloft));

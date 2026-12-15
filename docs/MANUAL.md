@@ -207,8 +207,8 @@ A finished board stands on the desk. Look at it there:
 
 | | |
 |---|---|
-| the step board | `E` start / stop; click to shake it into another pattern; `N` chooses a knob (TEMPO, WANDER, TONE, LENGTH, LEVEL); `[` `]` turn it, or hold the right button and move the mouse |
-| the drone board | click to touch the next plate (a voice starts and stays); `` ` `` plays it from the keys; `E` lets everything go, or holds again; `N`, `[` `]` for PITCH, DRIFT, SHAPE, BLEND, TONE, LEVEL |
+| the step board | `Enter` start / stop, with the look anywhere on the bench (`E` too, when it is the board you look at); click to shake it into another pattern; `N` chooses a knob (TEMPO, WANDER, TONE, LENGTH, LEVEL); `[` `]` turn it, or hold the right button and move the mouse |
+| the drone board | click to touch the next plate (a voice starts and stays); `` ` `` plays it from the keys; `Backspace` lets everything go, or holds again, from anywhere at the bench (`E` too, on the board itself); `N`, `[` `]` for PITCH, DRIFT, SHAPE, BLEND, TONE, LEVEL |
 
 Both sound from the desk, so the recorder hears them like anything else.
 
@@ -224,7 +224,7 @@ Paths lead from the camp to a warehouse, a manor, a lab hut (the soldering bench
 
 **The two in the glass.** In the house there is a tall glass. They are only ever in the glass.
 
-**The candle in the church.** A stone stands before the organ with a candle on it and a lighter beside it. Look at the candle and press `E`. When the wick takes, the church is not the church for thirty-six seconds: light spreads into everything, the outside goes quiet, and three things with wings swim through the walls, round your head and through it, each with a voice like an organ pipe that goes where it goes. You can look about and walk. Afterward the candle is burning and the recorder has a take on it that you did not make, called `alive`. It is what you heard, and nothing else heard it: a take you make by hand during it will not have it. The candle burns down by the next day and can be lit again; the notes are never quite the same twice. If your system is set to reduce motion the picture does not lean.
+**The candle in the church.** A stone stands before the organ with a candle on it and a lighter beside it. Look at the candle and press `E`. When the wick takes, the church is not the church for thirty-six seconds: light spreads into everything, the outside goes quiet, and three things with wings swim through the walls, round your head and through it, each with a voice like an organ pipe that goes where it goes. You can look about and walk. Afterward the candle is burning and the recorder has a take on it that you did not make, called `alive`. It is what you heard. A take you make by hand during it (`R`) has it too, as the recorder heard it. The candle burns down by the next day and can be lit again; the notes are never quite the same twice. If your system is set to reduce motion the picture does not lean.
 
 **Going under.** Walk through the very middle of the pool at the bottom of the quarry (the pit with the tall stones round it), or of the pond, and for twenty-six seconds you sink: the surface going away above you, long splinters of coloured light coming down through the water, and fish from a mile down coming out of the dark and past you. You can look about; you cannot walk. Then you are standing in the water again. Once a day at each.
 

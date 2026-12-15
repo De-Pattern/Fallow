@@ -74,8 +74,8 @@ function stockShow() { const d = world.drawer; if (!d) return; for (const k of B
 // a finished board on the desk: a thing to look at, switch, turn and (the drone) play
 function stand(k) { if (BD.objs[k] || !BD.built[k]) return; const g = new THREE.Group(), src = world[k + 'M']; g.position.copy(SPOT[k]); g.rotation.y = k === 'drum' ? 0.12 : -0.1; if (src) { const m = src.clone(true); m.scale.setScalar(1.3); g.add(m); if (k === 'drum') { world.steps = []; for (let i = 1; i <= 16; i++) { const n = m.getObjectByName('step_' + String(i).padStart(2, '0')); if (n) { n.scale.setScalar(0.035); world.steps.push(n); } } } } else mesh(box(0.2, 0.02, 0.14), MAT3.pcb, 0, 0.01, 0, g); scene.add(g);
   const S = BD.set[k], kn = () => { const q = KNOBS[k][S.knob % KNOBS[k].length]; return '[N] knob: ' + q[0].padEnd(7) + ' [ and ] turn it, or hold RMB and move   ' + q[5](S[q[1]]).padStart(12); };
-  const o = addObj({ name: RECIPE[k].name, mat: 'plastic', size: 0.3, mesh: g, pos: SPOT[k].clone().add(new V3(0, 0.04, 0)), r: 0.16, far: 2.8, verbs: '', dyn: 1, lookDown: 1, board: k, src: k === 'drum' ? 'bdrum' : 'bdrone',
-    field: k === 'drum' ? () => ['[E] ' + (S.on ? 'stop it ' : 'start it') + '   [LMB] shake it into another pattern', kn()] : () => ['[LMB] touch the next plate   [E] ' + (S.hold ? 'let them all go ' : 'hold what sounds') + '   [`] play it from the keys', kn()] }); BD.objs[k] = { o, g }; send(k); }
+  const o = addObj({ name: RECIPE[k].name, mat: 'plastic', size: 0.3, mesh: g, pos: SPOT[k].clone().add(new V3(0, 0.04, 0)), r: 0.2, pri: 0.7, far: 2.8, verbs: '', dyn: 1, lookDown: 1, board: k, src: k === 'drum' ? 'bdrum' : 'bdrone',
+    field: k === 'drum' ? () => ['[Enter] or [E] ' + (S.on ? 'stop it ' : 'start it') + '   [LMB] shake it into another pattern', kn()] : () => ['[LMB] touch the next plate   [Backspace] or [E] ' + (S.hold ? 'let them all go ' : 'hold what sounds') + '   [`] play it from the keys', kn()] }); BD.objs[k] = { o, g }; send(k); }
 function unstand(k) { const q = BD.objs[k]; if (!q) return; scene.remove(q.g); if (objs.includes(q.o)) removeObj(q.o); BD.objs[k] = null; }
 const spotP = k => [SPOT[k].x, SPOT[k].y + 0.05, SPOT[k].z];
 function send(k) { const S = BD.set[k]; if (k === 'drum') post({ type: 'bdrum', on: BD.built.drum && S.on ? 1 : 0, p: spotP(k), bpm: S.bpm, wander: S.wander, tone: S.tone, len: S.len, level: S.level, seed: S.seed }); else post({ type: 'bdrone', p: spotP(k), pitch: S.pitch, drift: S.drift, shape: S.shape, blend: S.blend, tone: S.tone, level: S.level, hold: S.hold }); }
@@ -84,10 +84,14 @@ function droneNote(semi, vel) { if (!BD.built.drone) return false; const S = BD.
 function droneOff(semi) { const S = BD.set.drone, key = 'n' + semi; if (S.hold) return; BD.notes.delete(key); post({ type: 'bdrone', off: key }); }
 G.droneNote = (semi, vel) => droneNote(semi + 12, vel); G.droneOff = semi => droneOff(semi + 12);
 const looked = () => (G.target && G.target.board && !G.panel ? G.target.board : null);
+const toggle = k => { const S = BD.set[k]; if (k === 'drum') { S.on = S.on ? 0 : 1; send(k); postEvent('relay', {}); A.hark && S.on && A.hark(RECIPE.drum.name); say(S.on ? 'It starts counting.' : 'It stops.'); } else { S.hold = S.hold ? 0 : 1; if (!S.hold) { BD.notes.clear(); post({ type: 'bdrone', all: 0 }); } send(k); say(S.hold ? 'What you touch will stay sounding.' : 'They die away.'); } };
+// from anywhere at the bench, whatever of it is under the look: Enter is the step board's switch, Backspace the drone board's
+HOOKS.key.unshift(e => { const t = G.target; if (G.panel || !t || !(t.bench || t.board)) return false; if ((e.code === 'Enter' || e.code === 'NumpadEnter') && BD.built.drum) { toggle('drum'); return true; } if (e.code === 'Backspace' && BD.built.drone) { toggle('drone'); return true; } return false; });
+G.benchLines = () => { const a = []; if (BD.built.drum) a.push('[Enter] ' + (BD.set.drum.on ? 'stop ' : 'start') + ' the step board'); if (BD.built.drone) a.push('[Backspace] the drone board: ' + (BD.set.drone.hold ? 'let them all go ' : 'hold what sounds')); return a.length ? [a.join('   ')] : []; };
 HOOKS.key.unshift(e => { const k = looked(); if (!k) return false; const S = BD.set[k], c = e.code;
   if (c === 'KeyN') { S.knob = (S.knob + 1) % KNOBS[k].length; return true; }
   if (c === 'BracketLeft' || c === 'BracketRight') { turn(k, (c === 'BracketRight' ? 1 : -1) * (e.shiftKey ? 0.1 : 0.03)); return true; }
-  if (c === 'KeyE') { if (k === 'drum') { S.on = S.on ? 0 : 1; send(k); postEvent('relay', {}); A.hark && S.on && A.hark(RECIPE.drum.name); say(S.on ? 'It starts counting.' : 'It stops.'); } else { S.hold = S.hold ? 0 : 1; if (!S.hold) { BD.notes.clear(); post({ type: 'bdrone', all: 0 }); } send(k); say(S.hold ? 'What you touch will stay sounding.' : 'They die away.'); } return true; }
+  if (c === 'KeyE') { toggle(k); return true; }
   return false; });
 function turn(k, d) { const S = BD.set[k], q = KNOBS[k][S.knob % KNOBS[k].length]; S[q[1]] = clamp(S[q[1]] + d * (q[3] - q[2]), q[2], q[3]); BD.turn++; send(k); }
 HOOKS.mouse.unshift(b => { const k = looked(); if (!k) return false; if (b === 2) { BD.pull = k; return true; } if (b !== 0) return false; const S = BD.set[k];
