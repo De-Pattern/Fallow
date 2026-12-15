@@ -9,7 +9,7 @@ import { SITES, POND_Y, groundH, groundKind, waterAt, MERE } from './world/land.
 import { renderer, scene, camera, sun, MAT3 } from './world/gfx.js';
 import { footprint } from './world/ground.js';
 import { flora } from './world/flora.js';
-import { assetsFailed, GROUND, SHRUNK, LOADLOG } from './world/assets.js';
+import { assetsFailed, GROUND, SHRUNK, LOADLOG, LOADED } from './world/assets.js';
 import { buildDrips } from './world/precip.js';
 import { U } from './world/uniforms.js';
 import { Q, setQuality } from './core/quality.js';
@@ -83,7 +83,7 @@ function frame(now) { requestAnimationFrame(frame); const raw = now - last, dt =
   pu.dofAmt.value += ((G.panel === 'rec' ? 0.35 : G.panel === 'deck' ? 0.22 : G.panel === 'table' ? 0.12 : G.panel === 'sleep' ? 0 : G.panel ? 0.9 : 0) - pu.dofAmt.value) * Math.min(1, dt * 6); pu.focus.value = G.panel === 'rec' ? 0.16 : G.panel === 'deck' ? 0.42 : G.panel === 'table' ? 1.1 : 0.6; shaft.amt = light.shafts * 0.2; shaft.col.copy(sun.color);
   updateFirst(dt); photoCam(camera, dt); render(scene, camera, shaft); forest.drawPanel(); box.drawBox(); radio.drawRadio(); photoAfter(cv);
   // the way in is offered only once the sky's light has arrived and every material has been made for it: that one long frame happens behind the title
-  if (!warm.done && scene.environment && ++warm.n > 3) { warm.done = 1; $('go').style.display = ''; $('load').textContent = ''; } else if (!warm.done && !$('load').textContent) $('load').textContent = 'the light';
+  if (!warm.done && scene.environment && ++warm.n > 3) { warm.done = 1; $('go').style.display = ''; $('load').textContent = ''; } else if (!warm.done) $('load').textContent = 'loaded ' + String(LOADED.n).padStart(3) + ' / ' + String(LOADED.n).padStart(3) + '   wait: making the light  ' + String(Math.round((performance.now() - LOADED.at) / 1000)).padStart(2) + ' s';
   // words
   perf.calls = renderer.info.render.calls; perf.tris = renderer.info.render.triangles;
   hudT -= dt; if (hudT < 0) { hudT = 0.08; if (G.debug) $('dbg').textContent = 'frame ' + perf.ms.toFixed(2).padStart(6) + ' ms   worst ' + perf.worst.toFixed(1).padStart(6) + ' ms   ' + perf.fps.toFixed(0).padStart(4) + ' fps\ncalls ' + String(perf.calls).padStart(5) + '   tris ' + String(perf.tris).padStart(8) + '   voices ' + String(A.viz.nv).padStart(2) + '   audio ' + A.mode; if (G.msgT > 0) { G.msgT -= 0.08; if (G.msgT <= 0) $('msg').style.opacity = 0; }

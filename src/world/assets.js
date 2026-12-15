@@ -10,12 +10,12 @@ import { wxPatch } from './uniforms.js';
 
 const BASE = import.meta.env.BASE_URL + 'scan/', bar = typeof document !== 'undefined' ? document.getElementById('load') : null;
 let done = 0, total = 0; const failed = [];
-// what is still on its way is named beside the count, with how long the wait has been, so that a slow last thing is seen to be coming and can be told apart from a stall;
-// and nothing is waited on for ever: after LIMIT seconds a thing is given up, and the game starts without it (a plain grey surface, a code shape, a dark sky)
-const T0 = typeof performance !== 'undefined' ? performance.now() : 0, pending = new Map(), LOADLOG = [], LIMIT = 40, show = () => { if (!bar || done >= total) return; const p = [...pending.entries()].sort((a, b) => a[1] - b[1])[0]; bar.textContent = 'loading ' + String(done).padStart(3) + ' / ' + String(total).padStart(3) + (p && done > total - 12 ? '   ' + p[0].replace(/^made /, '').replace(/_/g, ' ').slice(0, 28) + '  ' + String(Math.round((performance.now() - p[1]) / 1000)).padStart(2) + ' s' : ''); };
+// what is still on its way is named beside the count, with how long the wait has been, so that a slow last thing is seen to be coming and can be told apart from a stall.
+// Everything is waited for: the game does not start with anything missing that could still arrive
+const T0 = typeof performance !== 'undefined' ? performance.now() : 0, pending = new Map(), LOADLOG = [], show = () => { if (!bar || done >= total) return; const p = [...pending.entries()].sort((a, b) => a[1] - b[1])[0]; bar.textContent = 'loading ' + String(done).padStart(3) + ' / ' + String(total).padStart(3) + (p && done > total - 12 ? '   ' + p[0].replace(/^made /, '').replace(/_/g, ' ').slice(0, 28) + '  ' + String(Math.round((performance.now() - p[1]) / 1000)).padStart(2) + ' s' : ''); };
 const tick = () => { done++; show(); }; if (bar && typeof setInterval !== 'undefined') { const iv = setInterval(() => { if (done >= total && total) clearInterval(iv); else show(); }, 500); }
 const track = (p, what) => { total++; const t0 = performance.now(); pending.set(what, t0); let over = false; const end = ok => { if (over) return false; over = true; pending.delete(what); LOADLOG.push([what, Math.round(t0 - T0), Math.round(performance.now() - t0), ok]); tick(); return true; };
-  return new Promise(res => { const to = setTimeout(() => { if (end(0)) { failed.push(what + ' (given up after ' + LIMIT + ' s)'); res(null); } }, LIMIT * 1000); p.then(v => { clearTimeout(to); if (end(1)) res(v); }, () => { clearTimeout(to); if (end(0)) { failed.push(what); res(null); } }); }); };
+  return p.then(v => { end(1); return v; }, () => { end(0); failed.push(what); return null; }); };
 const tl = new THREE.TextureLoader(), gl = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), hl = new HDRLoader();
 // a small machine cannot hold every picture at once, nor at full size: there (quality low) they come in a few at a time and each is made smaller as it lands
 const lim = (n => { let a = 0; const q = []; const next = () => { while (a < n && q.length) { a++; const [f, res, rej] = q.shift(); f().then(res, rej).finally(() => { a--; next(); }); } }; return f => new Promise((res, rej) => { q.push([f, res, rej]); next(); }); })(Q.load || 32), SHRUNK = { n: 0, px: 0, was: 0 };
@@ -48,7 +48,7 @@ const pixels = async url => { try { const im = await createImageBitmap(await (aw
   GROUND.alb = mk(alb, 1); GROUND.nrm = mk(nrm, 0); }
 await Promise.all(jobs); GROUND.alb.needsUpdate = true; GROUND.nrm.needsUpdate = true;
 if (failed.length) console.warn('assets missing:', failed.join(', '));
-if (bar) bar.textContent = '';
+const LOADED = { n: total, at: typeof performance !== 'undefined' ? performance.now() : 0 }; if (bar) bar.textContent = 'loaded ' + String(total).padStart(3) + ' / ' + String(total).padStart(3) + '   wait: building the country';
 
 // a scanned surface as a material. rep: metres per tile is handled by the geometry helpers; rep here multiplies it.
 const mats = new Map();
@@ -74,4 +74,4 @@ function prop(id, pick, o) { o = o || {}; const key = id + '|' + (pick ? pick.so
 // the size of a scanned object as it comes
 function sizeOf(id) { const b = new THREE.Box3(); if (MODELS[id]) b.setFromObject(MODELS[id]); return b; }
 
-export { LOADLOG, SHRUNK, LATE, lateModels, TEXS, MODELS, CLIPS, HDR, GROUND, pbr, model, parts, prop, sizeOf, wxOf, failed as assetsFailed };
+export { LOADED, LOADLOG, SHRUNK, LATE, lateModels, TEXS, MODELS, CLIPS, HDR, GROUND, pbr, model, parts, prop, sizeOf, wxOf, failed as assetsFailed };
