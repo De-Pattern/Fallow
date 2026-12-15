@@ -4,7 +4,7 @@ What is here to put Fallow on a storefront as a free product, and on a site besi
 
 ## The file to give away
 
-`release/Fallow-win64.zip` (about 217 MB; made by `npm run build && npm run pack`, not kept in the repository). Unzipped it is a folder with `Fallow.exe` in it: nothing to install, no network needed, the recorder as its icon, F11 for full screen. Kept games stay on that machine. Windows 10 or 11, 64-bit; a real graphics card is best.
+`release/Fallow-win64.zip` (about 233 MB; made by `npm run build && npm run pack`, which writes the folder and the zip, not kept in the repository). Unzipped it is a folder with `Fallow.exe` in it: nothing to install, no network needed, the recorder as its icon, F11 for full screen. Kept games stay on that machine. Windows 10 or 11, 64-bit; a real graphics card is best.
 
 It is not signed, so Windows will show "Windows protected your PC" the first time: More info, then Run anyway. Signing needs a certificate bought from an issuer.
 
