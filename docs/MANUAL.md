@@ -46,6 +46,8 @@ If the sound is ever too much: the small mark under the clock, or the `0` key, s
 | `0` | sound off / on (also the mark under the clock) |
 | `F1` | settings: move any key, gamepad, picture quality |
 | `F4` | photo mode |
+| `F9` | a picture of the screen, into your downloads folder |
+| `F10` | film the game with its sound (MP4 where the browser can write one, otherwise WebM); `F10` again, or a click on the red mark, stops it and puts it in your downloads folder. Both are in the Esc menu too. The Windows program takes the whole window; a browser takes the picture without the writing |
 
 ### Hands
 | Key | Does |

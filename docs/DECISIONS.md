@@ -253,3 +253,6 @@ Each is one voice distilled from the public source of one of the owner's instrum
 - **The drone holds by default.** A touched plate or a pressed key stays sounding until touched again; E lets everything go and turns holding off.
 - **Low quality shrinks pictures in the browser**, not in the files: one set of files serves every machine.
 - **The pond's depth.** The walker now goes down to 1.45 m under the surface in the pond and the quarry pool, which leaves the eye just over the water at their middles, where going under begins.
+
+- 16 December: metals differ by where and what they are, not by chance at each blow: a thing must be itself again tomorrow. The colours sit after the bank and are light (an echo at most a quarter as loud), because the owner likes the metals as they are. Parts built on the table keep their worked-out modes untouched.
+- 16 December: film is only ever started by the player, and takes the program's own window, never the screen.
