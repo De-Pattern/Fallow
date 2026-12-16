@@ -227,7 +227,7 @@ A small dog who goes where you go. He trots to keep up, runs if left behind, swi
 
 ### Further out
 
-Paths lead from the camp to a warehouse, a manor, a lab hut (the soldering bench is there), a pond, a church, a rail yard, a quarry, a water tower, a mast, a tunnel. There is a hole that goes down to a cave, a house in the woods, a pen of fawns west of the fire (walk them in and shut the gate), and skeletons grown into the ground whose bones can be taken. The country shifts a little every day.
+Paths lead from the camp to a warehouse, a manor, a lab hut (the soldering bench is there), a pond, a church, a rail yard, a quarry, a water tower, a mast, a tunnel. There is a hole that goes down to a cave, a house in the woods, a pen of fawns west of the fire (walk them in and shut the gate), and skeletons grown into the ground whose bones can be taken (one sits against a cut trunk in the open, between the camp and the standing stones). An owl keeps to the tops of dead trees and poles: by day it dozes, by night it calls, turns its head after you, and answers a low note blown on anything (hold `B`). The country shifts a little every day.
 
 **The tall one.** Sometimes, in open country, something makes a sound off to one side: a call, a footfall, a knock on something that is really there, a few notes of your own singing, a piece of your last take. Whenever it does, it is standing where the sound came from, far off and small. It stays a few seconds. It is never the same sound twice running, and it is not always the same body.
 

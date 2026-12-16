@@ -49,4 +49,4 @@ function updateBones() { let best = null, bd = 80; for (const e of SK) { const d
   for (const e of SK) if (!e.told && Math.hypot(P.x - e.x, P.z - e.z) < 4.5) { e.told = 1; say(e.line, 5); } }
 const bonesPlain = () => SK.filter(e => e.told).map(e => e.id), restoreBones = l => { if (l) for (const e of SK) if (l.includes(e.id)) e.told = 1; };
 
-export { SK, updateBones, bonesPlain, restoreBones };
+export { THIN, SK, updateBones, bonesPlain, restoreBones };
