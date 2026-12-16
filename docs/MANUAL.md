@@ -85,6 +85,7 @@ If the sound is ever too much: the small mark under the clock, or the `0` key, s
 | sampler | pads `1`-`8` and `Q`-`I`; `Space` run; `Enter` arm recording; arrows turn the bank; `M` steps; `P` patterns |
 | reel-to-reel | `E` play / stop; `F` thread the next take; hold right and move the mouse to pull the tape; `U` set it alight / smother it |
 | any close view | `Esc`, or the small ESC at the upper left (a tap on a phone), steps back |
+| a tree of the patch forest | drag knobs; click a ring (IN left, OUT right) and choose what it joins from the list; click the plate to change its kind; `Enter` record; `` ` `` play it from the keyboard, if it has a pitch |
 | candle in the church | `E` lights it (the lighter lies beside it) |
 | receiver | drag knobs; the large one tunes (wheel 100 Hz, Shift 10); arrows, `B` band, `M` mode, `[` `]` width, `K` keep, `G` recall, `Enter` record, `O` power |
 | table | lay parts out and join them by hand into instruments |
@@ -130,6 +131,7 @@ It is in your left hand from the start, and it is always keeping the last thirty
 - `T` raises it so you can read its screen and work its keys with the mouse: choose a take, trim it, delete it.
 - Hold `Q` to aim its two capsules at something. The wheel sets the input level; too hot and it clips.
 - `P` plays the chosen take. In your hand you hear it in the phones (they go on by themselves). Set the recorder down with `V` and it plays aloud from its small speaker, and if it is set against a thing, *through* that thing: a pipe, a drum, a room.
+- It never runs down.
 - Wind reaches the capsules as a low rumble. Turn your back to it, or go indoors.
 
 ### The camp
@@ -194,7 +196,10 @@ East of the camp: thirty-one old trees with the workings of an instrument grown 
 - Drag a knob up or down (Shift for fine, the wheel, double-click to reset).
 - The brass plate names the tree. Click it to make the tree any other kind. Among them: the struck tree (a body of any of the world's materials, struck or driven), the hand tree (a hand that strikes, scrapes, bows or breathes), and the weather tree (the wind, the rain, the dark and the fire as slow signals). Four more stand on an outer ring, each the heart of one of the maker's own instruments: the breathing tree, the glinting tree, the carved tree and the pipe tree (an organ: its STOP knob chooses flute, nachthorn, principal, gamba or trumpet).
 - A patch cable (`;`) from any thing in the world to a tree brings that thing's sound into the tree; from a tree to a thing, the tree plays the thing (a ticking tree strikes it, a sounding one drives it as a hand would).
-- Rings on the right send a signal out. Click one to take up a rope, `Esc`, lean in to another tree, click a ring on its left. Right-click a ring to untie. The wheel over a ring slackens the rope.
+- The rings down the left are its inputs (IN), down the right its outputs (OUT). Click one and a list of every tree comes up, each with the rings this one can join; click one of those and they are connected. A ring with a plus in it is free; one lit amber has something tied to it. The same list shows what is connected already, with a slider for how much goes through and a button to untie. Right-click a ring to untie the last; the wheel over an IN ring slackens it.
+- `Enter` starts and stops the recorder while you are leaned in, so you can record yourself turning the knobs.
+- `` ` `` plays the tree from the keyboard, if it has a pitch: the singing, stammering, throat, old, knocking, ringing, breathing, glinting, carved, pipe and struck trees. `A S D F`... are the white notes from C, `W E T Y U`... the black, `Z X` the octave, and the notes are true ones. A tree sounds one note at a time, for as long as the key is down. The knobs still turn while you play: the pitch knob bends the note. If its voice was down and nothing is joined to it, it comes up so that you hear it. `` ` `` or `Esc` gives the keys back.
+- If you would rather carry a rope by hand: walk round to the iron rings on the side of the trunk, look at one and press `F`, then do the same at a ring on another tree.
 - VOICE is how loud that tree speaks into the air. A tree can be working with its voice down: watch its lamp.
 
 ### The bench in the lab hut
@@ -220,7 +225,7 @@ A small dog who goes where you go. He trots to keep up, runs if left behind, swi
 
 ### Further out
 
-Paths lead from the camp to a warehouse, a manor, a lab hut (the soldering bench is there, and the recorder charges there), a pond, a church, a rail yard, a quarry, a water tower, a mast, a tunnel. There is a hole that goes down to a cave, a house in the woods, a pen of fawns west of the fire (walk them in and shut the gate), and skeletons grown into the ground whose bones can be taken. The country shifts a little every day.
+Paths lead from the camp to a warehouse, a manor, a lab hut (the soldering bench is there), a pond, a church, a rail yard, a quarry, a water tower, a mast, a tunnel. There is a hole that goes down to a cave, a house in the woods, a pen of fawns west of the fire (walk them in and shut the gate), and skeletons grown into the ground whose bones can be taken. The country shifts a little every day.
 
 **The tall one.** Sometimes, in open country, something makes a sound off to one side: a call, a footfall, a knock on something that is really there, a few notes of your own singing, a piece of your last take. Whenever it does, it is standing where the sound came from, far off and small. It stays a few seconds. It is never the same sound twice running, and it is not always the same body.
 

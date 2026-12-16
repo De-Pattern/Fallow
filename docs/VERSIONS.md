@@ -17,5 +17,6 @@ On GitHub a pushed tag makes the release: `git tag v0.6` then `git push origin v
 | 0.7 | 16 December 2026 | A way out of the water tower and a wall in it that sounds all the way round; every piece of metal with a tone of its own; pictures (F9) and film (F10) into the downloads folder; the made leaves on the rill. |
 | 0.7.1 | 16 December 2026, later | The water tower's ladder can be climbed from anywhere beside it, whatever you are looking at. |
 | 0.8 | 16 December 2026 | Water that is touched: rings are crests in the surface, spread and pass through each other, harder for a harder blow, with drops thrown up. The rill is one water from a rounded spring under its stones, over a lip, into a pool; no gap at either end. |
+| 0.9 | 16 December 2026 | The patch forest's trees are connected by clicking a ring and choosing from a list of every tree. Enter records while you turn a tree's knobs, and the backquote key plays the trees that have a pitch from the keyboard, in true notes. The recorder no longer runs out of charge. |
 
 The next build is 0.8.

@@ -258,3 +258,6 @@ Each is one voice distilled from the public source of one of the owner's instrum
 - 16 December: film is only ever started by the player, and takes the program's own window, never the screen.
 - 16 December: the rill's pool stands at the level of the rill, because the ground is a coarse grid and cannot be dug there; the lip is told by stones, broken water and the pinch, not by a drop.
 - 16 December: the rings seen run slower than the 3.1 m/s at which a stroke reaches the things afloat. That speed is a rhythm and stays; at it the rings would be gone in a blink.
+
+- 16 December: a tree played by keys sounds true notes (its C is the C nearest its pitch knob), where other things play from their own pitch, because trees are patched and played together and have to agree. One note at a time: each tree is one module. What sounds all the time is let out only while a key is down, so that a note is a note, at its ropes too.
+- 16 December: the list closes when a connection is made and stays when one is undone or changed.

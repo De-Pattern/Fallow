@@ -10,7 +10,7 @@ import { CAMP } from './camp.js';
 import { G, P, keys, eye, fwd, say } from './state.js';
 import { A, post, getWave } from '../core/audio.js';
 
-const R = { catch: 'ask', offer: null, kept: null, held: true, raise: 0, look: 0, at: null, gain: 50, mon: false, hp: 5, batt: 1, files: [], sel: -1, nextId: 1, last: -1, screen: 'home', row: 0, name: '', nc: 0, tin: 0, tout: 0, head: 0,
+const R = { catch: 'ask', offer: null, kept: null, held: true, raise: 0, look: 0, at: null, gain: 50, mon: false, hp: 5, files: [], sel: -1, nextId: 1, last: -1, screen: 'home', row: 0, name: '', nc: 0, tin: 0, tout: 0, head: 0,
   ch: 2, wave: null, waveKey: '', lit: 1, recId: -1, recT0: 0, tap: 0, mic: [0, 1.4, 0, 0, 0], told: 0 };
 G.rec = R; G.day = G.day || 1;
 const MENU = ['PLAY', 'SET IN', 'SET OUT', 'TRIM', 'MARK', 'RENAME', 'DELETE', 'BACK'];
@@ -64,10 +64,9 @@ const INK = '#0c1310', PAPER = '#8fa596', DIM = '#63786b';
 function text(s, x, y, size, col) { cx.font = 'bold ' + (size || 22) + 'px ui-monospace, Consolas, monospace'; cx.fillStyle = col || INK; cx.fillText(s, x, y); }
 const dbPos = v => clamp((20 * Math.log10(Math.max(v, 1e-5)) + 48) / 48, 0, 1);
 function drawScreen() {
-  cx.fillStyle = R.batt > 0 ? PAPER : '#262b28'; cx.fillRect(0, 0, 320, 240); if (R.batt <= 0) { stex.needsUpdate = true; return; } cx.textBaseline = 'alphabetic'; cx.textAlign = 'left';
+  cx.fillStyle = PAPER; cx.fillRect(0, 0, 320, 240); cx.textBaseline = 'alphabetic'; cx.textAlign = 'left';
   const v = A.viz, f = cur(), rec = recording(), pl = playing(), blink = (performance.now() / 400 | 0) % 2;
-  // battery, top right, on every screen
-  cx.strokeStyle = INK; cx.lineWidth = 2; cx.strokeRect(272, 6, 38, 16); cx.fillStyle = INK; cx.fillRect(310, 10, 4, 8); cx.fillRect(275, 9, Math.round(32 * R.batt), 10);
+  cx.strokeStyle = INK; cx.lineWidth = 2; cx.fillStyle = INK;
   if (R.screen === 'home') {
     const rf = rec ? fileById(R.recId) : f; text((rf ? rf.name : 'NO TAKES').padEnd(12).slice(0, 12), 8, 24, 22); text((rec ? v.recCh === 4 : R.ch === 4) ? '4CH' : 'ST ', 200, 24, 22, R.ch === 4 ? INK : DIM);
     text(rec ? (blink ? '●' : ' ') + 'REC' : pl ? '▶   ' : '■   ', 8, 66, 30); text(fmtT(rec ? v.recLen : pl ? v.play[1] : f ? f.len : 0), 104, 66, 34); if (!rec && f) text('/' + fmtT(f.len), 104, 88, 16, DIM); text('CATCH ' + R.catch.toUpperCase().padEnd(4), 214, 88, 15, DIM);
@@ -102,25 +101,25 @@ function select(i) { if (!R.files.length) { R.sel = -1; return; } R.sel = (i + R
 function stopPlay() { post({ type: 'tapePlay', i: 4, on: 0 }); }
 // always listening: when a sound you made or met has rung out, the screen offers to keep it. J keeps it, trimmed to the sound; left alone, it goes.
 const CATCH = ['ask', 'keep', 'off'];
-A.hark = name => { if (R.catch === 'off' || R.batt <= 0 || recording() || !A.ready || !name) return; post({ type: 'hark', key: String(name) }); };
+A.hark = name => { if (R.catch === 'off' || recording() || !A.ready || !name) return; post({ type: 'hark', key: String(name) }); };
 function catchName(n) { const hr = Math.floor(G.tod * 24), mn = Math.floor((G.tod * 24 % 1) * 60), base = n + ' D' + G.day + '-' + String(hr).padStart(2, '0') + String(mn).padStart(2, '0'); let nm = base, k = 0; while (R.files.some(f => f.name === nm)) nm = base + String.fromCharCode(98 + k++); return nm; }
 function keepOffer() { const o = R.offer; if (!o) return false; R.offer = null; if (A.viz.left !== undefined && A.viz.left < 1) { say('The card is full. Delete some takes.'); return true; } const f = newFile(catchName(o.name), 2); f.caught = 1; post({ type: 'keep', id: f.id, a: o.a, b: o.b }); R.last = f.id; if (R.sel < 0) R.sel = 0; R.kept = { name: f.name, until: performance.now() + 2500 }; wake(); say('Kept: ' + f.name + '.'); return true; }
 function catchCycle() { R.catch = CATCH[(CATCH.indexOf(R.catch) + 1) % 3]; R.offer = null; wake(); say({ ask: 'The recorder offers each sound once it has rung out: J keeps it.', keep: 'The recorder keeps every sound you make or meet, each as its own file.', off: 'The recorder offers nothing. It still listens: R records.' }[R.catch]); }
 function catchKey(e) { if (e.code !== 'KeyJ' || (G.panel === 'rec' && R.screen === 'name')) return false; if (e.shiftKey) catchCycle(); else if (!keepOffer()) say(R.catch === 'off' ? 'The recorder is not offering sounds (Shift+J changes that).' : 'Nothing is on offer just now.'); return true; }
-function catchTick() { const h = A.viz.heard, now = performance.now(); if (h && h[0] !== R.hseq) { const first = R.hseq === undefined; R.hseq = h[0]; if (!first && h[0] > 0 && R.catch !== 'off' && R.batt > 0 && !recording()) { R.offer = { name: h[1], a: h[2], b: h[3], until: now + 9000 }; if (R.catch === 'keep') keepOffer(); else wake(); } } if (R.offer && now > R.offer.until) R.offer = null; }
+function catchTick() { const h = A.viz.heard, now = performance.now(); if (h && h[0] !== R.hseq) { const first = R.hseq === undefined; R.hseq = h[0]; if (!first && h[0] > 0 && R.catch !== 'off' && !recording()) { R.offer = { name: h[1], a: h[2], b: h[3], until: now + 9000 }; if (R.catch === 'keep') keepOffer(); else wake(); } } if (R.offer && now > R.offer.until) R.offer = null; }
 function recToggle() {
   if (!near()) return say('The recorder is where you left it.' + (recording() ? ' It is still recording.' : ''));
   if (recording()) { const f = fileById(R.recId); post({ type: 'rec', on: 0 }); R.recId = -1; if (f) { select(R.files.indexOf(f)); say('Stopped. ' + f.name + '.'); } return; }
-  if (R.batt <= 0) return say('The recorder is dead. It takes charge at the bench in the lab.'); if (A.viz.left !== undefined && A.viz.left < 1) return say('The card is full. Delete some takes.');
+  if (A.viz.left !== undefined && A.viz.left < 1) return say('The card is full. Delete some takes.');
   stopPlay(); const f = newFile(undefined, R.ch); R.recId = f.id; R.last = f.id; R.recT0 = performance.now(); post({ type: 'rec', on: 1, id: f.id, ch: R.ch }); R.screen = 'home'; wake(); say('Recording ' + f.name + '.');
 }
-function playToggle() { const f = cur(); if (!near()) return say('The recorder is where you left it.'); if (R.batt <= 0 || recording()) return; if (playing()) return stopPlay(); if (!f || !f.len) return say('Nothing recorded yet. R records.');
+function playToggle() { const f = cur(); if (!near()) return say('The recorder is where you left it.'); if (recording()) return; if (playing()) return stopPlay(); if (!f || !f.len) return say('Nothing recorded yet. R records.');
   // in the hand a take is heard in the phones, and they go on for it; set down, the recorder plays aloud from its own small speaker
   if (R.held && !R.mon) { R.mon = true; say('Phones on. (Set the recorder down and it plays aloud.)', 4); }
   const a = R.tout > R.tin ? R.tin : 0, b = R.tout > R.tin ? R.tout : 0, at = R.head > a && R.head < (b || f.len) - 0.05 ? R.head : undefined;
   post(Object.assign({ type: 'tapePlay', i: 4, id: f.id, own: R.mon ? 0 : 1, spk: R.mon ? 0 : 1, hd: R.mon ? 1 : 0, g: R.mon ? R.hp / 8 : 1, a, b, at, turn: rad(f.turn), tilt: rad(f.tilt) }, !R.mon && R.driveFn ? R.driveFn() : {})); wake(); }
 function mark() { const f = recording() ? fileById(R.recId) : cur(); if (!f) return; const t = recording() ? A.viz.recLen : playing() ? A.viz.play[1] : R.head; if (f.marks.length >= 9) return say('Nine marks is all it holds.'); f.marks.push(+t.toFixed(2)); f.marks.sort((a, b) => a - b); say('Marked ' + f.name + ' at ' + fmtT(t) + '.'); }
-function monToggle() { if (R.batt <= 0) return say('The recorder is dead.'); R.mon = !R.mon; if (playing()) stopPlay(); wake(); say(R.mon ? 'Phones on: you hear what the recorder hears.' : 'Phones off.'); }
+function monToggle() { R.mon = !R.mon; if (playing()) stopPlay(); wake(); say(R.mon ? 'Phones on: you hear what the recorder hears.' : 'Phones off.'); }
 function gainStep(d, phones) { wake(); if (phones) { R.hp = clamp(R.hp + Math.sign(d), 0, 10); } else R.gain = clamp(R.gain + d, 0, 100); }
 const dead = new Set();
 // every take at once; every take under so many seconds
@@ -135,7 +134,6 @@ function menuDo(item) { const f = cur(); if (!f) return;
   else if (item === 'MARK') mark(); else if (item === 'RENAME') { R.screen = 'name'; R.name = f.name.toUpperCase().slice(0, 12); R.nc = Math.min(11, R.name.length); } else if (item === 'DELETE') R.screen = 'del'; else if (item === 'BACK') R.screen = 'list'; }
 function press(k) { wake(); tapCase(); click(); const f = cur(), n = R.files.length; const km = keyMeshes.find(m => m.userData.key === k); if (km) km.userData.down = 0.09;
   if (k === 'rec') return recToggle(); if (k === 'stop') return recording() ? recToggle() : stopPlay(); if (k === 'play') return playToggle(); if (k === 'mark') return mark();
-  if (R.batt <= 0) return;
   if (R.screen === 'del') { if (k === 'enter' && f) { delFile(f); R.screen = 'list'; } else R.screen = 'file'; return; }
   if (R.screen === 'name') { if (k === 'menu') R.screen = 'file'; else if (k === 'enter') { const nm = R.name.trim(); if (nm && f) f.name = nm; R.screen = 'file'; } else if (k === 'left') R.nc = Math.max(0, R.nc - 1); else if (k === 'right') R.nc = Math.min(11, R.nc + 1); else { const s = R.name.padEnd(12).split(''), i = CH.indexOf(s[R.nc]); s[R.nc] = CH[(Math.max(0, i) + (k === 'up' ? 1 : CH.length - 1)) % CH.length]; R.name = s.join('').trimEnd(); } return; }
   if (R.screen === 'aim' && f) { if (k === 'enter' || k === 'menu') { R.screen = 'file'; return; } if (k === 'left' || k === 'right') f.turn = ((f.turn || 0) + (k === 'left' ? -15 : 15) + 540) % 360 - 180; else f.tilt = clamp((f.tilt || 0) + (k === 'up' ? 15 : -15), -90, 90); post({ type: 'tapeAim', i: 4, turn: rad(f.turn), tilt: rad(f.tilt) }); return; }
@@ -173,7 +171,7 @@ const recPrompt = () => !R.held && near() ? 'recorder' + (recording() ? '  (reco
 
 // ---------- every frame
 const LOW = [-0.2, -0.235, -0.44, 0.95, 0.3, 0.08], UP = [-0.12, -0.1, -0.36, 0.32, 0.04, 0], NEARP = [0.006, -0.008, -0.168, 1.44, 0, 0];
-let scrT = 0, statT = 0, syncT = 0, lastYaw = 0, lastPitch = 0, readyT = 0, chargeSaid = 0;
+let scrT = 0, statT = 0, syncT = 0, lastYaw = 0, lastPitch = 0, readyT = 0;
 function updateRecorder(dt, t) { catchTick(); g.visible = !(R.held && (G.under || G.panel === 'deck' || G.panel === 'table'));
   if (G.tod < R.told - 0.5) G.day++; R.told = G.tod;
   R.raise += ((R.held && keys.KeyQ && !G.panel ? 1 : 0) - R.raise) * Math.min(1, dt * 9); R.look += ((G.panel === 'rec' ? 1 : 0) - R.look) * Math.min(1, dt * 10); G.recLook = R.look; G.recRaise = R.raise; smat.emissiveIntensity = 0.1 + 0.55 * (G.night || 0) * Math.max(R.look, 0.35);   // at night the screen's own light is what you read it by
@@ -184,8 +182,8 @@ function updateRecorder(dt, t) { catchTick(); g.visible = !(R.held && (G.under |
   g.updateWorldMatrix(true, true); v1.set(0, 0.004, -0.11).applyMatrix4(dev.matrixWorld); dev.getWorldQuaternion(q1); v2.set(0, 0, -1).applyQuaternion(q1);
   if (R.held && R.raise > 0.01) { camera.getWorldDirection(fwdCam); v2.multiplyScalar(1 - R.raise).addScaledVector(fwdCam, R.raise).normalize(); }
   R.mic = [v1.x, v1.y, v1.z, Math.atan2(-v2.x, -v2.z), Math.asin(clamp(v2.y, -1, 1))];
-  R.tap = Math.max(0, R.tap - dt); const handle = R.held ? clamp(clamp((P.speed - 2.5) / 3.7, 0, 1) * 0.45 + (P.speed ? 0.04 : 0) + Math.min(0.5, ang * 0.05) * (1 - 0.4 * R.raise) + (R.tap > 0 ? 0.6 : 0), 0, 1) : 0, on = R.batt > 0;
-  if (A.ready) { readyT += dt; post({ type: 'pose', ear: [eye.x, eye.y, eye.z, P.yaw], mic: R.mic, handle, wind: 1, indoor: zoneAt(v1.x, v1.z) ? 1 : 0, gain: on ? Math.pow(10, (R.gain - 75) * 0.48 / 20) : 0, mon: R.mon && on ? 1 : 0, hp: R.hp / 8 });
+  R.tap = Math.max(0, R.tap - dt); const handle = R.held ? clamp(clamp((P.speed - 2.5) / 3.7, 0, 1) * 0.45 + (P.speed ? 0.04 : 0) + Math.min(0.5, ang * 0.05) * (1 - 0.4 * R.raise) + (R.tap > 0 ? 0.6 : 0), 0, 1) : 0;
+  if (A.ready) { readyT += dt; post({ type: 'pose', ear: [eye.x, eye.y, eye.z, P.yaw], mic: R.mic, handle, wind: 1, indoor: zoneAt(v1.x, v1.z) ? 1 : 0, gain: Math.pow(10, (R.gain - 75) * 0.48 / 20), mon: R.mon ? 1 : 0, hp: R.hp / 8 });
     statT -= dt; if (statT < 0) { statT = 2; post({ type: 'pose', deck: [CAMP.x + 2.2, CAMP.y + 0.75, CAMP.z - 5.6], src: { fire: [CAMP.x, CAMP.y + 0.3, CAMP.z], hum: [SITES.lab[0], SITES.lab[3] + 2, SITES.lab[1]], water: [SITES.pond[0], POND_Y, SITES.pond[1], SITES.pond[2]] } }); } }
   // the take ended on its own (ninety seconds, or the card filled)
   if (recording() && A.ready && A.viz.rec < 0 && performance.now() - R.recT0 > 700) { const f = fileById(R.recId); R.recId = -1; if (f) { select(R.files.indexOf(f)); say('The take ended: ' + f.name + '.'); } }
@@ -193,11 +191,8 @@ function updateRecorder(dt, t) { catchTick(); g.visible = !(R.held && (G.under |
   syncT -= dt; if (syncT < 0 && A.ready && A.viz.files) { syncT = 0.25; for (const [id, len, ch, gen] of A.viz.files) { let f = fileById(id); if (!f && dead.has(id)) continue; if (!f) { f = { id, name: 'B' + String(id).padStart(3, '0'), day: G.day, tod: G.tod, len: 0, ch, marks: [], gen: 0 }; R.files.push(f); R.nextId = Math.max(R.nextId, id + 1); } f.len = len; f.ch = ch; f.gen = gen; }
     if (R.sel < 0 && R.files.length) select(R.files.length - 1); const f = cur(); if (f && R.screen === 'file' && f.len && R.waveKey !== f.id + ':' + f.gen) { R.waveKey = f.id + ':' + f.gen; getWave(f.id, w => { R.wave = w; }, 150); } }
   const f = cur(); if (f && playing() && A.viz.play[2] === f.id) R.head = A.viz.play[1];
-  // battery: it runs down in use and takes charge at the bench
-  const use = recording() || R.mon || playing(); R.batt = Math.max(0, R.batt - dt / (use ? 2700 : 21600)); const zn = zoneAt(P.x, P.z); if (zn && zn.name === 'the lab' && R.held && R.batt < 1) { R.batt = Math.min(1, R.batt + dt / 40); if (!chargeSaid && R.batt < 0.9) { chargeSaid = 1; say('The recorder takes charge from the bench.'); } } else chargeSaid = 0;
-  if (R.batt <= 0 && (recording() || R.mon)) { if (recording()) { post({ type: 'rec', on: 0 }); R.recId = -1; } R.mon = false; say('The recorder has died. It takes charge at the bench in the lab.'); }
   // the object itself
-  R.lit = Math.max(0, R.lit - dt / 9); smat.emissiveIntensity = R.batt > 0 ? 0.05 + 0.16 * Math.min(1, R.lit * 3 + (recording() ? 0.5 : 0)) : 0; const clip = A.viz.mic && A.viz.mic[4];
+  R.lit = Math.max(0, R.lit - dt / 9); smat.emissiveIntensity = 0.05 + 0.16 * Math.min(1, R.lit * 3 + (recording() ? 0.5 : 0)); const clip = A.viz.mic && A.viz.mic[4];
   MT.lamp.emissiveIntensity = recording() ? (clip ? 9 : 4.5) : 0; MT.red.emissiveIntensity = recording() ? 0.5 : 0; wheelG.rotation.y = -R.gain / 100 * 4.6; wheelP.rotation.y = R.hp / 10 * 4.2;
   for (const k of keyMeshes) { const d = k.userData.down || 0; k.userData.down = Math.max(0, d - dt); k.position.y = 0.012 - (d > 0 ? 0.0016 : 0); }
   scrT -= dt; if (scrT < 0 && (R.held || near())) { scrT = R.look > 0.5 ? 0.06 : 0.1; drawScreen(); }
@@ -209,8 +204,8 @@ function keyXY(name) { const k = keyMeshes.find(m => m.userData.key === name) ||
 const recLine = () => { const v = A.viz; if (recording()) { const f = fileById(R.recId); return '● REC ' + fmtT(v.recLen || 0) + '  ' + (f ? f.name : '').padEnd(12) + (R.held ? '' : '  left behind'); } return '○ ' + String(R.files.length).padStart(2) + ' takes  ' + fmtM(v.left === undefined ? 480 : v.left) + ' left' + (R.mon ? '  phones' : '        ') + (R.held ? '' : '  left behind'); };
 const micLevel = () => recording() || R.mon || R.raise > 0.3 || G.panel === 'rec' ? Math.max(A.viz.mic ? A.viz.mic[0] : 0, A.viz.mic ? A.viz.mic[1] : 0) : -1;
 // for keeping
-const plain = () => ({ catch: R.catch, tidy: !!R.tidy, ch: R.ch, held: R.held, at: R.at, gain: R.gain, mon: R.mon, hp: R.hp, batt: R.batt, files: R.files.map(f => Object.assign({}, f, { marks: f.marks.slice() })), sel: R.sel, nextId: R.nextId, last: R.last });
-function restoreRec(s) { if (!s) return; Object.assign(R, { catch: CATCH.includes(s.catch) ? s.catch : 'ask', tidy: !!s.tidy, offer: null, ch: s.ch === 4 ? 4 : 2, gain: s.gain, mon: false, hp: s.hp, batt: s.batt, files: s.files || [], sel: s.sel, nextId: s.nextId, last: s.last, recId: -1, screen: 'home' }); if (!s.held && s.at) placeAt(s.at); else pickUp(); }
+const plain = () => ({ catch: R.catch, tidy: !!R.tidy, ch: R.ch, held: R.held, at: R.at, gain: R.gain, mon: R.mon, hp: R.hp, files: R.files.map(f => Object.assign({}, f, { marks: f.marks.slice() })), sel: R.sel, nextId: R.nextId, last: R.last });
+function restoreRec(s) { if (!s) return; Object.assign(R, { catch: CATCH.includes(s.catch) ? s.catch : 'ask', tidy: !!s.tidy, offer: null, ch: s.ch === 4 ? 4 : 2, gain: s.gain, mon: false, hp: s.hp, files: s.files || [], sel: s.sel, nextId: s.nextId, last: s.last, recId: -1, screen: 'home' }); if (!s.held && s.at) placeAt(s.at); else pickUp(); }
 
 export { catchKey, keepOffer, catchCycle };
 // The recorder by itself, for use outside the game: a picture of it from above on nothing (for an icon), and the thing itself as a model file.
