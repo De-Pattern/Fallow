@@ -41,7 +41,7 @@ function passage(name, cx, cz, y, L, W, H, mat, top, zone) { wb(cx - L / 2, cz -
   // the ladder goes on down the inside, under the open hatch
   for (let i = 0; i < 14; i++) mk(box(0.5, 0.035, 0.045), MAT3.steel, cx, ty + 0.3 + i * 0.3, cz + R - 0.3); for (const s of [-0.25, 0.25]) mk(box(0.045, Hh + 0.6, 0.045), MAT3.steel, cx + s, ty + Hh / 2 + 0.3, cz + R - 0.3);
   for (let i = 0; i < 26; i++) mk(box(0.5, 0.03, 0.04), MAT3.steel, cx, y + 0.4 + i * 0.3, cz + R + 0.12); for (const s of [-0.25, 0.25]) mk(box(0.04, 8.2, 0.04), MAT3.steel, cx + s, y + 4.1, cz + R + 0.12);
-  addObj({ name: 'ladder', mat: 'pipe', size: 2, pos: new THREE.Vector3(cx, y + 1.5, cz + R + 0.12), r: 0.5, verbs: 'sr', useName: 'climb up and in', use: 'towerUp' }); ob('the tank from below', 'drum', 4, mk(box(0.1, 0.1, 0.1), MAT3.rustflat, cx, ty - 0.1, cz), 's', { far: 9.5, r: 2.5, d: { ring: 2.2 } });
+  PLACE.tankUp = addObj({ name: 'ladder', mat: 'pipe', size: 2, foot: y, pos: new THREE.Vector3(cx, y + 1.5, cz + R + 0.12), r: 0.5, verbs: 'sr', useName: 'climb up and in', use: 'towerUp' }); ob('the tank from below', 'drum', 4, mk(box(0.1, 0.1, 0.1), MAT3.rustflat, cx, ty - 0.1, cz), 's', { far: 9.5, r: 2.5, d: { ring: 2.2 } });
   // inside
   const wm = mk(new THREE.CircleGeometry(R - 0.05, 24), M.water, cx, ty + 0.12, cz, 0, -Math.PI / 2); wm.castShadow = false; const li = new THREE.PointLight(0x9fb0b8, 5, 9, 1.6); li.position.set(cx, ty + Hh - 0.3, cz + 0.9); scene.add(li);
   zones.push({ x0: cx - R, z0: cz - R, x1: cx + R, z1: cz + R, indoor: 1, need: 'aloft', y: ty + 0.1, ground: 'metal', size: 0.5, damp: 0.04, wet: 0.9, h: Hh, wade: 1, name: 'inside the water tower' });

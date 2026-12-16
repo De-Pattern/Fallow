@@ -15,5 +15,6 @@ On GitHub a pushed tag makes the release: `git tag v0.6` then `git push origin v
 | 0.5 | 15 December 2026, afternoon | The drawer in its place, captions on the receiver on a phone, Enter and Backspace for the boards, the wheel one step a notch, the two scenes on the recorder. The first to carry its number (in the code; the zip uploaded that afternoon was packed just before the number was added). |
 | 0.6 | 15 December 2026, evening | The lean-to over the bedroll is the made model. Loading waits for everything and says to wait once the count is full, naming what is still coming. Releases on GitHub by tag. |
 | 0.7 | 16 December 2026 | A way out of the water tower and a wall in it that sounds all the way round; every piece of metal with a tone of its own; pictures (F9) and film (F10) into the downloads folder; the made leaves on the rill. |
+| 0.7.1 | 16 December 2026, later | The water tower's ladder can be climbed from anywhere beside it, whatever you are looking at. |
 
 The next build is 0.8.
