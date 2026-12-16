@@ -256,3 +256,5 @@ Each is one voice distilled from the public source of one of the owner's instrum
 
 - 16 December: metals differ by where and what they are, not by chance at each blow: a thing must be itself again tomorrow. The colours sit after the bank and are light (an echo at most a quarter as loud), because the owner likes the metals as they are. Parts built on the table keep their worked-out modes untouched.
 - 16 December: film is only ever started by the player, and takes the program's own window, never the screen.
+- 16 December: the rill's pool stands at the level of the rill, because the ground is a coarse grid and cannot be dug there; the lip is told by stones, broken water and the pinch, not by a drop.
+- 16 December: the rings seen run slower than the 3.1 m/s at which a stroke reaches the things afloat. That speed is a rhythm and stays; at it the rings would be gone in a blink.

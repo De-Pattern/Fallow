@@ -4,9 +4,10 @@
 import * as THREE from 'three';
 import { rr, clamp } from '../core/util.js';
 import { MERE, SITES, POND_Y, groundH } from '../world/land.js';
-import { scene, mesh, sph } from '../world/gfx.js';
+import { scene, camera, mesh, sph } from '../world/gfx.js';
 import { objs, addObj } from '../world/things.js';
 import { A, post } from '../core/audio.js';
+import { drop, splash, updateRipples, RIPPLES } from '../world/ripples.js';
 import { G, P, eye, fwd, say, rel } from './state.js';
 import { postEvent } from './hands.js';
 import { now, at, LEAD } from './stones.js';
@@ -15,11 +16,11 @@ import { light } from './weather.js';
 import { HOOKS } from './input.js';
 import { loft, eye as mkEye, humanModel, figures } from './creature.js';
 
-const V3 = THREE.Vector3, M = { told: 0, met: 0, taught: 0, hits: [], drums: 0, wadeT: 0, rip: 0, pulses: 0 };
+const _wd = new THREE.Vector3(), V3 = THREE.Vector3, M = { told: 0, met: 0, taught: 0, hits: [], drums: 0, wadeT: 0, rip: 0, pulses: 0 };
 // ---------- rings on the water
-const RIP = (() => { const geo = new THREE.RingGeometry(0.92, 1, 40).rotateX(-Math.PI / 2), list = []; for (let i = 0; i < 28; i++) { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xc9d6d8, transparent: true, opacity: 0, depthWrite: false })); m.visible = false; m.renderOrder = 2; scene.add(m); list.push({ m, t: 1, sp: 1, a: 0 }); } return list; })();
-function ripple(x, y, z, size, a) { const r = RIP[M.rip = (M.rip + 1) % RIP.length]; r.m.position.set(x, y + 0.012, z); r.t = 0; r.sp = size || 1; r.a = a || 0.5; r.m.visible = true; M.ripples = (M.ripples || 0) + 1; }
-G.ripple = ripple;
+// (what the water does with them is in world/ripples.js)
+function ripple(x, y, z, size, a, wait) { drop(x, y, z, size || 1, a || 0.5, wait); M.ripples = (M.ripples || 0) + 1; }
+G.ripple = ripple; G.splash = splash;
 // ---------- the water itself as a thing to play: a slap, a scoop, a cupped hand
 const waters = [{ x: MERE.x, z: MERE.z, r: MERE.r, y: MERE.y }, { x: SITES.pond[0], z: SITES.pond[1], r: SITES.pond[2], y: POND_Y }];
 const mereObj = addObj({ name: 'the mere', mat: 'earth', size: 1, pos: new V3(MERE.x, MERE.y, MERE.z), r: MERE.r * 0.78, water: 1, verbs: 's', far: MERE.r * 0.9, lookDown: 1, world: 1 }); mereObj.id = 'mere';
@@ -34,7 +35,7 @@ const reach = () => clamp(0.15 + 0.85 * clamp((-P.pitch - 0.25) / 0.9, 0, 1), 0,
 const handAt = side => new V3(P.x + fwd.x * (0.5 + 0.25 * (1 - reach())) - fwd.z * 0.17 * side, G.waterY, P.z + fwd.z * (0.5 + 0.25 * (1 - reach())) + fwd.x * 0.17 * side);
 function stroke(o) { if (!(G.wading > 0.08) || G.waterY === null || G.waterY === undefined) return false; const pos = o.pos || handAt(o.side || 0), v = clamp(o.vel === undefined ? force() : o.vel, 0.1, 1), depth = o.depth === undefined ? reach() : o.depth, f = o.f || pocket(), cup = o.cup || 0, tn = now();
   A.ready && A.hark && A.hark(o.two ? 'two hands on the water' : o.pull ? 'a hand drawn through water' : cup > 0.5 ? 'a cupped hand on the water' : 'a slap on the water'); A.ready && postMsg({ type: 'water', p: [pos.x, pos.y, pos.z], vel: v, cup, depth, two: o.two ? 1 : 0, pull: o.pull || 0, f });
-  ripple(pos.x, pos.y, pos.z, cup > 0.5 ? 1.2 + depth : 0.9, 0.7); carry(pos.x, pos.z, v * (0.5 + 0.5 * cup + (o.two ? 0.4 : 0)), null, 0, tn); M.drums++; const kind = o.pull ? 2 : cup > 0.5 ? 1 : 0; M.last = [kind, f, depth, o.two ? 1 : 0]; M.hits.push({ t: tn, kind, cup, two: o.two ? 1 : 0, depth, vel: v }); if (M.hits.length > 64) M.hits.shift(); G.clapT = performance.now(); if (G.armDo) G.armDo(cup > 0.5 ? 'plunge' : 'slap'); return true; }
+  ripple(pos.x, pos.y, pos.z, cup > 0.5 ? 0.95 + 0.6 * depth : 0.8, 0.3 + 0.6 * v); splash(pos.x, pos.y, pos.z, o.pull ? v * 0.25 : v * (cup > 0.5 ? 1 : 0.8) * (o.two ? 1.3 : 1), cup > 0.5); if (cup > 0.5 && !o.pull) ripple(pos.x, pos.y, pos.z, 0.6 + 0.3 * depth, 0.25 + 0.4 * v, 0.17 + 0.12 * depth); carry(pos.x, pos.z, v * (0.5 + 0.5 * cup + (o.two ? 0.4 : 0)), null, 0, tn); M.drums++; const kind = o.pull ? 2 : cup > 0.5 ? 1 : 0; M.last = [kind, f, depth, o.two ? 1 : 0]; M.hits.push({ t: tn, kind, cup, two: o.two ? 1 : 0, depth, vel: v }); if (M.hits.length > 64) M.hits.shift(); G.clapT = performance.now(); if (G.armDo) G.armDo(cup > 0.5 ? 'plunge' : 'slap'); return true; }
 // the three old names for it, kept for what calls them
 function drum(kind, vel) { return stroke(kind === 1 ? { cup: 1, vel } : kind === 2 ? { cup: 0.3, pull: 1, vel } : { cup: 0, vel }); }
 const overWater = () => !!(G.target && G.target.water && G.wading > 0.08 && !G.photo);
@@ -42,6 +43,8 @@ HOOKS.mouse.push(b => { if (!overWater() || (b !== 0 && b !== 2)) return false; 
   if (oh && tn - oh.t < 75 && !oh.two) { oh.two = 1; HANDS[side] = { t: tn, two: 1, depth: reach() }; stroke({ cup: 1, two: 1, vel: Math.min(1, force() + 0.1), side: 0 }); M.twos = (M.twos || 0) + 1; return true; }
   HANDS[side] = { t: tn, depth: reach() }; stroke({ cup: b === 2 ? 1 : 0, side: b === 0 ? -1 : 1 }); return true; });
 addEventListener('mouseup', e => { const side = e.button === 0 ? 'L' : e.button === 2 ? 'R' : null, h = side && HANDS[side]; if (!h) return; HANDS[side] = null; const held = (performance.now() - h.t) / 1000; if (held > 0.22 && G.wading > 0.08 && G.waterY !== null) { const p = handAt(side === 'L' ? -1 : 1); A.ready && postMsg({ type: 'water', lift: 1, depth: clamp(held / 1.5, 0.1, 1), vel: 0.7, p: [p.x, p.y, p.z] }); ripple(p.x, p.y, p.z, 0.6, 0.4); M.lifts = (M.lifts || 0) + 1; } });
+// water that is struck from the edge of it
+HOOKS.mouse.push(b => { const o = G.target; if (b !== 0 || !o || !o.water || overWater() || G.photo || G.panel) return false; camera.getWorldDirection(_wd); const k = _wd.y < -0.05 ? Math.min(3.5, (o.pos.y - eye.y) / _wd.y) : -1; if (k > 0) { const x = eye.x + _wd.x * k, z = eye.z + _wd.z * k; ripple(x, o.pos.y, z, 0.8, 0.7); splash(x, o.pos.y, z, 0.6, false); } return false; });
 HOOKS.key.push(e => (e.code === 'KeyQ' && overWater()) ? stroke({ cup: 0.3, pull: 1 }) : false);
 // ---------- things afloat. A stroke goes out across the water at a walking pace and each thing afloat answers when it gets there: near ones soon, far ones late.
 // So where they float is a rhythm, and pushing them about (walk into them, or E) rewrites it. Upturned, each holds a pocket of air and has a note of its own to strike.
@@ -118,7 +121,7 @@ function entrain() { const tn = now(), hs = M.hits.filter(h => tn - h.t < 5); if
 function listen() { const tn = now(), mine = M.hits.filter(h => tn - h.t < D.pulse * CYCLE * 2); if (mine.length < 4 || !D.on || D.startle > 0) return; { const dx = DRUM[1].x - P.x, dz = DRUM[1].z - P.z, d = Math.hypot(dx, dz); if (d > 15 || (dx * fwd.x + dz * fwd.z) / (d || 1) < 0.35) return; } if (tn - mine[mine.length - 1].t < 0.9 || M.taughtAt === mine[mine.length - 1].t) return; const pat = new Array(CYCLE).fill(0), stk = new Array(CYCLE).fill(null), t0 = D.next - D.n * D.pulse; for (const h of mine) { const k = (((Math.round((h.t - t0) / D.pulse)) % CYCLE) + CYCLE) % CYCLE; pat[k] = 1; stk[k] = h.kind === 2 ? S_PULL : { cup: h.cup || 0, depth: h.depth === undefined ? 0.3 : h.depth, two: h.two || 0, f: h.cup > 0.5 ? 150 : 195 }; }
   const n = pat.reduce((a, b) => a + b, 0); if (n < 3 || n > 9) return; M.taughtAt = mine[mine.length - 1].t; const dm = DRUM[3]; dm.part.pat = pat; dm.part.stk = stk; dm.part.kind = mine[mine.length - 1].kind; dm.part.name = 'what you played'; dm.part.vel = 0.6; M.taught++; say('One of them has taken up what you played: the same hands, in the same places.', 5); }
 function updateMere(dt, t) { const dC = Math.hypot(P.x - MERE.x, P.z - MERE.z), near = dC < 120, night = light.night || 0; if (near !== M.see) { M.see = near; for (const j of JEL) j.g.visible = near; for (const f of FISH) f.g.visible = near; for (const d of DRUM) d.g.visible = near; for (const F of FLOATS) F.m.visible = near; }
-  for (const r of RIP) { if (!r.m.visible) continue; r.t += dt / 1.6; if (r.t >= 1) { r.m.visible = false; continue; } const s = (0.08 + r.t * 0.9) * r.sp; r.m.scale.set(s, 1, s); r.m.material.opacity = r.a * (1 - r.t) * (1 - r.t); }
+  updateRipples(dt);
   // wading: rings from the legs, and the sound of it
   if (G.wading > 0.05 && G.waterY !== null && P.speed > 0.3) { M.wadeT -= dt * (0.6 + P.speed * 0.3); if (M.wadeT < 0) { M.wadeT = 0.5; ripple(P.x, G.waterY, P.z, 0.9, 0.45); postEvent('wdrum', { pan: 0, dist: 0.6 }, { kind: 3, vel: clamp(0.3 + P.speed * 0.08, 0.3, 0.9) }); M.wades = (M.wades || 0) + 1; } }
   if (!near) return; const pk = A.viz ? A.viz.pk || 0 : 0;
@@ -144,4 +147,4 @@ function updateMere(dt, t) { const dC = Math.hypot(P.x - MERE.x, P.z - MERE.z), 
   void eye; }
 const merePlain = () => ({ told: M.told, met: M.met, taught: M.taught, pat: DRUM[3].part.pat, kind: DRUM[3].part.kind, stk: DRUM[3].part.stk || null, own: DRUM[3].part.name === 'what you played' ? 1 : 0, floats: FLOATS.map(F => [+F.x.toFixed(2), +F.z.toFixed(2)]) }), restoreMere = s => { if (!s) return; M.told = s.told; M.met = s.met; M.taught = s.taught || 0; if (s.pat) { DRUM[3].part.pat = s.pat; DRUM[3].part.kind = s.kind || 0; if (s.stk) DRUM[3].part.stk = s.stk; if (s.own || s.taught) DRUM[3].part.name = 'what you played'; } if (s.floats) s.floats.forEach((q, i) => { if (FLOATS[i]) { FLOATS[i].x = q[0]; FLOATS[i].z = q[1]; } }); };
 
-export { M as MEREST, D as DRUMS, DRUM, JEL, FISH, PARTS, PULSE, FLOATS, HANDS, WS, now as clock, waters, drum, stroke, ripple, updateMere, merePlain, restoreMere };
+export { M as MEREST, D as DRUMS, DRUM, JEL, FISH, PARTS, PULSE, FLOATS, HANDS, WS, RIPPLES, now as clock, waters, drum, stroke, ripple, updateMere, merePlain, restoreMere };

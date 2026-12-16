@@ -6,6 +6,7 @@ import { sstep } from '../core/util.js';
 import { GROUND } from './assets.js';
 import { scene, mesh, SM, tex } from './gfx.js';
 import { U } from './uniforms.js';
+import { wavy } from './ripples.js';
 
 const TW = 560, TS = 176, SP = 384;
 // splat map, baked once from the same arithmetic the game uses for footsteps
@@ -44,11 +45,14 @@ const terrain = (() => { const g = new THREE.PlaneGeometry(TW, TW, TS, TS); g.ro
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gRough;')
       .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);'); };
   const m = mesh(g, mat, 0, 0, 0, scene, false); m.receiveShadow = true; return m; })();
-// the pond: dark water that takes the sky, wind ripples and rain rings
+// water standing in the open: wind ripples, rain rings, and whatever touches it
+const BREEZE = 's+=rings(p,gt,rainAmt*.6); float a=.02+windAmt*.07; s+=vec2(gn(p*3.+vec2(gt*.5,gt*.2))-gn(p*3.+vec2(gt*.5,gt*.2)+vec2(.15,0.)),gn(p*3.+vec2(gt*.5,gt*.2))-gn(p*3.+vec2(gt*.5,gt*.2)+vec2(0.,.15)))*a*6.; s+=vec2(gn(p*9.-gt*.7)-.5,gn(p*9.+gt*.6+4.)-.5)*a;';
+const still = m => wavy(m, { name: 'still', noise: NOISE, rings: RINGS, slope: BREEZE });
+// water under a roof or down a hole: no weather on it, only what touches it
+const inside = m => wavy(m, { name: 'inside', noise: NOISE, rings: RINGS, slope: 's+=vec2(gn(p*4.+gt*.12)-.5,gn(p*4.-gt*.1+7.)-.5)*.012;' });
+// the pond
 const water = (() => { const mat = new THREE.MeshStandardMaterial({ color: 0x0b0f0e, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.9 });
-  mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, { gt: U.time, rainAmt: U.rain, windAmt: U.wind });
-    sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xyz;');
-    sh.fragmentShader = `varying vec3 vWp; uniform float gt,rainAmt,windAmt; ${NOISE} ${RINGS}\n` + sh.fragmentShader.replace('#include <normal_fragment_maps>', `{ vec2 p=vWp.xz; vec2 s=rings(p,gt,rainAmt*.6); float a=.02+windAmt*.07; s+=vec2(gn(p*3.+vec2(gt*.5,gt*.2))-gn(p*3.+vec2(gt*.5,gt*.2)+vec2(.15,0.)),gn(p*3.+vec2(gt*.5,gt*.2))-gn(p*3.+vec2(gt*.5,gt*.2)+vec2(0.,.15)))*a*6.; s+=vec2(gn(p*9.-gt*.7)-.5,gn(p*9.+gt*.6+4.)-.5)*a; normal=normalize((viewMatrix*vec4(normalize(vec3(s.x,1.,s.y)),0.)).xyz); }`); };
+  still(mat);
   mesh(new THREE.CircleGeometry(MERE.r * 1.3, 56).rotateX(-Math.PI / 2), mat, MERE.x, MERE.y, MERE.z, scene, false); return mesh(new THREE.CircleGeometry(SITES.pond[2] * 1.25, 48).rotateX(-Math.PI / 2), mat, SITES.pond[0], POND_Y, SITES.pond[1], scene, false); })();
 
 // ---------- footprints: pressed into mud and snow, wet and dark, fading as they fill
@@ -59,4 +63,4 @@ const FN = 180, foot = (() => { const t = tex(64, 128, (g, w, h) => { g.clearRec
 function footprint(x, z, yaw, kind) { const o = foot.o, e = 0.2, hx = groundH(x + e, z) - groundH(x - e, z), hz = groundH(x, z + e) - groundH(x, z - e); o.position.set(x, groundH(x, z) + 0.012, z); o.rotation.set(Math.atan2(hz, 2 * e), yaw, -Math.atan2(hx, 2 * e), 'YXZ'); o.scale.setScalar(1); o.updateMatrix();
   foot.m.setMatrixAt(foot.i, o.matrix); foot.m.setColorAt(foot.i, kind === 'snow' ? foot.c.setRGB(0.25, 0.28, 0.33) : foot.c.setRGB(0.022, 0.018, 0.014)); foot.i = (foot.i + 1) % FN; foot.m.instanceMatrix.needsUpdate = true; foot.m.instanceColor.needsUpdate = true; }
 
-export { TW, terrain, water, splat, footprint, NOISE, RINGS, hmap, HGLSL };
+export { TW, terrain, water, splat, footprint, NOISE, RINGS, inside, hmap, HGLSL };

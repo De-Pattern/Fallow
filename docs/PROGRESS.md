@@ -942,3 +942,5 @@ Nothing here was heard. Pictures were looked at as stills.
 - Rill: the made oak leaves in place of the flat ones.
 
 - 0.7.1: the tower's ladder outside was one spot 1.5 m up; looking up, or at a leg, it was not offered. Now E climbs from within 3.2 m whichever way you look (`tankOut` in `acts.js`), unless what is looked at has its own use for E.
+
+- 0.8: the painted hoops on the water are gone. `world/ripples.js` keeps up to 24 blows and every water's own surface is tilted by them (mere, pond, quarry pool, tank, culvert, rill); fish, floats, thrown stones, wading and the drummers use the same. The rill is one mesh from -0.60 to 10.42 m (it was strips from 0 to 8.38, cut square, and its pool lay under the ground). Grass clearings went from 8 to 12: the bedroll and the sampler had taken the two at the rill's ends. Frames at the rill 32 ms against 31 before, at the mere 38 against 37. `tools/play31.mjs`.
