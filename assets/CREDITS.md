@@ -107,4 +107,6 @@ Astra set (15 December): ninety-two models made for the game with an outside gen
 
 Bench set (15 December): made_bench_drum.glb, made_bench_drone.glb, made_bench_drawer.glb, made_ic_drum.glb, made_ic_drone.glb, and the ten part pictures in public/bench/ (reduced to 256 px). Made for the game with an outside generator from the owner's briefs; visual props only, the wiring shown has no electrical meaning.
 
+Pasture, mirror and remains (16 December): made_cow_chestnut.glb, made_cow_umber.glb, made_growth.glb, made_stem_arch.glb, made_stem_fork.glb, made_flower_stag.glb, made_rib_cage.glb, made_cattle_skull.glb, and new made_figure.glb and made_figure_mirror.glb in place of the first two figures. Made for the game with an outside generator from the owner's briefs.
+
 Lean-to (15 December): made_lean_to.glb, made for the game by the owner; it stands over the bedroll at camp in place of the drawn tarp.

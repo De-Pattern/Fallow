@@ -43,8 +43,9 @@ make('bk4', S.quarry[0] - 34, S.quarry[1] - 22, 'lying', 3.3, 'Another. The ribs
 make('bk5', S.mast[0] + 22, S.mast[1] - 30, 'weeds', 1.0, 'Bones in the grass, and something growing through the eyes.');
 make('bk6', S.camp[0] - 46, S.camp[1] + 31, 'tree', 5.2, 'Not far from the fire, all this time.');
 for (const e of SK) still(e.g); void boneFlat;
-// the grass is thin where one lies: the last free patch of cleared ground follows whichever is nearest
-function updateBones() { let best = null, bd = 80; for (const e of SK) { const d = Math.hypot(P.x - e.x, P.z - e.z); e.g.visible = d < 110; if (d < bd) { bd = d; best = e; } } if (best) U.clear.value[7].set(best.x, best.z, best.kind === 'tree' ? 1.3 : 1.9);
+// the grass is thin where one lies, and where the cattle's bones and the stag are (THIN): the last free patch of cleared ground follows whichever is nearest
+const THIN = [{ x: -134, z: -78, r: 2.1 }, { x: SITES.growth[0] + 10.5, z: SITES.growth[1] + 5.7, r: 2.3 }];
+function updateBones() { let best = null, bd = 80; for (const e of SK) { const d = Math.hypot(P.x - e.x, P.z - e.z); e.g.visible = d < 110; if (d < bd) { bd = d; best = e; } } for (const q of THIN) { const d = Math.hypot(P.x - q.x, P.z - q.z); if (d < bd) { bd = d; best = q; } } if (best) U.clear.value[7].set(best.x, best.z, best.r || (best.kind === 'tree' ? 1.3 : 1.9));
   for (const e of SK) if (!e.told && Math.hypot(P.x - e.x, P.z - e.z) < 4.5) { e.told = 1; say(e.line, 5); } }
 const bonesPlain = () => SK.filter(e => e.told).map(e => e.id), restoreBones = l => { if (l) for (const e of SK) if (l.includes(e.id)) e.told = 1; };
 

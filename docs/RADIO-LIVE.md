@@ -70,4 +70,4 @@ Not tested: two players at once, ten minutes of tuning, a link that stalls witho
 4. **Then prove it on the real thing**, as the handoff says: 7100 to 7101 kHz and 2400 to 1200 Hz on one session, confirmed and heard; two players; a
    busy receiver; ten minutes of tuning. Only then turn it on for players.
 
-Until all four are done, the published game has no live mode: LIMITER (or `L`) says "No live receiver is wired to this build."
+Until all four are done, the published game has no live mode: `L` says "No live receiver is wired to this build."

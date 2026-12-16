@@ -11,7 +11,7 @@ import { U } from '../world/uniforms.js';
 import { DRIPS, AMB, PLACE, RAILS } from '../world/places.js';
 import { post, A } from '../core/audio.js';
 import { G, P, keys, eye, fwd, say, rel, touched } from './state.js';
-import { sd, blowDef, touch, postEvent } from './hands.js';
+import { sd, touch, postEvent } from './hands.js';
 import { wx, wt } from './weather.js';
 import { floorAt, zoneAt } from './recorder.js';
 import { now, at, LEAD } from './stones.js';
@@ -45,7 +45,7 @@ function susKind(o) { const v = o.verbs; if (v.includes('d') && P.speed > 0.4) {
 function actPrompt(o) { const v = o.verbs, a = []; if (o.use) a.push('[E] ' + o.useName); if (v.includes('k')) a.push('[Q] shake'); else if (v.includes('o')) a.push('[Q] roll'); if (v.includes('c')) a.push(o.crush && !o.crushed ? '[U] crush' : '[U] crumple'); if (v.includes('q')) a.push(v.includes('r') ? '[Shift + hold RMB] squeak' : '[hold RMB] squeak'); if (v.includes('d')) a.push('[hold RMB and walk] drag'); return a; }
 
 // ---------- E at the new places
-const organ = { p: 0, on: [] }, creak = (o, amt, sec) => { post({ type: 'sus', key: o.id + 'q', d: sd(o), kind: 8, amt }); setTimeout(() => stopSus(o.id + 'q', 8), sec * 1000); touch(o.id + 'q', o); };
+const organ = { p: 0 }, creak = (o, amt, sec) => { post({ type: 'sus', key: o.id + 'q', d: sd(o), kind: 8, amt }); setTimeout(() => stopSus(o.id + 'q', 8), sec * 1000); touch(o.id + 'q', o); };
 function useObj(o) { if (typeof o.use === 'function') return o.use(o); A.hark(o.name); const r = rel(o.pos);
   if (o.use === 'towerUp') { const [cx, cz] = PLACE.tank; G.aloft = true; P.x = cx; P.z = cz + 1.2; P.y = -50; P.yaw = 0; burst(o, 7, 1.6, 'pipe', 1.2, 0.5); say('Up the ladder and in through the hatch. Your own breath comes back off the steel.  The ladder is behind you: [E] climbs out.', 7); }
   else if (o.use === 'towerDown') { const [cx, cz, R] = PLACE.tank; G.aloft = false; P.x = cx; P.z = cz + R + 1.2; P.y = -50; burst(o, 7, 1.6, 'pipe', 1.2, 0.5); say('Down again.'); }
@@ -78,7 +78,7 @@ function updateActs(dt, t) { dpx = P.x - lpx; dpz = P.z - lpz; lpx = P.x; lpz = 
   fireT -= dt; if (fireT < 0) { fireT = 0.25; const c = SITES.camp, sz = Math.hypot(P.x - c[0], P.z - c[1]) < 45 && !G.aloft ? clamp(wx.rain * 0.6, 0, 0.5) : 0; if (sz > 0.02 || fireOn) { post({ type: 'sus', key: 'firesz', d: Object.assign({ mat: 'wood', size: 0.5, ring: 0.3 }, rel(firePos)), kind: 10, amt: sz > 0.02 ? sz : 0 }); fireOn = sz > 0.02; } }
   if (G.aloft) { const [cx, cz] = PLACE.tank, d = Math.hypot(P.x - cx, P.z - cz); if (d > 2.15) { P.x = cx + (P.x - cx) / d * 2.15; P.z = cz + (P.z - cz) / d * 2.15; } }
   // the organ: wind leaks away; while there is some, the stuck pipes speak, sagging as it goes
-  if (organ.p > 0) { organ.p = Math.max(0, organ.p - dt * 0.11); const ps = organ.o.pipes; for (const i of [1, 4, 6]) { const p = ps[i]; if (!p || !here(p)) continue; const k = p.id + 'w'; if (organ.p > 0.06) { post({ type: 'sus', key: k, d: Object.assign(blowDef(p), { tune: 0.93 + 0.07 * organ.p }), kind: 3, amt: 0.25 + 0.6 * organ.p }); touch(k, p); organ.on[i] = 1; } else if (organ.on[i]) { stopSus(k, 3); organ.on[i] = 0; } } }
+  if (organ.p > 0) { organ.p = Math.max(0, organ.p - dt * 0.075); const ps = organ.o.pipes; for (const i of [1, 4, 6]) { const p = ps[i]; if (!p || !G.pipeWind) continue; G.pipeWind(p, organ.p > 0.04 ? organ.p : 0); } }
   // the power: a few minutes of it, some nights, a little after dark
   if (ptod >= 0 && ptod < 0.84 && G.tod >= 0.84 && (nights++ === 0 || Math.random() < 0.7)) powerOn(); ptod = G.tod;
   if (G.power > 0) { G.power -= dt; G.powerLeft = G.power; if (G.power <= 0) { G.power = 0; G.powerLeft = 0; if (near(PLACE.sub, 60)) { postEvent('relay', { p: PLACE.sw }); say('The hum stops. The power is gone again.'); } } }

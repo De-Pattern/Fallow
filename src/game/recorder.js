@@ -74,9 +74,9 @@ function drawScreen() {
     cx.fillStyle = INK; if (m[4]) { cx.fillRect(280, 100, 36, 50); text('CLIP', 282, 131, 13, PAPER); } else { cx.strokeRect(281, 101, 34, 48); text('CLIP', 283, 131, 12, DIM); }
     for (const [d, l] of [[-48, '48'], [-24, '24'], [-12, '12'], [-6, '6'], [0, '0']]) { const x = 30 + (d + 48) / 48 * 246; cx.fillRect(x - 1, 160, 2, 6); text(l, x - (l.length > 1 ? 10 : 5), 182, 14, DIM); }
     { const o = R.offer, k = R.kept && performance.now() < R.kept.until ? R.kept : null; if (o || k) { cx.fillStyle = INK; cx.fillRect(0, 156, 320, 30); text(o ? 'J KEEP ' + o.name.slice(0, 13).padEnd(13) + (o.b - o.a).toFixed(1).padStart(5) + 's' : ('KEPT ' + k.name).slice(0, 26), 6, 178, 18, PAPER); } }
-    text('LVL ' + String(R.gain).padStart(3, '0') + '  PHONES ' + (R.mon ? String(R.hp).padStart(2, '0') : '--'), 8, 208, 20); text('T ' + String(R.files.length ? R.sel + 1 : 0).padStart(2, '0') + '/' + String(R.files.length).padStart(2, '0') + '   LEFT ' + fmtM(v.left === undefined ? 480 : v.left), 8, 232, 20);
+    text('LVL ' + String(R.gain).padStart(3, '0') + '  PHONES ' + (R.mon ? String(R.hp).padStart(2, '0') : '--'), 8, 208, 20); text('T ' + String(R.files.length ? R.sel + 1 : 0).padStart(2, '0') + '/' + String(R.files.length).padStart(2, '0') + '   LEFT ' + fmtM(v.left === undefined ? 720 : v.left), 8, 232, 20);
   } else if (R.screen === 'list') {
-    text('TAKES ' + String(R.files.length).padStart(2, '0') + '  ' + fmtM(v.left === undefined ? 480 : v.left), 8, 24, 22); cx.fillRect(0, 32, 320, 2); const top = clamp(R.sel - 3, 0, Math.max(0, R.files.length - 7));
+    text('TAKES ' + String(R.files.length).padStart(2, '0') + '  ' + fmtM(v.left === undefined ? 720 : v.left), 8, 24, 22); cx.fillRect(0, 32, 320, 2); const top = clamp(R.sel - 3, 0, Math.max(0, R.files.length - 7));
     for (let i = 0; i < 7; i++) { const t = R.files[top + i]; if (!t) break; const y = 58 + i * 27, on = top + i === R.sel; if (on) { cx.fillStyle = INK; cx.fillRect(0, y - 21, 320, 26); } text(t.name.padEnd(12).slice(0, 12) + ' ' + fmtM(t.len) + (t.marks.length ? ' m' + Math.min(9, t.marks.length) : '   ') + (t.ch === 4 ? ' 4' : ''), 8, y, 20, on ? PAPER : INK); }
     if (!R.files.length) text('PRESS ● TO RECORD', 8, 70, 20, DIM);
   } else if (R.screen === 'file' && f) {
@@ -201,7 +201,7 @@ const fwdCam = new THREE.Vector3();
 // where a key is on the page (for the driven play-through, which clicks the real keys)
 function keyXY(name) { const k = keyMeshes.find(m => m.userData.key === name) || (name === 'gain' ? wheelG : wheelP); k.getWorldPosition(v1).project(camera); return [(v1.x + 1) / 2 * innerWidth, (1 - v1.y) / 2 * innerHeight]; }
 // the line at the top left of the view: fixed width, so nothing jumps
-const recLine = () => { const v = A.viz; if (recording()) { const f = fileById(R.recId); return '● REC ' + fmtT(v.recLen || 0) + '  ' + (f ? f.name : '').padEnd(12) + (R.held ? '' : '  left behind'); } return '○ ' + String(R.files.length).padStart(2) + ' takes  ' + fmtM(v.left === undefined ? 480 : v.left) + ' left' + (R.mon ? '  phones' : '        ') + (R.held ? '' : '  left behind'); };
+const recLine = () => { const v = A.viz; if (recording()) { const f = fileById(R.recId); return '● REC ' + fmtT(v.recLen || 0) + '  ' + (f ? f.name : '').padEnd(12) + (R.held ? '' : '  left behind'); } return '○ ' + String(R.files.length).padStart(2) + ' takes  ' + fmtM(v.left === undefined ? 720 : v.left) + ' left' + (R.mon ? '  phones' : '        ') + (R.held ? '' : '  left behind'); };
 const micLevel = () => recording() || R.mon || R.raise > 0.3 || G.panel === 'rec' ? Math.max(A.viz.mic ? A.viz.mic[0] : 0, A.viz.mic ? A.viz.mic[1] : 0) : -1;
 // for keeping
 const plain = () => ({ catch: R.catch, tidy: !!R.tidy, ch: R.ch, held: R.held, at: R.at, gain: R.gain, mon: R.mon, hp: R.hp, files: R.files.map(f => Object.assign({}, f, { marks: f.marks.slice() })), sel: R.sel, nextId: R.nextId, last: R.last });

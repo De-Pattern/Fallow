@@ -261,3 +261,16 @@ Each is one voice distilled from the public source of one of the owner's instrum
 
 - 16 December: a tree played by keys sounds true notes (its C is the C nearest its pitch knob), where other things play from their own pitch, because trees are patched and played together and have to agree. One note at a time: each tree is one module. What sounds all the time is let out only while a key is down, so that a note is a note, at its ropes too.
 - 16 December: the list closes when a connection is made and stays when one is undone or changed.
+
+## The sixth list (16 December 2026, 0.10)
+- **The cattle** are two animals now, not one fused at the shoulder: the models supplied are whole cows. They still go as a pair, close together, and low together. They keep 2.3 m clear of every building (their middle is what is steered, and they are 2.8 m long), which is why they came through the house wall. Their coats are drawn darker than the files have them, to sit in the fog.
+- **The shadow people** stand still. One stirs every sixteen to forty-eight seconds, for a few seconds, and only while the look is more than ten degrees off it; looked at straight, it stops where it is. One time in three the movement is the slow turn of the head. Between visits to the glass they may have moved. The same new figure serves the tall one.
+- **The hallucination near the growth** goes by where the growth is and what is eaten, not by its shape: it is untouched, and a test now holds it.
+- **The organ** uses the ORGAN voice already in the game (the pipe tree), with its nachthorn stop, its sixteen-foot rank always in, slower to speak and with more breath. Keyed an octave below the keyboard's middle. Ten pipes at once at most, over both instruments.
+- **The heating pipe** is a hybrid made for it: four bent sines on the partials of a bar, one formant that stays put while the pitch moves, and rust (short bursts of noise let go mostly at the top of the swing, fewer as it quietens).
+- **The boxes** by the house window were the seven bottles: a scanned thing with several materials comes in as several meshes, and they were looked for by the wrong name, so a plain box stood for each. The substation's fence had the same fault and is there now; its picture had also lost its holes, which are made again as it loads. `fallow.propMiss` lists any such fallback and a test wants it empty.
+- **The church's gap** was its two gables, drawn from outside only. Two slates left out on purpose are in again, because the owner asked for a whole roof; the drips under them are kept.
+- **LIMITER** is a limiter now. Choosing a live receiver is on `L` alone.
+- **The receiver's knobs** were turned twice: the close view is a copy of the set in the world, and took the copied angle for its middle. Every knob now has the whole turn the panel prints (0 to 10).
+- **The card** is 720 s at two channels (was 480). It is memory used only as it fills: about 46 MB more when full.
+- **The sampler's song**: a chain of a minute or more is written once; a shorter one goes round, whole, to about two minutes, because a chain of two short patterns is eight seconds. It is worked out by a second engine on the page, faster than it plays, and is mono as the sampler is.
