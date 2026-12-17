@@ -16,6 +16,9 @@ concurrency:
   cancel-in-progress: true
 env:
   IMAGE: system-images;android-35;google_apis;x86_64
+defaults:
+  run:
+    shell: bash -eo pipefail {0}
 jobs:
   build:
     if: github.ref != 'refs/heads/main'
@@ -27,13 +30,13 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run build
-      - run: bash android/build.sh debug
-      - run: bash android/build.sh
+      - run: mkdir -p build/android; bash android/build.sh debug 2>&1 | tee build/android/shots-log.txt
+      - run: bash android/build.sh 2>&1 | tee -a build/android/shots-log.txt
       - name: Emulator
-        run: bash android/emulator.sh
+        run: bash android/emulator.sh 2>&1 | tee -a build/android/shots-log.txt
       - name: Drive it
         id: drive
-        run: timeout 2400 node tools/android-test.mjs build/android/fallow-debug.apk 2>&1 | tee build/android/shots-log.txt; exit ${PIPESTATUS[0]}
+        run: timeout 2400 node tools/android-test.mjs build/android/fallow-debug.apk 2>&1 | tee -a build/android/shots-log.txt; exit ${PIPESTATUS[0]}
       - name: Its screens
         if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
