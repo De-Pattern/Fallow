@@ -8,7 +8,7 @@ import { scene, camera } from '../world/gfx.js';
 import { G, hasStick } from './state.js';
 import { HOOKS } from './input.js';
 import { loft } from './creature.js';
-import { MODELS } from '../world/assets.js';
+import { MODELS, lateModels } from '../world/assets.js';
 
 const V3 = THREE.Vector3, glove = new THREE.MeshStandardMaterial({ color: 0x1f1d1b, roughness: 1, vertexColors: true }), sleeve = new THREE.MeshStandardMaterial({ color: 0x262a2b, roughness: 1, vertexColors: true }), woodM = new THREE.MeshStandardMaterial({ color: 0x4a3a28, roughness: 0.9 });
 const arm = new THREE.Group(), hand = new THREE.Group(), fore = new THREE.Group(); arm.add(hand, fore); camera.add(arm); if (!camera.parent) scene.add(camera); arm.visible = false;
@@ -23,6 +23,8 @@ const foreM = (() => { const g = new THREE.Group(); g.rotation.y = -Math.PI / 2;
 // what it can be holding
 const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.012, 0.52, 7).rotateX(Math.PI / 2), woodM); stick.position.set(0, -0.024, -0.2); hand.add(stick);
 const bow = new THREE.Group(); { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.007, 0.62, 6).rotateZ(Math.PI / 2), woodM); st.position.y = 0.018; const hair = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.002, 0.006), new THREE.MeshStandardMaterial({ color: 0xcfc8b4, roughness: 0.8 })); bow.add(st, hair); bow.position.set(-0.22, -0.03, -0.05); hand.add(bow); }
+// the bow that was made for it, when it has come: held at its heel, running away to the left, its hair a thing of its own
+lateModels(id => { if (id !== 'bow' && id !== 'bow_hair') return; if (!bow.userData.made) { bow.userData.made = 1; bow.clear(); bow.position.set(0.03, -0.035, -0.055); bow.rotation.y = Math.PI; } const m = MODELS['made_' + id].clone(true); m.traverse(c => { if (c.isMesh) { c.castShadow = false; c.frustumCulled = false; } }); bow.add(m); });
 const REST = new V3(0.3, -0.52, -0.3), HELD = new V3(0.25, -0.27, -0.44), ELBOW = new V3(0.42, -0.66, 0.12), MOUTH = new V3(0.07, -0.13, -0.2);
 const AR = { act: 'idle', t: 0, dur: 0, pos: REST.clone(), rot: new THREE.Euler(0, 0, 0, 'YXZ'), curl: 0.3, tp: new V3(), has: false, rub: 0, rmb: false, n: 0, log: [], tip: new V3(), want: new V3(), wantR: new THREE.Euler(0, 0, 0, 'YXZ'), kind: 0 };
 // A made arm, if there is one: a bare forearm and hand in five poses (at rest, open, closed on a stick, closed on a stone, finger and thumb together), one shown at a
@@ -43,7 +45,7 @@ function updateArm(dt, t) { const A0 = AR, tool = G.tool, o = G.target, holding 
   A0.t += dt; const u = A0.dur ? clamp(A0.t / A0.dur, 0, 1) : 1, W = A0.want, R = A0.wantR; let curl = holding ? 0.95 : 0.25, show = holding > 0, k;
   W.copy(holding ? HELD : REST); R.set(holding ? 0.25 : 0.5, 0.15, -0.25);
   if (A0.rmb && o && !o.water && A0.act !== 'turn') { // rubbing, or the bow: the hand is on the thing and goes where the mouse goes
-    reach(A0.tp, 0.01); W.copy(A0.tp); if (Math.abs(A0.rub) < 1e-4) A0.idleRub = (A0.idleRub || 0) + dt; W.x += A0.rub + (o.knob ? 0 : 0.035 * Math.sin(t * 5.5)); R.set(0.25, 0.2, holding === 2 ? -1.2 : -0.5 + A0.rub * 3); curl = holding ? 0.95 : o.knob ? 0.75 : 0.45; show = true; A0.cur = o.knob ? 'turn' : holding === 2 ? 'bow' : 'rub'; if (o.knob) R.z = -0.4 - (o.knob.t - 0.5) * 2.6; }
+    reach(A0.tp, 0.01); W.copy(A0.tp); if (Math.abs(A0.rub) < 1e-4) A0.idleRub = (A0.idleRub || 0) + dt; W.x += A0.rub + (o.knob ? 0 : 0.035 * Math.sin(t * 5.5)); R.set(0.25, 0.2, holding === 2 ? -0.22 : -0.5 + A0.rub * 3); if (holding === 2) { W.x += 0.27; W.y += 0.02; } curl = holding ? 0.95 : o.knob ? 0.75 : 0.45; show = true; A0.cur = o.knob ? 'turn' : holding === 2 ? 'bow' : 'rub'; if (o.knob) R.z = -0.4 - (o.knob.t - 0.5) * 2.6; }
   else if (G.blowing) { W.copy(MOUTH); R.set(0.9, 0.9, 0.9); curl = 0.6; show = true; A0.cur = 'blow'; }
   else if (A0.act !== 'idle' && A0.act !== 'wind' && u >= 1) { A0.act = 'idle'; A0.cur = 'idle'; }
   else { A0.cur = A0.act; switch (A0.act) {

@@ -112,3 +112,7 @@ Pasture, mirror and remains (16 December): made_cow_chestnut.glb, made_cow_umber
 Water drummers, owl and tree skeleton (16 December): new made_water_drummer_01 to 04.glb in place of the first four, made_owl.glb, made_skeleton_tree.glb. Made for the game with an outside generator from the owner's briefs.
 
 Lean-to (15 December): made_lean_to.glb, made for the game by the owner; it stands over the bedroll at camp in place of the drawn tarp.
+
+Foley collection (17 December): twenty-seven models (made_pumpkin_whole.glb to made_hand_saw.glb: pumpkins, gourds, stalks, ice, icicle, gravel, tray, bow and its hair, cane reed, cup mouthpiece, cloth, strap, saw). Made for the game with an outside generator from the owner's briefs.
+
+Smoke lyrist (17 December): made_smoke_lyrist.glb, made for the game with an outside generator from the owner's brief. Its eight-second clip is silent; the notes are made in the game.

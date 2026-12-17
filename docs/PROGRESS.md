@@ -948,3 +948,20 @@ Nothing here was heard. Pictures were looked at as stills.
 - 0.9: a ring on a tree's face, clicked, brings up a list of every tree with the rings it can join (`list` in `forest.js`); one click joins, a slider and a button there for how much and untying. Ropes by hand are offered only at the rings on the trunk (F). Enter or R records while leaned in. Eleven kinds of tree play from the keyboard (`Patch.key` in the engine): within 8 cents at C3, G3 and C4, one note at a time. The recorder's charge is gone. `tools/play32.mjs`. Nothing heard by ear.
 
 - 0.10: the sixth list. Ten made models in (`made.mjs`, 662 KB at most but the growth at 1.1 MB); `pipes.js`; `renderSong` in `box.js`; the engine's `pipeMsg`/`runPipes` (in tune within 2 cents from C1 to C4; one heating pipe costs about 2 to 3% of a core here); the receiver 12 dB louder at its usual setting. `tools/play33.mjs`. Nothing heard by ear.
+
+## The seventh list (17 December 2026): M37 to M41
+- [x] M37 the foley models in the game
+- [x] M38 the bow: speed, pressure, place; the view held; the keys
+- [x] M39 reed and cup on a pipe
+- [x] M40 foley in the engine, and the places and things for it
+- [x] M41 the fire, the table's guide, the manual
+- [x] M42 (asked during the build) the lyrist in the fire; the line of options easier to read
+- [x] Tests, version 0.12, pushed, released, on the store
+
+- Measured: a sheet bowed evenly speaks its lowest mode, light and fast its sixth, at the edge its fourth; lips climb a pipe's notes one by one; every handled stuff is at least 1.5 times louder under a hard fast hand than a light slow one. Two handled things at once cost 4.6 % of real time in node where an idle engine costs 1.0.
+- The lyrist's plucks are asked for on the engine's clock within 5 ms of the clip's own moments (by arithmetic; not filmed against the sound).
+- `play35`: all pass. Also run on this build: play7 to 13, 17 to 21, 23 to 29, 31 to 34, the engine tests. Not run: play15, 16, 22, 30 and the long play.mjs. play11's drummers failed twice while two runs shared the machine and passed three times alone.
+- Frame times swung from 25 to 48 ms for 0.11 and this build alike while measured, so a small loss would not have been seen. Triangles within 1 %.
+- No tree moved and no thing changed its id: kept games fit.
+- Nothing was heard by ear. Not tried on a phone or a gamepad by hand.
+- Decided: smoke that plays in the circle has no body any more; the lyrist in the fire is the one that is seen. No starch, balloon or wet glass rubbing yet.

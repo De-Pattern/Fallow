@@ -95,11 +95,11 @@ function layer(geoMats, o) { const n = Math.max(8, Math.floor(o.n * Q.veg)), off
     const mat = src.clone(); if (mat.map) { mat.alphaTest = Math.min(mat.alphaTest || 0.4, 0.4); mat.side = THREE.DoubleSide; } mat.envMapIntensity = 0.8;
     const un = { hT: { value: hmap }, vclear: U.clear, vcam: U.cam, vtime: U.time, vwind: U.wind, vsnow: U.snow, vp: { value: new THREE.Vector4(o.win, o.win * (o.fade || 0.36), o.bend === undefined ? 1 : o.bend, o.sink || 0.02) }, vk: { value: new THREE.Vector4(o.freq || 0.07, o.lo === undefined ? 0.42 : o.lo, o.hi === undefined ? 0.62 : o.hi, o.seedOff || 0) }, vf: { value: new THREE.Vector3(o.wood || 0, o.marsh || 0, o.snow === undefined ? 1.2 : o.snow) }, vt0: { value: new THREE.Color(o.t0 === undefined ? 0xffffff : o.t0) }, vt1: { value: new THREE.Color(o.t1 === undefined ? 0xffffff : o.t1) } };
     mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, un);
-      sh.vertexShader = `attribute vec2 off; attribute vec4 rn; uniform vec3 vcam; uniform vec3 vclear[12]; uniform float vtime, vwind; uniform vec4 vp, vk; uniform vec3 vf; varying float vTint, vHy;\n${NOISE}\n${HGLSL}\n` + sh.vertexShader
+      sh.vertexShader = `attribute vec2 off; attribute vec4 rn; uniform vec3 vcam; uniform vec3 vclear[16]; uniform float vtime, vwind; uniform vec4 vp, vk; uniform vec3 vf; varying float vTint, vHy;\n${NOISE}\n${HGLSL}\n` + sh.vertexShader
         .replace('#include <beginnormal_vertex>', 'float vc = cos(rn.x), vs = sin(rn.x); vec3 objectNormal = normalize(mix(vec3(normal.x * vc - normal.z * vs, normal.y, normal.x * vs + normal.z * vc), vec3(0., 1., 0.), .5));')
         .replace('#include <begin_vertex>', `vec2 vw = mod(off - vcam.xz, vp.x) - vp.x * .5 + vcam.xz; vec4 hh = H(vw); float vd = length(vw - vcam.xz);
           float pch = gn(vw * vk.x + vk.w) + .3 * gn(vw * vk.x * 4.3 + 9. + vk.w); float keep = smoothstep(vk.y, vk.z, pch + (hh.b - .5) * vf.x + (hh.a - .5) * vf.y);
-          float sc = rn.y * (1. - smoothstep(vp.y, vp.x * .5, vd)) * step(rn.z, hh.g * keep * 1.6) ; for (int ci = 0; ci < 12; ci++) sc *= smoothstep(vclear[ci].z * .6, vclear[ci].z, length(vw - vclear[ci].xy));
+          float sc = rn.y * (1. - smoothstep(vp.y, vp.x * .5, vd)) * step(rn.z, hh.g * keep * 1.6) ; for (int ci = 0; ci < 16; ci++) sc *= smoothstep(vclear[ci].z * .6, vclear[ci].z, length(vw - vclear[ci].xy));
           vec3 transformed = vec3(position.x * vc - position.z * vs, position.y, position.x * vs + position.z * vc) * sc;
           float gust = vwind * (.5 + .5 * sin(vtime * .7 + vw.x * .11 + vw.y * .07));
           transformed.xz += (transformed.y * transformed.y * .22 * vec2(sin(vtime * 1.9 + rn.w * 6. + vw.x * .4), cos(vtime * 1.5 + rn.w * 4. + vw.y * .4)) + transformed.y * .12) * gust * vp.z;

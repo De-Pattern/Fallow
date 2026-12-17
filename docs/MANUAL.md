@@ -53,7 +53,8 @@ If the sound is ever too much: the small mark under the clock, or the `0` key, s
 | Key | Does |
 |---|---|
 | left click | strike or pluck what you look at. Keep the button down and your hand stays on it and stops it |
-| hold right | hold on to it: scrape, lean, rub or scratch, by the shape of the hand; brush, with leaves or a branch in it; with the bow (`3`), bow it |
+| hold right | hold on to it: scrape, lean, rub or scratch, by the shape of the hand; brush, with leaves or a branch in it; with the bow (`3`), bow it; on soft, wet or loose things, press and knead |
+| bowing or pressing | the view stays and the mouse is your hand: across is the stroke, down is harder, the wheel moves along the thing |
 | `1` | bare hands; pressed again, turns the hand over: as it comes, fingertip, knuckle, palm, fingernail |
 | hold `B` | blow into it |
 | `F` | take it; tear from it; fill a vessel |
@@ -115,12 +116,40 @@ Hold the right button to hold on to a thing; the mouse moves your hand. What it 
 | palm | a slap that damps as it lands | rub: slow and low |
 | fingernail | a bright click | scratch: fine and high |
 
-With leaves or a branch in the hand, holding on brushes. Scraping and scratching follow the surface: the faster the hand, the closer the ridges come, so a slow hand ticks along a sheet of corrugated iron and a fast one sings; wood gives its grain; smooth glass, pressed, squeals. With the bow (`3`) the right button bows. Hold `B` to blow across pipes, bottles, bones and jugs.
+With leaves or a branch in the hand, holding on brushes. Scraping and scratching follow the surface: the faster the hand, the closer the ridges come, so a slow hand ticks along a sheet of corrugated iron and a fast one sings; wood gives its grain; smooth glass, pressed, squeals. With the bow (`3`) the right button bows: see below. Hold `B` to blow across pipes, bottles, bones and jugs.
 
 - **No two blows alike.** Every thing is itself (two planks are two planks) and no blow on it is quite the last one.
 - **Trees.** Any trunk, stump or fallen log you walk up to can be played. A thick trunk is low; living wood is short and dull under its bark, dead standing wood is brighter and longer, a hollow one is a drum, a rotten one hardly sounds. All wood is duller in the wet.
 - **Glass.** A table of it stands by the tall glass in the house: three stemmed glasses (Shift and hold right on a rim and it sings), two dead bulbs, a jar, a cloche. There is a cracked pane at the end of the greenhouse that buzzes, and what fell from its roof crunches underfoot. The small things can break, rarely, if struck hard with a stick.
 - **Now and then** a thing you strike does something a little wrong: a note that slides, a tail that hangs on, an answer from somewhere else. More at night, in fog, and near the growth. It goes onto the recorder like everything else.
+
+### The bow
+
+You have to make it (see *Building instruments*). Then `3` takes it in hand, and anything that can be bowed says so when you look at it. Hold the right button: the view stays where it is and the mouse is your bow arm.
+
+- **Across** is the stroke. Its speed is the loudness; turning round bites.
+- **Down** presses harder, **up** lightens. Light and fast finds the thin upper notes. In the middle it is full. Slow and heavy it creaks. Stop still and press, and the note is choked.
+- **The wheel** is where the bow touches. Near the edge the upper notes come forward.
+- Hold the button without moving and the arm draws the bow by itself, slowly. That is also how it goes on a phone or a gamepad.
+- With the bow in hand, the keyboard (`` ` ``) bows: each note lasts as long as its key is down.
+- Rosin and a bow strung with hair both bite harder, on everything.
+
+Good things to bow: the **saw** standing in a stump at the end of the long bench (there, down is how far the blade is bent, which is its pitch), hanging sheet steel and the spring steel rods in the warehouse, the piano strings in the house, rails, cables, bells, glass, the icicles, and whatever you build.
+
+### Things to press, wring and break
+
+West of the fire there is a bench with a patch of pumpkins behind it. These things are there for the sound of handling them. Hold the right button and press (mouse down), knead (mouse about) and let up: how hard and how fast are heard as they happen.
+
+| Thing | What it does |
+|---|---|
+| **pumpkins, green gourds** | The rind creaks, then gives. The more you work one the softer and wetter it gets; it dents, splits and (a pumpkin) collapses. Split, `F` pulls out the insides. A new one has grown two days later |
+| **dried gourds** | hollow: strike them, blow them, or take them to build with |
+| **stalks** | Hold and bend: the fibres tick, then it goes. A click snaps one at once. The tied bunches break eight together |
+| **gravel** | Slap it, grind it, walk on it, take a handful. Gravel underfoot anywhere is now many small stones, heel then toe |
+| **wet cloth, leather strap** | On the bench. The cloth is wrung or slapped down; the strap creaks as it is bent, and cracks |
+| **the tray** | On the bench. `E` puts in what you carry of one kind (gravel, leaves, stalks, pulp, ice), up to four lots; `F` empties it. Set the recorder beside it (`V`) and play it with your hands |
+
+**The frozen tarn** is about sixty steps west of the camp. Knock on it, lean on it, walk on it, throw a stone along it: it ticks, groans, and sends falling notes away under you. The **kettle** by the fire (`E`) can be carried there while it is hot: look at the ice and press `E` to pour. It goes cold in four minutes or so; put it back by the fire to heat again. The **icicles** on the rail are a scale; `F` snaps one off, and they are back the next day.
 
 ### The recorder
 
@@ -135,6 +164,15 @@ It is in your left hand from the start, and it is always keeping the last thirty
 - Wind reaches the capsules as a low rumble. Turn your back to it, or go indoors.
 
 ### The camp
+
+**The fire** is where takes are broken up and changed. `E` opens it. Every take on the recorder is listed, with four buttons:
+
+- **grains** breaks the take into small pieces and throws them up from the fire for as long as it is on. *Grains / s* is how many, *grain length* how long each is, *where in the take* the spot they come from and *wander* how far from it they stray, *pitch* their speed, *scatter* how unlike in pitch they are (and some go backwards). Eight takes can do this at once.
+- **teach starlings** gives the take to the nine starlings on the warehouse roof. About a third of what they sing is then bits of it, quicker and higher. You have to be near them to hear it. One take at a time.
+- **a swell** works the grains for you: forty seconds from a few, to many, to one mass, thinning, gone.
+- **work on it** makes a new take and leaves the old one: twice or four times as long at the same pitch; an octave down or a fifth up at the same length; blurred; one moment held for twelve seconds (the slider chooses which); half way to the other take; or in the other take's shape, which is this one's grain with the other one's tone. The button *the other take* chooses which that is.
+
+All of it sounds in the world, so the recorder hears it. The same panel has the **ghosts**: burn something from the bag and one gets up out of the fire with a lyre and plays it, its hands on the strings you hear. What you burnt sets how it is tuned and what the strings are: something metal gives wire, bone gives sinew, leaves give hair; a large thing is lower. Burn another and it tunes to that. *Pace*, *how many notes* and *strings move* (how often it finds a string at another note) are beside it. Each thing burnt also wakes the next instrument standing in the circle, which then plays in its own time. *Send them back* puts it all out.
 
 **The four-track** is a cassette machine on a crate. `E` sits you at it. One switch chooses what goes to tape: the air at the machine (MIC), a take from the recorder (LINE, click the paper strip to choose which), or the other tracks mixed down (BOUNCE). Arm a track (`1`-`4`), press `R` then `Space`. `S` stops, `←` rewinds.
 
@@ -159,9 +197,25 @@ It is in your left hand from the start, and it is always keeping the last thirty
 
 What is on each band is its own lot. The low bands (160 and 80 m) have weather in them (falling whistles from far lightning), a buzzer, a thing that knocks, a voice counting in no language. Thirty metres is machines talking to machines. Twenty and forty have a few struck notes repeated before a broadcast that never begins, held chords, and broadcasts from very far. None of them says the same thing twice: the tunes turn slowly into other tunes and change key, the counting voice pauses and resumes, the buzzer's pitch drops. The low bands are fullest at night and the high ones by day, so the same place on the dial is not the same at noon and at midnight. Off its frequency a station goes off its pitch, all of it together, as a real one does.
 
-**The table** is the flat stone. `E` sits you at it. Drag what you carry onto it and join parts by hand: cord on a stick is a string, hide on a jug is a drum, a tine on a tube is a hole. What you build stands in the world and is played where you look.
+**The table** is the flat stone. `E` sits you at it. See the next part.
 
 **The bedroll** under the tarp: see [Keeping your work](#keeping-your-work-and-taking-it-away).
+
+### Building instruments
+
+Sit at the flat stone (`E`). What you carry lies along its far edge: drag it onto the stone. Click a part to tap it, right click to stop it, wheel to turn it. `G` opens a guide that shows how each kind of thing is made and ticks off the steps as you do them. `Enter` over a finished thing takes it up and stands it in the circle, where you play it by looking at it. `F` on it carries it back to the stone.
+
+**A string.** Drop a cord (sinew, tendon, gut, tail hair, wire) on a stick or bar at least 16 cm long. Drag the peg at its end: tighter is higher, and past 100 % it snaps. A shorter stick is higher too. Drop a small stone or a short bar under it for a bridge, which makes two notes of it; slide the bridge to change them. More cords on the same stick lie side by side.
+
+**A pipe.** Put a tube (reed, hollow bone, pipe, horn) on the stone and hold `B` over it. Longer is lower. The wheel is breath, and past 85 % it jumps to a higher note. Drop a steel rod on it and circle the pointer to bore a hole: the wider the hole, the higher the note. While you blow, `1` to `6` hold the holes shut. `K` stops the far end. Drag a plate of chitin back and forth across it to saw it shorter.
+
+**What you blow with.** A bare pipe is a flute. On the long bench west of the fire lie a **cane reed** and a **cup mouthpiece**; take them with `F` and drop one on a pipe. A reed buzzes, and an open pipe sounds about an octave lower with it. In the cup your lips buzz, and the wheel climbs the six notes the pipe has, as on a bugle. The cup goes on a jug as well. `Delete` over the pipe takes it off.
+
+**A bow.** One cord on one wooden or bone stick of 25 cm or more, pulled past 25 %, and nothing else. `Enter`, and it is a bow. (So for an instrument with one string, add a bridge or a second part first.) Resin from the pine stump beside the table, put on the stone and taken up with `Enter`, is rosin.
+
+**A drum.** A hide dropped on a jug, a skull or a dried gourd. Six pegs round the rim tighten it, each on its own side.
+
+**Joined.** Drop a cord where two parts lie together and circle the pointer to wind it. A few turns rattle; many are tight, and then each pulls on the other: a string lashed to something hollow is louder and darker. Bars ring longest held at the two places where the dust gathers when you tap them (`H` holds one where you point, `X` clamps it). Water, sand, seeds and pebbles from the heaps at the left fill a vessel.
 
 ### Things that keep time by themselves
 

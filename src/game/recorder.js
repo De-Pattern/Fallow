@@ -125,7 +125,7 @@ const dead = new Set();
 // every take at once; every take under so many seconds
 function delAll() { const n = R.files.length; for (const f of R.files.slice()) if (R.recId !== f.id) delFile(f); return n - R.files.length; }
 function delShort(sec) { let n = 0; for (const f of R.files.slice()) if (f.len > 0 && f.len < (sec || 10) && R.recId !== f.id) { delFile(f); n++; } return n; }
-function delFile(f) { dead.add(f.id); post({ type: 'fileDel', id: f.id }); post({ type: 'cloud', i: f.id % 4, c: { on: 0 } }); R.files.splice(R.files.indexOf(f), 1); if (G.mimic === f.id) G.mimic = -1; if (R.last === f.id) R.last = R.files.length ? R.files[R.files.length - 1].id : -1; select(Math.min(R.sel, R.files.length - 1)); say('Deleted ' + f.name + '.'); }
+function delFile(f) { dead.add(f.id); post({ type: 'fileDel', id: f.id }); if (G.cloudOff) G.cloudOff(f.id); R.files.splice(R.files.indexOf(f), 1); if (G.mimic === f.id) G.mimic = -1; if (R.last === f.id) R.last = R.files.length ? R.files[R.files.length - 1].id : -1; select(Math.min(R.sel, R.files.length - 1)); say('Deleted ' + f.name + '.'); }
 const CH = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-';
 function menuDo(item) { const f = cur(); if (!f) return;
   if (item === 'PLAY') playToggle(); else if (item === 'SET IN') { R.tin = R.head; if (R.tout <= R.tin) R.tout = f.len; } else if (item === 'SET OUT') { R.tout = R.head; if (R.tout <= R.tin) R.tin = 0; }

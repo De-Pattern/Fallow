@@ -8,6 +8,7 @@ const STUFF = {
   // M6: what the further places and the dead give
   iron: { bar: 5000, tube: 1, t: 3, hd: 0.22 }, copper: { bar: 3700, tube: 1, t: 3.2, hd: 0.25 }, brass: { bar: 3500, tube: 1, t: 4, hd: 0.18 }, bell: { bar: 3500, t: 5, hd: 0.12 }, spring: { bar: 5100, t: 4, hd: 0.15 }, lead: { bar: 1200, tube: 1, t: 0.15, hd: 1.2 }, slate: { bar: 4500, t: 0.9, hd: 0.45 }, tile: { bar: 4000, t: 1.1, hd: 0.4 }, shell: { bar: 3300, t: 0.6, hd: 0.5 },
   plastic: { bar: 1800, tube: 1, skin: 40, t: 0.2, hd: 1.1 }, rubber: { bar: 300, tube: 1, t: 0.08, hd: 1.6 }, cardboard: { bar: 900, t: 0.08, hd: 1.4 }, quill: { bar: 2200, tube: 1, t: 0.35, hd: 0.9 }, cable: { string: 90, t: 2.8, hd: 0.3, B: 0.0004 }, concrete: { bar: 3400, t: 0.3, hd: 0.8 }, brick: { bar: 3000, t: 0.25, hd: 0.9 },
+  ice: { bar: 3400, t: 0.45, hd: 0.5 }, gourd: { bar: 1700, t: 0.28, hd: 0.9 },
   antler: { bar: 3000, tube: 1, t: 0.8, hd: 0.6 }, skin: { skin: 62, t: 0.55, hd: 0.9 }, hide: { skin: 62, t: 0.55, hd: 0.9 }, bladder: { skin: 48, t: 0.35, hd: 1.1 },
 };
 const stuff = m => STUFF[m] || STUFF.wood;
@@ -31,7 +32,7 @@ function modesOf(part, pos, shut) {
       for (let k = 0; k < n; k++) put(f1 * (k + 1) * Math.sqrt(1 + (S.B || 0) * (k + 1) * (k + 1)), S.t * (0.5 + 0.5 * Math.sqrt(T)) / (1 + S.hd * k), lev * (Math.abs(Math.sin((k + 1) * Math.PI * xs)) + 0.05) / (1 + 0.4 * k)); } }
   else if (part.kind === 'bar') { const c = S.bar || 2600, th = part.th || 0.01, f1 = 1.028 * c * th / (part.L * part.L), r1 = BAR[0][0] * BAR[0][0];
     for (let k = 0; k < 6; k++) { const b = BAR[k][0]; put(f1 * b * b / r1, S.t * (0.6 + 0.4 * clamp(part.L, 0.1, 1.5)) / (1 + S.hd * k) * holdLoss(part, k), (Math.abs(barShape(k, x)) + 0.04) / (1 + 0.35 * k)); } }
-  else if (part.kind === 'tube') { const L = Math.max(0.03, tubeLength(part, shut)) + 0.6 * (part.bore || 0.01), closed = !!part.closed, f1 = 343 / ((closed ? 4 : 2) * L);
+  else if (part.kind === 'tube') { const L = Math.max(0.03, tubeLength(part, shut)) + 0.6 * (part.bore || 0.01), closed = part.mouth === 'reed' ? !part.closed : !!part.closed, f1 = 343 / ((closed ? 4 : 2) * L);
     for (let k = 0; k < 7; k++) { const h = closed ? 2 * k + 1 : k + 1; put(f1 * h, (0.09 + 0.5 * (S.t || 0.5) * 0.2) / (1 + 0.5 * k) * holdLoss(part, k), 1 / (1 + 0.55 * k)); } }
   else if (part.kind === 'skin') { const c = S.skin || 60, pg = part.pegs && part.pegs.length ? part.pegs : [part.T === undefined ? 0.4 : part.T]; let m = 0; for (const p of pg) m += p; m /= pg.length; let sd = 0; for (const p of pg) sd += (p - m) * (p - m); sd = Math.sqrt(sd / pg.length) / Math.max(0.05, m);
     const f1 = c * Math.sqrt(clamp(m, 0.02, 1.2)) / Math.max(0.05, part.L), un = clamp(sd, 0, 0.8), ctr = 1 - Math.abs(x - 0.5) * 2;
@@ -42,6 +43,8 @@ function modesOf(part, pos, shut) {
     else for (let k = 0; k < 6; k++) put(fw * [1, 2.32, 3.85, 5.6, 7.9, 10.1][k], S.t * damp / (1 + S.hd * k) * (part.clamp ? 0.1 : 1), 1 / (1 + 0.5 * k)); }
   return { f, t, g };
 }
+// what makes a pipe speak: the breath across an edge (3), a reed (18) or the lips in a cup (19), and which of its notes the breath asks for
+function breathOf(part, breath) { const m = part.mouth; if (m === 'reed') return { kind: 18, lip: breath > 0.9 ? 1 : 0, amt: clamp(breath, 0.1, 1) }; if (m === 'cup') return { kind: 19, lip: Math.min(5, Math.floor(clamp(breath, 0, 0.999) * 6)), amt: 0.75 }; return { kind: 3, lip: 0, amt: clamp(0.3 + breath * 0.8, 0, 1.2) }; }
 const pitchOf = (part, pos, shut) => { const m = modesOf(part, pos, shut); return m.f.length ? m.f[0] : 0; };
 // a vessel with loose things in it, shaken or struck: when each grain lands, and how hard (seconds from now, 0..1)
 function rattle(part, vel, rnd) { const fl = fillOf(part); if (!fl || (fl.what !== 'seeds' && fl.what !== 'pebbles')) return []; const n = Math.round((fl.what === 'seeds' ? 14 : 6) * fl.amt * (0.5 + vel)), out = []; for (let i = 0; i < n; i++) out.push([0.02 + rnd() * rnd() * (fl.what === 'seeds' ? 0.35 : 0.5), vel * (0.15 + 0.5 * rnd()) * (fl.what === 'seeds' ? 0.35 : 0.8)]); return out.sort((a, b) => a[0] - b[0]); }
@@ -66,4 +69,4 @@ class Passage { constructor() { this.ev = []; this.len = 0; this.t0 = -1; this.i
   step(t0, t1, fire) { if (!this.on) return; const ev = this.order(), L = this.len / this.speed; let g = 0; while (g++ < 500) { const lap = Math.floor(this.k / ev.length), e = ev[this.k % ev.length], tt = this.start + lap * L + e.t / this.speed; if (tt >= t1) break; if (tt >= t0) fire(tt, e.what); this.k++; } }
   // stepped from outside: each call gives the next event
   advance() { const ev = this.order(); if (!ev.length) return null; const e = ev[this.i % ev.length]; this.i++; return e.what; } }
-export { STUFF, stuff, barShape, NODES, nodesOf, holdLoss, tubeLength, modesOf, pitchOf, rattle, stretch, cut, lashTight, jointOf, toolOf, Passage };
+export { STUFF, stuff, barShape, NODES, nodesOf, holdLoss, tubeLength, breathOf, modesOf, pitchOf, rattle, stretch, cut, lashTight, jointOf, toolOf, Passage };

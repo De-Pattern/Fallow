@@ -263,3 +263,20 @@ The step board: a clock of sixteen steps with rows of bits that wander; a thump 
 
 ## M36. A phone that can hold it
 On low quality (the default on a phone) assets load a few at a time and every model's pictures are made smaller as they land.
+
+# The seventh list (asked on 17 December 2026): foley, bowing, mouths for pipes, the fire
+
+## M37. The foley models
+The 27 supplied models (pumpkin, gourd, stalk, ice, icicle, gravel, tray, bow, cane reed, cup mouthpiece, cloth, strap, saw) come in through `made.mjs` as late props.
+
+## M38. A bow that answers
+A friction exciter in the engine: the bow's speed, how hard it is pressed and where it touches each change the tone. Light and fast finds the upper modes; balanced is full; slow and heavy creaks. While the right button is held with the bow the view stays and the mouse is the bow arm (sideways the stroke, up and down the pressure, the wheel where it touches). What can be bowed says so. The keys bow when the bow is in hand.
+
+## M39. Reed and lips
+A cane reed or a cup fitted to a pipe on the table: the reed's own oscillation (an octave lower, reedy), the lips' (the harmonics of the pipe, chosen by the wheel).
+
+## M40. Foley
+A part of the engine for many small sounds at once: gravel underfoot and under the hand, rind that creaks and splits, wet flesh, stalks, ice, cloth, leather. Hold and press, as with the bow. A patch of pumpkins and gourds, a stand of stalks, a gravel heap, a frozen tarn with icicles, the kettle's hot water on the ice, a tray at camp to play it all close to the recorder.
+
+## M41. The fire, the table and the manual
+Grains come from the fire, as many takes at once as there are clouds, and the second take is chosen. The table shows how a thing is made, a step at a time. The manual says how the fire, bowing, building and foley work.
