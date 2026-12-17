@@ -1,0 +1,4 @@
+// The app's icon, the recorder, at the sizes a phone asks for; the front of it keeps inside the part no launcher cuts off.
+import sharp from 'sharp'; import fs from 'node:fs'; import path from 'node:path'; const out = process.argv[2];
+for (const [n, s] of [['mdpi', 48], ['hdpi', 72], ['xhdpi', 96], ['xxhdpi', 144], ['xxxhdpi', 192]]) { const d = path.join(out, 'mipmap-' + n); fs.mkdirSync(d, { recursive: true }); await sharp('public/icon-512.png').resize(s, s).png().toFile(path.join(d, 'ic_launcher.png'));
+  const f = Math.round(s * 2.25), i = Math.round(f * 0.6), m = Math.floor((f - i) / 2); await sharp('public/icon-512.png').resize(i, i).extend({ top: m, left: m, bottom: f - i - m, right: f - i - m, background: { r: 13, g: 16, b: 18, alpha: 0 } }).png().toFile(path.join(d, 'ic_front.png')); }

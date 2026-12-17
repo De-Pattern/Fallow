@@ -1,0 +1,87 @@
+# The Android app. The key it is signed with is on the owner's machine and nowhere else, so it is made in two halves:
+#   1  a tag (v0.13, or android-v0.12 for the app alone) builds it, drives it on an emulator, and leaves it unsigned on a pre-release called android-unsigned
+#   2  the owner signs it (tools/android-sign.mjs) and pushes the signature alone, android/signed/<version>.bin; here it is put into that same file, checked with
+#      Google's own tool, started on an emulator, and added to the release of its version
+# A push to the branch android-try builds and drives it and releases nothing; its screens are pushed to the branch android-shots.
+name: android
+on:
+  push:
+    branches: [android-try, main]
+    tags: ['v*', 'android-v*']
+    paths: ['android/signed/**', 'android/**', 'tools/android-*.mjs', '.github/workflows/android.yml', 'src/**']
+permissions:
+  contents: write
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  IMAGE: system-images;android-35;google_apis;x86_64
+defaults:
+  run:
+    shell: bash -eo pipefail {0}
+jobs:
+  build:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: mkdir -p build/android; bash android/build.sh debug 2>&1 | tee build/android/shots-log.txt
+      - run: bash android/build.sh 2>&1 | tee -a build/android/shots-log.txt
+      - name: Emulator
+        run: bash android/emulator.sh 2>&1 | tee -a build/android/shots-log.txt
+      - name: Drive it
+        id: drive
+        run: timeout 2400 node tools/android-test.mjs build/android/fallow-debug.apk 2>&1 | tee -a build/android/shots-log.txt; exit ${PIPESTATUS[0]}
+      - name: Its screens
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: bash android/shots.sh
+      - name: Left unsigned, to be signed by its owner
+        if: startsWith(github.ref, 'refs/tags/')
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view android-unsigned > /dev/null 2>&1 || gh release create android-unsigned --prerelease --target "$GITHUB_SHA" --title "Android build, waiting to be signed" --notes "Not for installing: this is a step in making the app. The app itself is on the numbered releases."
+          gh release upload android-unsigned build/android/fallow-unsigned.apk --clobber
+  signed:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - name: Is there a new signature
+        id: new
+        run: |
+          V="$(node -p "require('./package.json').version.replace(/\.0$/, '')")"; echo "v=$V" >> "$GITHUB_OUTPUT"
+          if git diff --name-only HEAD~1 HEAD | grep -qx "android/signed/$V.bin"; then echo "yes=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Put it in and check it
+        if: steps.new.outputs.yes
+        env: { GH_TOKEN: '${{ github.token }}', V: '${{ steps.new.outputs.v }}' }
+        run: |
+          mkdir -p build/android; gh release download android-unsigned -p fallow-unsigned.apk -D build/android
+          node tools/android-sign.mjs put build/android/fallow-unsigned.apk "android/signed/$V.bin" "build/android/Fallow-$V-android.apk"
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/*.*.? | sort -V | tail -1)"
+          "$BT/apksigner" verify --verbose --print-certs "build/android/Fallow-$V-android.apk" | tee build/android/shots-log.txt
+          "$BT/zipalign" -c -p 4 "build/android/Fallow-$V-android.apk"
+          "$BT/aapt2" dump badging "build/android/Fallow-$V-android.apk" | head -5 | tee -a build/android/shots-log.txt
+      - name: Start the very file people will get
+        if: steps.new.outputs.yes
+        run: |
+          bash android/emulator.sh; mkdir -p build/android/shots; V="${{ steps.new.outputs.v }}"
+          adb install "build/android/Fallow-$V-android.apk"; adb shell am start -W -n io.github.depattern.fallow/.Main; sleep 240
+          adb exec-out screencap -p > build/android/shots/signed.png; adb logcat -d -s Fallow:E AndroidRuntime:E | tee -a build/android/shots-log.txt
+          adb shell pidof io.github.depattern.fallow
+      - if: always() && steps.new.outputs.yes
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: bash android/shots.sh
+      - name: On the release of its version
+        if: steps.new.outputs.yes
+        env: { GH_TOKEN: '${{ github.token }}', V: '${{ steps.new.outputs.v }}' }
+        run: |
+          gh release upload "v$V" "build/android/Fallow-$V-android.apk" --clobber
+          gh release delete android-unsigned --cleanup-tag --yes
