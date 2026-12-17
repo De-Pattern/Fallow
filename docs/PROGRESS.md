@@ -965,3 +965,9 @@ Nothing here was heard. Pictures were looked at as stills.
 - No tree moved and no thing changed its id: kept games fit.
 - Nothing was heard by ear. Not tried on a phone or a gamepad by hand.
 - Decided: smoke that plays in the circle has no body any more; the lyrist in the fire is the one that is seen. No starch, balloon or wet glass rubbing yet.
+
+## The Android app (17 December 2026)
+- [x] The built game in an app of one Java file: no permissions, every file answered from inside it, 122 MB.
+- [x] Driven on an Android 15 emulator: it loads with nothing missing, its sound runs in a worklet at 48 kHz, the kettle reads on the meter, a file given to be kept arrives whole in Downloads/Fallow, it survives going to another app, and the camp and the lyrist are drawn.
+- [x] Found on the way: a phone that says it has a fine pointer (a pen) was taken for a desk machine and given the heavy picture, in the browser too. Put right (`quality.js`).
+- Not tried on a real phone. Its speed and memory there are not known: the emulator draws with a processor, 7 s a frame.

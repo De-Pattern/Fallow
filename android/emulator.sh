@@ -11,4 +11,4 @@ echo "hw.ramSize=6144" >> "$ANDROID_AVD_HOME"/phone.avd/config.ini; echo "hw.key
 nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect -memory 6144 -cores 4 -partition-size 6000 > /tmp/emulator.log 2>&1 &
 export PATH="$ANDROID_HOME/platform-tools:$PATH"; echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 timeout 600 adb wait-for-device; timeout 600 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 3; done' || { tail -40 /tmp/emulator.log; exit 1; }
-adb shell settings put global window_animation_scale 0; adb shell settings put secure immersive_mode_confirmations confirmed; adb shell wm size 540x1200; adb shell wm density 210; adb shell input keyevent 82; echo "the emulator is up"
+adb shell settings put global window_animation_scale 0; adb shell settings put global hide_error_dialogs 1; adb shell settings put secure immersive_mode_confirmations confirmed; adb shell wm size 540x1200; adb shell wm density 210; adb shell input keyevent 82; echo "the emulator is up"

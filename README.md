@@ -11,6 +11,8 @@
 
 ![Fallow: the handheld recorder, raised](docs/Fallow.png)
 
+**Android app:** `Fallow-…-android.apk` on the [releases](https://github.com/De-Pattern/Fallow/releases/latest); how to install it: [docs/ANDROID.md](docs/ANDROID.md)
+
 **Play: https://de-pattern.github.io/Fallow/** (best heard on headphones: each ear hears every sound from where it is. A desktop browser with a real GPU is best; a phone works)
 
 **[The manual](docs/MANUAL.md)**: a quick start, every control, and a walkthrough of each thing in depth.

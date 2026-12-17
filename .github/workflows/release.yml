@@ -30,7 +30,7 @@ jobs:
           const v = require('./package.json').version.replace(/\.0$/, ''), a = require('./app/package.json').version.replace(/\.0$/, ''), t = process.env.GITHUB_REF_NAME.replace(/^v/, '');
           if (t !== v || t !== a) { console.error('tag ' + t + ', package.json ' + v + ', app/package.json ' + a + ': these must be the same'); process.exit(1); }
           const rows = require('fs').readFileSync('docs/VERSIONS.md', 'utf8').split('\n').filter(l => l.startsWith('| ' + v + ' |')), c = rows.length ? rows[0].split('|').map(s => s.trim()) : null;
-          require('fs').writeFileSync('notes.md', (c ? c[3] + '\n\n' : '') + 'Windows: unzip and run Fallow.exe. Nothing to install. It is not signed, so Windows asks once (More info, then Run anyway).\n\nIn a browser, and on a phone: https://de-pattern.github.io/Fallow/\n');
+          require('fs').writeFileSync('notes.md', (c ? c[3] + '\n\n' : '') + 'Windows: unzip and run Fallow.exe. Nothing to install. It is not signed, so Windows asks once (More info, then Run anyway).\n\nAndroid: Fallow-' + v + '-android.apk, when it is here. How to install it: https://github.com/De-Pattern/Fallow/blob/main/docs/ANDROID.md\n\nIn a browser, and on a phone: https://de-pattern.github.io/Fallow/\n');
           "
           cat notes.md
       - run: npm test

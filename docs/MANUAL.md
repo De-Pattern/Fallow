@@ -311,6 +311,8 @@ Files are WAV. The game cannot make MP3.
 
 ### On a phone
 
+There is an app for Android ([how to install it](ANDROID.md)); on any phone it also plays in the browser. The app keeps its files in Downloads/Fallow, and the phone's back key steps back.
+
 At the receiver each control has a plain caption beside it, since the set's own lettering is too small to read there.
 
 The left thumb walks, the right thumb looks, a tap strikes, a held finger scrapes. What can be done to the thing you look at comes up as buttons; the round button opens the rest. The sampler, the tree faces and the receiver turn on their side to fill an upright screen: drag knobs with a finger, tap pads and buttons. The four-track is easier with the phone on its side.
