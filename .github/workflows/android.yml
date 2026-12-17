@@ -65,7 +65,7 @@ jobs:
         run: |
           mkdir -p build/android; gh release download android-unsigned -p fallow-unsigned.apk -D build/android
           node tools/android-sign.mjs put build/android/fallow-unsigned.apk "android/signed/$V.bin" "build/android/Fallow-$V-android.apk"
-          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | grep -v -- - | sort -V | tail -1)"
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/*.*.? | sort -V | tail -1)"
           "$BT/apksigner" verify --verbose --print-certs "build/android/Fallow-$V-android.apk" | tee build/android/shots-log.txt
           "$BT/zipalign" -c -p 4 "build/android/Fallow-$V-android.apk"
           "$BT/aapt2" dump badging "build/android/Fallow-$V-android.apk" | head -5 | tee -a build/android/shots-log.txt

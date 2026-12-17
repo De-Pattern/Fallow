@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 KIND="${1:-release}" OUT=build/android
-BT="$(ls -d "$ANDROID_HOME"/build-tools/* | grep -v -- - | sort -V | tail -1)"
+BT="$(ls -d "$ANDROID_HOME"/build-tools/*.*.? | sort -V | tail -1)"
 API="$(ls "$ANDROID_HOME/platforms" | grep -E '^android-[0-9]+$' | sort -V | tail -1)"
 JAR="$ANDROID_HOME/platforms/$API/android.jar"
 V="$(node -p "require('./package.json').version")"
