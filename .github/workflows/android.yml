@@ -54,11 +54,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 2 }
-      - name: Is there a new signature
+      - name: Is there a signature, and a build waiting for it
         id: new
+        env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           V="$(node -p "require('./package.json').version.replace(/\.0$/, '')")"; echo "v=$V" >> "$GITHUB_OUTPUT"
-          if git diff --name-only HEAD~1 HEAD | grep -qx "android/signed/$V.bin"; then echo "yes=1" >> "$GITHUB_OUTPUT"; fi
+          if [ -f "android/signed/$V.bin" ] && gh release view android-unsigned > /dev/null 2>&1; then echo "yes=1" >> "$GITHUB_OUTPUT"; fi
       - name: Put it in and check it
         if: steps.new.outputs.yes
         env: { GH_TOKEN: '${{ github.token }}', V: '${{ steps.new.outputs.v }}' }
@@ -72,7 +73,7 @@ jobs:
       - name: Start the very file people will get
         if: steps.new.outputs.yes
         run: |
-          bash android/emulator.sh; mkdir -p build/android/shots; V="${{ steps.new.outputs.v }}"
+          bash android/emulator.sh; export PATH="$ANDROID_HOME/platform-tools:$PATH"; mkdir -p build/android/shots; V="${{ steps.new.outputs.v }}"
           adb install "build/android/Fallow-$V-android.apk"; adb shell am start -W -n io.github.depattern.fallow/.Main; sleep 240
           adb exec-out screencap -p > build/android/shots/signed.png; adb logcat -d -s Fallow:E AndroidRuntime:E | tee -a build/android/shots-log.txt
           adb shell pidof io.github.depattern.fallow
