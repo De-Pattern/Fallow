@@ -971,3 +971,5 @@ Nothing here was heard. Pictures were looked at as stills.
 - [x] Driven on an Android 15 emulator: it loads with nothing missing, its sound runs in a worklet at 48 kHz, the kettle reads on the meter, a file given to be kept arrives whole in Downloads/Fallow, it survives going to another app, and the camp and the lyrist are drawn.
 - [x] Found on the way: a phone that says it has a fine pointer (a pen) was taken for a desk machine and given the heavy picture, in the browser too. Put right (`quality.js`).
 - Not tried on a real phone. Its speed and memory there are not known: the emulator draws with a processor, 7 s a frame.
+
+- 0.13: the compass (`compass.js`), checked in eight directions and seen at three sizes. Written directions checked against the map: the mere was said to be west and is south-east; the pen is north-west.

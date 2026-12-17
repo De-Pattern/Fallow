@@ -138,7 +138,7 @@ Good things to bow: the **saw** standing in a stump at the end of the long bench
 
 ### Things to press, wring and break
 
-West of the fire there is a bench with a patch of pumpkins behind it. These things are there for the sound of handling them. Hold the right button and press (mouse down), knead (mouse about) and let up: how hard and how fast are heard as they happen.
+A few steps north-west of the fire there is a long bench; west, past the bedroll, a patch of pumpkins. These things are there for the sound of handling them. Hold the right button and press (mouse down), knead (mouse about) and let up: how hard and how fast are heard as they happen.
 
 | Thing | What it does |
 |---|---|
@@ -209,7 +209,7 @@ Sit at the flat stone (`E`). What you carry lies along its far edge: drag it ont
 
 **A pipe.** Put a tube (reed, hollow bone, pipe, horn) on the stone and hold `B` over it. Longer is lower. The wheel is breath, and past 85 % it jumps to a higher note. Drop a steel rod on it and circle the pointer to bore a hole: the wider the hole, the higher the note. While you blow, `1` to `6` hold the holes shut. `K` stops the far end. Drag a plate of chitin back and forth across it to saw it shorter.
 
-**What you blow with.** A bare pipe is a flute. On the long bench west of the fire lie a **cane reed** and a **cup mouthpiece**; take them with `F` and drop one on a pipe. A reed buzzes, and an open pipe sounds about an octave lower with it. In the cup your lips buzz, and the wheel climbs the six notes the pipe has, as on a bugle. The cup goes on a jug as well. `Delete` over the pipe takes it off.
+**What you blow with.** A bare pipe is a flute. On the long bench north-west of the fire lie a **cane reed** and a **cup mouthpiece**; take them with `F` and drop one on a pipe. A reed buzzes, and an open pipe sounds about an octave lower with it. In the cup your lips buzz, and the wheel climbs the six notes the pipe has, as on a bugle. The cup goes on a jug as well. `Delete` over the pipe takes it off.
 
 **A bow.** One cord on one wooden or bone stick of 25 cm or more, pulled past 25 %, and nothing else. `Enter`, and it is a bow. (So for an instrument with one string, add a bridge or a second part first.) Resin from the pine stump beside the table, put on the stone and taken up with `Enter`, is rosin.
 
@@ -237,7 +237,7 @@ Sit at the flat stone (`E`). What you carry lies along its far edge: drag it ont
 
 ### The mere
 
-Shallow water west of the camp. Wade in and look down.
+Shallow water some way south-east of the camp. Wade in and look down.
 
 - Left button: the flat of the hand, a crack. Right button: the hand cupped, a low boom. Both together: two hands, lower still.
 - Looking steeply down is a deep, low stroke; looking out ahead is shallow and high. A fast look is a hard stroke.
@@ -281,7 +281,9 @@ A small dog who goes where you go. He trots to keep up, runs if left behind, swi
 
 ### Further out
 
-Paths lead from the camp to a warehouse, a manor, a lab hut (the soldering bench is there), a pond, a church, a rail yard, a quarry, a water tower, a mast, a tunnel. There is a hole that goes down to a cave, a house in the woods, a pen of fawns west of the fire (walk them in and shut the gate), and skeletons grown into the ground whose bones can be taken (one sits against a cut trunk in the open, between the camp and the standing stones). An owl keeps to the tops of dead trees and poles: by day it dozes, by night it calls, turns its head after you, and answers a low note blown on anything (hold `B`). The country shifts a little every day.
+There is no map. The strip at the top of the screen is a compass: what stands over the red mark is the way you face, and north is red.
+
+Paths lead from the camp to a warehouse, a manor, a lab hut (the soldering bench is there), a pond, a church, a rail yard, a quarry, a water tower, a mast, a tunnel. There is a hole that goes down to a cave, a house in the woods, a pen of fawns north-west of the fire (walk them in and shut the gate), and skeletons grown into the ground whose bones can be taken (one sits against a cut trunk in the open, between the camp and the standing stones). An owl keeps to the tops of dead trees and poles: by day it dozes, by night it calls, turns its head after you, and answers a low note blown on anything (hold `B`). The country shifts a little every day.
 
 **The tall one.** Sometimes, in open country, something makes a sound off to one side: a call, a footfall, a knock on something that is really there, a few notes of your own singing, a piece of your last take. Whenever it does, it is standing where the sound came from, far off and small. It stays a few seconds. It is never the same sound twice running, and it is not always the same body.
 
