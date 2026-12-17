@@ -1,6 +1,7 @@
 // M9: a phone or a tablet. The left thumb walks (a stick appears where it lands), the right thumb looks, a tap strikes what is under the finger,
 // a finger held still scrapes or bows what the dot is on. What can be done to the thing you look at comes up as buttons; a round button in the
 // corner has everything else. Every button presses the same action a key would, so nothing is played differently.
+import { Q } from '../core/quality.js';
 import * as THREE from 'three';
 import { $, clamp } from '../core/util.js';
 import { camera } from '../world/gfx.js';
@@ -52,7 +53,7 @@ function updateTouch() { if (!T.on) return; const pr = $('prompt').textContent, 
 function enableTouch() { if (T.on) return; T.on = true; G.touch = true; document.body.classList.add('touch'); build(); }
 // the teaching lines name keys: on glass they name what the fingers do
 const touchWords = s => s.replace(/\[W\]\[A\]\[S\]\[D\]/, 'left thumb walks, right thumb looks:').replace(/\[left button\]/, 'tap').replace(/\[[A-Z]\]\s+record\s+\[[A-Z]\]\s+stop/, 'the round button has record').replace(/\[H\]\s+everything else/, 'the round button: everything else').replace(/\[[A-Z]\]\s*/g, '');
-let coarse = false; try { coarse = /[?&]touch=1/.test(location.search) || (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches); } catch (e) { /* old browser */ }
+let coarse = false; try { coarse = /[?&]touch=1/.test(location.search) || Q.phone; } catch (e) { /* old browser */ }
 if (coarse) enableTouch(); else addEventListener('touchstart', enableTouch, { once: true, passive: true });
 
 export { T as TOUCH, updateTouch, enableTouch, touchWords, keyOf };
