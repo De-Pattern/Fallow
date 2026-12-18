@@ -973,3 +973,5 @@ Nothing here was heard. Pictures were looked at as stills.
 - Not tried on a real phone. Its speed and memory there are not known: the emulator draws with a processor, 7 s a frame.
 
 - 0.13: the compass (`compass.js`), checked in eight directions and seen at three sizes. Written directions checked against the map: the mere was said to be west and is south-east; the pen is north-west.
+
+- 0.13.1: the manor's rain stains ran past the end of its walls and hung in the air (seen by the owner). Respaced; seen gone in three stills. The warehouse's were checked by arithmetic and fit.
