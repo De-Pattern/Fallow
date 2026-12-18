@@ -44,7 +44,7 @@ function modesOf(part, pos, shut) {
   return { f, t, g };
 }
 // what makes a pipe speak: the breath across an edge (3), a reed (18) or the lips in a cup (19), and which of its notes the breath asks for
-function breathOf(part, breath) { const m = part.mouth; if (m === 'reed') return { kind: 18, lip: breath > 0.9 ? 1 : 0, amt: clamp(breath, 0.1, 1) }; if (m === 'cup') return { kind: 19, lip: Math.min(5, Math.floor(clamp(breath, 0, 0.999) * 6)), amt: 0.75 }; return { kind: 3, lip: 0, amt: clamp(0.3 + breath * 0.8, 0, 1.2) }; }
+function breathOf(part, breath) { const m = part.mouth; if (m === 'reed') return { kind: 18, lip: breath > 0.9 ? 1 : 0, amt: clamp(breath, 0.1, 1) }; if (m === 'cup') return { kind: 19, lip: Math.min(5, Math.floor(clamp(breath, 0, 0.999) * 6)), amt: 0.75 }; return { kind: 20, lip: 0, amt: 1, bs: clamp(breath, 0.1, 1) }; }
 const pitchOf = (part, pos, shut) => { const m = modesOf(part, pos, shut); return m.f.length ? m.f[0] : 0; };
 // a vessel with loose things in it, shaken or struck: when each grain lands, and how hard (seconds from now, 0..1)
 function rattle(part, vel, rnd) { const fl = fillOf(part); if (!fl || (fl.what !== 'seeds' && fl.what !== 'pebbles')) return []; const n = Math.round((fl.what === 'seeds' ? 14 : 6) * fl.amt * (0.5 + vel)), out = []; for (let i = 0; i < n; i++) out.push([0.02 + rnd() * rnd() * (fl.what === 'seeds' ? 0.35 : 0.5), vel * (0.15 + 0.5 * rnd()) * (fl.what === 'seeds' ? 0.35 : 0.8)]); return out.sort((a, b) => a[0] - b[0]); }

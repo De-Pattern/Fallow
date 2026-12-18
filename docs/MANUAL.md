@@ -56,7 +56,7 @@ If the sound is ever too much: the small mark under the clock, or the `0` key, s
 | hold right | hold on to it: scrape, lean, rub or scratch, by the shape of the hand; brush, with leaves or a branch in it; with the bow (`3`), bow it; on soft, wet or loose things, press and knead |
 | bowing or pressing | the view stays and the mouse is your hand: across is the stroke, down is harder, the wheel moves along the thing |
 | `1` | bare hands; pressed again, turns the hand over: as it comes, fingertip, knuckle, palm, fingernail |
-| hold `B` | blow into it |
+| hold `B` | blow: across a bottle, down a bone, into a barrel, on a sheet, along a wire. The wheel while blowing is softer and harder, `Shift` is hard |
 | `F` | take it; tear from it; fill a vessel |
 | `Q`, `U` | roll or shake it; crumple or crush it |
 | `G` | leave it to the weather: rain strikes it, wind bows it |
@@ -116,12 +116,32 @@ Hold the right button to hold on to a thing; the mouse moves your hand. What it 
 | palm | a slap that damps as it lands | rub: slow and low |
 | fingernail | a bright click | scratch: fine and high |
 
-With leaves or a branch in the hand, holding on brushes. Scraping and scratching follow the surface: the faster the hand, the closer the ridges come, so a slow hand ticks along a sheet of corrugated iron and a fast one sings; wood gives its grain; smooth glass, pressed, squeals. With the bow (`3`) the right button bows: see below. Hold `B` to blow across pipes, bottles, bones and jugs.
+With leaves or a branch in the hand, holding on brushes. Scraping and scratching follow the surface: the faster the hand, the closer the ridges come, so a slow hand ticks along a sheet of corrugated iron and a fast one sings; wood gives its grain; smooth glass, pressed, squeals. With the bow (`3`) the right button bows: see below. Hold `B` to blow: see *Breath* below.
 
 - **No two blows alike.** Every thing is itself (two planks are two planks) and no blow on it is quite the last one.
 - **Trees.** Any trunk, stump or fallen log you walk up to can be played. A thick trunk is low; living wood is short and dull under its bark, dead standing wood is brighter and longer, a hollow one is a drum, a rotten one hardly sounds. All wood is duller in the wet.
 - **Glass.** A table of it stands by the tall glass in the house: three stemmed glasses (Shift and hold right on a rim and it sings), two dead bulbs, a jar, a cloche. There is a cracked pane at the end of the greenhouse that buzzes, and what fell from its roof crunches underfoot. The small things can break, rarely, if struck hard with a stick.
 - **Now and then** a thing you strike does something a little wrong: a note that slides, a tail that hangs on, an answer from somewhere else. More at night, in fog, and near the growth. It goes onto the recorder like everything else.
+
+### Breath
+
+Hold `B` to blow at what you look at. What comes of it depends on what it is, and the prompt says how you are blowing.
+
+| Blown | What you hear |
+|---|---|
+| a bottle, a jug, a jar, a gourd, a skull, a tin can | a note from the air inside, lower the bigger it is, higher with water in it |
+| a bone, a pipe, a hose | a note from its length |
+| a barrel, a hollow log, a dustbin, the washing machine, the culvert | a dark roar that the hollow colours |
+| a sheet of plastic or steel, a road sign, a plate | it flaps: each flap a small slap, hiss between |
+| a wire, a piano string, a fence, bed springs | a thin whistle that climbs as you blow harder |
+| the kettle | its spout whistles |
+| a shell, a horn | your lips buzz in it |
+| a reed | it squeals |
+
+- **How hard.** The wheel, while you blow, is softer and harder; `Shift` is as hard as you can. A soft breath is mostly air. A firm one speaks. Blown hard, a bottle or a bone jumps to its next note up, and harder still to the one after.
+- **What it is made of.** Glass is clean, clay duller, wood and rubber breathy, metal rings along with the air.
+- **No two alike.** Every breath has its own strength, its own first puff and its own small drift in pitch, and none is quite steady. A breath taken straight after another starts with the tongue, harder.
+- **It runs out.** After some seconds a breath fades (sooner blown hard). Let go and blow again.
 
 ### The bow
 
@@ -172,7 +192,7 @@ It is in your left hand from the start, and it is always keeping the last thirty
 - **a swell** works the grains for you: forty seconds from a few, to many, to one mass, thinning, gone.
 - **work on it** makes a new take and leaves the old one: twice or four times as long at the same pitch; an octave down or a fifth up at the same length; blurred; one moment held for twelve seconds (the slider chooses which); half way to the other take; or in the other take's shape, which is this one's grain with the other one's tone. The button *the other take* chooses which that is.
 
-All of it sounds in the world, so the recorder hears it. The same panel has the **ghosts**: burn something from the bag and one gets up out of the fire with a lyre and plays it, its hands on the strings you hear. What you burnt sets how it is tuned and what the strings are: something metal gives wire, bone gives sinew, leaves give hair; a large thing is lower. Burn another and it tunes to that. *Pace*, *how many notes* and *strings move* (how often it finds a string at another note) are beside it. Each thing burnt also wakes the next instrument standing in the circle, which then plays in its own time. *Send them back* puts it all out.
+All of it sounds in the world, so the recorder hears it. The same panel has the **ghosts**: burn something from the bag and one gets up out of the fire with a lyre and plays it, its hands on the strings you hear. What you burnt sets how it is tuned and what the strings are: something metal gives wire, bone gives sinew, leaves give hair; a large thing is lower. Burn another and it tunes to that. Its strings are a harp's: where the finger takes one changes its tone, and now and then it plays a run across several, a string's octave as a harmonic, a note stopped short, or two together. It is heard with a quiet echo and through a plate. *Pace*, *how many notes*, *strings move* (how often it finds a string at another note), *runs and harmonics* and *echo and plate* are beside it. It stays about five minutes after the last thing you burnt, then goes down again; burn something else and it stays on. Each thing burnt also wakes the next instrument standing in the circle, which then plays in its own time. *Send them back* puts it all out.
 
 **The four-track** is a cassette machine on a crate. `E` sits you at it. One switch chooses what goes to tape: the air at the machine (MIC), a take from the recorder (LINE, click the paper strip to choose which), or the other tracks mixed down (BOUNCE). Arm a track (`1`-`4`), press `R` then `Space`. `S` stops, `←` rewinds.
 
@@ -280,6 +300,8 @@ Both sound from the desk, so the recorder hears them like anything else.
 A small dog who goes where you go. He trots to keep up, runs if left behind, swims where it is deep for him, and tilts his head at sounds. Look at him and press `E`: he sits, looks up at you, and pants until you walk off.
 
 ### Further out
+
+**Power.** The substation (far to the north, a fenced yard with a lamp on a post) and the transmitter hut under the mast want power. It comes by itself at dusk on most nights, for about five minutes. You can also make it: by the downed telephone pole east of the fire lies a dead engine. Clip a cable (`;`) from the stripped end of the line to the engine and it turns over and goes on turning, and while it turns there is power wherever the wires go. Then the yard's lamp lights and moths come to it, the transformer hums, the switchgear's switch (`E`) cuts and restores it, and in the transmitter hut the rack's switches (`E`) send what the recorder last heard up the mast and back down the wires. Unclip the cable (`Shift` + `;`) and it runs down.
 
 There is no map. The strip at the top of the screen is a compass: what stands over the red mark is the way you face, and north is red.
 

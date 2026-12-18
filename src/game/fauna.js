@@ -133,7 +133,7 @@ function runMirror(dt) { const m = mirror, show = eye.x > m.mx + 0.3 && Math.hyp
 
 // ---------- the deer's antler keeps growing: over a long sitting it doubles, and now and then a tine drops where the deer stood
 const antler = { k: 0, shed: 0 };
-function runAntler(dt) { antler.k = Math.min(1.6, antler.k + dt / 1500); for (const d of deer) { const a2 = d.head.children[d.head.children.length - 1]; a2.scale.setScalar(1 + antler.k * 0.7); } const n = Math.floor(antler.k / 0.2); if (n > antler.shed) { antler.shed = n; const d = deer[n % deer.length], x = d.x + rr(-0.5, 0.5), z = d.z + rr(-0.5, 0.5), m = mesh(cyl(0.008, 0.016, 0.45, 5), MAT3.bone, x, groundH(x, z) + 0.03, z); m.rotation.set(1.571, 0, rr(0, 3)); addObj({ name: 'shed tine', mat: 'antler', size: 0.45, mesh: m, verbs: 'sr', lookDown: 1, dyn: 1, vanish: 1, take: part('antler tine', 'antler', 0.45, 'bar', { stick: 1 }) }); } }
+function runAntler(dt) { antler.k = Math.min(1.6, antler.k + dt / 1500); for (const d of deer) { if (d.made) continue; const a2 = d.head.children[d.head.children.length - 1]; a2.scale.setScalar(1 + antler.k * 0.7); } const n = Math.floor(antler.k / 0.2); if (n > antler.shed) { antler.shed = n; const d = deer[n % deer.length], x = d.x + rr(-0.5, 0.5), z = d.z + rr(-0.5, 0.5), m = mesh(cyl(0.008, 0.016, 0.45, 5), MAT3.bone, x, groundH(x, z) + 0.03, z); m.rotation.set(1.571, 0, rr(0, 3)); addObj({ name: 'shed tine', mat: 'antler', size: 0.45, mesh: m, verbs: 'sr', lookDown: 1, dyn: 1, vanish: 1, take: part('antler tine', 'antler', 0.45, 'bar', { stick: 1 }) }); } }
 
 // ---------- the growth spreads toward where you make the most sound
 const tend = { kicks: [], pts: [[SITES.growth[0], SITES.growth[1]]], t: 25, max: 70, segs: [] };

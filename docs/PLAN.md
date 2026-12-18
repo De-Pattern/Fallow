@@ -280,3 +280,14 @@ A part of the engine for many small sounds at once: gravel underfoot and under t
 
 ## M41. The fire, the table and the manual
 Grains come from the fire, as many takes at once as there are clouds, and the second take is chosen. The table shows how a thing is made, a step at a time. The manual says how the fire, bowing, building and foley work.
+
+# The eighth list (asked on 18 December 2026)
+
+## M43. Breath by what is blown
+Blowing depends on the thing: its kind (mouth, pipe, hollow, sheet, wire, spout, horn, reed) and its stuff. Softer and harder, never twice alike, and it runs out.
+
+## M44. The moor models
+The made buck in place of the four drawn deer, the made rabbit in place of the six hares, the made washing machine and three sheets of plastic at the landfill.
+
+## M45. The house with the mirror
+No gaps in its ceiling or roof.

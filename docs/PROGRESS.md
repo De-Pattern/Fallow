@@ -975,3 +975,17 @@ Nothing here was heard. Pictures were looked at as stills.
 - 0.13: the compass (`compass.js`), checked in eight directions and seen at three sizes. Written directions checked against the map: the mere was said to be west and is south-east; the pen is north-west.
 
 - 0.13.1: the manor's rain stains ran past the end of its walls and hung in the air (seen by the owner). Respaced; seen gone in three stills. The warehouse's were checked by arithmetic and fit.
+
+## The eighth list (18 December 2026): M43 to M45 (0.14)
+- [x] M43 breath (`breath.js`, exciter 20). Measured at four strengths on nine things: every one louder firm than soft; a bottle jumps from 558 to 1305 Hz blown hard and a jug goes on to 1063; the kettle's spout sits at 2641 Hz; a barrel's middle is 103 Hz against a bottle's 619; a wire climbs from 144 to 298; five breaths' first puffs peak from 0.084 to 0.121.
+- [x] M44 the made buck (four), rabbit (six), washing machine and sheets (`moor.js`). Seen in stills. The buck has only a walk: it flees at 3.4 m/s where the drawn one went 7, with its legs at 4.6 times the clip, and its feet still slide a little. It has no neck joint, so grazing is a nod. Its antler no longer grows (tines are still shed). The rabbit's stand is the model's own sitting up, leant back a little.
+- [x] M45 the house: one ceiling slab out to the eaves, boards under the overhang, no slates missing, gable ends seen from both sides. The hole that let the rain in over the bucket is gone with it.
+- Nothing heard by ear.
+- [x] Moths (`moor.js`): three clones of the made cluster at whatever hums, lit by it and giving back a little light as the specks did; they come in as it starts and a clap throws them wide. The lamp, its light and the bloom are untouched. Seen on medium and on low.
+- [x] The carcass: the owner's model in place of the drawn hull; skull, ribs, loose bones and hide are taken from where they are on it.
+- [x] The web: the made web in 36 wedges; a cut strand's wedges are hidden (three on the web of twelve). The frame's spokes stay, as the model has them.
+- [x] The lyrist: harp strings (the finger's place, low strings longer, a board under them), runs, harmonics, stopped notes and pairs; an echo 13 dB under the note at three eighths of a beat and a plate, heard from the fire; gone five minutes after the last thing burnt.
+- [x] Power: the engine by the fire, turning, holds the power on. Before, it came only at dusk.
+- The web's posts stand where the made web's corner threads end (they stopped 0.4 m short of the posts before).
+- Checks for 0.14: engine tests pass; `play35` passes whole (twice); play7, 9, 12, 17 to 20, 23, 25, 27, 28, 31, 34 pass. Failed on this run: play8, 10, 11, 13, 21, 24, 26, 29, 32, 33, each on a check that counts in real seconds (walking speed, how far a deer went in two seconds, frame times, soldering by the mouse). The machine was drawing at 55 to 100 ms a frame through the whole run where it drew at 30 in the morning; 0.13.1, built and measured in turn with this build, was as slow (53/60/67 ms against 55/58/67). So these are taken to be the machine and not the build; they were not seen to pass on 0.14. The engine's readout of held sounds listed six and now lists twelve (play27 could not see the glass past three things left to the weather).
+- Nothing heard by ear.

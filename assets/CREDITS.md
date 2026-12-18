@@ -116,3 +116,7 @@ Lean-to (15 December): made_lean_to.glb, made for the game by the owner; it stan
 Foley collection (17 December): twenty-seven models (made_pumpkin_whole.glb to made_hand_saw.glb: pumpkins, gourds, stalks, ice, icicle, gravel, tray, bow and its hair, cane reed, cup mouthpiece, cloth, strap, saw). Made for the game with an outside generator from the owner's briefs.
 
 Smoke lyrist (17 December): made_smoke_lyrist.glb, made for the game with an outside generator from the owner's brief. Its eight-second clip is silent; the notes are made in the game.
+
+Moor (18 December): made_dark_buck.glb, made_brown_rabbit.glb, made_plastic_sheet_01 to 03.glb, and a new made_washing_machine.glb in place of the first. Made for the game with an outside generator from the owner's briefs.
+
+Moths, web, carcass (18 December): made_moth_cluster.glb; a new made_dew_web.glb in 36 wedges in place of the first; made_carcass.glb. Made for the game with an outside generator from the owner's briefs. The lamp post that came with the moths is not used: the lamp in the yard is kept as it was.

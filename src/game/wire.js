@@ -12,6 +12,7 @@ import { MODELS, CLIPS } from '../world/assets.js';
 import { U } from '../world/uniforms.js';
 import { objs, addObj, part } from '../world/things.js';
 import { A, post } from '../core/audio.js';
+import { powerOn } from './acts.js';
 import { G, P, say, rel, touched } from './state.js';
 import { sd, touch, postEvent } from './hands.js';
 import { HOOKS } from './input.js';
@@ -98,7 +99,7 @@ let wt = 0, ft = 1, rb = 0; function updateWire(dt, t) { if (!G.started) return;
   ft -= dt; if (ft < 0) { ft = rr(0.15, 1.6); drive('fire', rr(0.15, 0.5), rr(0.9, 1.5)); } if (FIELD.RILL && FIELD.RILL.fired !== W.rill) { W.rill = FIELD.RILL.fired; drive('rill', 0.6, 1); }
   if ((G.flash || 0) > 0.6 && W.flash <= 0.6) { drive('wind', 1, 2); if (W.eng.on) drive('engine', 1, 2); } W.flash = G.flash || 0;
   // the engine: a turn every few seconds, quicker in the wet; four coughs to a turn, the first the hard one
-  const E = W.eng; if (E.on) { const per = 5.2 - 3.2 * clamp(U.wet.value, 0, 1), p0 = E.ph; E.ph += dt / per; engine.fly.rotation[engine.ax] = E.ph * 6.283; if (engine.pulley) engine.pulley.rotation[engine.ax] = E.ph * 6.283 * 2.2; const q0 = Math.floor(p0 * 4), q1 = Math.floor(E.ph * 4); if (q1 !== q0) { const beat = q1 % 4; if (beat === 0) E.turns++; A.ready && post({ type: 'strike', key: 'wengine~' + (beat & 1), d: Object.assign({ mat: 'iron', size: 2.2 - beat * 0.2, ring: 0.25 }, rel(engine.o.pos)), vel: beat === 0 ? 0.5 : 0.2, hard: 0.3 }); drive('engine', beat === 0 ? 0.85 : 0.35, 1 + 0.12 * beat); } }
+  const E = W.eng; if (E.on && A.ready) { if (!(G.power > 0)) { powerOn(40); if (!E.told) { E.told = 1; say('The engine is feeding the line. Wherever the wires go, there is power while it turns.', 7); } } else if (G.power < 30) G.power = G.powerLeft = 30; } if (E.on) { const per = 5.2 - 3.2 * clamp(U.wet.value, 0, 1), p0 = E.ph; E.ph += dt / per; engine.fly.rotation[engine.ax] = E.ph * 6.283; if (engine.pulley) engine.pulley.rotation[engine.ax] = E.ph * 6.283 * 2.2; const q0 = Math.floor(p0 * 4), q1 = Math.floor(E.ph * 4); if (q1 !== q0) { const beat = q1 % 4; if (beat === 0) E.turns++; A.ready && post({ type: 'strike', key: 'wengine~' + (beat & 1), d: Object.assign({ mat: 'iron', size: 2.2 - beat * 0.2, ring: 0.25 }, rel(engine.o.pos)), vel: beat === 0 ? 0.5 : 0.2, hard: 0.3 }); drive('engine', beat === 0 ? 0.85 : 0.35, 1 + 0.12 * beat); } }
   // the reel
   // the reel. Its tape is pulled by hand (the right button held on it, and the mouse up for faster or down for slower; let go and it comes back to its own speed).
   // Alight, the take is not lost: it is heard more and more as a cloud of grains of itself, denser, shorter, further scattered in place and pitch, as the fire takes hold.
