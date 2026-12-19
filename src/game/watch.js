@@ -1,0 +1,88 @@
+// The watch. A digital watch of the old resin kind on the left wrist, brought up to the eye with 5 (the recorder is put out of the way while it is). Its glass shows
+// the day and the hour, where you stand in the country's own numbers (x runs east, z runs south, so north is -z: the same numbers the code uses), and a list of
+// places you have marked, each with the day and hour it was marked. A place in the list can be gone to; so can two numbers typed or pasted in, which is how a
+// place is passed from one player to another. Going is not walking: the view goes dark for a moment and you are there. Marks are kept with the game.
+// Nothing here is a maker's watch: the case, strap, keys and glass are built from boxes, and the glass is drawn.
+import * as THREE from 'three';
+import { clamp } from '../core/util.js';
+import { groundH } from '../world/land.js';
+import { camera } from '../world/gfx.js';
+import { G, P, say } from './state.js';
+import { HOOKS } from './input.js';
+import { pu } from './postfx.js';
+
+const MAX = 9, LIM = 255, W = { k: 0, sel: 0, top: 0, marks: [], entry: '', note: '', noteT: 0, jump: null, dirty: true, drawn: 0, goes: 0 };
+const fmt = v => String(Math.round(v)).padStart(4, ' '), hm = tod => { const h = Math.floor(tod * 24) % 24, m = Math.floor((tod * 24 % 1) * 60); return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); };
+const heading = yaw => ((Math.round(-yaw * 180 / Math.PI) % 360) + 360) % 360, CARD = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], card = h => CARD[Math.round(h / 45) % 8];
+// what is passed about: "46 -100", or with the way you face as a third number, in degrees from north. Anything with two numbers in it is read
+const code = m => Math.round(m.x) + ' ' + Math.round(m.z) + (m.h === undefined ? '' : ' ' + m.h);
+function parse(s) { const n = String(s || '').replace(/[−–]/g, '-').match(/-?\d+(?:\.\d+)?/g); if (!n || n.length < 2) return null; const x = +n[0], z = +n[1], h = n.length > 2 ? ((+n[2] % 360) + 360) % 360 : undefined; if (!(Math.abs(x) <= LIM && Math.abs(z) <= LIM)) return null; return { x, z, h }; }
+const away = () => G.below || G.inWoods || G.dreaming || G.under || G.rapt || G.photo;
+// ---------- the thing itself, in the camera's space: forearm along x (elbow to the left), the glass toward the eye
+const rig = new THREE.Group(); rig.visible = false; rig.scale.setScalar(1.8); camera.add(rig);
+const M = (c, r, m) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m || 0 }), resin = M(0x17181a, 0.5), plate = M(0x232629, 0.38), steel = M(0x8d9093, 0.35, 0.8), cloth = M(0x30332f, 0.95), glove = M(0x2a2b2c, 0.9);
+const add = (geo, mat, x, y, z, rx, ry, rz) => { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); m.rotation.set(rx || 0, ry || 0, rz || 0); m.frustumCulled = false; m.castShadow = false; rig.add(m); return m; };
+const oct = (w, h, c, d) => { const s = new THREE.Shape(), a = w / 2, b = h / 2; s.moveTo(-a + c, -b); s.lineTo(a - c, -b); s.lineTo(a, -b + c); s.lineTo(a, b - c); s.lineTo(a - c, b); s.lineTo(-a + c, b); s.lineTo(-a, b - c); s.lineTo(-a, -b + c); s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: 0.0009, bevelThickness: 0.0009, bevelSegments: 2 }); };
+add(new THREE.CylinderGeometry(0.04, 0.0305, 0.3, 14).rotateZ(Math.PI / 2), cloth, -0.216, 0, 0);                    // the sleeve
+add(new THREE.CylinderGeometry(0.0265, 0.03, 0.05, 14).rotateZ(Math.PI / 2), glove, -0.012, 0, 0);                   // the wrist
+add(new THREE.SphereGeometry(0.043, 14, 10).scale(1.15, 0.92, 0.42), glove, 0.062, -0.004, -0.004);                  // the back of the hand
+for (let i = 0; i < 4; i++) add(new THREE.CapsuleGeometry(0.0095, 0.04, 3, 8).rotateZ(Math.PI / 2), glove, 0.118, 0.026 - i * 0.019, -0.012 - Math.abs(i - 1.5) * 0.004, 0, 0.5, 0);
+add(new THREE.CylinderGeometry(0.0312, 0.0312, 0.024, 20, 1, true).rotateZ(Math.PI / 2), resin, -0.036, 0, 0).material.side = THREE.DoubleSide;   // the strap, round the wrist
+for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.022, 0.014, 0.006), resin, -0.036, s * 0.026, 0.021, -s * 0.5, 0, 0);                         // where it meets the case
+add(oct(0.046, 0.042, 0.007, 0.0105), resin, -0.036, 0, 0.0235);                                                                                   // the case
+add(oct(0.0405, 0.0365, 0.0055, 0.0012), plate, -0.036, 0, 0.0352);                                                                                // its face
+add(new THREE.CylinderGeometry(0.017, 0.017, 0.0012, 20).rotateX(Math.PI / 2), steel, -0.036, 0, 0.0232);                                          // its back
+for (const [sx, sy] of [[-1, 1], [-1, -1], [1, 1], [1, -1]]) add(new THREE.CylinderGeometry(0.0022, 0.0022, 0.004, 8).rotateZ(Math.PI / 2), steel, -0.036 + sx * 0.0245, sy * 0.0095, 0.029);   // four keys
+// the print on the face, and the glass
+const face = document.createElement('canvas'); face.width = 512; face.height = 464; { const g = face.getContext('2d'); g.fillStyle = '#22252a'; g.fillRect(0, 0, 512, 464); g.strokeStyle = '#4a7fb0'; g.lineWidth = 5; g.strokeRect(46, 60, 420, 322); g.strokeStyle = '#b8862e'; g.lineWidth = 3; g.strokeRect(36, 50, 440, 342);
+  g.fillStyle = '#c9cdd0'; g.font = 'bold 24px ui-monospace, Consolas, monospace'; g.textAlign = 'left'; g.fillText('FIELD', 48, 38); g.textAlign = 'right'; g.fillText('MARK · GO', 464, 38); g.textAlign = 'center'; g.fillStyle = '#8f969b'; g.font = 'bold 20px ui-monospace, Consolas, monospace'; g.fillText('WATER RESIST', 256, 434); }
+const faceT = new THREE.CanvasTexture(face); faceT.colorSpace = THREE.SRGBColorSpace; faceT.anisotropy = 8; add(new THREE.PlaneGeometry(0.0392, 0.0355), new THREE.MeshStandardMaterial({ map: faceT, roughness: 0.4 }), -0.036, 0, 0.03755);
+const cv = document.createElement('canvas'); cv.width = 640; cv.height = 480; const lcdT = new THREE.CanvasTexture(cv); lcdT.colorSpace = THREE.SRGBColorSpace; lcdT.anisotropy = 8; const lcdM = new THREE.MeshBasicMaterial({ map: lcdT, toneMapped: false });
+add(new THREE.PlaneGeometry(0.0318, 0.0238), lcdM, -0.036, -0.0002, 0.0377);
+// by night the eye is opened wide and what is this near would glare: it is held down with the dark
+const TONE = []; rig.traverse(c => { if (c.isMesh && c.material !== lcdM && !TONE.some(q => q[0] === c.material)) TONE.push([c.material, c.material.color.clone()]); });
+const INK = '#161b17', F = px => 'bold ' + px + 'px ui-monospace, Consolas, "Courier New", monospace';
+function draw() { const g = cv.getContext('2d'); g.fillStyle = '#93a08c'; g.fillRect(0, 0, 640, 480); g.fillStyle = INK; g.textBaseline = 'alphabetic';
+  g.font = 'italic ' + F(92); g.textAlign = 'left'; g.fillText(hm(G.tod || 0), 18, 88); g.font = F(34); g.textAlign = 'right'; g.fillText('DAY ' + (G.day || 1), 622, 44); const h = heading(P.yaw); g.fillText(card(h).padStart(2, ' ') + ' ' + String(h).padStart(3, '0'), 622, 86);
+  g.fillRect(14, 102, 612, 4); g.font = F(40); g.textAlign = 'left'; g.fillText('X' + fmt(P.x) + '   Z' + fmt(P.z), 18, 148); g.fillRect(14, 162, 612, 2);
+  // the list: five at a time
+  if (W.sel < W.top) W.top = W.sel; if (W.sel > W.top + 4) W.top = W.sel - 4; W.top = clamp(W.top, 0, Math.max(0, W.marks.length - 5)); g.font = F(34);
+  for (let r = 0; r < 5; r++) { const i = W.top + r, m = W.marks[i], y = 202 + r * 42; if (!m) { if (!W.marks.length && r === 1) { g.textAlign = 'center'; g.fillText('NO PLACES MARKED', 320, y); g.textAlign = 'left'; } continue; }
+    const on = i === W.sel && !W.entry; if (on) { g.fillStyle = INK; g.fillRect(10, y - 33, 620, 41); g.fillStyle = '#93a08c'; } g.fillText((i + 1) + ' D' + String(m.d).padStart(2, ' ') + ' ' + hm(m.t) + ' ' + fmt(m.x) + ' ' + fmt(m.z), 18, y); g.fillStyle = INK; }
+  g.fillRect(14, 380, 612, 2); g.font = F(30);
+  if (W.entry) { g.fillStyle = INK; g.fillRect(10, 388, 620, 40); g.fillStyle = '#93a08c'; g.fillText('GO> ' + W.entry + (Math.floor(performance.now() / 400) % 2 ? '_' : ' '), 18, 418); g.fillStyle = INK; g.font = F(24); g.fillText('ENTER GO   BACKSPACE   ESC', 18, 462); }
+  else if (W.noteT > 0) { g.fillText(W.note, 18, 418); }
+  else { g.font = F(28); g.fillText('ENTER GO  M MARK  DEL FORGET  C COPY', 18, 420); g.fillText('TYPE X Z    OR    CTRL+V PASTE', 18, 460); }
+  lcdT.needsUpdate = true; W.drawn++; }
+const note = s => { W.note = s; W.noteT = 2.6; W.dirty = true; };
+// ---------- what it does
+function mark() { if (away()) return note('NOT FROM HERE'); if (W.marks.length >= MAX) return note('FULL: FORGET ONE'); W.marks.push({ x: Math.round(P.x), z: Math.round(P.z), h: heading(P.yaw), d: G.day || 1, t: G.tod || 0 }); W.sel = W.marks.length - 1; note('MARKED ' + W.marks.length + ': ' + code(W.marks[W.sel])); return true; }
+function forget() { if (!W.marks[W.sel]) return; W.marks.splice(W.sel, 1); W.sel = clamp(W.sel, 0, Math.max(0, W.marks.length - 1)); note('FORGOTTEN'); }
+function go(m) { if (!m) return false; if (away()) { note('NOT FROM HERE'); return false; } W.jump = { x: clamp(m.x, -LIM, LIM), z: clamp(m.z, -LIM, LIM), h: m.h, t: 0, done: false }; W.entry = ''; close(); return true; }
+function copy() { const m = W.marks[W.sel], s = code(m || { x: P.x, z: P.z, h: heading(P.yaw) }); try { navigator.clipboard.writeText(s).then(() => note('COPIED ' + s), () => note(s)); } catch (e) { note(s); } return s; }
+function paste(text) { const m = parse(text); if (!m) { note('NO PLACE IN THAT'); return false; } W.entry = code(m); W.dirty = true; return true; }
+function open() { if (G.panel === 'watch') return close(); if (G.panel || !G.started || G.rapt || G.photo) return false; G.panel = 'watch'; W.entry = ''; W.noteT = 0; W.dirty = true; return true; }
+function close() { if (G.panel === 'watch') G.panel = null; return true; }
+HOOKS.key.push(e => { if (e.code !== 'Digit5' || G.panel) return false; open(); return true; });
+HOOKS.watch = e => { const c = e.code; if (c === 'Escape') { if (W.entry) { W.entry = ''; W.dirty = true; return true; } return false; } W.dirty = true; if (e.ctrlKey || e.metaKey) return c !== 'KeyV';   // the paste itself comes as its own event
+  if (c === 'Digit5' && !W.entry) { close(); return true; } if (e.key && e.key.length === 1 && /[0-9\-., ]/.test(e.key) && W.entry.length < 16) { if (e.key === ' ' && !W.entry) return true; W.entry += e.key; e.preventDefault(); return true; }
+  if (c === 'Backspace') { W.entry = W.entry.slice(0, -1); e.preventDefault(); return true; }
+  if (c === 'Enter' || c === 'NumpadEnter') { if (W.entry) { const m = parse(W.entry); if (m) go(m); else note('TWO NUMBERS: X Z'); } else if (W.marks[W.sel]) go(W.marks[W.sel]); return true; }
+  if (W.entry) return true; if (c === 'ArrowUp') W.sel = Math.max(0, W.sel - 1); else if (c === 'ArrowDown') W.sel = Math.min(Math.max(0, W.marks.length - 1), W.sel + 1); else if (c === 'KeyM') mark(); else if (c === 'Delete' || c === 'KeyX') forget(); else if (c === 'KeyC') copy();
+  else if (c === 'KeyV') { try { navigator.clipboard.readText().then(paste, () => note('PRESS CTRL+V')); } catch (err) { note('PRESS CTRL+V'); } } return true; };
+addEventListener('paste', e => { if (G.panel !== 'watch') return; const t = e.clipboardData && e.clipboardData.getData('text'); if (t) { paste(t); e.preventDefault(); } });
+addEventListener('wheel', e => { if (G.panel !== 'watch' || W.entry) return; W.sel = clamp(W.sel + (e.deltaY > 0 ? 1 : -1), 0, Math.max(0, W.marks.length - 1)); W.dirty = true; }, { passive: true });
+// with no keyboard (a phone, a tablet) the same things are buttons under the watch
+const bar = document.createElement('div'); bar.id = 'watchkeys'; bar.style.cssText = 'position:fixed;left:0;right:0;bottom:6%;z-index:7;display:none;text-align:center;font:13px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em';
+for (const [name, fn] of [['up', () => { W.sel = Math.max(0, W.sel - 1); }], ['down', () => { W.sel = Math.min(Math.max(0, W.marks.length - 1), W.sel + 1); }], ['go', () => go(W.marks[W.sel])], ['mark', mark], ['forget', forget], ['copy', copy], ['paste', () => { const ask = () => { const t = window.prompt('X Z'); if (t) { const m = parse(t); if (m) go(m); else note('TWO NUMBERS: X Z'); } }; try { navigator.clipboard.readText().then(t => { const m = parse(t); if (m) go(m); else ask(); }, ask); } catch (e) { ask(); } }], ['close', close]]) { const b = document.createElement('button'); b.textContent = name; b.style.cssText = 'margin:3px;padding:10px 12px;background:rgba(10,12,12,.72);color:#cfd3d0;border:1px solid #5a2a24;font:inherit;letter-spacing:inherit'; const act = e => { e.preventDefault(); e.stopPropagation(); fn(); W.dirty = true; }; b.addEventListener('touchstart', act, { passive: false }); b.addEventListener('mousedown', act); bar.append(b); } document.body.append(bar);
+const LOW = [-0.16, -0.5, -0.2, 0.2, -0.3, 0.7], UP = [0.062, -0.002, -0.156, 0.03, 0, 0.035];
+let tick = 0;
+function updateWatch(dt) { const on = G.panel === 'watch', keysOn = on && document.body.classList.contains('touch'); if (keysOn !== W.bar) { W.bar = keysOn; bar.style.display = keysOn ? 'block' : 'none'; } W.k += ((on ? 1 : 0) - W.k) * Math.min(1, dt * 9); if (W.noteT > 0) { W.noteT -= dt; if (W.noteT <= 0) W.dirty = true; }
+  // going: dark, there, light again
+  const J = W.jump; if (J) { J.t += dt; pu.veil.value = J.t < 0.3 ? J.t / 0.3 : Math.max(0, 1 - (J.t - 0.3) / 0.45); if (!J.done && J.t >= 0.3) { J.done = true; P.x = J.x; P.z = J.z; P.y = groundH(J.x, J.z); P.vy = 0; if (J.h !== undefined) P.yaw = -J.h * Math.PI / 180; P.pitch = 0; W.goes++; say('X ' + Math.round(J.x) + '   Z ' + Math.round(J.z), 3); } if (J.t >= 0.75) { W.jump = null; pu.veil.value = 0; } }
+  rig.visible = W.k > 0.012; G.watchUp = W.k > 0.25; G.watchK = W.k; if (!rig.visible) return; const k = W.k * W.k * (3 - 2 * W.k), L = i => LOW[i] + (UP[i] - LOW[i]) * k, nar = clamp(camera.aspect / 1.2, 0.45, 1);
+  rig.position.set(L(0), L(1), L(2) / nar - (1 - nar) * 0.01); rig.rotation.set(L(3), L(4), L(5)); const night = G.night || 0; if (Math.abs(night - W.nk) > 0.01 || W.nk === undefined) { W.nk = night; for (const [m, c0] of TONE) m.color.copy(c0).multiplyScalar(1 - 0.3 * night); } lcdM.color.setScalar(0.62 + 0.3 * (1 - night)).multiply(_c.setRGB(1 - 0.18 * night, 1, 1 - 0.3 * night));
+  tick -= dt; if (on && (W.dirty || tick <= 0)) { tick = 0.4; W.dirty = false; draw(); } }
+const _c = new THREE.Color();
+const watchPlain = () => ({ marks: W.marks.map(m => Object.assign({}, m)), sel: W.sel }), restoreWatch = s => { W.marks = ((s && s.marks) || []).slice(0, MAX).map(m => Object.assign({}, m)); W.sel = clamp((s && s.sel) || 0, 0, Math.max(0, W.marks.length - 1)); W.entry = ''; W.jump = null; W.dirty = true; if (G.panel === 'watch') G.panel = null; };
+export { W as WATCH, updateWatch, watchPlain, restoreWatch, open as watchOpen, close as watchClose, mark as watchMark, go as watchGo, paste as watchPaste, parse as watchParse, code as watchCode, copy as watchCopy, heading as watchHeading, draw as watchDraw, cv as watchGlass };

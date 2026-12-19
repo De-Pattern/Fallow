@@ -27,7 +27,8 @@ On GitHub a pushed tag makes the release: `git tag v0.6` then `git push origin v
 | 0.15 | 19 December 2026 | A new buck: leaner, with a winter coat, a neck, a jaw and ears that move. It walks, gallops away at 5.6 m/s, puts its head down to graze and stands breathing; its feet stay where they are put, on slopes too. Its two antlers go on growing, the left faster than the right. |
 | 0.16 | 19 December 2026 | Brambles are no longer flat strips and bare triangles: round canes that arch over, with leaves of three folded leaflets on a stalk. |
 | 0.17 | 19 December 2026 | The one in the grass: a man kneeling over a broken pumpkin north-east of the fire, who looks up once. The view is taken for eleven seconds, the world goes quiet under a drone and a cluster of strings made in the engine, and he goes down into the ground. |
+| 0.18 | 20 December 2026 | A watch on the left wrist (5): the hour, where you stand, nine places to mark and go back to, and places typed or pasted in from somebody else. Tall grass has nodding seed heads in place of wedges, and dead branches sag, bend and fork in place of spikes. |
 
 From 0.12 there is an Android app as well (`docs/ANDROID.md`). It is built by `.github/workflows/android.yml` and signed on the owner's machine: a tag leaves it unsigned on the pre-release android-unsigned; `node tools/android-sign.mjs sign` with the key makes the app and `android/signed/<version>.bin`, and pushing that file puts the app on the release.
 
-The next build is 0.18.
+The next build is 0.19.

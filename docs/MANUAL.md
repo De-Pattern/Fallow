@@ -62,6 +62,7 @@ If the sound is ever too much: the small mark under the clock, or the `0` key, s
 | `G` | leave it to the weather: rain strikes it, wind bows it |
 | `E` | use it; sit at it; lean in to it |
 | `1 2 3 4` | bare hands, stick, bow, pegs and tape |
+| `5` | the watch: where you are, places marked, places to go to |
 | `'` | hold the next thing from your bag: click strikes with it, hold and release throws it |
 | `` ` `` | play by keys: the keyboard becomes an instrument for what you look at (`Tab` switches melodic and percussive; `Z X` octave; `Enter` records) |
 | `.` `,` | hold to sing; eat what you look at (it changes your voice) |
@@ -310,6 +311,8 @@ Paths lead from the camp to a warehouse, a manor, a lab hut (the soldering bench
 **The tall one.** Sometimes, in open country, something makes a sound off to one side: a call, a footfall, a knock on something that is really there, a few notes of your own singing, a piece of your last take. Whenever it does, it is standing where the sound came from, far off and small. It stays a few seconds. It is never the same sound twice running, and it is not always the same body.
 
 **The two in the glass.** In the house there is a tall glass. They are only ever in the glass.
+
+**The watch.** `5` brings your left wrist up; `5` or `Esc` puts it away. The glass shows the day and the hour, the way you face, and where you stand as two numbers: X runs east and Z runs south, so north is a smaller Z. `M` marks the place you stand in (nine at most, each with its day and hour). The arrow keys or the wheel choose one; `Enter` goes to it: the view goes dark for a moment and you are there, facing as you were when you marked it. `Delete` forgets it. `C` copies it as plain numbers, for somebody else. To go to a place somebody gave you, type its two numbers on the watch (`46 -100`, and a third if you like for the way to face, in degrees from north) and press `Enter`, or press `Ctrl`+`V` to paste them and then `Enter`. It will not take you anywhere from underground, from under water or from the house in the woods. On a phone the same things are buttons under the watch.
 
 **The one in the grass.** In open ground north-east of the fire, a little way off the path, a man in a black suit kneels in the tall grass over a broken pumpkin. He can be watched from a distance. Look at him for a moment from closer than about twenty metres, or walk up to him, and he looks up: for eleven seconds the view is not yours. He is seen once in a game.
 

@@ -1017,3 +1017,15 @@ Nothing here was heard. Pictures were looked at as stills.
 - Seen in stills, medium and low quality: feeding from 24, 14, 7 and 3 m; the scene at ten moments from two sides. Not seen moving by eye. Nothing heard: the levels above are measured, the character of the strings is not judged.
 - The film that came with the pack could not be read (it had gone from the Downloads folder before it was copied); the pack's notes and its sound were used.
 - Checks for 0.17: engine tests pass, with one for the stare; `play36` (the scene, 19 checks) passes; `play7` passes; `play26` fails only its two frame-time checks, as before (54 ms a frame on this machine today). Other play tests not run.
+
+## The watch, seed heads, dead branches (19 to 20 December 2026): 0.18
+- [x] Seed heads (`tuft` in `flora.js`): the single wedge at the top of a blade is now a thin stalk that nods over with six small spikelets hung along it. A tall tuft is 73 triangles where it was about 37.
+- [x] Dead branches (`snag`): each was one straight four-sided spike. Now it leaves the trunk, sags, turns and thins to a broken end in three or four pieces, carries up to two forked twigs at each joint, and one in four is snapped off short. The low dead whorls of living spruces are the same.
+- [x] Both take their chance from a second set of dice, so nothing moved: 694 trees at medium quality with the same sum of places as in 0.17, checked by building 0.17's code beside it.
+- [x] The watch (`watch.js`, key 5): built from boxes, no maker's mark; the glass is drawn (hour, day, heading, X and Z, five of nine marks at a time, an entry line). M marks, arrows or wheel choose, Enter goes, Delete forgets, C copies, digits typed or Ctrl+V pasted make a place to go to. Going darkens the view for 0.75 s. Kept with the game. Refused underground, under water, in the woods' house, in the dream and during the stare.
+- [x] The recorder is put out of sight while the watch is up, and the walker's night lamp is turned aside from it as it is from the recorder, or it glared.
+- The owner's watch model, film and pack had gone from the Downloads folder before they could be copied, so none of them was used or seen.
+- Seen in stills: three dead trees from below and level; grass and reeds with the new heads at four places (low quality); the watch empty, with three marks, with an entry, and at night. Not seen moving by eye.
+- Cost: triangles drawn at one place at low quality went from 15.2 to about 18 million with the shadow passes counted, before the twigs were thinned a little; frame time on this machine was too unsteady today to say what that costs.
+- Not tried: the watch's buttons on a real phone or the emulator (they are only shown on a touch screen); pasting through the system clipboard in the packed Windows program (the test sends a paste event).
+- Checks for 0.18: engine tests pass; `play37` (the watch, 16 checks), `play36`, `play34` pass; `play7` passed on its second run (its photo-mode check is timed and the machine was slow). Other play tests not run.
