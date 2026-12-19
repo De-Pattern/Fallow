@@ -311,6 +311,8 @@ Paths lead from the camp to a warehouse, a manor, a lab hut (the soldering bench
 
 **The two in the glass.** In the house there is a tall glass. They are only ever in the glass.
 
+**The one in the grass.** In open ground north-east of the fire, a little way off the path, a man in a black suit kneels in the tall grass over a broken pumpkin. He can be watched from a distance. Look at him for a moment from closer than about twenty metres, or walk up to him, and he looks up: for eleven seconds the view is not yours. He is seen once in a game.
+
 **The candle in the church.** A stone stands before the organ with a candle on it and a lighter beside it. Look at the candle and press `E`. When the wick takes, the church is not the church for thirty-six seconds: light spreads into everything, the outside goes quiet, and three things with wings swim through the walls, round your head and through it, each with a voice like an organ pipe that goes where it goes. You can look about and walk. Afterward the candle is burning and the recorder has a take on it that you did not make, called `alive`. It is what you heard. A take you make by hand during it (`R`) has it too, as the recorder heard it. The candle burns down by the next day and can be lit again; the notes are never quite the same twice. If your system is set to reduce motion the picture does not lean.
 
 **The organ in the church.** Strike a pipe and it speaks for a moment; hold `B` and it speaks as long as you blow. Look at one and press `` ` `` and the whole organ is under the keys: low, wide and slow to speak, as many notes as you hold, in true notes (`Shift` for a fuller stop, `Z` and `X` for the octave). The bellows (`E`, twice) make three stuck pipes sound by themselves until the wind runs out.

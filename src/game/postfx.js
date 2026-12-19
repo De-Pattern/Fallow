@@ -65,4 +65,6 @@ function render(scene, cam, sh) { renderer.setRenderTarget(rt); renderer.render(
   for (let i = NB - 1; i >= 0; i--) { upM.uniforms.tD.value = i === NB - 1 ? dn[i].texture : up[i + 1].texture; upM.uniforms.tA.value = i === NB - 1 ? dn[i].texture : dn[i].texture; upM.uniforms.px.value.set(1 / dn[i].width, 1 / dn[i].height); if (i === NB - 1) { downM.uniforms.tD.value = dn[i].texture; downM.uniforms.px.value.set(1 / dn[i].width, 1 / dn[i].height); draw(downM, up[i]); } else draw(upM, up[i]); }
   draw(compM, null); }
 
-export { rt, pu, resize, render };
+// the lens was changed (a scene that narrows the view): what is worked out from depth has to know
+const lens = () => shared.proj.value.set(Math.tan(camera.fov * Math.PI / 360) * camera.aspect, Math.tan(camera.fov * Math.PI / 360));
+export { rt, pu, resize, render, lens };

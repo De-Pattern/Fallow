@@ -53,6 +53,9 @@ for (const [ty, nm] of [[7, 'count'], [8, 'drone'], [9, 'machine'], [10, 'buzzer
 // the dream in the church, as the head hears it (three swimmers on the paths the game gives them, here simply circling), and going under in the pool
 const swim = (t, e, k0) => e.msg({ type: 'dream', pos: [0, 1, 2].map(k => { const a = t * (0.29 + k * 0.04) + 2.09 * k, r = 0.4 + 4.5 * Math.abs(Math.sin(t * 0.13 + k)); return [r * Math.cos(a), 1.6 + Math.sin(t * 0.5 + k), r * Math.sin(a), r < 1.3 ? 1 - r / 1.3 : 0]; }) });
 S['church dream'] = [37, e => e.msg({ type: 'dream', on: 1, id: 900, seed: 3 }), (t, e, b) => { if (b % 8 === 0) swim(t, e); }];
+// what is heard when the one in the grass looks up: twice, never the same taps
+S['the stare'] = [11.4, e => e.msg({ type: 'stare', on: 1, seed: 5 }), null];
+S['the stare again'] = [11.4, e => e.msg({ type: 'stare', on: 1, seed: 23 }), null];
 S['church dream again'] = [37, e => e.msg({ type: 'dream', on: 1, id: 900, seed: 11 }), (t, e, b) => { if (b % 8 === 0) swim(t, e); }];
 S['going under'] = [27, e => e.msg({ type: 'dream', on: 1, kind: 1, seed: 5 }), (t, e, b) => { if (b % 8 === 0) e.msg({ type: 'dream', pos: [0, 1, 2].map(k => { const z = -14 + ((t * (1.6 + 0.5 * k) + k * 9) % 22); return [(k - 1) * 0.8, 1.6 + 0.3 * k, z]; }) }); }];
 // the fourth list. Ten blows at one aim on one thing ("ten <material>"), two things of a kind turn about, the hand's four shapes, what holding on does at a hand that speeds up and slows, each small wrongness on its own, and glass

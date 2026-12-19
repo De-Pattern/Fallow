@@ -89,7 +89,7 @@ function broadleaf() { const geos = [], leaves = [], H = RR(9, 13);
 
 // ---------- undergrowth: each layer is a fixed handful of plants in a square that wraps around the walker, so the whole country is planted
 // o: { n, win, fit ['h'|'w', metres], sc [lo, hi], freq, lo, hi, wood, marsh, bend, sink, seedOff, t0, t1, snow }
-function layer(geoMats, o) { const n = Math.max(8, Math.floor(o.n * Q.veg)), off = new Float32Array(n * 2), rn = new Float32Array(n * 4); for (let i = 0; i < n; i++) { off[i * 2] = R() * o.win; off[i * 2 + 1] = R() * o.win; rn[i * 4] = R() * 6.283; rn[i * 4 + 1] = RR(o.sc[0], o.sc[1]); rn[i * 4 + 2] = R(); rn[i * 4 + 3] = R(); }
+function layer(geoMats, o) { const n = o.at ? o.at.length : Math.max(8, Math.floor(o.n * Q.veg)), off = new Float32Array(n * 2), rn = new Float32Array(n * 4); for (let i = 0; i < n; i++) { if (o.at) { const q = o.at[i]; off[i * 2] = q[0]; off[i * 2 + 1] = q[1]; rn[i * 4] = q[3]; rn[i * 4 + 1] = q[2]; rn[i * 4 + 2] = 0; rn[i * 4 + 3] = q[4]; continue; } off[i * 2] = R() * o.win; off[i * 2 + 1] = R() * o.win; rn[i * 4] = R() * 6.283; rn[i * 4 + 1] = RR(o.sc[0], o.sc[1]); rn[i * 4 + 2] = R(); rn[i * 4 + 3] = R(); }
   const aOff = new THREE.InstancedBufferAttribute(off, 2), aRn = new THREE.InstancedBufferAttribute(rn, 4);
   for (const [geo, src] of geoMats) { const ig = new THREE.InstancedBufferGeometry(); ig.index = geo.index; for (const k in geo.attributes) ig.setAttribute(k, geo.attributes[k]); ig.setAttribute('off', aOff); ig.setAttribute('rn', aRn); ig.instanceCount = n;
     const mat = src.clone(); if (mat.map) { mat.alphaTest = Math.min(mat.alphaTest || 0.4, 0.4); mat.side = THREE.DoubleSide; } mat.envMapIntensity = 0.8;
@@ -97,15 +97,15 @@ function layer(geoMats, o) { const n = Math.max(8, Math.floor(o.n * Q.veg)), off
     mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, un);
       sh.vertexShader = `attribute vec2 off; attribute vec4 rn; uniform vec3 vcam; uniform vec3 vclear[16]; uniform float vtime, vwind; uniform vec4 vp, vk; uniform vec3 vf; varying float vTint, vHy;\n${NOISE}\n${HGLSL}\n` + sh.vertexShader
         .replace('#include <beginnormal_vertex>', 'float vc = cos(rn.x), vs = sin(rn.x); vec3 objectNormal = normalize(mix(vec3(normal.x * vc - normal.z * vs, normal.y, normal.x * vs + normal.z * vc), vec3(0., 1., 0.), .5));')
-        .replace('#include <begin_vertex>', `vec2 vw = mod(off - vcam.xz, vp.x) - vp.x * .5 + vcam.xz; vec4 hh = H(vw); float vd = length(vw - vcam.xz);
+        .replace('#include <begin_vertex>', `vec2 vw = ${o.at ? 'off' : 'mod(off - vcam.xz, vp.x) - vp.x * .5 + vcam.xz'}; vec4 hh = H(vw); float vd = length(vw - vcam.xz);
           float pch = gn(vw * vk.x + vk.w) + .3 * gn(vw * vk.x * 4.3 + 9. + vk.w); float keep = smoothstep(vk.y, vk.z, pch + (hh.b - .5) * vf.x + (hh.a - .5) * vf.y);
-          float sc = rn.y * (1. - smoothstep(vp.y, vp.x * .5, vd)) * step(rn.z, hh.g * keep * 1.6) ; for (int ci = 0; ci < 16; ci++) sc *= smoothstep(vclear[ci].z * .6, vclear[ci].z, length(vw - vclear[ci].xy));
+          float sc = rn.y * (1. - smoothstep(vp.y, vp.x * .5, vd)) * step(rn.z, hh.g * keep * 1.6) ; for (int ci = 0; ci < 16; ci++) sc *= smoothstep(vclear[ci].z * .6, vclear[ci].z, length(vw - vclear[ci].xy)); ${o.at ? 'sc = rn.y;' : ''}
           vec3 transformed = vec3(position.x * vc - position.z * vs, position.y, position.x * vs + position.z * vc) * sc;
           float gust = vwind * (.5 + .5 * sin(vtime * .7 + vw.x * .11 + vw.y * .07));
           transformed.xz += (transformed.y * transformed.y * .22 * vec2(sin(vtime * 1.9 + rn.w * 6. + vw.x * .4), cos(vtime * 1.5 + rn.w * 4. + vw.y * .4)) + transformed.y * .12) * gust * vp.z;
           vHy = transformed.y; vTint = rn.w; transformed += vec3(vw.x, hh.r - vp.w * sc, vw.y);`);
       sh.fragmentShader = 'uniform vec3 vt0, vt1, vf; uniform float vsnow; varying float vTint, vHy;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= mix(vt0, vt1, vTint); diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .59, .11))), diffuseColor.rgb, .62) * .82; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.8, .83, .88), clamp(vsnow * smoothstep(.02, .3, vHy * vf.z) * (.35 + .5 * vTint), 0., .7));'); };
-    mat.customProgramCacheKey = () => 'veg' + (mat.map ? 1 : 0) + (mat.vertexColors ? 1 : 0);
+    mat.customProgramCacheKey = () => 'veg' + (mat.map ? 1 : 0) + (mat.vertexColors ? 1 : 0) + (o.at ? 'f' : '');
     const m = new THREE.Mesh(ig, mat); m.frustumCulled = false; m.receiveShadow = true; m.castShadow = false; scene.add(m); flora.layers.push({ n, tris: (geo.index ? geo.index.count : geo.attributes.position.count) / 3, vk: un.vk, vt0: un.vt0, vt1: un.vt1, base: { seed: un.vk.value.w, lo: un.vk.value.y, hi: un.vk.value.z, t0: un.vt0.value.clone(), t1: un.vt1.value.clone() } }); } }
 // how much of a plane a plant is: the spread of its points across the thin way over the spread along the wide way, seen from above (0: one sheet, 1: round)
 function shapeOf(id, ps, k) { let n = 0, mx = 0, mz = 0, xx = 0, zz = 0, xz = 0, tris = 0; for (const p of ps) { const a = p.geo.attributes.position; tris += (p.geo.index ? p.geo.index.count : a.count) / 3; for (let i = 0; i < a.count; i++) { mx += a.getX(i); mz += a.getZ(i); n++; } } mx /= n; mz /= n; for (const p of ps) { const a = p.geo.attributes.position; for (let i = 0; i < a.count; i++) { const x = a.getX(i) - mx, z = a.getZ(i) - mz; xx += x * x; zz += z * z; xz += x * z; } }
@@ -182,6 +182,8 @@ function bramble() { const pos = [], col = [], idx = [], c = new THREE.Color(), 
     ['bark_debris_01', ['w', 0.32], { n: 160, win: 50, sc: [0.6, 1.4], freq: 0.1, lo: 0.4, hi: 0.6, wood: 0.9, seedOff: 153, bend: 0, snow: 8 }],
   ];
   for (const [id, fit, o, pick] of sets) for (const pl of plants(id, fit, pick)) layer(id === 'moss_01' ? fronds(pl) : pl, o);
+  // a stand of the tall dry grass planted in one place, for something to sit in: the same tufts, the same wind and snow. pts: [x, z, size, turn, tint]
+  flora.stand = (pts, short) => short ? layer(G1(tuft(14, 0.3, 0.02, 0.17, 0.6, 0x222c14, 0x71803e, 0)), { at: pts, win: 60, sc: [1, 1], seedOff: 11, t0: 0x8a9a80, t1: 0xe8e6b8, snow: 3 }) : layer(G1(tuft(11, 0.8, 0.014, 0.2, 0.5, 0x5a5230, 0xb9a878, 0.35)), { at: pts, win: 60, sc: [1, 1], seedOff: 3, t0: 0x8f8f78, t1: 0xfff2d0, snow: 1.6 });
 })();
 
 
