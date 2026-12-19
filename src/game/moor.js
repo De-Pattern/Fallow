@@ -10,10 +10,10 @@ import { groundH } from '../world/land.js';
 import { scene } from '../world/gfx.js';
 import { objs } from '../world/things.js';
 import { deer } from './beings.js';
-import { hares, moths } from './fauna.js';
+import { hares, moths, antler } from './fauna.js';
 import { P, rel, touched } from './state.js';
 
-const MO = { moths: null, mothMats: [], hax: 0, buck: 0, rabbit: 0, washer: null, sheets: 0, rattle: 0 }, BUCK = 0.8, RABBIT = 1.05;
+const MO = { moths: null, mothMats: [], buck: 0, rabbit: 0, washer: null, sheets: 0, rattle: 0 }, BUCK = 0.8, RABBIT = 1.05, WALK = 1.05 * BUCK, RUN = 6 * BUCK;
 const lit = m => m.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; } });
 // an animal's own copy of a made body with its clip; the drawn one is put out of sight
 function body(host, id, scale, old) {
@@ -21,7 +21,7 @@ function body(host, id, scale, old) {
   const mx = new THREE.AnimationMixer(m), act = cl && cl[0] ? mx.clipAction(cl[0]) : null; if (act) { act.play(); act.setEffectiveWeight(0); } const bone = n => m.getObjectByName(n) || null; return { m, mx, act, bone };
 }
 function arrive(id) {
-  if (id === 'dark_buck') { for (const d of deer) if (!d.made) { d.made = body(d.g, id, BUCK, d.g.children.slice()); d.made.head = d.made.bone('Head'); d.made.h0 = d.made.head ? d.made.head.quaternion.clone() : null; } MO.buck = deer.length; }
+  if (id === 'dark_buck') { deer.forEach((d, i) => { if (d.made) return; const M = d.made = body(d.g, id, BUCK, d.g.children.slice()), cl = CLIPS['made_' + id] || []; M.acts = {}; for (const n of ['walk', 'run', 'graze', 'idle']) { const c = cl.find(c => c.name === n); if (!c) continue; const a = M.acts[n] = M.mx.clipAction(c); a.play(); a.setEffectiveWeight(n === 'idle' ? 1 : 0); a.time = (i * 1.37) % c.duration; } M.act = M.acts.walk || null; M.w = { walk: 0, run: 0, graze: 0, idle: 1 }; M.al = M.bone('Antler_L'); M.ar = M.bone('Antler_R'); }); MO.buck = deer.length; }
   else if (id === 'brown_rabbit') { for (const h of hares) if (!h.made) { h.g.scale.setScalar(1); h.made = body(h.b, id, RABBIT, h.b.children.slice()); h.made.ears = [h.made.bone('Ear-1'), h.made.bone('Ear1')].filter(Boolean).map(b => [b, b.quaternion.clone()]); } MO.rabbit = hares.length; }
   else if (id === 'moth_cluster') { if (MO.moths) return; const dirs = [[1, 0.9, 0.3], [-0.7, 0.6, 0.8], [0.1, 1, -0.9]]; MO.moths = dirs.map((d, i) => { const m = skinClone(MODELS.made_moth_cluster), g = new THREE.Group(), cl = CLIPS.made_moth_cluster, mx = new THREE.AnimationMixer(m), act = cl && cl[0] ? mx.clipAction(cl[0]) : null; if (act) { act.play(); act.time = i * 2.1; }
       // they are lit by whatever they have come to, and they give a little of it back, as the pale specks did
@@ -41,9 +41,16 @@ const _q = new THREE.Quaternion(), _e = new THREE.Euler();
 function lean(M, b, b0) { _q.setFromEuler(_e); if (!M.act || M.act.getEffectiveWeight() < 0.01) b.quaternion.copy(b0); b.quaternion.multiply(_q); }
 function updateMoor(dt, t) {
   for (const d of deer) { const M = d.made; if (!M) continue; M.m.visible = Math.hypot(d.x - P.x, d.z - P.z) < 170; if (!M.m.visible) continue;
-    // 0.73 m a second at the clip's own pace, for a body this size; flight is the same legs, quicker, up to what legs can do
-    if (M.act) { const w = clamp(d.sp / 0.5, 0, 1); M.act.setEffectiveWeight(w); M.act.timeScale = clamp(d.sp / (0.73 * BUCK), 0.4, 4.6); } M.mx.update(dt);
-    if (M.head) { const graze = d.state === 3 ? 1 : 0, watch = d.state === 1 ? 1 : 0; M.gz = (M.gz || 0) + (graze - (M.gz || 0)) * Math.min(1, dt * 1.6); { const a = 1.25 * M.gz - 0.12 * watch, b = watch ? Math.sin(t * 0.21 + d.hx) * 0.35 : 0, k = MO.hax; _e.set(k === 0 ? a : k === 3 ? -a : 0, b, k === 2 ? a : k === 5 ? -a : 0); } lean(M, M.head, M.h0); } }
+    // four clips, each given its share by what the animal is doing: the walk and the gallop each at the pace the ground is going by under it, so the feet stay where they are put;
+    // the head goes down to the grass only when it has stopped to eat, and otherwise it stands and breathes
+    if (M.acts) { const A4 = M.acts, w = M.w, mv = clamp(d.sp / 0.3, 0, 1), rq = clamp((d.sp - 1.5) / 1.7, 0, 1), rn = rq * rq * (3 - 2 * rq), k = Math.min(1, dt * 6), kg = Math.min(1, dt * 1.8), gz = d.state === 3 ? 1 - mv : 0;
+      w.run += (mv * rn - w.run) * k; w.walk += (mv * (1 - rn) - w.walk) * k; w.graze += (gz - w.graze) * kg; w.idle = Math.max(0, 1 - w.run - w.walk - w.graze);
+      for (const n in A4) A4[n].setEffectiveWeight(w[n]); if (A4.walk) A4.walk.timeScale = clamp(d.sp / WALK, 0.3, 2.6); if (A4.run) A4.run.timeScale = clamp(d.sp / RUN, 0.45, 1.6); }
+    M.mx.update(dt);
+    // it stands to the slope it is on, so that its feet meet the ground before and behind
+    { const e = 0.6, c = Math.cos(d.yaw), s = -Math.sin(d.yaw), sl = clamp(Math.atan2(groundH(d.x + c * e, d.z + s * e) - groundH(d.x - c * e, d.z - s * e), 2 * e), -0.4, 0.4); M.sl = (M.sl || 0) + (sl - (M.sl || 0)) * Math.min(1, dt * 5); d.g.rotation.z = M.sl; }
+    // the antlers: the left has gone on growing faster than the right, quickly at first and then ever more slowly (the game's own count of it, which is kept with the game)
+    if (M.al && M.ar) { const g = Math.log1p(antler.k * 2.5) / Math.LN2; M.al.scale.set(1 + 0.29 * g, 1 + 0.48 * g, 1 + 0.28 * g); M.ar.scale.set(1 + 0.20 * g, 1 + 0.32 * g, 1 + 0.20 * g); } }
   for (const h of hares) { const M = h.made; if (!M || !h.g.visible) continue; const v = Math.hypot(h.x - (M.px === undefined ? h.x : M.px), h.z - (M.pz === undefined ? h.z : M.pz)) / Math.max(dt, 1e-3); M.px = h.x; M.pz = h.z; M.v = (M.v || 0) + (v - (M.v || 0)) * Math.min(1, dt * 8);
     if (M.act) { M.act.setEffectiveWeight(clamp(M.v / 0.6, 0, 1)); M.act.timeScale = clamp(M.v / (1.48 * RABBIT), 0.5, 3.2); } M.mx.update(dt); h.b.rotation.z = h.up * 0.42; h.b.position.set(0, 0, 0); _e.set(-0.55 * h.up, 0, 0); for (const [b, b0] of M.ears) lean(M, b, b0); }
   // the moths: three small clouds of them about whatever hums. They come in from the dark as it starts, and a clap throws them wide for a moment
@@ -52,4 +59,4 @@ function updateMoor(dt, t) {
       // the loose door knocks on its frame for as long as the drum is going
       W.tick -= dt; if (W.tick < 0 && A.ready && W.run > 0) { W.tick = 0.05 + 0.13 * Math.random(); MO.rattle++; const r = rel(W.o.pos); post({ type: 'strike', key: W.o.id + 'h' + (MO.rattle % 3), d: { mat: 'metal', size: 0.22 + 0.1 * Math.random(), ring: 0.25, body: 'drum', bsize: 1.1, bmix: 0.35, p: r.p, retune: 1 }, vel: (0.12 + 0.3 * Math.random()) * W.w, hard: 0.85 }); } } }
 }
-export { MO as MOOR, SHEETS, updateMoor, BUCK, RABBIT };
+export { MO as MOOR, SHEETS, updateMoor, BUCK, RABBIT, WALK, RUN };
