@@ -136,12 +136,30 @@ function tuft(nb, h, w, spread, lean, c0, c1, heads) { const pos = [], col = [],
     for (const t of [0, 0, 0.55, 0.55, 1]) { c.copy(a).lerp(b, t).multiplyScalar(shade * (0.45 + 0.55 * t)); col.push(c.r, c.g, c.b); nor.push(Math.cos(la) * 0.3, 1, Math.sin(la) * 0.3); } idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2, k + 2, k + 3, k + 4);
     if (heads && R() < heads) { const q = pos.length / 3, s = w * 1.6, t0 = at(0.93), t1 = at(1.12); pos.push(t0[0] - wx / w * s, t0[1], t0[2] - wz / w * s, t0[0] + wx / w * s, t0[1], t0[2] + wz / w * s, t1[0], t1[1] + h * 0.1, t1[2]); for (let j = 0; j < 3; j++) { c.copy(b).multiplyScalar(0.7 * shade); col.push(c.r, c.g, c.b); nor.push(0, 1, 0); } idx.push(q, q + 1, q + 2); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); return g; }
-// brambles: arching canes with a few leaves
-function bramble() { const pos = [], col = [], nor = [], idx = [], c = new THREE.Color(); for (let i = 0; i < 9; i++) { const an = R() * 6.283, L = RR(0.8, 1.9), hgt = RR(0.35, 0.9), w = 0.012, segs = 6, purple = R() < 0.5;
-    for (let s = 0; s <= segs; s++) { const t = s / segs, r = L * t, y = Math.sin(t * 2.7) * hgt, x = Math.cos(an + t * 0.5) * r, z = Math.sin(an + t * 0.5) * r, k = pos.length / 3; pos.push(x, y - w, z, x, y + w, z); c.set(purple ? 0x3a2630 : 0x3b3a25).multiplyScalar(0.7 + 0.5 * t); col.push(c.r, c.g, c.b, c.r, c.g, c.b); nor.push(0, 1, 0, 0, 1, 0); if (s < segs) idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
-      if (s > 0 && R() < 0.8) { const q = pos.length / 3, la = R() * 6.283, ls = RR(0.05, 0.1); pos.push(x, y, z, x + Math.cos(la) * ls, y + ls * 0.4, z + Math.sin(la) * ls, x + Math.cos(la + 1.2) * ls, y + ls * 0.2, z + Math.sin(la + 1.2) * ls); c.set(R() < 0.3 ? 0x6b4a2a : 0x38452a).multiplyScalar(RR(0.7, 1.2)); for (let j = 0; j < 3; j++) { col.push(c.r, c.g, c.b); nor.push(0, 1, 0); } idx.push(q, q + 1, q + 2); } } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); return g; }
-
+// brambles: round canes that arch over and come down again, and on them leaves of three folded leaflets on a stalk. Nothing here is a bare
+// triangle or a flat ribbon: seen from inside the bush, which is where the walker often is, each piece still reads as a cane or a leaf
+function bramble() { const pos = [], col = [], idx = [], c = new THREE.Color(), a = new V3(), b = new V3(), n = new V3(), t = new V3(), q = new V3();
+  const vert = (p, hex, k) => { pos.push(p.x, p.y, p.z); c.set(hex).multiplyScalar(k); col.push(c.r, c.g, c.b); return pos.length / 3 - 1; };
+  // a tube along a list of points, closed to a point at its end
+  const tube = (pts, r0, r1, sides, hex, k0, k1) => { let prev = -1; for (let i = 0; i < pts.length; i++) { const u = i / (pts.length - 1); t.copy(pts[Math.min(i + 1, pts.length - 1)]).sub(pts[Math.max(i - 1, 0)]).normalize(); a.set(-t.z, 0, t.x); if (a.lengthSq() < 1e-6) a.set(1, 0, 0); a.normalize(); b.crossVectors(t, a); const r = r0 + (r1 - r0) * u, k = pos.length / 3;
+      for (let s = 0; s < sides; s++) { const an = s / sides * 6.283; vert(q.copy(pts[i]).addScaledVector(a, Math.cos(an) * r).addScaledVector(b, Math.sin(an) * r), hex, k0 + (k1 - k0) * u); }
+      if (prev >= 0) for (let s = 0; s < sides; s++) { const s1 = (s + 1) % sides; idx.push(prev + s, k + s, prev + s1, prev + s1, k + s, k + s1); } prev = k; } };
+  // one leaflet: from p along d, w wide, lying across e, its two halves folded up from the midrib and its tip drooping
+  const leaflet = (p, d, e, len, hex, k) => { n.crossVectors(e, d).normalize(); if (n.y < 0) n.negate(); const rows = [[0, 0.04], [0.34, 0.5], [0.7, 0.36], [1, 0]], wd = len * 0.62; let prev = null;
+    for (const [u, w] of rows) { const mid = q.copy(p).addScaledVector(d, len * u).addScaledVector(n, -len * 0.16 * u * u), sh = k * (0.72 + 0.4 * u); const m = vert(mid, hex, sh * 0.8); let row;
+      if (w > 0) { const l = vert(q.copy(mid).addScaledVector(e, -wd * w).addScaledVector(n, wd * w * 0.3), hex, sh), r = vert(q.copy(p).addScaledVector(d, len * u).addScaledVector(n, -len * 0.16 * u * u).addScaledVector(e, wd * w).addScaledVector(n, wd * w * 0.3), hex, sh); row = [l, m, r]; } else row = [m, m, m];
+      if (prev) { if (row[0] === row[1]) idx.push(prev[0], prev[1], row[1], prev[1], prev[2], row[1]); else idx.push(prev[0], prev[1], row[0], prev[1], row[1], row[0], prev[1], prev[2], row[1], prev[2], row[2], row[1]); } prev = row; } };
+  const up = new V3(0, 1, 0), d = new V3(), e = new V3(), o = new V3(), tip = new V3(), d2 = new V3();
+  for (let i = 0; i < 7; i++) { const an = R() * 6.283, L = RR(0.8, 1.8), hgt = RR(0.35, 0.85), purple = R() < 0.5, segs = 9, turn = RR(-0.6, 0.6), pts = [];
+    for (let s = 0; s <= segs; s++) { const u = s / segs, r = L * u, y = Math.sin(u * 2.75) * hgt * (0.6 + 0.4 * u) + (s && s < segs ? RR(-0.015, 0.015) : 0); pts.push(new V3(Math.cos(an + u * turn) * r, y, Math.sin(an + u * turn) * r)); }
+    tube(pts, 0.0065, 0.002, 4, purple ? 0x3a2630 : 0x3b3a25, 0.6, 1.15);
+    // leaves, on alternate sides, more of them toward the tip
+    for (let s = 1; s <= segs; s++) { if (R() > 0.45 + 0.4 * s / segs) continue; const side = s % 2 ? 1 : -1, p = pts[s]; t.copy(pts[Math.min(s + 1, segs)]).sub(pts[s - 1]).normalize(); o.set(-t.z, 0, t.x).normalize().multiplyScalar(side);
+      d.copy(o).addScaledVector(up, RR(0.25, 0.7)).addScaledVector(t, RR(-0.1, 0.5)).normalize(); const stalk = RR(0.03, 0.055), len = RR(0.05, 0.085), turned = R() < 0.28, hex = turned ? (R() < 0.5 ? 0x6b3a26 : 0x7a5a2c) : (R() < 0.5 ? 0x2f3d22 : 0x3a4a28), k = RR(0.75, 1.15);
+      tip.copy(p).addScaledVector(d, stalk); tube([p.clone(), tip.clone()], 0.0018, 0.0012, 3, 0x3b3a25, 0.9, 1.1);
+      e.crossVectors(d, up).normalize(); leaflet(tip.clone(), d.clone(), e.clone(), len, hex, k);
+      for (const sg of [-1, 1]) { d2.copy(d).multiplyScalar(0.5).addScaledVector(e, sg * 0.86).normalize(); leaflet(tip.clone(), d2.clone(), new V3().crossVectors(d2, up).normalize(), len * 0.78, hex, k * 0.95); } } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; }
 (function undergrowth() { const blade = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.78, metalness: 0 }), G1 = g => [[g, blade]], W = Q.vegNear * 2;
   // grass: dry and tall in the open, short and green everywhere, and a coarse ring further out so the edge is never seen
   for (let v = 0; v < 2; v++) layer(G1(tuft(11, 0.8, 0.014, 0.2, 0.5, 0x5a5230, 0xb9a878, 0.35)), { n: 15000, win: W * 1.1, sc: [0.6, 1.3], freq: 0.06, lo: 0.34, hi: 0.6, wood: -0.25, marsh: 0.1, seedOff: 3, t0: 0x8f8f78, t1: 0xfff2d0, snow: 1.6 });

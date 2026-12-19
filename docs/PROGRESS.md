@@ -999,3 +999,9 @@ Nothing here was heard. Pictures were looked at as stills.
 - Seen in stills: standing, grazing, walking, running, and with antlers fully grown. It is very dark, as it was made (its coat's colour is 0.03 of white, twice as light as the first one's).
 - Not seen moving by eye, only measured and photographed. Nothing heard changed.
 - Checks for 0.15: engine tests pass; the buck's five checks in `play35` pass on two runs; the packed Windows program and the Android app on the emulator pass whole. The machine was at about 85 % load (frames of 60 to 100 ms), and under it `play35` failed one or two other checks on each run, different ones each time, and 0.14 run beside it failed one as well. The other play tests were not run again.
+
+## Brambles (19 December 2026): 0.16
+- [x] The dark triangles and flat bars over the grass were the brambles (`flora.js`): canes drawn as upright ribbons 24 mm tall and no width, leaves as single bare triangles. Grown again: seven round canes (four sides, 13 mm at the root to 4 mm at the tip) arching over, each leaf three folded leaflets on a stalk, some turned brown. 148 triangles a bush before, 2,124 now.
+- Seen in stills at low quality: one bush from 5 m, from 2 m, from the side and from inside it. Frame time at three places before and after: 56.8, 55.7, 188.0 ms and 58.6, 55.1, 174.1 ms, so no cost that could be measured on this machine today.
+- Not seen moving in wind by eye. The other plants stand in different places than before, because the bramble takes a different number of throws of the dice.
+- Checks for 0.16: engine tests pass; `play7` passes; other play tests not run (nothing but the plant changed).
