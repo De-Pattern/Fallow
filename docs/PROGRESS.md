@@ -998,3 +998,4 @@ Nothing here was heard. Pictures were looked at as stills.
 - [x] The body leans to the slope under it (up to 0.4 rad), so the feet meet the ground before and behind: running across a slope of 0.2 the lowest any foot went was 14 mm under the ground, where it was 160 mm before.
 - Seen in stills: standing, grazing, walking, running, and with antlers fully grown. It is very dark, as it was made (its coat's colour is 0.03 of white, twice as light as the first one's).
 - Not seen moving by eye, only measured and photographed. Nothing heard changed.
+- Checks for 0.15: engine tests pass; the buck's five checks in `play35` pass on two runs; the packed Windows program and the Android app on the emulator pass whole. The machine was at about 85 % load (frames of 60 to 100 ms), and under it `play35` failed one or two other checks on each run, different ones each time, and 0.14 run beside it failed one as well. The other play tests were not run again.
