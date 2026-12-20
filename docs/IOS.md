@@ -23,7 +23,7 @@ It needs iOS 15 or later. It asks for no permission and uses no network. It is a
 
 - **With a free Apple ID the app stops opening after seven days.** Plug the phone in and press Start in Sideloadly again: it is put back over itself and your kept game stays. Sideloadly can also do this by itself over Wi-Fi if you let it. With a paid developer account it lasts a year.
 - A free Apple ID can have three such apps on a phone at a time.
-- Play with the phone on its side. The left thumb walks, the right thumb looks, a tap strikes; the round button in the corner has everything else.
+- Play with the phone on its side. The left thumb walks, the right thumb looks, a tap strikes; the red R beside the round button records and stops; the round button in the corner has everything else.
 - Sound comes out whatever the mute switch says.
 - Pictures (F9 in the menu), takes and songs are put with the app's documents and the phone offers to send each on. They are also in the **Files** app under *On My iPhone › Fallow*.
 - The game keeps itself every twenty seconds. If the phone runs short of memory and puts the page out, the app begins it again where it was last kept.
