@@ -33,6 +33,7 @@ It needs iOS 15 or later. It asks for no permission and uses no network. It is a
 - **"Unable to install" or it closes at once:** check step 4 and step 5.
 - **A black screen that stays:** close the app (swipe it away) and open it again. If it stays black, the phone may be short of memory: close other apps.
 - **Very slow:** Esc (top left), then settings, and set the picture to low. It starts on low on a phone already.
+- **Medium or high never finishes loading:** from 0.20 the next start goes back to low by itself and says so on the title page. (In 0.19 it began again for ever; the cure there was to delete the app and install it again.)
 - The app writes what went wrong to `fallow-log.txt` in *Files › On My iPhone › Fallow*.
 
 ## What has and has not been tried

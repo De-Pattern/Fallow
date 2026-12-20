@@ -8,9 +8,16 @@ const LEVELS = {
 let hand = false; try { hand = !!window.FallowAndroid || !!window.FallowIOS || (matchMedia('(pointer: coarse)').matches && (!matchMedia('(any-pointer: fine)').matches || /Android|iPhone|iPad|Mobile/.test(navigator.userAgent))); } catch (e) { /* old browser */ }
 let name = 'medium';
 try { const q = new URLSearchParams(location.search).get('q') || localStorage.getItem('fallow.quality'); if (LEVELS[q]) name = q; else if (hand) name = 'low'; } catch (e) { /* no storage */ }
-const Q = Object.assign({ name }, LEVELS[name]);
+// A phone that has not the memory for a picture above low puts the page out part way through loading, and would do so again every time it was opened. So a phone
+// notes that it has begun to load and at what quality, and rubs the note out once the game has been going a while (or is left in the ordinary way). If the note is
+// still there at the next start, that load never finished: the picture goes back to low, and the title page says so.
+let fell = '';
+try { if (hand && !new URLSearchParams(location.search).get('q')) { const w = localStorage.getItem('fallow.loading'); if (w && w !== 'low' && name !== 'low') { fell = name; name = 'low'; localStorage.setItem('fallow.quality', 'low'); } localStorage.setItem('fallow.loading', name); } } catch (e) { /* no storage */ }
+const settled = () => { try { localStorage.removeItem('fallow.loading'); } catch (e) { /* no storage */ } };
+try { addEventListener('pagehide', settled); document.addEventListener('visibilitychange', () => { if (document.hidden) settled(); }); } catch (e) { /* not a page */ }
+const Q = Object.assign({ name, fell }, LEVELS[name]);
 // pictures are made smaller only where memory is short: a phone or tablet. Low quality on a desk machine keeps them whole, so lettering stays sharp
-Q.phone = hand; if (!Q.phone) { Q.mtex = 0; Q.load = 0; }
+Q.phone = hand; if (!Q.phone) { Q.mtex = 0; Q.load = 0; } else if (!Q.mtex) { Q.mtex = 512; Q.load = 4; }   // above low a phone still has its models' pictures halved, and loads four at a time
 function setQuality(n) { if (!LEVELS[n] || n === Q.name) return; try { localStorage.setItem('fallow.quality', n); } catch (e) { /* ignore */ } const u = new URL(location.href); u.searchParams.delete('q'); location.href = u.toString(); }
 
-export { Q, LEVELS, setQuality };
+export { Q, LEVELS, setQuality, settled };

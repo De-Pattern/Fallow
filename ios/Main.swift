@@ -42,6 +42,7 @@ final class Main: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
     var web: WKWebView!
     var parts: [Int: (FileHandle, URL)] = [:]
     var ticks = 0
+    var falls: [Date] = []
 
     override var prefersStatusBarHidden: Bool { true }
     override var prefersHomeIndicatorAutoHidden: Bool { true }
@@ -127,7 +128,13 @@ final class Main: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
     func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { journal.say("page failed " + e.localizedDescription) }
     func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { journal.say("page failed early " + e.localizedDescription) }
     // if the phone takes the page's memory away, it is begun again rather than left blank; the game keeps itself every twenty seconds
-    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { journal.say("the page was put out by the phone: begun again"); w.load(URLRequest(url: URL(string: HOME)!)) }
+    // (the page itself goes back to the low picture if a load at a higher one never finished: quality.js). Put out three times inside two minutes, it is left
+    // alone and the reason said, rather than begun again for ever.
+    func webViewWebContentProcessDidTerminate(_ w: WKWebView) {
+        let now = Date(); falls = falls.filter { now.timeIntervalSince($0) < 120 } + [now]; journal.say("the page was put out by the phone (" + String(falls.count) + ")")
+        if falls.count >= 3 { let a = UIAlertController(title: "Fallow", message: "The phone keeps closing the game, most likely for want of memory. Close other apps, then try again.", preferredStyle: .alert); a.addAction(UIAlertAction(title: "Try again", style: .default) { [weak self] _ in self?.falls = []; w.load(URLRequest(url: URL(string: HOME)!)) }); present(a, animated: true); return }
+        w.load(URLRequest(url: URL(string: HOME)!))
+    }
 
     // ---- the page's three questions
     func webView(_ w: WKWebView, runJavaScriptAlertPanelWithMessage m: String, initiatedByFrame f: WKFrameInfo, completionHandler done: @escaping () -> Void) {
