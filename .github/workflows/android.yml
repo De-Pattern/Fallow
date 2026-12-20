@@ -3,6 +3,7 @@
 #   2  the owner signs it (tools/android-sign.mjs) and pushes the signature alone, android/signed/<version>.bin; here it is put into that same file, checked with
 #      Google's own tool, started on an emulator, and added to the release of its version
 # A push to the branch android-try builds and drives it and releases nothing; its screens are pushed to the branch android-shots.
+# The emulator on these machines sometimes fails to start an app at all; a run that fails there with nothing in the log is run again before it is believed.
 name: android
 on:
   push:
