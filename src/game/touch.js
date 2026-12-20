@@ -15,7 +15,7 @@ const T = { on: false, stick: null, look: null, shown: '', pop: false, btns: [],
 const el = (tag, id, txt) => { const e = document.createElement(tag); if (id) e.id = id; if (txt !== undefined) e.textContent = txt; return e; };
 // what a name in square brackets in a prompt does: [kind, code, shift]
 function keyOf(k) { let m; if (/^(LMB|left button)$/.test(k)) return ['click']; if (/^(hold )?RMB$/.test(k)) return ['holdm']; if ((m = /^hold ([A-Z])$/.exec(k))) return ['hold', 'Key' + m[1]]; if ((m = /^([A-Z])$/.exec(k))) return ['tap', 'Key' + m[1]]; if ((m = /^Shift\+([A-Z])$/.exec(k))) return ['tap', 'Key' + m[1], 1];
-  if ((m = /^([0-9])$/.exec(k))) return ['tap', 'Digit' + m[1]]; const o = { Del: 'Delete', Enter: 'Enter', Space: 'Space', Esc: 'Escape', Tab: 'Tab' }[k]; return o ? ['tap', o] : null; }
+  if ((m = /^([0-9])$/.exec(k))) return ['tap', 'Digit' + m[1]]; const o = { Del: 'Delete', Enter: 'Enter', Space: 'Space', Esc: 'Escape', Tab: 'Tab', Left: 'ArrowLeft', Right: 'ArrowRight' }[k]; return o ? ['tap', o] : null; }
 // a button that presses an action: once for a tap, for as long as the finger is on it for a hold
 function press(b, act) { const [kind, code, shift] = act; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (x) { /* a made-up pointer */ }
     if (kind === 'tap') { io.down(code, shift); io.up(code); } else if (kind === 'click') { io.mouse(0, true); io.mouse(0, false); } else if (kind === 'hold') io.down(code); else if (kind === 'holdm') io.mouse(2, true); else if (kind === 'fn') code(); });
@@ -47,8 +47,8 @@ function setPop(on) { T.pop = on; $('tpop').style.display = on ? 'grid' : 'none'
 function showActs(text) { const box = $('tacts'); box.innerHTML = ''; T.btns = []; if (!text) return; for (const line of text.split('\n')) { const row = el('div', '', undefined); row.className = 'trow'; let m, any = false; const re = /\[([^\]]+)\]\s*([^[\n]*)/g;
     while ((m = re.exec(line))) { const act = keyOf(m[1]), label = m[2].replace(/\s+·\s*$/, '').trim() || m[1]; if (!act) { const s = el('span', '', label); s.className = 'tnote'; row.append(s); continue; } const b = press(el('button', '', (act[0] === 'hold' || act[0] === 'holdm' ? 'hold: ' : '') + label), act); row.append(b); T.btns.push(label); any = true; }
     if (!any && !row.childNodes.length) { const s = el('span', '', line.trim()); s.className = 'tname'; if (line.trim()) row.append(s); } if (row.childNodes.length) box.append(row); } }
-function updateTouch() { if (!T.on) return; const pr = $('prompt').textContent, offer = REC.offer && !G.panel ? '\n[J] keep that sound' : '', text = G.started && !G.panel && !G.photo ? pr + offer : ''; if (text !== T.shown) { T.shown = text; showActs(text); }
-  $('tback').style.display = 'none'; $('tmenu').style.display = G.started && !G.panel ? 'block' : 'none'; if (G.panel && T.pop) setPop(false);
+function updateTouch() { if (!T.on) return; const pr = $('prompt').textContent, offer = REC.offer && !G.panel ? '\n[J] keep that sound' : '', text = G.started && !G.panel && !G.photo ? pr + offer : G.panel === 'radio' ? '[Left] tune down   [Right] tune up   [Enter] record' : ''; if (text !== T.shown) { T.shown = text; showActs(text); }
+  $('tacts').classList.toggle('low', !!G.panel); document.body.classList.toggle('paneled', ['box', 'radio', 'tree'].includes(G.panel)); $('tback').style.display = 'none'; $('tmenu').style.display = G.started && !G.panel ? 'block' : 'none'; if (G.panel && T.pop) setPop(false);
   if (G.panel && (T.stick || T.look)) { if (T.look && T.look.hold) io.mouse(2, false); T.stick = T.look = null; G.padX = G.padZ = 0; keys.ShiftLeft = 0; $('tstick').style.display = 'none'; } }
 function enableTouch() { if (T.on) return; T.on = true; G.touch = true; document.body.classList.add('touch'); build(); }
 // the teaching lines name keys: on glass they name what the fingers do

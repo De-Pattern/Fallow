@@ -13,11 +13,12 @@ const BR = { o: null, key: null, s: 0.6, t: 0, lung: 7, gain: 1, det: 1, tng: 0,
 // how much of the breath itself is heard through each stuff, and how much of the thing's own body
 const STUFF = { glass: [0.55, 0.22], clay: [0.9, 0.4], bone: [1, 0.35], antler: [1, 0.35], metal: [0.7, 0.5], iron: [0.7, 0.5], pipe: [0.65, 0.55], copper: [0.7, 0.5], brass: [0.6, 0.5], wood: [1.25, 0.45], hollow: [1.3, 0.5], deadwood: [1.3, 0.45], plank: [1.2, 0.45], rubber: [1.2, 0.2], concrete: [1.35, 0.5], plastic: [1.05, 0.3], reed: [1.15, 0.3], shell: [0.8, 0.4], horn: [0.9, 0.4], drum: [1, 0.55] };
 const HORN = /^(horn|antler|shell)$/, WIRE = /^(wire|cable|fence|sinew|gut|spring|tendon|hair)$/, THIN = /^(plastic|corrugated|cardboard|leaves|cloth|skin|bladder)$/;
-const VES = /bottle|jug|jar|\bpot\b|gourd|\bcan\b|skull|demijohn|cloche|bucket|bulb|glass$/, BIG = /barrel|culvert|drum|dustbin|washing machine|hollow|tank|tyre|wheel rim|boat|bell|bath/, SHEET = /sheet|plate|sign|leaf|leaves|cloth|paper|card|polystyrene|pane|slate$/, TUBE = /pipe|bone|hose|quill|post|standard|straw|tube/;
+const BEAST = /\b(deer|fawn|hare|rabbit|buck|doe|calf|cow|cattle|bull|dog|heron|crow|owl)\b/, VES = /bottle|jug|jar|\bpot\b|gourd|\bcan\b|skull|demijohn|cloche|bucket|bulb|glass$/, BIG = /barrel|culvert|drum|dustbin|washing machine|hollow|tank|tyre|wheel rim|boat|bell|bath/, SHEET = /sheet|plate|sign|leaf|leaves|cloth|paper|card|polystyrene|pane|slate$/, TUBE = /pipe|bone|hose|quill|post|standard|straw|tube/;
 // what kind of breath a thing takes: [kind, word for the prompt]
 function kindOf(o) {
   const m = (o.d && o.d.mat) || o.mat || '', n = o.name || '', role = o.take && o.take.role;
   if (HORN.test(m) || /shell|horn|conch/.test(n)) return ['lips', 'buzz your lips in it'];
+  if (BEAST.test(n) && !/skull|bone|hide|skin|carcass|dead/.test(n)) return ['sheet', 'brush its coat'];
   if (/kettle/.test(n)) return ['spout', 'blow down the spout'];
   if (n === 'reed' || /^(a )?reed$|quill/.test(n)) return ['reed', 'blow through it'];
   if (BIG.test(n)) return ['roar', 'blow into it'];

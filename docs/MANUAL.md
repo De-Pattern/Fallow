@@ -250,7 +250,7 @@ Sit at the flat stone (`E`). What you carry lies along its far edge: drag it ont
 
 **Webs.** Click a strand to pluck it. `` ` `` plays the web from the keys: notes on the strand you look at, or (Tab) plucks round the web. `E` wakes the spider, which walks the web and sounds whatever hangs on each strand it reaches.
 
-**The cairns** by the rill are four loopers. `E` has one listen; strike things; `E` closes its round; `E` again adds to it; `F` empties it. Each has its own length, so they drift against each other.
+**The cairns** by the rill are four loopers. A round is a loop: whatever you struck while the cairn listened, given back over and over. `E` has one listen; strike things; `E` closes its round; `E` again adds to it; `F` empties it. Each has its own length, so they drift against each other.
 
 **Patch cables.** You carry three (more coils lie about). `;` clips one end to what you look at, then the other to another thing: the second answers when the first sounds, after the time the wire takes. The wind vane, the fire, the foot of the rill, lightning, and the old engine (once the downed telephone line is clipped to it) drive whatever they are cabled to.
 
@@ -312,7 +312,7 @@ Paths lead from the camp to a warehouse, a manor, a lab hut (the soldering bench
 
 **The two in the glass.** In the house there is a tall glass. They are only ever in the glass.
 
-**The watch.** `5` brings your left wrist up; `5` or `Esc` puts it away. The glass shows the day and the hour, the way you face, and where you stand as two numbers: X runs east and Z runs south, so north is a smaller Z. `M` marks the place you stand in (nine at most, each with its day and hour). The arrow keys or the wheel choose one; `Enter` goes to it: the view goes dark for a moment and you are there, facing as you were when you marked it. `Delete` forgets it. `C` copies it as plain numbers, for somebody else. To go to a place somebody gave you, type its two numbers on the watch (`46 -100`, and a third if you like for the way to face, in degrees from north) and press `Enter`, or press `Ctrl`+`V` to paste them and then `Enter`. It will not take you anywhere from underground, from under water or from the house in the woods. On a phone the same things are buttons under the watch.
+**The watch.** `5` brings your left wrist up; `5` or `Esc` puts it away. The glass shows the day and the hour, the way you face, and where you stand as two numbers: X runs east and Z runs south, so north is a smaller Z. `M` saves the place you stand in (nine at most, each with its day and hour). While the watch is up the line of options under it says what each key does. The arrow keys or the wheel choose one; `Enter` goes to it: the view goes dark for a moment and you are there, facing as you were when you marked it. `Delete` forgets it. `C` copies it as plain numbers, for somebody else. To go to a place somebody gave you, type its two numbers on the watch (`46 -100`, and a third if you like for the way to face, in degrees from north) and press `Enter`, or press `Ctrl`+`V` to paste them and then `Enter`. It will not take you anywhere from underground, from under water or from the house in the woods. On a phone the same things are buttons under the watch.
 
 **The one in the grass.** In open ground north-east of the fire, a little way off the path, a man in a black suit kneels in the tall grass over a broken pumpkin. He can be watched from a distance. Look at him for a moment from closer than about twenty metres, or walk up to him, and he looks up: for eleven seconds the view is not yours. He is seen once in a game.
 
@@ -340,8 +340,8 @@ Files are WAV. The game cannot make MP3.
 
 ### On a phone
 
-There is an app for Android ([how to install it](ANDROID.md)); on any phone it also plays in the browser. The app keeps its files in Downloads/Fallow, and the phone's back key steps back.
+There is an app for Android ([how to install it](ANDROID.md)) and one for an iPhone that you sign for your own phone as you install it ([how](IOS.md)); on any phone it also plays in the browser. The app keeps its files in Downloads/Fallow, and the phone's back key steps back.
 
-At the receiver each control has a plain caption beside it, since the set's own lettering is too small to read there.
+At the receiver, the sampler and the tree faces each control has a plain caption beside it, since their own lettering is too small to read there; a tree's captions carry each knob's value. While a finger turns a knob its name and value stand at the top of the screen. The receiver has tune down, tune up and record as buttons under it. Two fingers on a tree's ring untie its rope.
 
 The left thumb walks, the right thumb looks, a tap strikes, a held finger scrapes. What can be done to the thing you look at comes up as buttons; the round button opens the rest. The sampler, the tree faces and the receiver turn on their side to fill an upright screen: drag knobs with a finger, tap pads and buttons. The four-track is easier with the phone on its side.

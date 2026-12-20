@@ -5,7 +5,7 @@ const LEVELS = {
   high: { pr: 1.25, shadow: 4096, msaa: 4, ao: 1, shafts: 1, bloom: 4, veg: 1, vegNear: 26, trees: 1, tex: 1024, aniso: 8, ssr: 1, dof: 1, drops: 1 },
 };
 // a thing held in the hand. Some phones say they have a fine pointer (a pen, a mouse once plugged in): what they are is taken from their name as well, and the app knows
-let hand = false; try { hand = !!window.FallowAndroid || (matchMedia('(pointer: coarse)').matches && (!matchMedia('(any-pointer: fine)').matches || /Android|iPhone|iPad|Mobile/.test(navigator.userAgent))); } catch (e) { /* old browser */ }
+let hand = false; try { hand = !!window.FallowAndroid || !!window.FallowIOS || (matchMedia('(pointer: coarse)').matches && (!matchMedia('(any-pointer: fine)').matches || /Android|iPhone|iPad|Mobile/.test(navigator.userAgent))); } catch (e) { /* old browser */ }
 let name = 'medium';
 try { const q = new URLSearchParams(location.search).get('q') || localStorage.getItem('fallow.quality'); if (LEVELS[q]) name = q; else if (hand) name = 'low'; } catch (e) { /* no storage */ }
 const Q = Object.assign({ name }, LEVELS[name]);

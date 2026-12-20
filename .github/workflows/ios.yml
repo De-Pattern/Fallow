@@ -1,0 +1,45 @@
+# The iPhone app. Apple lets nobody install an app that is not signed for their own phone, so what is made here is the app unsigned, for its owner to sign as he
+# installs it (docs/IOS.md): a tag ios-v0.19, or a push to the branch ios-try, builds it on a Mac, starts it on a simulated iPhone, and leaves
+# Fallow-ios-unsigned.ipa on a pre-release called ios-build. It is not put on the numbered releases or in the store.
+# What the simulator showed and said is pushed to the branch ios-shots.
+name: ios
+on:
+  push:
+    branches: [ios-try]
+    tags: ['ios-v*']
+permissions:
+  contents: write
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash -eo pipefail {0}
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: mkdir -p build; bash ios/build.sh 2>&1 | tee build/ios-build.txt
+      - name: Start it on a simulated iPhone
+        id: sim
+        continue-on-error: true
+        run: bash ios/sim.sh
+      - name: What it showed
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p build/ios/shots; cp build/ios-build.txt build/ios/shots/build.txt 2>/dev/null || true; echo "simulator: ${{ steps.sim.outcome }}" >> build/ios/shots/log.txt
+          for f in build/ios/shots/*.png; do [ -f "$f" ] && sips -Z 1400 "$f" > /dev/null || true; done
+          cd build/ios/shots; rm -rf .git; git init -q -b ios-shots; git add -A; git -c user.name=De-Pattern -c user.email=actions@users.noreply.github.com commit -q -m "iPhone simulator screens"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY.git" ios-shots
+      - name: Left on a pre-release, for its owner to fetch
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view ios-build > /dev/null 2>&1 || gh release create ios-build --prerelease --target "$GITHUB_SHA" --title "iPhone build, unsigned" --notes "The iPhone app, not signed: it has to be signed for one's own phone as it is installed. How: https://github.com/De-Pattern/Fallow/blob/main/docs/IOS.md"
+          cp build/ios/Fallow-*-ios-unsigned.ipa build/ios/Fallow-ios-unsigned.ipa; gh release upload ios-build build/ios/Fallow-ios-unsigned.ipa --clobber

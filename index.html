@@ -4,7 +4,8 @@ html,body{margin:0;height:100%;background:#0b0c0d;overflow:hidden;color:#c9d0cc;
 canvas{display:block}.num{font-variant-numeric:tabular-nums;white-space:pre}
 #hud>*{position:fixed;pointer-events:none;text-shadow:0 1px 3px #000}
 #dot{left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#dfe6e2;opacity:.45}#dot.on{opacity:1;box-shadow:0 0 0 5px rgba(223,230,226,.16)}
-#prompt{left:0;right:0;bottom:17%;text-align:center;white-space:pre-line;font-size:12px}#msg{left:0;right:0;top:24%;text-align:center;font-size:14px;transition:opacity 1.2s;opacity:0;letter-spacing:.08em}
+#prompt{left:0;right:0;bottom:17%;text-align:center;white-space:pre-line;font-size:12px}body.touch.paneled #msg{top:auto;bottom:1%;font-size:11px}
+#msg{left:0;right:0;top:24%;text-align:center;font-size:14px;transition:opacity 1.2s;opacity:0;letter-spacing:.08em}
 #sky{right:18px;top:14px;text-align:right;font-variant-numeric:tabular-nums}#mute{position:fixed;right:14px;top:36px;z-index:6;font:12px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;color:#cfd3d0;opacity:.5;padding:7px 8px;cursor:pointer;white-space:pre;user-select:none;-webkit-user-select:none}#mute.off{opacity:.95;color:#e8b08a}body.photo #mute,body.photo #shots{display:none}#shots{position:fixed;right:14px;top:58px;z-index:6;font:12px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;color:#cfd3d0;white-space:pre;text-align:right;user-select:none;-webkit-user-select:none}#shots div{opacity:.32;padding:5px 8px;cursor:pointer}#shots div:hover{opacity:.8}#shots .on{opacity:.95;color:#d8584a}@media (pointer:coarse){#shots div:not(.on){display:none}}
 #esc{position:fixed;left:12px;top:34px;z-index:7;display:none;font:600 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.12em;color:#e6e4df;background:rgba(8,9,10,.62);border:1px solid rgba(230,228,223,.45);border-radius:3px;padding:10px 13px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 #esc:active{background:rgba(230,228,223,.25)}#compass{left:50%;top:13px;width:200px;height:22px;margin-left:-100px;overflow:hidden;font-size:13px;line-height:14px;letter-spacing:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 32%,#000 68%,transparent);mask-image:linear-gradient(90deg,transparent,#000 32%,#000 68%,transparent)}#compass::after{content:'';position:absolute;left:50%;bottom:0;width:2px;height:5px;margin-left:-1px;background:#d8483a}#compass div{position:absolute;left:50%;top:0;will-change:transform}#compass span{position:absolute;top:0;width:30px;margin-left:-15px;text-align:center;color:#f3ead6}#compass .q{font-size:11px;opacity:.72}#compass .n{color:#ff6a55}#compass i{position:absolute;top:5px;width:1px;height:3px;background:#cfd3d0;opacity:.5}@media (max-width:640px){#compass{left:18px;top:42px;margin-left:0;width:170px}}
@@ -16,7 +17,8 @@ canvas{touch-action:none}body.touch{-webkit-user-select:none;user-select:none;-w
 #keysbar{display:none;position:fixed;left:50%;bottom:26%;transform:translateX(-50%);z-index:3;background:rgba(8,10,10,.78);border:1px solid rgba(255,255,255,.14);padding:8px 12px;white-space:pre;font-size:12px;pointer-events:none;text-align:center}#keysbar.low{bottom:8px}#ringlist{display:none;position:fixed;z-index:8;width:min(470px,calc(100vw - 16px));max-height:min(70vh,620px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:rgba(17,14,10,.95);border:1px solid rgba(214,178,110,.5);font-size:12px;color:#dccfae;scrollbar-width:thin;scrollbar-color:#8a6d35 transparent}.rtop{position:sticky;top:0;display:flex;gap:10px;align-items:center;background:#1d1710;border-bottom:1px solid rgba(214,178,110,.35);padding:8px 10px}.rtop b{font-weight:600;color:#f0c67e}.rtop span{flex:1;opacity:.75}.rrow{display:grid;grid-template-columns:132px 128px 1fr;gap:6px;align-items:center;padding:3px 10px;border-bottom:1px solid rgba(214,178,110,.1)}.rrow:hover{background:rgba(214,178,110,.08)}.rrow.on{grid-template-columns:132px 1fr 84px 32px auto;background:rgba(214,150,60,.16)}.rrow input{width:84px;accent-color:#d6963c}.rg{font-variant-numeric:tabular-nums;text-align:right}.rh{opacity:.65}.rp{display:flex;flex-wrap:wrap;gap:4px}#ringlist button{font:inherit;color:#f0e6cc;background:rgba(214,178,110,.14);border:1px solid rgba(214,178,110,.4);border-radius:2px;padding:4px 8px;margin:0;cursor:pointer}#ringlist button:hover{background:#d6963c;color:#17110a}#ringlist button.on{background:#b57a2c;color:#17110a}#ringlist .rx{padding:2px 9px;font-size:15px}body.touch #ringlist button{padding:8px 10px}
 #keysbar b{font-weight:400;color:#e9b872}.krec{color:#ff5a40}.kb2{margin:6px 0 4px}.krow{display:block;margin:2px 0}.krow i{display:inline-block;width:38px;height:22px;line-height:22px;margin:0 1px;font-style:normal;font-size:11px;border:1px solid rgba(255,255,255,.2)}.krow i.wh{background:rgba(214,221,217,.12)}.krow i.bk{background:rgba(0,0,0,.6)}.krow i.no{border-color:transparent}.krow i.on{background:#e9b872;color:#101312}.kb3{opacity:.6}
 #tstick{display:none;position:fixed;width:116px;height:116px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.04);z-index:2;pointer-events:none}#tknob{position:absolute;left:36px;top:36px;width:44px;height:44px;border-radius:50%;background:rgba(214,221,217,.35)}
-#tacts{position:fixed;left:0;right:0;bottom:17%;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}.trow{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-width:96vw}#tacts button,#tpop button{pointer-events:auto;touch-action:none;min-height:40px;padding:6px 10px;background:rgba(10,12,12,.62);border:1px solid rgba(255,255,255,.3);font-size:13px}#tacts button.on,#tpop button.on{background:#b9c7c0;color:#101312}.tname{font-size:12px;opacity:.85;text-shadow:0 1px 3px #000}.tnote{font-size:12px;opacity:.6;align-self:center}
+#tacts{position:fixed;left:0;right:0;bottom:17%;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}.trow{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-width:96vw}#tacts.low{bottom:3px;flex-direction:row;justify-content:center}
+#tacts button,#tpop button{pointer-events:auto;touch-action:none;min-height:40px;padding:6px 10px;background:rgba(10,12,12,.62);border:1px solid rgba(255,255,255,.3);font-size:13px}#tacts button.on,#tpop button.on{background:#b9c7c0;color:#101312}.tname{font-size:12px;opacity:.85;text-shadow:0 1px 3px #000}.tnote{font-size:12px;opacity:.6;align-self:center}
 #tmenu{display:none;position:fixed;right:14px;bottom:14px;width:56px;height:56px;border-radius:50%;z-index:4;font-size:22px;padding:0;background:rgba(10,12,12,.62);border:1px solid rgba(255,255,255,.35);touch-action:none}#tmenu.on{background:#b9c7c0;color:#101312}
 #tpop{display:none;position:fixed;right:14px;bottom:80px;z-index:8;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px;max-height:calc(100vh - 96px);width:min(540px,calc(100vw - 46px));box-sizing:border-box;overflow:auto;padding:8px;background:rgba(10,12,12,.86);border:1px solid rgba(255,255,255,.14)}#tback{display:none;position:fixed;right:12px;top:10px;z-index:6;min-height:40px;padding:8px 14px;background:rgba(10,12,12,.8);touch-action:none}
 @media (max-height:520px){#tacts{bottom:12%}#start h1{font-size:34px}#start p{margin:4px 16px;font-size:12px}}@media (max-width:700px){#pbody{flex-direction:column}#panel{width:96vw;max-height:94vh;padding:10px}#start h1{font-size:34px}}
@@ -75,6 +77,21 @@ the bedroll E sleeps. While asleep: save takes, tape and the sampler's song as f
 the birches Q shakes one: where each leaf lands is a note. E has them fall the same way again and again
 the pen     north-west of the fire: deer keep away from you, so walk them in and shut the gate (E)
 the cairns  by the rill: E has one listen, E closes its round, E again adds to it, F empties it
+            (a round is a loop: what you struck while it listened, given back over and over)
+the fire    E: burn a thing from the bag (a figure rises and plays; what you burn tunes it), and work
+            on takes: grains, blends, swells. The kettle beside it: E takes it, hot
+the tarn    the frozen pond about sixty steps west of camp: knock on it, walk on it; with the hot kettle
+            in hand, E on the ice pours. F snaps an icicle from the rail
+the long bench  north-west of the fire: a tray to fill and work in, cloth, a strap, a saw to bow, mouthpieces.
+            Behind it pumpkins, gourds, stalks and gravel: hold right to press, twist and knead
+the bow     made at the table: one cord on one stick of 25 cm or more, pulled past 25 %, then Enter.
+            3 takes it in hand; hold right on anything that says it can be bowed. G at the table shows how
+the organ   in the church: strike a pipe or blow it (hold B); ` puts the whole organ under the keys;
+            E twice on the bellows and three stuck pipes sound by themselves
+the candle  in the church: E lights it
+the compass the strip at the top: the red mark is the way you face, north is red
+power       ; on the stripped end of the fallen line, then ; on the dead engine: while it turns the
+            substation and the transmitter have power
 Esc         the menu: keep the game in a place, go back to one, begin again, a file
 mouse       look          (click the picture to hold the pointer; Esc lets go)
 left click  strike or pluck what you are looking at
@@ -88,7 +105,9 @@ E           use (bench, the fire, bedroll, drone box); sit down at the four-trac
             at the four-track: drag knobs and faders, click keys; Space R S ← → 1-4; Esc
 Z  clap     X  snap fingers
 1 2 3 4     hands · stick · bow · pegs and tape
-5           the watch: M marks this place, Enter goes to the one chosen, or type two numbers (x z) and Enter
+5           the watch: raises it, 5 or Esc lowers it. It shows the hour, the way you face and where you stand (X, Z)
+            M saves where you stand (nine places) · Up, Down or the wheel choose one · Enter goes to it
+            Del forgets it · C copies its numbers · type two numbers (x z) then Enter goes there · Ctrl+V pastes
 R           record / stop            P  play the take (speaker, or phones)
 hold Q      raise the recorder and aim it with the view; wheel = input level
 K           keep the room (after a clap or a snap), or the thing you are looking at
