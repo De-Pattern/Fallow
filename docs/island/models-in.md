@@ -144,3 +144,125 @@ Smaller things, if there is another round of these too:
 
 - `being_arch.glb`: Keep everything; reshape only the two ground ends into a plainly human bare heel, ankle bone and tendon with no toes, and remove the painted blue flecks (the game makes them).
 - `office_machines.glb`: Remake photocopier (glass platen under the lid, sloping control panel, side trays) and desk_phone at 5,000 triangles.
+
+## Second batch
+
+21 December 2026, "Island kit 03": all 73 files again, with the same names. 39 came byte for byte the same as the first batch; the other 34 were remade in answer to the table above (the generator's own list of changes names exactly these 34). Each of the 34 was processed beside the game's copy (`node tools/made.mjs --force --isle-in=assets/in/island2 --isle-out=assets/in/island2-out`), measured against it (`node tools/isle.mjs compare assets/in/island2-out`: size, origin, every node's place and hinge, clips, materials), checked against its brief (`node tools/isle.mjs check --dir=... --src=...`), its skin measured in every clip (`node tools/isle.mjs pose`), and photographed old above new (`node tools/isle.mjs pairs`, `shots/models2-1.jpg` to `models2-20.jpg`).
+
+**29 replaced, 5 kept the first, 39 the same file.** 31.7 MB in all (was 28.9). Heaviest: mall_interior 1090 KB, cave_chamber 1075, being_column 990, player_skins 983, player_bow 969, player_harp 962, player_lyre 953, suburb_plants 950, player_reed 930, home_set 890. In every replaced file every node of the first batch is still there with its hinge where it was, and every clip with its length (the harp's `ask` moves more bones now), except `inst_reed`'s keys, which sit 1 to 3 cm from where they were because the keys moved onto the tube, as asked; nothing built uses them yet.
+
+Pictures: 1 boat and horn, 2 arch and column, 3 basin and lattice, 4 to 8 the five players (skins, lyre, bow, reed, harp), 9 crystals, 10 the three houses outside, 11 inside them, 12 home_set, 13 office_machines, 14 mall outside and inside, 15 mall_set, 16 the giants and the strangler, 17 big leaves and hanging things, 18 suburb plants, 19 wader and canopy bird, 20 glider, frog and fish. Every sheet was looked at.
+
+**The owner's decision** (after the batch was judged): the new five players, four beings and the frog are how he wants them, and replace the first batch's whatever this table says of them. The table's remarks on those ten stay as notes, not as reasons to refuse them. All ten load, keep every bone (46, 2 and 4), every clip and the `film` material; the players' second material `base` is gone (the whole body is `cloth`), which nothing built refers to.
+
+What `tools/made.mjs` does differently for this batch: `being_column` is no longer turned round (its opening is at the front, -z, as asked; the first one's was at its back); `big_leaf_set`'s `leaf_blade` from 36,366 to 9,698, `leaf_door` and `leaf_split` from 11,484 and 13,398 to 6,000 (no difference seen); `mall_set` keeps the first batch's `mannequin` (headless, one arm gone, as briefed; the new one has a head and both arms), read from `assets/in/island/mall_set/mall_set_first.glb`. The sources in `assets/in/island/` are now the files in the game (new for the 29, first for the rest), so `npm run made -- --force` makes again what is in `public/scan/models/`.
+
+### For the chunks that use them
+
+- **Nothing built changes.** Every replaced file has the size, origin, part names and hinges of the one it replaced, within a centimetre, except as said here. The boat's oars, the houses' doors, mall_set's handsets, cranks and horse, pool_fish's `swim`: all where they were.
+- **The boat** has no coil of rope (its `cloth` material went with it). 12,148 triangles.
+- **The five players**' only material is `cloth` now (the first batch had `cloth` and `base`). They stand on the ground in every clip (lowest point 1 to 6 mm in all clips but `boat_sit`, 3 cm; the first batch's sank up to 20 cm in `sit_down`); the robe is now the whole lower body, carried by the joint `Hem` (the same 46 joints as before; the leg bones are kept, unseen). Their rest pose, without a clip, hangs 11 cm above the ground: always play a clip. Heights in each clip are those of the first batch to the centimetre, so the instrument anchors stand (the generator's own anchors are the same numbers). `walk` still covers 1.41 m/s at its own speed.
+- **house_ranch, house_twostorey** have ceilings now; outsides, sizes and doors as they were.
+- **office_machines (O5):** the photocopier has side trays now and is 1.33 m wide where it was 0.72 (the trays stand 0.3 m out on each side of the same body; its origin and lid did not move). The handsets of desk_phone and fax still came on end and are laid down here as before.
+- **mall_set (O6):** the payphones stand on two legs to the floor now (1.79 m tall, the handsets at about 1.3 m) where they were a box on the floor; kiddie_ride is 1.49 m tall (was 1.40) with a better horse; planter_low and planter_tree are new.
+- **Not taken, and what taking them would need:** `house_split` (O3, O4): the new one is better inside (a closed den at -0.975 m, entry 0.30, bedrooms 1.575, ceilings everywhere) but it is a different house: no garage and no `garage_door`, 10.09 m deep where it was 14.06 (its back at the same +4.93, its front at -5.16 where the garage reached -9.13), its lowest point 1.14 m below its origin and a back door at -0.97. Taking it means `SIZE.house_split` [12.8, 10.1], a footing in `streets.js` that leaves the den empty, ground cut round the den and its back door, and a part without a garage door. `mall_exterior` (O6): the new entrance is what was asked (sixteen metres of tall white fins, a deep dark canopy, panels fallen) and its doors are where they were, but `mall.js` has built its own thick fins, panels and canopy round the first one's thin entrance; with the new model those would stand in one another. Taking it means taking out `front()`'s fins, panels and canopy. It has a new node `service` (the side door).
+- The crystal clusters stay sharp as the owner decided; the new ones are rounded, milky and dull.
+
+### The table
+
+| File | Verdict | Why | To send back |
+|---|---|---|---|
+| `boat` | **replaced** | The rope is gone as asked; the same hull, oars, rowlocks and hinges; fewer triangles. | none |
+| `dock_timber` | same file | | none |
+| `dock_concrete` | same file | | none |
+| `drowned_tree_a` | same file | | none |
+| `drowned_tree_b` | same file | | none |
+| `drowned_tree_c` | same file | | none |
+| `water_stakes` | same file | Still thinned here. | none |
+| `being_arch` | **replaced** | The painted flecks are gone; the rest is the same body. The ground ends are still rounded knobs with a lip, not heels. | Keep everything; reshape only the two ground ends into a plainly human bare heel: the round of the heel bone, the Achilles tendon rising from it, the knob of the ankle bone on each side, the foot cut off cleanly where the toes would begin. |
+| `being_column` | **replaced** | The dome is gone: shoulders with an empty collar and nothing above them, folds hanging from them, no flecks, opening at the front. The opening is a slit about 10 degrees wide that hardly shows; 46,080 triangles (30,000 asked). | Keep this one, but open the front: from the collar down the opening widens to a hand's width (10 cm) at the hem, its edges thick and rolled, showing the inside of the same surface. 30,000 triangles. |
+| `being_basin` | **replaced** | The pillars swell into the bowl and spread at the ground, one bent at a knob, no flecks. The water is still a small disc at the bottom of the hollow, and the bend is not yet a knee. | Keep this one; make the water fill the hollow to about 6 cm deep with its surface reaching the bowl's sides, and give the bent pillar a real human knee: kneecap, the hollow behind it, thigh above and shin below, bent about 40 degrees. |
+| `being_lattice` | **replaced** | No flecks, the knot narrower at the nape. Otherwise as before: the ribs still go round one and a half times as an even spring and the knot is still a ball. | Keep the five ribs but let them twist only once, unevenly and with differing thickness, and shape the knot at the top as the back of a bowed human head: crown, the narrowing at the nape, tilted forward toward −Z about 35 degrees, no face on any side. |
+| `player_skins` | **replaced** | One continuous robe with nothing coming through it in any clip; a draped cowl with the head inside; arms keep their thickness; on the ground in every clip. Still the same body as the other four; seated, the robe stands out round it as a stiff ring; the hands are paddles with thin spikes for fingers. | (for all five) Keep this version's robe, cowl, skeleton and clips. Make the hands real: a palm and four long fingers with knuckles and pads, each as thick as a finger, not spikes on a paddle. Seated, let the robe fall in heavy folds over the knees and onto the ground, not stand out as a stiff ring. In stand_idle let the arms hang close to the body. Make the five plainly different bodies, not one body scaled. This one is the broadest: a heavy, wide, low-shouldered body. |
+| `player_lyre` | **replaced** | As skins; fingers no longer than the others'. | As player_skins; this one is slight and narrow, its fingers half as long again as the others'. |
+| `player_bow` | **replaced** | As skins; the left forearm stays joined in play and bow_stroke. | As player_skins; this one is the tallest and the thinnest, with a long back. |
+| `player_reed` | **replaced** | As skins; a long neck shows; in play the fingers are near the keys but spread. | As player_skins; this one has a narrow chest and a long neck; in play every finger rests on one of the horn's keys. |
+| `player_harp` | **replaced** | As skins; in ask the hands are held out palms up and cupped and the head bows, as asked (the hands are a little apart). | As player_skins; this one is the smallest; in ask the two cupped hands touch at their edges. |
+| `inst_skins` | same file | | none |
+| `inst_lyre` | same file | | none |
+| `inst_lowbow` | same file | | none |
+| `inst_reed` | **replaced** | Tarnished brown-green, a bone narrow third, the eleven keys on rods along the tube. Thin wire rings still run round the bell's rim; the metal's blotches look like camouflage. | Take away the thin wire rings round the bell: the rim is one uneven rolled edge. The tarnish even and dull, worn bare where hands go, not blotched. |
+| `inst_tableharp` | same file | | none |
+| `inst_tableharp_half_a` | same file | | none |
+| `inst_tableharp_half_b` | same file | | none |
+| `cave_mouth` | same file | | none |
+| `cave_chamber` | same file | | none |
+| `crystal_cluster_a` | **kept the first** | The new ones are rounded, milky, dull lumps; the owner keeps the sharp ones. | none (do not remake) |
+| `crystal_cluster_b` | **kept the first** | As a. | none |
+| `crystal_cluster_c` | **kept the first** | As a. | none |
+| `crystal_tools` | same file | | none |
+| `house_ranch` | **replaced** | Flat ceilings closed to the walls in every room, the chimney no longer hangs inside; the outside, size and doors unchanged. The walls are still flat-shaded. | Use lapped siding on the walls, each board's lower edge casting its line. |
+| `house_split` | **kept the first** | Better inside, but a different house that breaks the built street (see above): no garage and no garage_door, 4 m shallower, a den 1.14 m below the origin. | Keep this version's inside (den at −0.975 m, entry at 0.30, bedrooms at 1.575, the ceilings), but put back the attached garage at the front with its node garage_door, as in the previous version, so that the house is again 12.74 by 14.06 m with its origin where it was. |
+| `house_twostorey` | **replaced** | The upper floor now has a ceiling; nothing else changed. | none |
+| `house_shut_a` | same file | | none |
+| `house_shut_b` | same file | | none |
+| `house_shut_c` | same file | | none |
+| `school` | same file | | none |
+| `streetlight_sodium` | same file | | none |
+| `streetlight_mercury` | same file | | none |
+| `mailbox_set` | same file | | none |
+| `car_sedan` | same file | | none |
+| `car_wagon` | same file | | none |
+| `car_pickup` | same file | | none |
+| `bicycles` | same file | | none |
+| `yard_set` | same file | | none |
+| `home_set` | **replaced** | Plaid sofa and armchair with cushions, turned table legs, handles on fridge and dresser, knobs on the stereo; every part where it was. Plaid is bright orange; 13 pictures. | Sofa and armchair: the plaid dull brown and faded, the cushions sagging. |
+| `office_shell` | same file | | none |
+| `office_machines` | **replaced** | Photocopier with side trays and a panel, the phone with a cradle; the rest as before. The photocopier is still a filing cabinet with a lid; 1.33 m wide now. | photocopier: a glass platen under the lid and a sloping control panel at the front, not a cabinet of drawers; within 1.0 m wide with its trays. |
+| `office_set` | same file | | none |
+| `mall_exterior` | **kept the first** | The new one is what was asked, but the mall chunk built its own entrance round the old one (see above). | none (the new one is good; it waits on the mall chunk) |
+| `mall_interior` | **replaced** | Walls between shops, fascias, back rooms, closed sides; nothing loads it yet (the mall chunk builds its own inside). | none |
+| `mall_set` | **replaced** (the first batch's mannequin kept) | planter_low, planter_tree, kiddie_ride and payphones remade as asked. The new mannequin has a head and both arms. | mannequin: headless, one arm gone, as the brief says. |
+| `tree_buttress_a` | **replaced** | Bark buttresses in place of the leaf star; the crown's hole filled. The buttresses reach about 1.5 m up the trunk, not 4. Nothing in the game uses it (the forest grows its own). | Buttresses 4 m high where they meet the trunk and running out 4 to 5 m, thin as planks, with room to walk between: these reach about a third of that. |
+| `tree_buttress_b` | **replaced** | As a. | As tree_buttress_a. |
+| `tree_buttress_c` | **replaced** | As a. | As tree_buttress_a. |
+| `tree_strangler` | **replaced** | Uneven fused roots spreading at the ground. Whether there is a gap to step through was not checked. | none |
+| `tree_stilt` | same file | | none |
+| `tree_fern_a` | same file | | none |
+| `tree_fern_b` | same file | | none |
+| `big_leaf_set` | **replaced** (thinned here) | leaf_door whole ribbed leaves, arum a spathe round its spadix. leaf_split is still the zigzag shape; moss_cushion still a faceted lump. | leaf_split: deep rounded fingers, not a zigzag edge. moss_cushion: soft and rounded, a fine fringe at its edge, no facets. Keep each plant within 5,000 triangles. |
+| `hanging_set` | **replaced** | Lianas smooth loops without corners; moss_drape hair-fine strands on cards. Each liana is one U, 5.5 and 7.1 m long where 8 was asked. | liana_a and liana_b: 8 m each, in two or three sagging loops. |
+| `fungus_set` | same file | | none |
+| `suburb_plants` | **replaced** | maple_street a full crown of leaf cards, maple_bare forking down to twigs, the sapling a small leafy tree. The hedge and the shrub are still green boulders with some leaf cards stuck on; maple_street is 12.6 m (11 asked); the hedge goes 0.5 m into the ground. Nothing in the game uses it yet. | hedge_overgrown and foundation_shrub: no boulder shapes inside; small leaf cards all through to a dark inside, a ragged edge, 2.5 m and 1.5 m high. maple_street 11 m; its leaves a duller, greyer green. |
+| `bird_streetlamp` | same file | | none |
+| `bird_wader` | **replaced** | Slate grey, laid feathers, small eyes, neck straight up in call. | none |
+| `bird_canopy` | **replaced** | Feathered, ragged at the throat, a dull casque. Head and body are still two balls joined. 12,151 triangles (8,000 asked). | One continuous body from bill to tail, the head flowing into the neck, at 8,000 triangles. |
+| `glider` | **replaced** | A small flat head with dark eyes and a snout. | none |
+| `lamp_swarm` | same file | | none |
+| `frog_glass` | **replaced** | The legs stay on the body in hop; one surface. 16,020 triangles (3,000 asked), left as they came: the owner chose this frog as it is. | none |
+| `pool_fish` | **replaced** | A real cave fish: gill line, mouth, rayed fins, a tail joined to the body. | none |
+| `office_screen_figure` | same file | | none |
+| `island_litter` | same file | | none |
+| `fire_ring_island` | same file | | none |
+| `field_computer` | same file | | none |
+
+### To send back after the second batch
+
+Paste the Island look and Delivery blocks of MODELS.md first, then: "File names, node names, clip names, sizes and origins stay exactly as in version 03; change only what is said." Then:
+
+- `player_skins.glb`, `player_lyre.glb`, `player_bow.glb`, `player_reed.glb`, `player_harp.glb`: Keep this version's robe, cowl, skeleton and clips. Make the hands real: a palm and four long fingers with knuckles and pads, each as thick as a finger, not spikes on a paddle. Seated, let the robe fall in heavy folds over the knees and onto the ground, not stand out as a stiff ring. In stand_idle let the arms hang close to the body. Make the five plainly different bodies, not one body scaled: skins the broadest, a heavy, wide, low-shouldered body; lyre slight and narrow, its fingers half as long again as the others'; bow the tallest and thinnest, with a long back; reed a narrow chest and a long neck, and in play every finger rests on one of the horn's keys; harp the smallest, and in ask its two cupped hands touch at their edges.
+- `being_arch.glb`: Keep everything; reshape only the two ground ends into a plainly human bare heel: the round of the heel bone, the Achilles tendon rising from it, the knob of the ankle bone on each side, the foot cut off cleanly where the toes would begin.
+- `being_column.glb`: Keep this one, but open the front: from the collar down the opening widens to a hand's width (10 cm) at the hem, its edges thick and rolled, showing the inside of the same surface. 30,000 triangles.
+- `being_basin.glb`: Keep this one; make the water fill the hollow to about 6 cm deep with its surface reaching the bowl's sides, and give the bent pillar a real human knee: kneecap, the hollow behind it, thigh above and shin below, bent about 40 degrees.
+- `being_lattice.glb`: Keep the five ribs but let them twist only once, unevenly and with differing thickness, and shape the knot at the top as the back of a bowed human head: crown, the narrowing at the nape, tilted forward toward −Z about 35 degrees, no face on any side.
+- `house_split.glb`: Keep this version's inside (den at −0.975 m, entry at 0.30, bedrooms at 1.575, the ceilings), but put back the attached garage at the front with its node garage_door, as in the previous version, so that the house is again 12.74 by 14.06 m with its origin where it was.
+- `inst_reed.glb`: Take away the thin wire rings round the bell: the rim is one uneven rolled edge. The tarnish even and dull, worn bare where hands go, not blotched.
+- `office_machines.glb`: photocopier: a glass platen under the lid and a sloping control panel at the front, not a cabinet of drawers; within 1.0 m wide with its trays.
+- `mall_set.glb`: mannequin: headless, one arm gone, as the brief says.
+- `tree_buttress_a.glb`, `tree_buttress_b.glb`, `tree_buttress_c.glb`: Buttresses 4 m high where they meet the trunk and running out 4 to 5 m, thin as planks, with room to walk between: these reach about a third of that.
+- `suburb_plants.glb`: hedge_overgrown and foundation_shrub: no boulder shapes inside; small leaf cards all through to a dark inside, a ragged edge, 2.5 m and 1.5 m high. maple_street 11 m; its leaves a duller, greyer green.
+- `big_leaf_set.glb`: leaf_split: deep rounded fingers, not a zigzag edge. moss_cushion: soft and rounded, a fine fringe at its edge, no facets. Keep each plant within 5,000 triangles.
+- `hanging_set.glb`: liana_a and liana_b: 8 m each, in two or three sagging loops.
+- `bird_canopy.glb`: One continuous body from bill to tail, the head flowing into the neck, at 8,000 triangles.
+
+Smaller, if there is another round: `house_ranch.glb` lapped siding on the walls, each board's lower edge casting its line; `home_set.glb` sofa and armchair: the plaid dull brown and faded, the cushions sagging. Do not remake the crystal clusters (the owner keeps the sharp ones).

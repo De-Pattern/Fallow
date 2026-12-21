@@ -123,7 +123,7 @@ Moths, web, carcass (18 December): made_moth_cluster.glb; a new made_dew_web.glb
 
 The one in the grass (19 December): made_the_gleaner.glb (a kneeling man, two clips: feed, noticed). Made for the game with an outside generator from the owner's briefs. The pumpkin beside him is made_pumpkin_collapsed.glb, already here. The sound that came with it (Stare.wav) is not in the game: it was measured, and what is heard is made in the engine.
 
-The island, first batch (21 December 2026): seventy-three models made for the game with an outside generator from the owner's briefs (docs/island/MODELS.md); what was done to each is in docs/island/models-in.md. All of them are painted from nine small pictures that came with them. A line a file:
+The island, first batch (21 December 2026): seventy-three models made for the game with an outside generator from the owner's briefs (docs/island/MODELS.md); what was done to each is in docs/island/models-in.md. All of them are painted from nine small pictures that came with them. The second batch from the same generator (the same day) replaced 29 of them; which, and why, is in docs/island/models-in.md under "Second batch". A line a file:
 
 made_boat.glb: made for the game.  
 made_dock_timber.glb: made for the game.  
