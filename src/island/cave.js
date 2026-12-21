@@ -71,34 +71,20 @@ const RFS = `uniform sampler2D map,nor; uniform vec3 me,day,wgC; uniform vec4 wg
     vec3 g=wgP.xyz-vP; float g2=dot(g,g); g/=sqrt(g2)+1e-3; col+=wgC*wgP.w/(1.+g2*.5)*(al*(.25+.75*max(0.,dot(N,g)))+wet*.4*pow(max(0.,dot(N,normalize(g+V))),42.));
     col+=al*vec3(.012,.016,.019); col*=exp(-ds*.035); gl_FragColor=vec4(col,1.); }`;
 const rockMat = () => { const t = TEXS.rock_boulder_dry || TEXS[Object.keys(TEXS)[0]], m = new THREE.ShaderMaterial({ uniforms: Object.assign({ map: { value: t.map }, nor: { value: t.nor } }, SHU), vertexShader: RVS, fragmentShader: RFS }); return m; };
-// The crystal: clear to milky, no colour painted on it. What is seen in it is bent (the eye's ray turned at the skin and followed inward into a slow cloud), its edges take the light, it is
-// brightest at the root, and small cold sparks move over it as the eye moves. aLv is how far each growth is lit, aHu which way it leans between green and violet
-const CVS = `attribute float aT; varying vec3 vP,vN,vQ; varying float vT,vL,vH;
-#ifdef USE_INSTANCING
- attribute vec2 aLv;
-#else
- attribute vec2 aLv; uniform vec3 me;
-#endif
- void main(){ vec4 q=vec4(position,1.); vec3 n=normal;
-#ifdef USE_INSTANCING
-  q=instanceMatrix*q; n=mat3(instanceMatrix)*n; vL=aLv.x;
-#endif
-  vec4 w=modelMatrix*q; vP=w.xyz; vN=mat3(modelMatrix)*n; vQ=position; vT=aT; vH=aLv.y;
-#ifndef USE_INSTANCING
-  vL=aLv.x*(.5+.6*smoothstep(4.6,1.2,distance(me,vP)));
-#endif
-  gl_Position=projectionMatrix*viewMatrix*w; }`;
-const CFS = `uniform float gt; uniform vec3 day; varying vec3 vP,vN,vQ; varying float vT,vL,vH; ${NOISE} ${ICE}
-  void main(){ vec3 N=normalize(vN), V=cameraPosition-vP; float ds=length(V); V/=ds; if(dot(N,V)<0.) N=-N; float nv=clamp(dot(N,V),0.,1.), f=pow(1.-nv,3.);
-    vec3 r=refract(-V,N,.7), q=vP*9.+r*1.5; float a=gn(q.xy+q.z*.8+gt*.03), b=gn(q.zy*2.1-q.x*.9+7.), cl=a*.65+b*.35, root=1.-vT; vec3 tint=ice(clamp(vH+(cl-.5)*.7,0.,1.));
-    vec3 deep=tint*vec3(.05,.07,.08), milk=mix(vec3(.62,.72,.78),tint,.4); vec3 body=mix(deep,milk,clamp(.55*cl*cl*cl+.2*f,0.,1.));
-    vec3 col=body*vL*(.25+.5*cl)+tint*vL*pow(root,3.)*(.35+.5*cl)*.8; col+=mix(tint,vec3(.86,.94,1.),.5)*f*(.06+.42*vL);
-    vec3 R=reflect(-V,N); float sp=pow(max(0.,dot(R,normalize(vec3(.4,.8,-.35)))),60.)+pow(max(0.,dot(R,normalize(vec3(-.7,.25,.5)))),90.); col+=vec3(.85,.95,1.)*sp*(.08+.55*vL);
-    float tw=gn(vP.xy*31.+V.zx*9.+vP.z*17.)*gn(vP.zy*27.-V.xy*11.); col+=vec3(.9,.97,1.)*smoothstep(.7,.9,tw)*.8*vL*(.3+.7*f); col+=day*exp(-max(0.,ds)*.01)*.0; col*=exp(-ds*.03); gl_FragColor=vec4(col,1.); }`;
-const iceMat = () => new THREE.ShaderMaterial({ uniforms: SHU, vertexShader: CVS, fragmentShader: CFS });
+// The crystal as it came: sharp points, their own colours, and star glints that twinkle. Each growth is one shape made of all its pieces (they differ only in the colour they give off,
+// which is kept in the points), its glints with it, so a kind of growth is drawn at once wherever it stands. aLv is how far each growth is lit; aG is a glint's middle, and the glint grows
+// and shrinks about it in turn with the others, as the made clip had it, without a draw or a sum of its own
+function opalMat(inst) { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.145, metalness: 0.38, emissive: 0xffffff }); m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { gt: SHU.gt, me: SHU.me });
+    sh.vertexShader = 'attribute vec3 emi; attribute vec4 aG; attribute vec2 aLv; uniform float gt; uniform vec3 me; varying vec3 vEmi; varying float vLv;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vEmi=emi; if(aG.w>.5){ float tw=.15+.85*pow(.5+.5*sin(gt*(1.3+.6*fract(aG.x*7.3))+dot(aG.xyz,vec3(13.1,7.7,5.3))),4.); transformed=aG.xyz+(transformed-aG.xyz)*tw; }
+      ${inst ? 'vLv=aLv.x;' : 'vLv=aLv.x*(.5+.6*smoothstep(4.6,1.2,distance(me,(modelMatrix*vec4(transformed,1.)).xyz)));'}`);
+    sh.fragmentShader = 'varying vec3 vEmi; varying float vLv;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance=vEmi*(.35+1.25*vLv);'); }; m.customProgramCacheKey = () => 'cave-opal' + (inst ? 'i' : ''); return m; }
+function opalGeo(root, lv) { root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), M = new THREE.Matrix4(), N = new THREE.Matrix3(), v = new V3(), c = new V3(), pos = [], nor = [], col = [], emi = [], ag = [];
+  root.traverse(k => { if (!k.isMesh || !(isOpal(k) || /glint/.test(k.name))) return; let gl = null; for (let p = k; p && p !== root; p = p.parent) if (/glint/.test(p.name)) gl = p; M.multiplyMatrices(inv, k.matrixWorld); N.getNormalMatrix(M); if (gl) { gl.getWorldPosition(c).applyMatrix4(inv); } const g = k.geometry, P = g.attributes.position, Q = g.attributes.normal, K = g.attributes.color, ix = g.index, n = ix ? ix.count : P.count, e = k.material.emissive || new THREE.Color();
+    for (let i = 0; i < n; i++) { const j = ix ? ix.getX(i) : i; v.fromBufferAttribute(P, j).applyMatrix4(M); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(Q, j).applyMatrix3(N).normalize(); nor.push(v.x, v.y, v.z); col.push(K ? K.getX(j) : 1, K ? K.getY(j) : 1, K ? K.getZ(j) : 1); emi.push(e.r, e.g, e.b); if (gl) ag.push(c.x, c.y, c.z, 1); else ag.push(0, 0, 0, 0); } });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('emi', new THREE.Float32BufferAttribute(emi, 3)); g.setAttribute('aG', new THREE.Float32BufferAttribute(ag, 4)); if (lv !== undefined) { const a = new Float32Array(pos.length / 3 * 2); for (let i = 0; i < a.length; i += 2) a[i] = lv; g.setAttribute('aLv', new THREE.BufferAttribute(a, 2)); } return g; }
 
-// ---------- the crystal's shapes. The growths that came were blades with sharp points; what is wanted is rounded and swollen, like glass that has run and frozen. So each blade gives
-// its place, its lean and its size, and a drop-ended growth is grown there instead. keepN: only the largest so many (on low, fewer)
+// ---------- where the crystal in the chamber's rock stands, for its light on the rock: each blade's root, its lean and its size
 function blades(root, pick) { const out = []; root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), M = new THREE.Matrix4();
   // a blade comes as faces of up to three materials, so its faces are gathered by the points they share across all of them
   const P0 = [], T0 = [], key = new Map(), par = [], find = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; }, v = new V3();
@@ -106,12 +92,6 @@ function blades(root, pick) { const out = []; root.updateMatrixWorld(true); cons
   const by = new Map(); P0.forEach((q, i) => { const f = find(i); if (!by.has(f)) by.set(f, []); by.get(f).push(q); }); for (const l of by.values()) if (l.length > 5) out.push(l); return out; }
 // from its points: the two furthest apart are its ends; the end with more points close to it is the root
 function axisOf(l) { let a = l[0], b = l[1], d = -1; for (const p of l) for (const q of l) { const e = p.distanceToSquared(q); if (e > d) { d = e; a = p; b = q; } } const L = Math.sqrt(d); let na = 0, nb = 0, r = 0; const ax = b.clone().sub(a).normalize(), v = new V3(); for (const p of l) { const t = v.copy(p).sub(a).dot(ax); if (t < L * 0.45) na++; if (t > L * 0.55) nb++; r = Math.max(r, v.addScaledVector(ax, -t).length()); } return na >= nb ? { a, ax, L, r } : { a: b, ax: ax.negate(), L, r }; }
-const PROFILE = [[0, 0.72], [0.22, 1], [0.5, 1.02], [0.76, 0.86], [0.93, 0.5], [1, 0]];
-function grow(list, sides, rings, o) { const pos = [], nor = [], tt = [], hu = [], ix = [], X = new V3(), Y = new V3(), p = new V3(), n = new V3(), R = dice(o.seed || 5), prof = rings > 4 ? PROFILE : [[0, 0.8], [0.4, 1.05], [0.82, 0.74], [1, 0]];
-  for (const b of list) { const L = b.L * (o.len || 0.8), r = Math.max(b.r * (o.fat || 1.5), L * 0.13), base = pos.length / 3, bend = (R() - 0.5) * 0.25; X.set(Math.abs(b.ax.y) > 0.9 ? 1 : 0, Math.abs(b.ax.y) > 0.9 ? 0 : 1, 0).cross(b.ax).normalize(); Y.crossVectors(b.ax, X); const h = R();
-    prof.forEach(([t, k], j) => { const nx = prof[Math.min(prof.length - 1, j + 1)], pv = prof[Math.max(0, j - 1)], lean = -(nx[1] - pv[1]) * r / Math.max(1e-4, (nx[0] - pv[0]) * L); for (let i = 0; i < sides; i++) { const a = i / sides * 6.2832 + h * 6, wob = 1 + 0.16 * Math.sin(a * 2 + h * 20 + t * 4); p.copy(b.a).addScaledVector(b.ax, t * L - 0.012).addScaledVector(X, Math.cos(a) * r * k * wob + bend * t * t * r).addScaledVector(Y, Math.sin(a) * r * k * wob); pos.push(p.x, p.y, p.z); n.copy(X).multiplyScalar(Math.cos(a)).addScaledVector(Y, Math.sin(a)).addScaledVector(b.ax, j === prof.length - 1 ? 40 : lean).normalize(); nor.push(n.x, n.y, n.z); tt.push(t); hu.push(h); } });
-    for (let j = 0; j < prof.length - 1; j++) for (let i = 0; i < sides; i++) { const q = base + j * sides + i, w = base + j * sides + (i + 1) % sides; ix.push(q, q + sides, w); if (j < prof.length - 2) ix.push(w, q + sides, w + sides); } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('aT', new THREE.Float32BufferAttribute(tt, 1)); g.setIndex(ix); g.computeVertexNormals(); g.userData.hu = hu; return g; }
 const dice = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }, isOpal = c => /opal/.test(c.material.name);
 
 // ---------- the light, kept in the points. LAMPS: every growth, where it is and how strong. A point of rock is given the sum of what is near it, less for what is behind it
@@ -157,10 +137,10 @@ const BLOCKS = [[-2.35, -0.2, 0.95], [2.35, -0.2, 0.95], [-3.7, 0.2, 1], [3.7, 0
 // ---------- making it
 const MAT_ROCK = () => { const m = wxPatch(MAT3.stone.clone()); m.color.setRGB(0.42, 0.44, 0.47); return m; };
 const W = (x, y, z) => new V3(MOUTH[0] + x, Y0 + y, MOUTH[1] + z), CHAMBER = { x: MOUTH[0] + CX, y: Y0 - DOWN, z: MOUTH[1] + CZ };
-async function build(g) { C.made = 0; const B0 = performance.now(); const R = dice(8808), root = new THREE.Group(); root.position.set(MOUTH[0], Y0, MOUTH[1]); g.add(root); C.g = root; C.crystals = []; C.lv = []; C.sets = []; C.tools = []; C.fish = []; LAMPS.length = 0; const rock = rockMat(), ice = iceMat(); C.rock = rock;
+async function build(g) { C.made = 0; const B0 = performance.now(); const R = dice(8808), root = new THREE.Group(); root.position.set(MOUTH[0], Y0, MOUTH[1]); g.add(root); C.g = root; C.crystals = []; C.lv = []; C.sets = []; C.tools = []; C.fish = []; LAMPS.length = 0; const rock = rockMat(), opal = opalMat(true), opal1 = opalMat(false); C.rock = rock;
   const mouth = model('cave_mouth', [9.23, 5.7, 6.49], { wx: 1 }), room0 = model('cave_chamber', [10.89, 5.85, 9.85]), kinds = ['a', 'b', 'c'].map(k => model('crystal_cluster_' + k, [0.6, 0.5, 0.5])); await Promise.all([mouth, room0, ...kinds].map(m => m.ready));
   // ----- the mouth
-  root.add(mouth); const opalIn = blades(mouth, isOpal).map(axisOf); mouth.traverse(c => { if (!c.isMesh) return; if (/glint/.test(c.name) || isOpal(c)) { c.visible = false; return; } c.renderOrder = FIRSTDRAWN; if (/wet/.test(c.material.name)) c.material = mouthMat(c.material); }); prune(mouth); lid(root); for (const [x, z, r, sk] of HEAP) { const m = new THREE.Mesh(G.rockGeo ? G.rockGeo(r, x * 7 + z * 3) : new THREE.DodecahedronGeometry(r, 1), MAT_ROCK()); m.scale.set(1.25, 0.7, 1.1); m.rotation.y = x * 2 + z; m.position.set(x, groundH(MOUTH[0] + x, MOUTH[1] + z) - Y0 + r * 0.7 * (0.72 - sk * 0.3), z); m.castShadow = !LOW; m.receiveShadow = true; m.userData.sun = 1; root.add(m); }
+  root.add(mouth); mouth.traverse(c => { if (!c.isMesh) return; if (/glint/.test(c.name) || isOpal(c)) { c.visible = false; return; } c.renderOrder = FIRSTDRAWN; if (/wet/.test(c.material.name)) c.material = mouthMat(c.material); }); prune(mouth); lid(root); for (const [x, z, r, sk] of HEAP) { const m = new THREE.Mesh(G.rockGeo ? G.rockGeo(r, x * 7 + z * 3) : new THREE.DodecahedronGeometry(r, 1), MAT_ROCK()); m.scale.set(1.25, 0.7, 1.1); m.rotation.y = x * 2 + z; m.position.set(x, groundH(MOUTH[0] + x, MOUTH[1] + z) - Y0 + r * 0.7 * (0.72 - sk * 0.3), z); m.castShadow = !LOW; m.receiveShadow = true; m.userData.sun = 1; root.add(m); }
   // ----- the chamber: its rock taken out of the model and given the cave's own surface, with the pool cut out of its floor
   let chamberGeo = null; const inner = new THREE.Group(); inner.position.set(CX, -DOWN, CZ); if (room0.made) { chamberGeo = await chamberRock(room0); } else { chamberGeo = plainRoom(); C.plain = 1; }
   const opalCh = room0.made ? blades(room0, isOpal).map(axisOf) : [];
@@ -170,7 +150,7 @@ async function build(g) { C.made = 0; const B0 = performance.now(); const R = di
   if (chamberGeo) { const hit = caster(chamberGeo), put = (o, d, k) => { const h = hit(o, d); if (h && h.t < 6 && h.t > 0.4) { const x = h.p.x, y = h.p.y; if ((x > 1.55 && x < 3.4 && y > 0.55 && y < 1.75 && h.p.z > 1.6) || (y < 0.25 && h.n.y > 0.5) || (Math.abs(x) < 1.62 && Math.abs(y - 1.35) < 1.1 && h.p.z > 2.6) || (Math.abs(x) < 1.1 && h.p.z < -2.6)) return false; h.p.add(inner.position); spots.push({ p: h.p, n: h.n, k, s: 99 }); return true; } return false; };
     for (let i = 0, m = 0; m < nC * 0.55 && i < 90; i++) { const a = i * 2.399, e = 1 + 0.22 * R(); if (put(new V3(Math.cos(a) * 1.95 * e, 1.38 + Math.sin(a) * 1.42 * e, 0.6), new V3(0, 0, 1), 0.6 + 0.6 * R())) m++; }
     for (let i = 0, m = 0; m < nC * 0.45 && i < 120; i++) { const a = R() * 6.2832, e = R() * 0.9 - 0.12; if (put(new V3(0, 1.5, 0), up.set(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)).clone(), 0.5 + 0.6 * R())) m++; } }
-  await rest(); crystals(root, kinds, spots, ice, R);
+  await rest(); crystals(root, kinds, spots, opal, R);
   // what the veins in the models give: a little each, gathered in threes to keep the sum short
   opalCh.forEach((b, i) => { if (i % 4 === 0) LAMPS.push({ x: b.a.x + CX, y: b.a.y - DOWN, z: b.a.z + CZ, k: 0.05, h: h3(i, 1, 2) }); });
   // ----- loose rock along the foot of the walls, the shelf, and the heap that covers the back of the mouth
@@ -183,7 +163,8 @@ async function build(g) { C.made = 0; const B0 = performance.now(); const R = di
   { const b = bowl(); await bake(b, () => 0, () => 1); add(b, 'pool bed'); }
   // behind everything, the dark: if there is a crack between two rocks it is this that is seen through it, and never the sky
   { const m = new THREE.MeshBasicMaterial({ color: 0x010202, side: THREE.BackSide, fog: false }), b = new THREE.Mesh(new THREE.BoxGeometry(11.6, 6.6, 10.6), m); b.position.set(CX, 2.2 - DOWN, CZ - 0.1); b.name = 'dark'; root.add(b); }
-  if (opalCh.length) { const l = opalCh.sort((a, b) => b.L * b.r - a.L * a.r).filter(b => !(b.a.x > 1.3 && b.a.y > 0.4 && b.a.y < 1.9 && b.a.z > 1.3)).slice(0, LOW ? 170 : 340), q = grow(l, 6, 3, { len: 0.78, fat: 1.05, seed: 31 }); fixed(q, 0.42); q.translate(CX, -DOWN, CZ); root.add(new THREE.Mesh(q, ice)); } if (opalIn.length) { const q = grow(opalIn, 6, 3, { len: 0.75, fat: 1.05, seed: 33 }); fixed(q, 0.3); const m = new THREE.Mesh(q, ice); m.renderOrder = FIRSTDRAWN; root.add(m); }
+  // the crystal that came in the rock of the chamber and of the mouth, as it came
+  if (room0.made) { const q = opalGeo(room0, 0.42); q.translate(CX, -DOWN, CZ); const m = new THREE.Mesh(q, opal1); m.name = 'veins'; root.add(m); } { const q = opalGeo(mouth, 0.32); if (q.attributes.position.count) { const m = new THREE.Mesh(q, opal1); m.renderOrder = FIRSTDRAWN; m.name = 'mouth veins'; root.add(m); } }
   // ----- the hollow
   await hollowFace(root, rock); if (C.mounted) stand(C.mounted); else if (!C.placeholder) C.ph.visible = false;
   // ----- water: a pool in each dip and one in the corner of the chamber
@@ -205,9 +186,9 @@ async function build(g) { C.made = 0; const B0 = performance.now(); const R = di
   const wl = (x0, z0, x1, z1, y0, y1) => walls.push([MOUTH[0] + x0, MOUTH[1] + z0, MOUTH[0] + x1, MOUTH[1] + z1, Y0 + y0, Y0 + y1]); for (let s = 6; s < SC; s += 1.5) { const c = spot(s), w = wide(s) + 0.5, y = -fall(s); for (const sd of [-1, 1]) { const x = c.x + c.tz * w * sd, z = c.z - c.tx * w * sd, ax = 0.25 + 0.55 * Math.abs(c.tx), az = 0.25 + 0.55 * Math.abs(c.tz); wl(x - ax, z - az, x + ax, z + az, y - 1, y + high(s) + 1); } }
   { const y0 = -DOWN - 1, y1 = -DOWN + 5; wl(CX - 4.6, CZ - 3.6, CX - 3.9, CZ + 3.4, y0, y1); wl(CX + 3.9, CZ - 3.6, CX + 4.6, CZ + 3.4, y0, y1); wl(CX - 4.6, CZ - 4.4, CX - 1.4, CZ - 3.8, y0, y1); wl(CX + 1.4, CZ - 4.4, CX + 4.6, CZ - 3.8, y0, y1); wl(CX - 4.6, CZ + 4.75, CX + 4.6, CZ + 5.4, y0, y1); }
   for (const [x, z, r] of BLOCKS) colliders.push({ x: MOUTH[0] + x, z: MOUTH[1] + z, r });
-  drips(root, ice); await fish(root);
+  drips(root); await fish(root);
   // what is past the first turn is not drawn for anyone outside: C.deep is shown only to whoever is in the passage
-  C.deep = []; for (const c of root.children) if (/^(chamber|pool bed|dark|crystal \d|drops)$/.test(c.name) || (c.isMesh && c.material === ice && c.renderOrder !== FIRSTDRAWN) || c.model === 'pool_fish' || (c.name === 'water' && c.position.y < -DOWN + 1)) C.deep.push(c); root.traverse(c => { c.updateMatrix(); if (!c.userData.moves) c.matrixAutoUpdate = false; if (c.isMesh && c.parent !== null && !c.userData.sun) { if (!under(c, mouth)) { c.castShadow = false; c.receiveShadow = false; } } }); root.updateMatrixWorld(true); C.made = 1; C.buildMs = Math.round(performance.now() - B0); void room0; }
+  C.deep = []; for (const c of root.children) if (/^(chamber|pool bed|dark|crystal \d|drops|veins)$/.test(c.name) || c.model === 'pool_fish' || (c.name === 'water' && c.position.y < -DOWN + 1)) C.deep.push(c); root.traverse(c => { c.updateMatrix(); if (!c.userData.moves) c.matrixAutoUpdate = false; if (c.isMesh && c.parent !== null && !c.userData.sun) { if (!under(c, mouth)) { c.castShadow = false; c.receiveShadow = false; } } }); root.updateMatrixWorld(true); C.made = 1; C.buildMs = Math.round(performance.now() - B0); void room0; }
 const under = (c, g) => { for (; c; c = c.parent) if (c === g) return true; return false; }, prune = g => { const l = []; g.traverse(c => { if (c.isMesh && !c.visible) l.push(c); }); for (const c of l) c.parent.remove(c); };
 const SHELF = [2.42, 0.92, 2.42];
 // the ledge: a slab with a level top, its back in the wall and its front broken
@@ -227,9 +208,8 @@ function bowl() { const pos = [], ix = [], n = 30, rs = [0, 0.3, 0.55, 0.78, 0.9
 const lit = g => g.traverse(c => { if (!c.isMesh) return; const a = [].concat(c.material).map(m => { const n = m.clone(); if (n.emissive) { n.emissive.setRGB(0.3, 0.36, 0.38); n.emissiveMap = m.map || null; n.emissiveIntensity = 0.35; } return n; }); c.material = Array.isArray(c.material) ? a : a[0]; });
 // the nearest face of a shape along a line
 function caster(geo) { const p = geo.attributes.position, m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), r = new THREE.Raycaster(); geo.computeBoundingSphere(); void p; return (o, d) => { r.set(o, d.normalize()); const h = r.intersectObject(m, false)[0]; if (!h) return null; const n = h.face.normal.clone(); if (n.dot(d) > 0) n.negate(); return { t: h.distance, p: h.point.clone(), n }; }; }
-const fixed = (g, lv) => { const hu = g.userData.hu, a = new Float32Array(hu.length * 2); hu.forEach((h, i) => { a[i * 2] = lv; a[i * 2 + 1] = h; }); g.setAttribute('aLv', new THREE.BufferAttribute(a, 2)); return g; };
 // the growths themselves: three shapes, each drawn once for every length of the cave it stands in, so that what is round two corners is not drawn
-function crystals(root, kinds, spots, ice, R) { const shapes = kinds.map((k, i) => { const l = k.made ? blades(k, isOpal).map(axisOf).sort((a, b) => b.L * b.r - a.L * a.r) : [...Array(9)].map((_, j) => ({ a: new V3(), ax: new V3(Math.sin(j * 2.4) * 0.7, 1, Math.cos(j * 2.4) * 0.7).normalize(), L: 0.3, r: 0.05 })); return grow(l.slice(0, LOW ? 20 : 40), LOW ? 6 : 8, LOW ? 3 : 6, { seed: 11 + i, len: 0.85, fat: 1.35 }); }), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), M = new THREE.Matrix4(), Y = new V3(0, 1, 0), z = [];
+function crystals(root, kinds, spots, ice, R) { const shapes = kinds.map(k => { const g = k.made ? opalGeo(k) : null; if (g && g.attributes.position.count) return g; const b = new THREE.OctahedronGeometry(0.2, 0).toNonIndexed(), n = b.attributes.position.count; b.setAttribute('color', new THREE.Float32BufferAttribute(new Array(n * 3).fill(0.8), 3)); b.setAttribute('emi', new THREE.Float32BufferAttribute(new Array(n * 3).fill(0.1), 3)); b.setAttribute('aG', new THREE.Float32BufferAttribute(new Array(n * 4).fill(0), 4)); return b; }), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), M = new THREE.Matrix4(), Y = new V3(0, 1, 0), z = [];
   spots.forEach((c, i) => { c.i = i; c.kind = Math.floor(R() * 3); c.h = clamp(0.5 + 0.5 * Math.sin(i * 0.37 + 1) + (R() - 0.5) * 0.5, 0, 1); c.zone = c.s > 90 ? 2 : c.s < 29 ? 0 : 1; C.crystals.push(c); C.lv.push(0.3); LAMPS.push({ x: c.p.x + c.n.x * 0.3 * c.k, y: c.p.y + c.n.y * 0.3 * c.k, z: c.p.z + c.n.z * 0.3 * c.k, k: 0.3 * c.k * c.k * (LOW ? 1.35 : 1), h: c.h }); (z[c.zone * 3 + c.kind] ||= []).push(c); });
   z.forEach((l, k) => { const g = shapes[k % 3].clone(), m = new THREE.InstancedMesh(g, ice, l.length), at = new THREE.InstancedBufferAttribute(new Float32Array(l.length * 2), 2); l.forEach((c, i) => { q.setFromUnitVectors(Y, c.n); q2.setFromAxisAngle(Y, R() * 6.2832); q.multiply(q2); M.compose(new V3(c.p.x - c.n.x * 0.05 * c.k, c.p.y - c.n.y * 0.05 * c.k, c.p.z - c.n.z * 0.05 * c.k), q, new V3(c.k, c.k * (0.8 + 0.3 * R()), c.k)); m.setMatrixAt(i, M); at.setXY(i, 0.3, c.h); c.set = [at, i]; }); g.setAttribute('aLv', at); at.setUsage(THREE.DynamicDrawUsage); m.name = 'crystal ' + k; m.computeBoundingSphere(); root.add(m); C.sets.push({ m, at, zone: Math.floor(k / 3) }); }); for (const s of shapes) s.dispose(); }
 
@@ -246,11 +226,11 @@ const has = n => !!C.got[n] || bag.some(p => p.name === n && p.cavetool);
 
 // ---------- drops. Each place lets one go now and then, never twice at the same space of time, and tells whoever listens where it came down and on what: 'rock', 'water' or 'crystal'. It is
 // seen to fall; it makes no sound here
-function drips(root, ice) { const R = dice(77), D = []; C.drips = D; const over = (x, z, y0, on, s) => { const roof = s === undefined ? 3.4 - DOWN : -fall(s) + high(s) - 0.25; D.push({ x, z, y0: y0, y1: roof, on, t: 2 + R() * 14, f: -1, last: 0 }); };
+function drips(root) { const R = dice(77), D = []; C.drips = D; const over = (x, z, y0, on, s) => { const roof = s === undefined ? 3.4 - DOWN : -fall(s) + high(s) - 0.25; D.push({ x, z, y0: y0, y1: roof, on, t: 2 + R() * 14, f: -1, last: 0 }); };
   for (const [s, , lv] of POOLS) { const c = spot(s - 0.2); over(c.x + 0.25, c.z, -lv, 'water', s); } over(CX + PL[0] + 0.2, CZ + PL[1] - 0.1, -DOWN - WATER, 'water'); for (const s of [13.8, 23, 37.5]) { const c = spot(s), x = c.x - c.tz * 0.5, z = c.z + c.tx * 0.5; over(x, z, floorL(x, z), 'rock', s); } over(CX + 1.6, CZ - 1.7, -DOWN, 'rock');
   // onto crystal: the growths that look upward most, spread along the way
   const lo = C.crystals.filter(c => c.n.y > 0.12 && c.p.y < (c.s > 90 ? -DOWN : -fall(c.s)) + 1.3).sort((a, b) => b.n.y - a.n.y).slice(0, 14).sort((a, b) => a.s - b.s); for (let i = 0; i < 4 && lo.length; i++) { const c = lo[Math.floor((i + 0.5) / 4 * lo.length)], x = c.p.x + c.n.x * 0.2 * c.k, z = c.p.z + c.n.z * 0.2 * c.k; D.push({ x, z, y0: c.p.y + c.n.y * 0.2 * c.k + 0.05, y1: c.p.y + 1.1, on: 'crystal', c: c.i, t: 2 + R() * 14, f: -1, last: 0 }); }
-  const m = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 5), new THREE.MeshBasicMaterial({ color: 0x5f7478, fog: false }), D.length); m.name = 'drops'; m.frustumCulled = false; m.count = 0; root.add(m); C.dm = m; void ice; }
+  const m = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 5), new THREE.MeshBasicMaterial({ color: 0x5f7478, fog: false }), D.length); m.name = 'drops'; m.frustumCulled = false; m.count = 0; root.add(m); C.dm = m; }
 const _m = new THREE.Matrix4(), _z = new THREE.Quaternion(), _s = new V3(), _p = new V3();
 function dripFrame(dt) { let n = 0; for (const d of C.drips) { if (d.f < 0) { d.t -= dt; if (d.t < 0 && Math.hypot(MOUTH[0] + d.x - P.x, MOUTH[1] + d.z - P.z) < 22) d.f = 0; continue; } d.f += dt; const y = d.y1 - 4.9 * d.f * d.f; if (y > d.y0) { const v = 9.8 * d.f; _m.compose(_p.set(d.x, y, d.z), _z, _s.set(0.0035, 0.0045 + v * 0.0028, 0.0035)); C.dm.setMatrixAt(n++, _m); continue; }
     // the wait to the next is anything from seven seconds to half a minute
