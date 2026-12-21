@@ -228,7 +228,7 @@ The filter is a four-stage diode ladder. `src/engine.js` already has it, the MAS
 
 - **`src/deep.js`**, found as `globalThis.FallowDeep`; it must not register a processor of its own.
 - Constructor hook: as the spec has it, as the constructor's last line. Message hook: as the spec has it.
-- **Render hook**: `if (this.deep) this.deep.run(n);` in `proc` (`src/engine.js:1103`), **between `runTape(n)` and the
+- **Render hook**: `if (this.deep) this.deep.run(n);` in `proc` (`src/engine.js:1104`), **between `runTape(n)` and the
   loop over the voices**. Before the voices, so that `into` arrives in the same block and `from` sees a strike before
   it is spent; after the tape, because a loudspeaker held on a thing uses the same input.
 - **Place**: each deep voice owns the small record the engine's `hear` fills and `emit` reads, made at start with its
@@ -252,15 +252,16 @@ The filter is a four-stage diode ladder. `src/engine.js` already has it, the MAS
 | `ask` | `rid, id` | for the test hook: points in use, voices, levels, or a table back |
 
 Parameters go by the source's knob names in lower case and in its own ranges, so its factory sounds can be typed in as
-they stand. Every kind also takes `bend: [semitones, seconds]`, a pitch envelope. That is new.
+they stand. Every kind but `drum` (whose pitch falls with its charge: `drop`, `sag`) also takes `bend: [semitones, seconds]`,
+a pitch envelope. That is new.
 
 - **`into: key, d`** feeds an old voice's bank. An untouched thing has no voice, so `d` (the thing's description) lets
   Deep make one, as the engine's taps do. Its level uses the taps' own rule (`src/engine.js:916`), which stops
   runaway. The bank has one input: several feeds are summed, with any loudspeaker already there. `dry` 0 to 1.
 - **`from: key`**: the engine does not hand out an exciter's signal, only what rings. For a **strike**, Deep reads the
   strike's own numbers (`se, sd, sl, sc, nz`) at the start of the block and works out the same burst with its own
-  noise: same shape, same energy. For a **bow, breath or scrape** that cannot be done without one more line in `bank`.
-  Until that is allowed, `tap: 'ring'` takes the thing's sound instead, a block late.
+  noise: same shape, same energy. For a **bow, breath or scrape** that would need a fourth line in the old engine, and there
+  is to be none: `tap: 'ring'` takes the thing's own sound instead, a block late.
 
 ### 2.2 `fm`
 
@@ -490,5 +491,5 @@ gives the engine's back to compare.
 - With its formants in, `fm` comes out one sample late: they run on pairs of samples.
 - The filter follows the pitch that sounds. The source follows the key, before a sound's own transposition.
 - Kerf's voice, crush and spectral part are per voice here; there, one crush and one spectrum for all of them.
-- New, and not in any source: `bend`, `slide`, `seed`, `heal` as a setting, `press` as a message, `from` for a table or a drum,
+- New, and not in any source: `bend` (not on drums), `slide`, `seed`, `heal` as a setting, `press` as a message, `from` for a table or a drum,
   `body: 'none'`.
