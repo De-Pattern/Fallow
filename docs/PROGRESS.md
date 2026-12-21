@@ -1057,3 +1057,6 @@ Nothing here was heard. Pictures were looked at as stills.
 - [x] A finger held still on a thing was already a hand on it, and moving it moved the view (which is how a scrape gets its speed). With a bow or a pressing hand (`G.pin`) the finger is now the arm and the view stays, as with the mouse.
 - Scraping by a held finger is checked on the emulated phone by `play9` ("a finger held still scrapes for as long as it stays"). The finger as the bow arm, the + and −, and medium on a real phone were not tried.
 - Checks for 0.20: engine tests pass; `play38` (now 60 checks, both ways up), `play9` (its smallest button is now 28 px when options are many, 40 when few), `play7` and `play37` pass. The iPhone app compiled and began on the simulated iPhone with these changes. Other play tests not run. Nothing heard. Not on a real phone yet.
+
+## The island (proposed 21 December 2026; nothing built)
+- The proposal, seven mockups, the model briefs, a brainstorm handoff, the split of the work and fourteen spec files are in `docs/island/`. Building waits for the owner to read `docs/island/PROPOSAL.md` and answer its four questions; the list of chunks is `docs/island/TASKS.md`, and boxes are added here when it starts.
