@@ -1,7 +1,7 @@
 # O13. Fingers, pad, manual
 
 Branch `island/o13-controls`, worktree `../Fallow-o13-controls`, test `tools/play50.mjs`. Read `README.md`
-here first. Needs the boat (O2), the slate (O11) and the crystal wall merged; do whichever of the three are
+here first. Needs the boat (O2), the composer (O11) and the crystal wall merged; do whichever of the three are
 on `main` and say which were not.
 
 This chunk may edit `src/game/touch.js`, `src/game/pad.js`, `src/game/settings.js`, `src/game/howto.js`,
@@ -23,14 +23,14 @@ iPhone") and `tools/play38.mjs`, which is the pattern for your test.
    wheel buttons set the tool's size; two fingers move the view across the wall. Captions through
    `caps.js` name the tool in use and its size as a fixed-width number.
 4. **The wall on a gamepad**: right stick moves the tool, right trigger is how hard, bumpers change tool.
-5. **The slate** on a phone is built by its own chunk; here, check it against the finger keyboard of 0.20
+5. **The composer** on a phone is built by its own chunk; here, check it against the finger keyboard of 0.20
    (KEYS at the upper left): with a lane armed and record on, the finger keyboard must open over the lower
-   third without covering the armed lane, and close back to the slate. Fix what is in `touch.js`'s reach.
-6. **Keys moved by exchange** (`settings.js`, F1): the boat, the wall's tools and the slate's transport
+   third without covering the armed lane, and close back to the composer. Fix what is in `touch.js`'s reach.
+6. **Keys moved by exchange** (`settings.js`, F1): the boat, the wall's tools and the composer's transport
    appear in the list and can be moved like the others.
 7. **`docs/MANUAL.md`**: a new part "Across the water" covering the dock and boat, the island and what can
    be entered, the cave and the wall's tools, the first beings (that they can be touched and what that
-   does), the five and the two halves, bringing them home, the slate (every mark on it, both ways of
+   does), the five and the two halves, bringing them home, the composer (every mark on it, both ways of
    putting notes in, recording from the keyboard, saving), having them play, and recording them. Plain
    words, the manual's own manner, every key named. No maker's or player's names. Add the same to the `H`
    list in short, and a page to the table's guide (`howto.js`) only if the guide already covers things away
@@ -47,5 +47,5 @@ iPhone") and `tools/play38.mjs`, which is the pattern for your test.
 
 ## Pictures (`docs/island/shots/o13-controls.jpg`)
 
-Aboard on a phone both ways up; the wall on a phone with tool buttons; the slate with the finger keyboard
+Aboard on a phone both ways up; the wall on a phone with tool buttons; the composer with the finger keyboard
 open; F1's list showing the new entries.

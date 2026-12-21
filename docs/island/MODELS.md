@@ -6,7 +6,7 @@ metres. "Moves" names the clips or loose parts wanted; anything without it is st
 
 Made here in code, **not needed from the generator**: the sea and its ripples, the ground, shore, roads, kerbs
 and pavements, lawns and grass, the cave's rock passage, rain, fog and sky, light cones and lamp glow, wires
-between poles, the tape grade, neon glow, the composer's slate, puddles, the rooms' walls, floors and ceilings
+between poles, the tape grade, neon glow, the composer's screen and its program, puddles, the rooms' walls, floors and ceilings
 (the houses, office and mall are asked for as shells and kits below; if a shell comes back poor, the walls
 will be built in code and only the furniture used).
 
@@ -184,6 +184,7 @@ real species.
 |---|---|
 | `office_screen_figure.glb` | The one deliberately low-polygon thing: a walking human figure of about 400 flat-shaded triangles, no texture, as a 1994 computer would have drawn it, for showing on a monitor inside the game. **Moves:** `walk` (loop). |
 | `island_litter.glb` | Each its own node: `vhs_tape`, `vhs_stack`, `cassette_single`, `soda_can` (blank), `styrofoam_cup`, `newspaper_bundle` (text unreadable), `phone_book`, `floppy_disks`, `pager`, `flyer_sheet` (blank). 300 to 1,500 triangles each. |
+| `field_computer.glb` | A rugged portable field computer of about 1990, the kind built for surveyors and the military, closed size 34 by 28 by 9 cm: a thick housing of black and olive-drab cast metal and hard plastic with rubber corner bumpers and a folding carry handle, a lid 4 cm deep holding a small screen (25 cm diagonal, material `screen`) behind a thick bezel, a full keyboard of tall dark keys with pale legends too small to read, a trackball with two buttons at the lower right, latches, two round sealed connectors and a brightness knob on the front edge, scuffs, mud in the seams, one corner bumper missing. No maker's name, no logo, no readable words. Shown open at 105 degrees. With it its transit case: a ribbed olive hard case 50 by 40 by 22 cm with steel catches, for the computer to stand on. **Parts:** `base`, `lid` (hinged at the back edge), `trackball`, `knob`, `case`. 14,000 triangles. |
 | `fire_ring_island.glb` | A ring of nine stones round cold ashes in a forest clearing, with five worn flat places in the ground round it where something has sat for a long time. 4,000 triangles. |
 
 ## Counts

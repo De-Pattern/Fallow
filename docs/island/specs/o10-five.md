@@ -1,7 +1,7 @@
 # O10. The five who follow
 
 Branch `island/o10-five`, worktree `../Fallow-o10-five`, test `tools/play48.mjs`. Read `README.md` here
-first, and section 6 of `PROPOSAL.md` ("The second kind"). Needs O2 (the boat's `seats()`) and O7 (the
+first, and section 6 of `PROPOSAL.md` ("The second kind"). The proposal calls these five **the consort**. Needs O2 (the boat's `seats()`) and O7 (the
 forest's `ring()`) merged; uses `spots()` from the houses, office, mall and forest where those exist.
 
 **They are silent in this chunk**, and so are their instruments: where one would sound, emit an event.

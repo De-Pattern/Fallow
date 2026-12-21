@@ -19,7 +19,7 @@ would take minutes (as `tools/play36.mjs` and `play37.mjs` do), each stage a che
 6. Down the cave; take the three tools; lean in to the wall; a scalpel stroke changes its data, a voice sounds from the wall while the hand rests on it, and the wall's picture differs before and after.
 7. To a first being; a hand laid on it changes its surface there and a voice sounds from that place.
 8. To the five; ask; find one of each half; give; ask them to come; lead them to the dock; all five seated; row home; lead them to camp; all five seated at the fire.
-9. Lean in to the slate; set four notes in each of two lanes; arm a third, record, play three notes from the keyboard; save.
+9. Lean in to the composer; set four notes in each of two lanes; arm a third, record, play three notes from the keyboard; save.
 10. Lean out; have them play; over 10 s voices start for at least three lanes at the notes' times within 20 ms on the engine's clock; stop.
 11. With the recorder running through 10, a take is kept, it is not silent, and it appears on a pad of the sampler.
 12. Keep the game, begin again from it: the five are at the fire, the arrangement is there, the wall is as carved.

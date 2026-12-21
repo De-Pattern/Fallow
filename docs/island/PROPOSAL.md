@@ -115,9 +115,9 @@ places in space, the same ears and recorder. Still nothing sampled. Three parts:
 These feed the existing exciter-and-body model both ways: an FM voice can be the exciter for a modal body, and
 a strike can excite a carved table.
 
-**Needed from the owner before this part can be built:** the source (or a written description of the
-algorithms and their parameters) of the FM1 firmware, Kerf's table and tools, and the JUNCTION kit. This
-session has never seen them and will not guess at them.
+The sources are the owner's own repositories (listed under "Settled" at the end). They are ported, not
+imitated: the arithmetic of each voice is carried over and checked against a render of the original where
+one can be made.
 
 ## 5. The crystal cave
 
@@ -190,27 +190,54 @@ appears anywhere in the game.
 | **The long reed** | A bent horn of bone and brass-like metal, breathed into without pause | Unbroken overblown arpeggios, the clatter of its keys as a rhythm, and a voice sung through it |
 | **The table harp** | A flat zither played from small keys, the missing one | Bright struck strings with sympathetic ring, and underneath a single bowed synthetic bass line that follows the lowest note |
 
-## 7. The composer at the fire
+## 7. The composer: a field computer at the fire
 
-With the five seated, `E` on the fire's far side opens the composer. It is a close-up thing, like the
-four-track and the sampler: **Decided:** a long slate propped by the fire, scratched with five lanes, the
-notes small pale stones set into it. It works like a modern arranger laid out left to right.
+**Changed 21 December 2026 on the owner's word: not a slate. A rugged portable computer of the old kind.**
 
-- **Five lanes**, one per player. At the left of each, a small carved picture of the instrument, its name
-  under it, and three marks: **arm**, **mute**, **solo**.
-- **Above:** play, stop, record, loop, a count-in, tempo, a length in bars, and **save**.
-- **Two ways in.** Click a lane to open its notes as a grid (pitch up the side, time along) and set, drag,
-  stretch and remove notes by hand. Or arm a lane, press record, press `` ` `` to bring up the keyboard the
-  game already has, and play; what you play lands in the armed lane, on the engine's clock, and can be
-  tightened to the grid afterwards or left loose.
-- Layer the next part while the others play. Undo. Eight arrangements can be kept.
-- On a phone: the same slate, the same finger keyboard as 0.20, lanes scrolled by a finger.
-- **Performance.** Close the slate. Look at any of the five: the option line offers `E` have them play it.
-  They play the saved arrangement together, each one's hands actually on its own notes, with exactly the
-  sound heard in the composer. `E` again stops them.
-- It is a sound in the world like any other: the recorder takes it from wherever you stand (walk round the
-  circle and the balance changes), and from there it goes to the sampler, the four-track, the reel-to-reel and
-  out as a WAV.
+From the day the consort sit down at a fire, a field computer stands beside it on its own hard case: thick
+black and olive housing, rubber corners, a carrying handle, a small dim screen in a deep lid, a chunky
+keyboard with a trackball. No maker's name on it. `E` on it reads **composer**: the lid is already up, the
+view leans in until the screen fills the picture, and you are in an arranging program of the early 1990s.
+
+**The look of the screen.** Almost black, in several greys: flat panels with one-pixel bevels, small
+bitmapped lettering, a pointer. Each of the five tracks has its own colour, pale and deep, never bright:
+rust for the paired skins, moss for the tacky lyre, indigo for the low bow, ochre for the long reed, plum
+for the table harp. It is the game's own program, not a copy of any real one.
+
+**What is on it.**
+
+- **Top bar:** record, play, stop, loop; the position as bars and beats and as minutes and seconds; **BPM**;
+  length in bars; **master volume**; undo; **SAVE**; and eight numbered slots.
+- **Five tracks** down the screen, left to right in time. At the left of each: a small picture that
+  suggests the instrument (two drum heads, a strung frame, a tall bowed body, a bent horn, a flat zither),
+  its name, **arm**, **mute**, **solo**, and a **volume** slider. Notes show in the track as bars of its
+  colour.
+- **The paired skins are a step grid.** Open that track and under it are six rows, one for each sound of
+  the drum, each a row of **16 steps** a bar: click a step on, click again for an accent, again for off. A
+  bar can be copied to the next.
+- **The other four are note grids.** Open one and it fills the screen: pitch up the side against a small
+  keyboard, time along. Click to set a note, drag to move it, drag its end to lengthen it, right-click to
+  remove it. Or **arm** the track, press record, press `` ` `` for the keyboard the game already has, and
+  play it in; what you played can be pulled to the grid or left loose.
+- **Echo and room are not controls.** Each instrument has the delay and reverb that belong to it, fixed. The
+  composer arranges; it does not design sounds.
+- An arrangement can be at most **three minutes**. The length shown in bars is held to that at the BPM set.
+- **SAVE** keeps it and hands it to the consort. Then `Esc` or `E` leans out.
+- On a phone the same screen: taps for clicks, the finger keyboard of 0.20 for playing in.
+
+**The performance.** With an arrangement saved, looking at any of the five at the fire offers `E` **have
+them play**. They lift their instruments and play it through once, each one's hands on its own notes, with
+exactly the sound heard in the composer, and stop when it ends (or on `E` again). It is a sound in the
+world: walk round the circle and the balance changes; the recorder takes it like anything else, and from
+there it goes to the sampler, the four-track and the reel-to-reel.
+
+**Taking it away.** At the bedroll, where takes and tapes are already offered as files, there is one more
+line: the consort's arrangement, written out whole as a WAV by a second engine (as the sampler's song is)
+and put in the zip with the rest.
+
+**Names. Decided:** the five who play are **the consort** (an old word for a small band of instruments), and
+the wet black ones in the forest are **the lustres**. Neither word is ever shown as a title; they are what
+the option line and the manual call them.
 
 ## 8. What this costs, said plainly
 
@@ -224,15 +251,17 @@ notes small pale stones set into it. It works like a modern arranger laid out le
   rounds with the owner listening.
 - **The beings' look** depends almost entirely on the models that come back; the material can be made here.
 - **Time.** This is the largest single addition since the first build: about as much again as M6's twelve
-  places. `TASKS.md` splits it into 9 chunks for this session and 14 for an Opus session.
+  places. `TASKS.md` splits it into 22 chunks.
 
-## Questions for the owner
+## Settled on 21 December 2026
 
-1. Where are the FM1 firmware, Kerf and the JUNCTION kit on this computer, or can they be put in a folder for
-   this session to read?
-2. The island's weather and hour: its own, or the mainland's hour with shifted weather? (Proposed: the same
-   hour, shifted weather.)
-3. May the five be left on the island for good, with the composer still usable there at their own fire ring?
-   (Proposed: yes; the composer opens wherever they are seated.)
-4. Should the mainland's edge get the sea in its own release first (boat, dock, sea, clear places), before any
-   of the island exists? (Proposed: yes. It is whole by itself and tests the hardest plumbing early.)
+- The owner read this and agreed the choices marked Decided, except the composer, which is now a field
+  computer (section 7).
+- The sources of the deeper engine are the owner's own repositories on GitHub, under the account De-Pattern:
+  `Ravel_FM1` (the formant FM voice, and its other voice types, of which "Strike" and the physical models
+  are wanted for the island's objects), `Kerf-Synth` (the carved table and its tools), `DN2-Rift` (the
+  JUNCTION drum voices; "TYPE" chooses the kind of drum), and `Silt-Synth` (more ideas if wanted).
+- Not answered, so the proposals stand: the sea, dock and boat go out first as a release of their own; the
+  island keeps the mainland's hour with shifted weather; the consort may sit at either fire.
+- Who builds it changed: see `TASKS.md`. Opus sessions build every chunk from the spec files; this session
+  wrote the specs, reviews each branch and merges.

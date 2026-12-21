@@ -1,63 +1,70 @@
 # The island: who builds what
 
-Nothing starts until the owner has read `PROPOSAL.md` and said go.
+Changed 21 December 2026 on the owner's word: **Opus sessions build every chunk.** This session (Fable)
+wrote the specs, reads each finished branch against its spec, merges it or sends it back, and does the
+release. That keeps the costly model to reading and deciding.
 
-**Fable** (this session) is the architect: it builds the seam everything hangs from, the deep engine, the
-carving, the beings' skin, the instruments' voices and the performance, and it reviews and merges every
-other branch. **Opus** (separate sessions) builds the chunks marked Opus from the spec files in `specs/`,
-each on its own branch in its own worktree, touching only the files its spec names.
+The handoff an Opus session needs is `specs/README.md` (the rules, the seam's interface, and the bar: what
+the owner likes and what he has sent back) plus one spec file. Nothing else has to be explained to it.
 
 ## How a chunk is run
 
-1. Fable merges `island/f0-seam` into `main` first. No Opus chunk starts before that.
-2. For a chunk, open a new session on the Opus model in this folder and say:
-   *"Build docs/island/specs/o01-sea.md. Read docs/island/specs/README.md first."*
-   The spec tells it to make its own worktree and branch, so it never touches this session's files.
-   (Or say "start o01" here, and this session starts that Opus session itself.)
-3. When it reports done, tell Fable: *"o01 is done."* Fable reads the diff against the spec, runs its test
-   and the engine tests, looks at its pictures, and either merges it into `main` or says exactly why not.
-   A refused branch is thrown away and the chunk run again from the spec (corrected if the spec was at
-   fault); branches are not patched up by hand.
-4. Chunks in the same wave below can run at the same time. A later wave waits for the earlier one's merges.
+1. Say here "start f0" (or any chunk whose needs are merged) and this session starts an Opus session for
+   it in its own worktree. Or open a new session yourself on the Opus model in this folder and say:
+   *"Build docs/island/specs/f0-seam.md. Read docs/island/specs/README.md first, all of it."*
+2. It works only on its own branch, pushes nothing, and ends with a report.
+3. Say here "f0 is done". This session reads the diff against the spec, runs its tests and the engine's,
+   looks at its pictures for the nine faults in the README, and merges it into `main`, or says exactly why
+   not. A refused branch is thrown away and the chunk run again from the spec (corrected, if the spec was
+   at fault). Branches are not patched by hand.
+4. Chunks in one wave can run at the same time. Three at once is a sensible most on this computer: the
+   play tests need the graphics card and time each other.
 
 ## The list
 
-| # | Chunk | Who | Branch | Needs | What it is |
-|---|---|---|---|---|---|
-| F0 | The seam | Fable | `island/f0-seam` | nothing | Sea level, the island's place and ground in `land.js`, the walk limit moved out, `src/island/index.js` (parts that build when near and sleep when far), stand-in shapes for models not yet made, the save's new fields. Small, and everything else leans on it. |
-| O1 | Sea and shore | Opus | `island/o01-sea` | F0 | The sea to the horizon, the mainland's new shore, things standing out of the water, the clear places and the drowned trees. |
-| O2 | Dock and boat | Opus | `island/o02-boat` | F0 | Both docks, the boat, stepping in and out, rowing with the walking keys, passengers' seats, the dog. |
-| O12 | Models in | Opus | `island/o12-models` | F0 | The manifest, `tools/made.mjs` and `dress.js` taught the island's files; contact sheets of each as it arrives. Runs again whenever new models come. |
-| O3 | Island ground and streets | Opus | `island/o03-streets` | F0, O1 | The island's layout table: roads, kerbs, lawns, poles and wires, sodium lamps, where every building stands. |
-| O7 | The forest | Opus | `island/o07-forest` | F0 | Trees, hanging roots, ground plants, fungus, green lamps, the clearing with its cold fire ring. |
-| O8 | The cave | Opus | `island/o08-cave` | F0 | The mouth, the passage down, the chamber with an empty hollow for the wall. |
-| F1 | The deep engine | Fable | `island/f1-deep` | owner's sources | Formant FM, carved tables and the drum voices beside the present engine; render tests; `listen` files. |
-| O4 | Three houses | Opus | `island/o04-houses` | O3 | The entered houses: rooms, doors, furniture, everything in them a thing that sounds (stand-in voices). |
-| O5 | The office | Opus | `island/o05-office` | O3 | Three floors of corridor and rooms, tube light, carpet, the machines as things, the lift, the lit screen. |
-| O6 | The mall | Opus | `island/o06-mall` | O3 | Outside and inside, the atrium, neon, escalators, the rain through the skylight, everything a thing. |
-| O9 | The island's animals | Opus | `island/o09-fauna` | O3, O7 | The three birds, the glider, the lamp insects, the frog, the fish: where they are and how they move. Silent until F5. |
-| F7 | The tape grade | Fable | `island/f7-grade` | F0 | The island's picture: bleed, lifted blacks, grain, drift, faded in on the crossing. |
-| F2 | The crystal wall | Fable | `island/f2-wall` | F1, O8 | The carved surface, its tools, its look following its sound, playing it, saving it. |
-| F3 | The first beings | Fable | `island/f3-beings` | F1, O7 | The oil-film skin, impressions that stay and travel, the skin as a carved table, their slow behaviour. |
-| F5 | The island's voices | Fable | `island/f5-voices` | F1, O4 to O9 | The wrong birdsong, the lamps' hum, the new materials, every machine in the office and the mall given its real voice in place of the stand-ins. |
-| O10 | The five who follow | Opus | `island/o10-five` | O2, O7 | Meeting them, the two halves to find, following in a line, seats in the boat, sitting at the fire. No sound. |
-| O11 | The composer's slate | Opus | `island/o11-slate` | F0 | The arrangement as plain data (`arrcore.js`, tested in node), the slate close-up: lanes, grid of notes, transport, arm, save, eight arrangements. Plays nothing yet. |
-| F4 | The five instruments | Fable | `island/f4-instruments` | F1 | The five voices, each playable from the keyboard the game has. |
-| F6 | The performance | Fable | `island/f6-performance` | F4, O10, O11 | The slate playing on the engine's clock, recording from the keyboard into a lane, the five playing an arrangement with their hands on their notes, heard from where you stand. |
-| O13 | Fingers, pad, manual | Opus | `island/o13-controls` | O2, O11, F2 | The boat, the wall's tools and the slate on a phone and a gamepad; `MANUAL.md`, the `H` list, the table's guide. |
-| O14 | The whole crossing, measured | Opus | `island/o14-check` | everything | One driven play-through from camp to the fire with the five, frame times on low, medium and high at six places, the download's size. |
-| F8 | Review and release | Fable | `main` | everything | Each merge above, then the numbered release to the web, Windows, Android, the store and the iPhone file. |
+| # | Chunk | Spec | Needs | What it is |
+|---|---|---|---|---|
+| F0 | The seam | `f0-seam.md` | nothing | Sea level and the island's ground in `land.js`, the walk limit, `src/island/index.js` (parts that wake and sleep, stand-in models, the bus, the save). First; everything leans on it. |
+| F1a | The deep engine: design | `f1-deep.md`, stage A | nothing | Reads the owner's four synthesizer repositories and writes `DEEP-DESIGN.md`. Stops for the design to be read. |
+| O11 | The composer | `o11-composer.md` | nothing | The arrangement as data (`arrcore.js`) and the field computer's screen: five tracks, the drum's six rows of 16 steps, note grids, transport, SAVE. Silent. |
+| O1 | Sea and shore | `o01-sea.md` | F0 | The sea to the horizon, the mainland's shore, things standing in the water, the clear places and the drowned trees. |
+| O2 | Dock and boat | `o02-boat.md` | F0 | Both docks, the boat, stepping in and out, rowing with the walking keys, seats. |
+| F7 | The tape grade | `f7-grade.md` | F0 | The island's picture, faint, faded in on the crossing. |
+| O7 | The forest | `o07-forest.md` | F0 | Trees, roots, big leaves, green lamps, the clearing. |
+| O8 | The cave | `o08-cave.md` | F0 | Mouth, passage, chamber, the hollow left for the wall, the tools. |
+| O12 | Models in | `o12-models.md` | F0 | Each batch of models from the generator checked against its brief, processed, photographed. Run again for every batch. |
+| F1b | The deep engine: build | `f1-deep.md`, stage B | F1a accepted | `src/deep.js`: formant FM, strike and the physical models, carved tables, the drum voices; three hooks in the engine. |
+| O3 | Island ground and streets | `o03-streets.md` | F0, O1 | The layout every building reads, roads, lawns, poles, sodium lamps, yards. |
+| O4 | Three houses | `o04-houses.md` | O3 | The entered houses and everything in them. |
+| O5 | The office | `o05-office.md` | O3 | Corridors, tube light, carpet, the machines, the lift, the lit screen. |
+| O6 | The mall | `o06-mall.md` | O3 | Outside and in, the atrium, neon, rain through the roof. |
+| O9 | The island's animals | `o09-fauna.md` | O3, O7 | Three birds, the glider, lamp insects, the frog. Silent until F5. |
+| O10 | The five who follow | `o10-five.md` | O2, O7 | The consort: meeting, the two halves, following, the boat, the fire. Silent. |
+| F4 | The five instruments | `f4-instruments.md` | F1b | The consort's voices, each with its own fixed echo and room. |
+| F2 | The crystal wall | `f2-wall.md` | F1b, O8 | One table of heights that is both the mesh and the sound; the tools; playing it. |
+| F3 | The lustres | `f3-beings.md` | F1b, F2, O7 | The oil-film skin, impressions that stay and travel, the skin as a table. |
+| F5 | The island's voices | `f5-voices.md` | F1b, O3 to O9 | Every `isle:` thing, machine, lamp and bird given its real voice; the island's weather. |
+| F6 | The performance | `f6-performance.md` | F4, O10, O11 | The composer playing on the engine's clock, playing in from the keyboard, the five playing with their hands on their notes, the file at the bedroll. |
+| O13 | Fingers, pad, manual | `o13-controls.md` | O2, O11, F2 | The boat, the wall and the composer on a phone and a pad; the manual and the `H` list. |
+| O14 | The whole crossing, measured | `o14-check.md` | everything | One play-through from camp to the performance; frame times, memory and sizes. |
+| R | Release | this session | everything | The numbered release to the web, Windows, Android, the store and the iPhone file. |
 
-Waves: **1** F0. **2** O1, O2, O12, O7, O8, O11, F1, F7. **3** O3, then O4, O5, O6, O9, O10, F2, F3, F4. **4** F5, F6, O13.
-**5** O14, F8.
+**Waves. 1:** F0, F1a, O11. **2:** O1, O2, F7, O7, O8, O12, F1b. **3:** O3, then O4, O5, O6, O9, O10, F4, F2.
+**4:** F3, F5, F6, O13. **5:** O14, R.
 
-**A first release without the island** is possible after F0, O1 and O2 alone: the sea, the dock, the boat and
-the clear places, with fog where the island will be. Proposed in `PROPOSAL.md`, question 4.
+**A first release without the island** after F0, O1, O2 (and F5's boat sounds, or the stand-in splash): the
+sea, the dock, the boat and the clear places, with fog where the island will be.
 
-## What Fable keeps and why
+## What can go wrong, and what guards against it
 
-The parts where a wrong decision is expensive or where the result is judged by ear and eye: one shared seam
-(so fourteen branches do not collide), the engine (it is one class that everything depends on and a slip in
-it breaks every sound in the game), the wall and the skin (their whole worth is that look and sound are the
-same data), the instruments, and the performance's timing. Everything else is laid out by a spec with a
-test, so it can be built without this session's context.
+- **The engine.** Every sound in the game runs through one file. The new engine is a separate file joined
+  at three lines, and the test demands the old engine render bit for bit the same with and without it.
+- **Sound nobody has heard.** No session can hear. Each sound spec says what to measure, and every number
+  that shapes an instrument sits in one table so it can be turned when the owner has listened. Expect
+  rounds of listening on F4 and F5.
+- **Look.** Each spec asks for pictures beside the mainland's nearest equal, and a pass over the nine
+  faults the owner has sent back before. This session looks at every sheet before merging.
+- **Fourteen branches colliding.** Each chunk has its own files; shared files are named in the spec or
+  forbidden.
+- **Models not arrived.** Every chunk builds against labelled stand-in boxes of the right size, so nothing
+  waits and nothing rough is left in by mistake.

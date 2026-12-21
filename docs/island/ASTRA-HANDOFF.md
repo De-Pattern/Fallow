@@ -105,7 +105,7 @@ with birds whose song is wrong. Under the forest, a cave with a wall of crystal 
 where the shape you carve *is* the waveform you hear, so its look and its sound change together. Beings in
 the forest with black, wet, oil-sheened skin that takes the impression of your hand and sounds where you
 touch it. And five tall players who have lost half of one instrument; find the two halves, and they follow
-you to the boat, cross with you, sit at your fire and play; you write parts for them on a slate that works
+you to the boat, cross with you, sit at your fire and play; you write parts for them on an old field computer that works
 like a small music arranger, and record their performance like any other sound.
 
 What I like in that idea, and want more of from you: a journey with weight; a place with its own rules of
