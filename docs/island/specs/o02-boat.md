@@ -30,7 +30,7 @@ Branch `island/o02-boat`, worktree `../Fallow-o02-boat`, test `tools/play40.mjs`
    everything he already does. When the walker steps in, Oliver, wherever he is, runs to the boat (if he is
    more than 40 m off he is brought to the dock's landward end out of sight and runs from there), jumps in
    and sits in the bow place facing forward, ears and head moving as they do when he sits; the walker can
-   row at once, and if she leaves the dock before he arrives he is in the bow by the time she is 15 m out
+   row at once, and if the walker leaves the dock before he arrives he is in the bow by the time the boat is 15 m out
    (never left behind, never seen to appear). Under way he looks where the boat is going, turns his head to
    a splash or a thing passed close, and lies down after a minute of steady rowing. When the walker steps
    out he jumps out after and follows as he does on the mainland; on the island he follows everywhere he
@@ -48,7 +48,7 @@ Branch `island/o02-boat`, worktree `../Fallow-o02-boat`, test `tools/play40.mjs`
 - Driven at the mainland shore away from a dock she stops and does not enter `'main'`.
 - A kept game made aboard mid-sea loads aboard at the same place.
 - `seats()` returns six places inside the hull's box.
-- Oliver: stepping in with him 30 m away, he is seated in the bow within 12 s; rowing off at once with him 200 m away, he is in the bow before the boat is 15 m out; after stepping out on the island he is within 8 m of the walker within 10 s and follows her 100 m inland; a kept game made on the island loads with him beside her; `tools/play.mjs`'s checks of the dog still pass.
+- Oliver: stepping in with him 30 m away, he is seated in the bow within 12 s; rowing off at once with him 200 m away, he is in the bow before the boat is 15 m out; after stepping out on the island he is within 8 m of the walker within 10 s and follows the walker 100 m inland; a kept game made on the island loads with him beside the walker; `tools/play.mjs`'s checks of the dog still pass.
 
 ## Pictures (`docs/island/shots/o02-boat.jpg`)
 
