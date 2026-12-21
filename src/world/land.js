@@ -23,9 +23,9 @@ const QPOOL = { x: SITES.quarry[0] - 2.5, z: SITES.quarry[1] + 2, r: 2.6, d: 1.5
 const TARN = { x: -56, z: -14, r: 7.4, y: 0 };
 function landH(x, z) { let h = baseH(x, z); const td = Math.hypot(x - TARN.x, z - TARN.z); if (td < TARN.r + 8) return lerp(h, TARN.y, 1 - sstep(TARN.r + 2.4, TARN.r + 8, td)); const qd = Math.hypot(x - QPOOL.x, z - QPOOL.z); if (qd < QPOOL.r * 1.1) return h - QPOOL.d * (1 - sstep(QPOOL.r * 0.2, QPOOL.r * 1.05, qd)); const d = Math.hypot(x - MERE.x, z - MERE.z); if (d > MERE.r * 1.3) return h; return lerp(h, MERE.y - 0.14 - 0.5 * (1 - sstep(0, MERE.r * 0.7, d)), 1 - sstep(MERE.r * 0.72, MERE.r * 1.28, d)); }
 // ---------- the sea, the shore and the island
-// SEA_Y is the sea's level; ISLE the island's middle and how far out its shore is; DOCKS where each dock meets the water's edge (the main one runs south from there, the island's north);
+// SEA_Y is the sea's level (chosen so that no part of the old edge is lower than it, and nothing inland but the floor of the quarry); ISLE the island's middle and how far out its shore is; DOCKS where each dock meets the water's edge (the main one runs south from there, the island's north);
 // MAIN_R how far out the mainland's shore is, give or take. How far out is measured from the square, not from camp: a point straight south at 290 and one 35 m off the square's corner are both "290".
-const SEA_Y = -2.2, MAIN_R = 290, EDGE = 255, ISLE = { x: 0, z: 970, r: 260 }, DOCKS = { main: [0, 292], isle: [0, 706] }, BED = 34, FALL = 60;
+const SEA_Y = -8.5, MAIN_R = 290, EDGE = 255, ISLE = { x: 0, z: 970, r: 260 }, DOCKS = { main: [0, 292], isle: [0, 706] }, BED = 34, FALL = 60;
 const outside = (x, z) => x > EDGE || x < -EDGE || z > EDGE || z < -EDGE;
 // a slow unevenness from -1 to 1, and the bottom of the sea, the same for both shores so that they meet in the middle
 const wob = (x, z) => Math.sin(clamp((fbm(x, z, 3) - 0.44) / 0.26, -1, 1) * Math.PI / 2), bedY = (x, z) => SEA_Y - BED + 0.8 * wob(x * 0.02 + 51, z * 0.02 + 23);
@@ -34,14 +34,15 @@ const under = (x, z, u) => lerp(SEA_Y - 0.6, bedY(x, z), sstep(0, FALL, u));
 // where a point outside the square lies: e metres out from it, (cx, cz) the nearest point of the square, S how far out the shore's mark is there (never past 299, so it is sea by 300)
 function shoreAt(x, z) { const cx = clamp(x, -EDGE, EDGE), cz = clamp(z, -EDGE, EDGE), dx = x - cx, dz = z - cz, e = Math.hypot(dx, dz) || 1e-9, n = wob((cx + dx / e * 35) * 0.024 + 5, (cz + dz / e * 35) * 0.024 + 41);
   return { e, cx, cz, S: lerp(MAIN_R - EDGE + n * (n > 0 ? 9 : 14), 38, z > EDGE ? 1 - sstep(8, 34, Math.abs(x)) : 0) }; }
-// a dock's landing: 30 m across, level, and a ramp 14 m long down through the water's edge at the dock's point. s is metres seaward of that point; out how far a point is from the square (it may not be bent there)
-const PADS = { main: { x: 0, z: 270.4, r: 15, y: 0 }, isle: { x: 0, z: 728, r: 15, y: SEA_Y + 1.5 } };
-function landing(h, x, z, pad, s, e) { const q = Math.hypot(x - pad.x, z - pad.z) - pad.r, k = q <= 0 ? 1 : q < 9 ? (1 - sstep(0, 9, q)) * sstep(0, 1, e / (e + q)) : 0, ramp = (1 - sstep(4, 13, Math.abs(x - pad.x))) * (1 - sstep(5, 17, s)) * sstep(-20, -7, s), w = 1 - (1 - k) * (1 - ramp);
+// a dock's landing: 30 m across, level, and a ramp 14 m long down through the water's edge at the dock's point. The main one is only 15 m deep, for the land has to come down to it from the square first.
+// b: over how many metres the land about it is bent to meet it; s: metres seaward of the dock's point; e: how far a point is from the square (it may not be bent there)
+const PADS = { main: { x: 0, z: 277.9, rx: 15, rz: 7.5, b: 14, y: SEA_Y + 1.4 }, isle: { x: 0, z: 728, rx: 15, rz: 15, b: 9, y: SEA_Y + 1.5 } };
+function landing(h, x, z, pad, s, e) { const c = Math.hypot((x - pad.x) / pad.rx, (z - pad.z) / pad.rz), q = c <= 1 ? 0 : Math.hypot(x - pad.x, z - pad.z) * (1 - 1 / c), k = q <= 0 ? 1 : q < pad.b ? (1 - sstep(0, pad.b, q)) * sstep(0, 1, e / (e + q)) : 0, ramp = (1 - sstep(4, 13, Math.abs(x - pad.x))) * (1 - sstep(5, 17, s)) * sstep(-20, -7, s), w = 1 - (1 - k) * (1 - ramp);
   return w > 0 ? lerp(h, pad.y - (pad.y - SEA_Y) * clamp((s + 6.6) / 6.4, 0, 2.2), w) : h; }
-// The mainland outside the square. The height where the way out from camp crosses the square's edge is carried on along it and falls to the shore, so walking straight out never climbs. A third of that edge is lower than the sea: there the land first rises to a bank
-// (mud and shingle thrown up by storms) a metre or so above the water, and what is behind it stays the dry hollow it was.
-function mainH(x, z, q) { q = q || shoreAt(x, z); const t = q.e / q.S; let h; if (t >= 1) h = under(x, z, q.e - q.S); else { const c = EDGE / Math.max(Math.abs(x), Math.abs(z)), H = landH(x * c, z * c), d = SEA_Y + 1.1 - H, up = d < -0.2 ? 0 : d > 0.2 ? d : (d + 0.2) * (d + 0.2) / 0.8, low = 1 - sstep(0.9, 1.9, H - SEA_Y);
-    h = lerp(landH(x, z), H, sstep(0, 2, q.e)) + up * sstep(0, 0.46, t) + 0.17 * (fbm(x * 0.13, z * 0.13 + 60, 3) - 0.44) * sstep(0, 0.2, t) * (1 - sstep(0.6, 1, t)); h = lerp(h, SEA_Y - 0.6, sstep(0.42 * low, 1, t)); }
+// The mainland outside the square. The height where the way out from camp crosses the square's edge is carried on along it and falls to the shore, so walking straight out never climbs.
+// Where the edge is low already the fall begins further out, so that a low shore is as wide as a high one
+function mainH(x, z, q) { q = q || shoreAt(x, z); const t = q.e / q.S; let h; if (t >= 1) h = under(x, z, q.e - q.S); else { const c = EDGE / Math.max(Math.abs(x), Math.abs(z)), H = landH(x * c, z * c), low = 1 - sstep(1.4, 3.4, H - SEA_Y);
+    h = lerp(landH(x, z), H, sstep(0, 2, q.e)) + 0.17 * (fbm(x * 0.13, z * 0.13 + 60, 3) - 0.44) * sstep(0, 0.2, t) * (1 - sstep(0.6, 1, t)); h = lerp(h, SEA_Y - 0.6, sstep(0.42 * low, 1, t)); }
   return z > EDGE && x > -30 && x < 30 ? landing(h, x, z, PADS.main, z - DOCKS.main[1], q.e) : h; }
 // The island: a beach, a ring one to three metres above the sea where the suburb goes, and a slow rise of six metres to the middle of the forest
 const isleMark = (dx, dz, r) => ISLE.r + 6 + 9 * wob(dx / r * 7 + 17, dz / r * 7 + 9);
@@ -50,8 +51,8 @@ function isleH(x, z) { const dx = x - ISLE.x, dz = z - ISLE.z, r = Math.hypot(dx
   return z < 760 && x > -30 && x < 30 ? landing(h, x, z, PADS.isle, DOCKS.isle[1] - z, 1e9) : h; }
 const MID = 500;
 function groundH(x, z) { return outside(x, z) ? z > MID ? isleH(x, z) : mainH(x, z) : landH(x, z); }
-// 'main', 'sea' or 'isle'. All of the square is mainland, the hollows lower than the sea with it, and so is what lies behind the bank
-function region(x, z) { if (!outside(x, z)) return 'main'; if (z > MID) return isleH(x, z) > SEA_Y ? 'isle' : 'sea'; const q = shoreAt(x, z); return q.e < q.S * 0.45 || (q.e < 60 && mainH(x, z, q) > SEA_Y) ? 'main' : 'sea'; }
+// 'main', 'sea' or 'isle'. All of the square is mainland, the quarry's floor with it, which is lower than the sea and dry
+function region(x, z) { if (!outside(x, z)) return 'main'; if (z > MID) return isleH(x, z) > SEA_Y ? 'isle' : 'sea'; const q = shoreAt(x, z); return q.e < 60 && mainH(x, z, q) > SEA_Y ? 'main' : 'sea'; }
 // metres of sea over the ground, 0 on land (the pond, the mere and the quarry's pool are not the sea: waterAt knows those)
 const depth = (x, z) => region(x, z) === 'sea' ? SEA_Y - groundH(x, z) : 0;
 // the level of the water standing at a point, if there is any: gy is the ground there
@@ -73,7 +74,7 @@ function landMix(x, z) { const pd = pathDist(x, z), h = groundH(x, z), wob = fbm
   const basin = sstep(0.56, 0.7, fbm(x * 0.045 + 31, z * 0.045 + 7, 4)); mud = Math.max(mud, basin * 0.7); pool = Math.max(pool, basin);
   const leaves = clamp(sstep(0.4, 0.62, fbm(x * 0.02 + 70, z * 0.02, 3)) * (0.35 + 0.9 * fbm(x * 0.11 + 3, z * 0.11 + 17, 3)), 0, 1) * (1 - mud) * (1 - gravel);
   return { mud, leaves, gravel: gravel * (1 - mud * 0.7), pool, pd, trod, marsh: Math.max(basin, shore * 0.9) }; }
-// The shore's own ground: shingle in long drifts, thickest along the bank and the tide line, mud between, reeds in the mud where it is low and wet. up: metres above the sea
+// The shore's own ground: shingle in long drifts, thickest along the tide line, mud between, reeds in the mud where it is low and wet. up: metres above the sea
 const shingle = (x, z, up) => sstep(0.44, 0.56, fbm(x * 0.045 + 40, z * 0.045 + 11, 3) + 0.12 * (1 - sstep(0.2, 1.1, Math.abs(up - 0.5))) + 0.1 * (fbm(x * 0.4, z * 0.4 + 5, 2) - 0.37));
 const reedy = (x, z, up) => sstep(0.42, 0.5, fbm(x * 0.06 + 9, z * 0.06 + 71, 3)) * sstep(-0.7, -0.3, up) * (1 - sstep(1, 1.7, up));
 function shoreMix(x, z) { const up = groundH(x, z) - SEA_Y, g = shingle(x, z, up), r = reedy(x, z, up) * (1 - g), wet = 1 - sstep(0.1, 1.3, up), own = { mud: (1 - g) * (1 - 0.45 * r), leaves: 0.4 * r, gravel: g, pool: clamp(0.25 + 0.6 * wet, 0, 1) * (1 - 0.5 * g), pd: 99, trod: 0, marsh: 0.8 * r };
@@ -91,7 +92,6 @@ function farKind(x, z) { for (const f of KINDS) { const k = f(x, z); if (typeof 
 function groundKind(x, z) { if (outside(x, z)) return farKind(x, z); if (Math.hypot(x - TARN.x, z - TARN.z) < TARN.r - 0.15) return 'ice'; const m = groundMix(x, z); return m.mud > 0.5 ? 'mud' : m.gravel > 0.45 ? 'gravel' : m.leaves > 0.4 ? 'leaves' : 'earth'; }
 
 { let mn = 1e9; for (let i = 0; i < 80; i++) { const a = i * 2.39996, r = Math.sqrt(i / 80) * TARN.r; mn = Math.min(mn, baseH(TARN.x + Math.cos(a) * r, TARN.z + Math.sin(a) * r)); } TARN.y = mn + 0.12; }
-PADS.main.y = landH(0, EDGE);
 QPOOL.y = SITES.quarry[3] - QUARRY_D + 0.02;
 export { TARN, MERE, QPOOL, waterAt, FLOORS, QUARRY_D, SITES, POND_Y, groundH, PATHS, pathDist, groundMix, groundKind, forest,
   SEA_Y, MAIN_R, EDGE, ISLE, DOCKS, PADS, region, depth, shoreAt, kindHook, STEP_AS, STEP_KNOWN, stepKind };
