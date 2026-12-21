@@ -43,7 +43,7 @@ function stepOut() { const l = landing(); if (!l) { say('Too deep to step out he
 B.dog = { x: 0, y: 0, z: 0, yaw: 0 };
 // everything that goes with her put where she is: the model, the thing to look at, the rower's seat, the dog's place
 function place(dt) { B.bob = 0.03 * Math.sin(B.t * 1.25) + 0.016 * Math.sin(B.t * 2.1 + 1) + 0.012 * Math.min(1, Math.abs(B.v)) * Math.sin(B.ph * 6.2832 * 2); if (B.g) { B.g.position.set(B.x, SEA_Y - 0.16 + B.bob, B.z); B.g.rotation.set(0.012 * Math.sin(B.t * 0.9) - 0.01 * B.v, B.yaw, 0.02 * Math.sin(B.t * 1.4 + 2) + 0.05 * B.w, 'YXZ'); }
-  let p = at(0, 0.32, -0.25); B.seat.x = p[0]; B.seat.z = p[2]; B.seat.y = p[1] + 0.92 - 1.68; p = at(0, 0.2, 2.0); B.dog.x = p[0]; B.dog.y = p[1] - 0.02; B.dog.z = p[2]; B.dog.yaw = B.yaw; if (B.obj) { p = at(0, 0.25, B.aboard ? 1.3 : 0); B.obj.pos.set(p[0], p[1], p[2]); }
+  let p = at(0, 0.32, -0.25); B.seat.x = p[0]; B.seat.z = p[2]; B.seat.y = p[1] + 0.92 - 1.68; p = at(0.02, -0.06, 1.52); B.dog.x = p[0]; B.dog.y = p[1]; B.dog.z = p[2]; B.dog.yaw = B.yaw; if (B.obj) { p = at(0, 0.25, B.aboard ? 1.3 : 0); B.obj.pos.set(p[0], p[1], p[2]); }
   // the oars: swung through the stroke about their rowlocks, the blades dipped for the pull
   const a = B.ph * 6.2832, sw = 0.52 * Math.sin(a) * (B.rowing ? 1 : 0.15), dip = B.rowing ? 0.14 * Math.max(0, Math.cos(a)) : 0, dir = B.dirZ || 1; if (B.oarL) B.oarL.rotation.set(0, -sw * dir * (B.turnL || 1), dip); if (B.oarR) B.oarR.rotation.set(0, sw * dir * (B.turnR || 1), -dip); void dt; }
 part({ name: 'boat', at: [0, 500], r: 1500,
