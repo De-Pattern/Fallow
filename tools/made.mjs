@@ -54,8 +54,8 @@ const ISLE = {
   // the handsets of these two were stood on end; they lie along the machine, the ends down, and the coil of the cord, which stood up through the case, lies on the desk beside it
   office_machines: doc => { for (const [m, y, z] of [['desk_phone', 0.1, 0], ['fax', 0.115, 0]]) { let h = null; node(doc, m).traverse(n => { if (n.getName() === 'handset') h = n; }); const t = h.getTranslation(); h.setRotation([Math.SQRT1_2, 0, 0, Math.SQRT1_2]); h.setTranslation([t[0], y, z]); laid(node(doc, m), m === 'fax' ? -0.13 : -0.15); } },
   water_stakes: doc => thin(doc, 'dead_crown', 2500, 0.02),
-  // the second batch. The frog came at 16,020 triangles for a 9 cm animal (3,000 asked), the strap leaves at 36,366 (5,000 asked; the first batch's were 9,690)
-  frog_glass: doc => thin(doc, 'frog_glass', 4000, 0.004), big_leaf_set: doc => { thin(doc, 'leaf_blade', 9700, 0.01); thin(doc, 'leaf_door', 6000, 0.01); thin(doc, 'leaf_split', 6000, 0.01); },
+  // the second batch. The strap leaves came at 36,366 triangles (5,000 asked; the first batch's were 9,690). (The frog came at 16,020 for 3,000 asked and is left as it came: the owner chose it as it is.)
+  big_leaf_set: doc => { thin(doc, 'leaf_blade', 9700, 0.01); thin(doc, 'leaf_door', 6000, 0.01); thin(doc, 'leaf_split', 6000, 0.01); },
   // the second batch's mannequin has a head and both arms (the brief: headless, one arm gone); the first batch's is kept in its place, read from that file (assets/in/island/mall_set/mall_set_first.glb)
   mall_set: async doc => { const first = await io.read(path.join(ROOT, 'assets', 'in', 'island', 'mall_set', 'mall_set_first.glb')), map = mergeDocuments(doc, first), sc = map.get(first.getRoot().listScenes()[0]), gone = n => { const l = []; n.traverse(c => l.push(c)); l.reverse().forEach(c => c.dispose()); };
     let om = null; sc.traverse(n => { if (!om && n.getName() === 'mannequin') om = n; }); const nm = node(doc, 'mannequin'), par = nm.getParentNode(); if (!om || !par) throw Error('mall_set: no mannequin'); om.getParentNode().removeChild(om); par.removeChild(nm); gone(nm); par.addChild(om);
