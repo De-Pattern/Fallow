@@ -2,7 +2,7 @@
 // their textures reduced to 512 px WebP (the arm at rest 1K; its other poses carry no textures and borrow that one's in the game), and written to public/scan/models/made_<thing>.glb. Only the things listed in assets/manifest.json under "made" are kept.
 // The island's models (docs/island/MODELS.md) are whole files too, listed under "isle", which the game does not fetch until something on the island asks for one; what is done to them is at the foot of this file.
 //   node tools/made.mjs [--force] [--only=<a whole-file thing>]
-import { NodeIO, Logger } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { cloneDocument, dedup, prune, textureCompress, meshopt, weld, simplifyPrimitive } from '@gltf-transform/functions';
+import { NodeIO, Logger } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { cloneDocument, dedup, prune, textureCompress, meshopt, weld, simplifyPrimitive, mergeDocuments, unpartition } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer'; import sharp from 'sharp'; import fs from 'node:fs'; import crypto from 'node:crypto'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url))), IN = path.join(ROOT, 'assets', 'in', 'groups'), OUT = path.join(ROOT, 'public', 'scan', 'models'), MAN = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'manifest.json'), 'utf8')), want = new Set(MAN.made || []), force = process.argv.includes('--force'), only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7);
 await MeshoptEncoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
@@ -48,14 +48,23 @@ const laid = (n, dx) => { let did = 0; for (const p of n.getMesh().listPrimitive
   for (const b of box.values()) { if (b.h[1] - b.l[1] < 0.15 || b.h[0] - b.l[0] > 0.06 || b.h[2] - b.l[2] > 0.06) continue; did++; const my = (b.l[1] + b.h[1]) / 2; for (const i of b.i) { P.getElement(i, v); P.setElement(i, [v[0] + dx, v[2] - b.l[2], my - v[1]]); for (const k of ['NORMAL', 'TANGENT']) { const a = p.getAttribute(k); if (!a) continue; const w = a.getElement(i, []); a.setElement(i, [w[0], w[2], -w[1], ...w.slice(3)]); } } } } if (did !== 1) throw Error(n.getName() + ' has ' + did + ' cords'); };
 const ISLE = {
   // the skin of the first beings came 97.5% solid, which has the far side of the body drawn over the near one; it is solid here, and the game lays the film on
-  being_arch: solid, being_column: doc => { solid(doc); turned(doc); },   // and the column's opening was at its back
+  // (the first batch's column had its opening at its back and was turned here with turned(); the second's is at the front, -z, as asked, and is left as it is)
+  being_arch: solid, being_column: solid,
   being_basin: solid, being_lattice: solid,
   // the handsets of these two were stood on end; they lie along the machine, the ends down, and the coil of the cord, which stood up through the case, lies on the desk beside it
   office_machines: doc => { for (const [m, y, z] of [['desk_phone', 0.1, 0], ['fax', 0.115, 0]]) { let h = null; node(doc, m).traverse(n => { if (n.getName() === 'handset') h = n; }); const t = h.getTranslation(); h.setRotation([Math.SQRT1_2, 0, 0, Math.SQRT1_2]); h.setTranslation([t[0], y, z]); laid(node(doc, m), m === 'fax' ? -0.13 : -0.15); } },
-  water_stakes: doc => thin(doc, 'dead_crown', 2500, 0.02)
+  water_stakes: doc => thin(doc, 'dead_crown', 2500, 0.02),
+  // the second batch. The frog came at 16,020 triangles for a 9 cm animal (3,000 asked), the strap leaves at 36,366 (5,000 asked; the first batch's were 9,690)
+  frog_glass: doc => thin(doc, 'frog_glass', 4000, 0.004), big_leaf_set: doc => { thin(doc, 'leaf_blade', 9700, 0.01); thin(doc, 'leaf_door', 6000, 0.01); thin(doc, 'leaf_split', 6000, 0.01); },
+  // the second batch's mannequin has a head and both arms (the brief: headless, one arm gone); the first batch's is kept in its place, read from that file (assets/in/island/mall_set/mall_set_first.glb)
+  mall_set: async doc => { const first = await io.read(path.join(ROOT, 'assets', 'in', 'island', 'mall_set', 'mall_set_first.glb')), map = mergeDocuments(doc, first), sc = map.get(first.getRoot().listScenes()[0]), gone = n => { const l = []; n.traverse(c => l.push(c)); l.reverse().forEach(c => c.dispose()); };
+    let om = null; sc.traverse(n => { if (!om && n.getName() === 'mannequin') om = n; }); const nm = node(doc, 'mannequin'), par = nm.getParentNode(); if (!om || !par) throw Error('mall_set: no mannequin'); om.getParentNode().removeChild(om); par.removeChild(nm); gone(nm); par.addChild(om);
+    for (const c of sc.listChildren()) gone(c); sc.dispose(); await doc.transform(unpartition()); console.log('        mall_set: the first batch\'s mannequin put back'); }
 };
+// --isle-in=<folder> --isle-out=<folder>: a batch that has come in is processed beside the one in the game, to be looked at before it takes its place
+const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').slice(k.length + 3), ISRC = arg('isle-in') ? path.resolve(ROOT, arg('isle-in')) : path.join(ROOT, 'assets', 'in', 'island'), IOUT = arg('isle-out') ? path.resolve(ROOT, arg('isle-out')) : OUT;
 await MeshoptSimplifier.ready; let sum = 0;
-for (const id of MAN.isle || []) { const inp = path.join(ROOT, 'assets', 'in', 'island', id, id + '.glb'), out = path.join(OUT, 'made_' + id + '.glb'); if (!fs.existsSync(inp)) { console.log(fs.existsSync(out) ? 'kept   ' : 'MISSING', id, '(no source here)'); continue; } if (!(force && (!only || only === id)) && fs.existsSync(out)) { console.log('kept   ', id); sum += fs.statSync(out).size; continue; }
+for (const id of MAN.isle || []) { const inp = path.join(ISRC, id, id + '.glb'), out = path.join(IOUT, 'made_' + id + '.glb'); if (!fs.existsSync(inp)) { console.log(fs.existsSync(out) ? 'kept   ' : 'MISSING', id, '(no source here)'); continue; } if (!(force && (!only || only === id)) && fs.existsSync(out)) { console.log('kept   ', id); sum += fs.statSync(out).size; continue; }
   const doc = await io.read(inp), r = doc.getRoot(), px = BIG.test(id) ? 1024 : 512; doc.setLogger(new Logger(Logger.Verbosity.ERROR)); await doc.transform(dedup({ keepUniqueNames: true })); if (ISLE[id]) { await doc.transform(weld()); await ISLE[id](doc); }
   for (const m of r.listMaterials()) if (m.getName() === 'bough') for (const i of [m.getBaseColorTextureInfo(), m.getNormalTextureInfo(), m.getMetallicRoughnessTextureInfo()]) if (i) i.setWrapS(33071).setWrapT(33071);   // the picture of the bough ran round its own edge, and bits of leaf stood in the air above every crown
   for (const t of r.listTextures()) { const h = crypto.createHash('md5').update(t.getImage()).digest('hex').slice(0, 8); t.setName('isle_' + (PICS[h] || h) + '_' + px); }
