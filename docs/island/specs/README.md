@@ -12,7 +12,7 @@ Work only in a worktree of your own, never in the main folder:
 git worktree add ../Fallow-<chunk> -b island/<chunk> main
 ```
 
-then `npm ci` in it (with `npm_config_cache` set to `C:/Users/sicze/AppData/Local/npm-cache`; do not edit
+then `npm ci` in it (with `npm_config_cache` set to the folder `npm-cache` under the local app data folder; do not edit
 `~/.npmrc`). Commit there as De-Pattern. **Do not push, do not merge, do not tag, do not touch `main`, do
 not change version numbers, `docs/VERSIONS.md` or `docs/PROGRESS.md`.** When done, report and stop.
 
