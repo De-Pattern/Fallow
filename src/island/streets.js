@@ -12,6 +12,8 @@ import { G, P } from '../game/state.js';
 import { wx } from '../game/weather.js';
 import { part, model, node, rest } from './index.js';
 import * as L from './layout.js';
+import * as lamps from './lamps.js';
+import { SEAM } from './index.js';
 
 const V3 = THREE.Vector3, low = () => Q.name === 'low';
 // ---------- materials
@@ -58,7 +60,7 @@ part({ name: 'streets', at: L.C, r: 270, async build(g) { mats(); LAMPS.length =
     // the lamps' light: a glow at the head, a cone of lit air under it, a pool on the ground
     const coneG = new THREE.CylinderGeometry(0.2, 5.2, 1, 20, 1, true).translate(0, -0.5, 0), poolG = new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), poolM = new THREE.MeshBasicMaterial({ map: M.pool, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
     for (const q of LAMPS) { q.sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: M.glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); q.sprite.position.set(q.x, q.y - 0.1, q.z); q.sprite.scale.setScalar(3.4); g.add(q.sprite); q.cone = new THREE.Mesh(coneG, M.cone.clone()); q.cone.position.set(q.x, q.y - 0.2, q.z); q.cone.scale.set(1, q.y - q.gy - 0.2, 1); g.add(q.cone); q.pool = new THREE.Mesh(poolG, poolM.clone()); q.pool.position.set(q.x, q.gy + 0.2, q.z); q.pool.scale.setScalar(8.5); g.add(q.pool);
-      addObj({ name: 'a streetlight', mat: 'metal', size: 0.8, pos: new V3(q.x, q.y, q.z), r: 0.5, verbs: 's', far: 1, isle: 'sodium lamp' }); }
+      q.src = lamps.add({ x: q.x, y: q.y - 0.3, z: q.z, k: 0, c: 0xff8a30, r: 24 }); addObj({ name: 'a streetlight', mat: 'metal', size: 0.8, pos: new V3(q.x, q.y, q.z), r: 0.5, verbs: 's', far: 1, isle: 'sodium lamp' }); }
     // no real lights: one more light in the world means every material in it is made again, which stops the game for half a minute. The glow, the cone and the pool are the lamp's light
     LIGHTS.length = 0;
     // what is left in the yards and at the corners
@@ -75,12 +77,14 @@ part({ name: 'streets', at: L.C, r: 270, async build(g) { mats(); LAMPS.length =
     for (const [x, z] of [[4.7, 742], [-104.8, 801], [60, 825.2]]) thing(g, 'yard_set', 'fire_hydrant', [0.56, 0.92, 0.4], x, z, R() * 6, { obj: { name: 'a hydrant', mat: 'iron', size: 0.7, isle: 'cast iron hydrant' } });
     thing(g, 'yard_set', 'bus_shelter', [2.9, 2.4, 1.5], 7.2, 728, -Math.PI / 2, { obj: { name: 'a bus shelter', mat: 'glass', size: 2, isle: 'scratched acrylic' } }); thing(g, 'yard_set', 'phone_booth', [0.5, 1.75, 0.5], -5.6, 734, Math.PI / 2, { obj: { name: 'a telephone', mat: 'metal', size: 0.6, isle: 'payphone' } });
     for (let k = 0; k < 7; k++) { const x = -196 + k * 3.02; thing(g, 'yard_set', 'chainlink_panel', [3, 1.93, 0.1], x, 1003.2, 0, { obj: k === 3 ? { name: 'a wire fence', mat: 'fence', size: 2, isle: 'chain-link' } : null }); }
-    for (const [x, z, kind] of [[-176, 1030, 'car_wagon'], [-131, 1046, 'car_sedan']]) { const c = model(kind, [2.3, 1.6, 4.7], { wx: 1 }); c.position.set(x, groundH(x, z) + 0.07, z); c.rotation.y = R() * 6; g.add(c); colliders.push({ x, z, r: 1.5 }); addObj({ name: 'a car, left', mat: 'metal', size: 2.2, pos: new V3(x, groundH(x, z) + 0.9, z), r: 1.6, verbs: 'sr', far: 3.2, isle: 'car body' }); } },
-  wake() { this.off = kindHook(L.kindAt); }, sleep() { if (this.off) this.off(); this.off = null; },
+    for (const [x, z, kind] of [[-176, 1030, 'car_wagon'], [-131, 1046, 'car_sedan']]) { const c = model(kind, [2.3, 1.6, 4.7], { wx: 1 }); c.position.set(x, groundH(x, z) + 0.07, z); c.rotation.y = R() * 6; g.add(c); colliders.push({ x, z, r: 1.5 }); addObj({ name: 'a car, left', mat: 'metal', size: 2.2, pos: new V3(x, groundH(x, z) + 0.9, z), r: 1.6, verbs: 'sr', far: 3.2, isle: 'car body' }); }
+    // all of it takes the lamps' light
+    lamps.litAll(g); g.traverse(c => { if (c.ready) lamps.litAll(c); }); },
+  wake() { this.off = kindHook(L.kindAt); }, sleep() { if (this.off) this.off(); this.off = null; for (const q of LAMPS) if (q.src) q.src.k = 0; },
   // lit at dusk, through the night, and by day when the fog is thick. One lamp is dead and a few falter
   frame(dt, t) { const tod = G.tod, night = tod > 0.745 || tod < 0.235, dusk = Math.max(0, Math.min(1, tod > 0.5 ? (tod - 0.7) / 0.05 : (0.26 - tod) / 0.03)), on = Math.max(night ? 1 : dusk, wx.fog > 0.55 ? Math.min(1, (wx.fog - 0.55) * 5) : 0), fogK = 0.55 + 0.9 * wx.fog; let near = [];
     for (const q of LAMPS) { let k = q.dead ? 0 : on; if (q.flick && k > 0) { const s = Math.sin(t * 13 + q.ph) * Math.sin(t * 3.1 + q.ph * 2); k *= s > 0.62 ? 0.25 : 1; } q.k += (k - q.k) * Math.min(1, dt * 6); const d = Math.hypot(P.x - q.x, P.z - q.z), far = Math.max(0.15, Math.min(1, 1.5 - d / 240)), v = q.k > 0.01; q.sprite.visible = q.cone.visible = q.pool.visible = v; if (!v) continue;
-      q.sprite.material.opacity = q.k * far; q.sprite.scale.setScalar(3.2 + 2.4 * wx.fog); q.cone.material.uniforms.k.value = q.k * 0.085 * fogK * far; q.pool.material.opacity = q.k * 0.34 * (1 + 0.5 * U.wet.value) * far; if (d < 60) near.push([d, q]); }
+      q.sprite.material.opacity = q.k * far; q.sprite.scale.setScalar(3.2 + 2.4 * wx.fog); q.cone.material.uniforms.k.value = q.k * 0.085 * fogK * far; q.pool.material.opacity = q.k * 0.13 * (1 + 0.5 * U.wet.value) * far; q.src.k = q.k; if (d < 60) near.push([d, q]); }
     near.sort((a, b) => a[0] - b[0]); LIGHTS.forEach((l, i) => { const e = near[i]; if (!e) { l.intensity = 0; return; } l.position.set(e[1].x, e[1].y - 0.5, e[1].z); l.intensity = 34 * e[1].k; }); } });
 
 // ---------- the island's own map of how high the ground is and what may grow on it, read by the grass and the rain while the walker is over here
@@ -88,6 +92,7 @@ let MAP = null;
 async function isleMap() { const W = 680, d = new Uint16Array(HT * HT * 4), hf = THREE.DataUtils.toHalfFloat; for (let j = 0; j < HT; j++) { for (let i = 0; i < HT; i++) { const x = ISLE.x + (i / (HT - 1) - 0.5) * W, z = ISLE.z + (j / (HT - 1) - 0.5) * W, h = groundH(x, z), k = (j * HT + i) * 4; let ok = region(x, z) === 'isle' && h > SEA_Y + 0.3 ? L.grow(x, z) : 0; if (ok > 0) { for (const [ox, oz] of [[1.8, 0], [-1.8, 0], [0, 1.8], [0, -1.8]]) if (L.grow(x + ox, z + oz) === 0) ok = 0; const m = groundMix(x, z); ok *= 1 - 0.5 * m.gravel; } d[k] = hf(h); d[k + 1] = hf(ok); d[k + 2] = hf(Math.hypot(x - L.C[0], z - L.C[1]) < L.FOREST.r ? 0.8 : 0.15); d[k + 3] = hf(0.1); } if (!(j % 24)) await rest(); }
   const tx = new THREE.DataTexture(d, HT, HT, THREE.RGBAFormat, THREE.HalfFloatType); tx.magFilter = tx.minFilter = THREE.LinearFilter; tx.needsUpdate = true; return { tx, W }; }
 const HOME = { tx: HU.hT.value, at: HU.hAt.value.clone() };
-part({ name: 'isle-growth', at: L.C, r: 330, async build() { if (!MAP) MAP = await isleMap(); }, frame() { const over = P.z > 560 && MAP; if (over && HU.hT.value !== MAP.tx) { HU.hT.value = MAP.tx; HU.hAt.value.set(ISLE.x, ISLE.z, MAP.W); } else if (!over && HU.hT.value !== HOME.tx) { HU.hT.value = HOME.tx; HU.hAt.value.copy(HOME.at); } }, sleep() { HU.hT.value = HOME.tx; HU.hAt.value.copy(HOME.at); } });
+let groundLit = null;
+part({ name: 'isle-growth', at: L.C, r: 330, async build() { if (!MAP) MAP = await isleMap(); }, frame() { lamps.update(); const gr = SEAM.parts.find(p => p.name === 'isle-ground'); if (gr && gr.state === 'made' && groundLit !== gr.group.children[0]) { groundLit = gr.group.children[0]; lamps.litAll(gr.group); } const over = P.z > 560 && MAP; if (over && HU.hT.value !== MAP.tx) { HU.hT.value = MAP.tx; HU.hAt.value.set(ISLE.x, ISLE.z, MAP.W); } else if (!over && HU.hT.value !== HOME.tx) { HU.hT.value = HOME.tx; HU.hAt.value.copy(HOME.at); } }, sleep() { HU.hT.value = HOME.tx; HU.hAt.value.copy(HOME.at); } });
 
 export { LAMPS, isleMap };
