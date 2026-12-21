@@ -43,3 +43,11 @@ Do not edit it.
 
 The mouth from the forest; looking down the passage from just inside; the passage past the second turn lit
 only by crystal; the chamber with the placeholder; the shelf with the tools.
+
+## The owner on the cave's sound (21 December 2026)
+
+He wants the chamber to sound "cold sparkly massive ethereal... spacious and airy. glassy/icy, shimmery",
+not overwhelming. This chunk does not make sounds, but it shapes the room: register the chamber with
+`space.js` as the largest, hardest, brightest room it will take (hard glassy walls, almost no absorption
+at the top), the passage as a narrow pipe that opens into it, and make the drips land on rock, on water
+and on crystal (three kinds of `drop` event) so the sound chunk can make each ring differently.

@@ -43,7 +43,8 @@ only presets (data), not code; anything more goes in the report as a request.
    kiddie ride (a wheezing motor and one bar of a tune that is no real tune, slowing and flat), the
    arcade cabinet (dead; its buttons and stick clack), the gumball crank, the payphones (a dial tone
    that is a slightly wrong interval), neon (`buzz`).
-4. **Lamps.** Each lit sodium lamp hums: a low mains hum with a slow beating, heard only within 12 m, and a
+4. **Lamps.** Each lit sodium lamp hums: a low mains hum with a slow beating, very quiet, heard only when very close (it begins at about 5 m and
+   is still soft at the foot of the pole: see "The owner on how each place sounds" at the end), and a
    warm-up when it comes on at dusk (a rising buzz over 20 s, a tick). The green lamps hum a fourth higher
    and steadier, and their hums are **in tune with each other** across the forest, so walking between
    them is walking through a slow chord. The lamps' hum carries on the island's warm wind (see 7).
@@ -94,10 +95,42 @@ only presets (data), not code; anything more goes in the report as a request.
 - Rain on each roof material renders differently (pairwise spectral distance over a threshold).
 
 `play57`: in the built game every `isle:` thing present on `main` starts its real voice when struck (none
-still on a stand-in unless listed), each machine's action makes sound, a lit lamp hums within 12 m and not
-at 30, and with rain on, standing in the forest, drop sounds arrive.
+still on a stand-in unless listed), each machine's action makes sound, a lit lamp hums at 2 m, is inaudible (under −60 dBFS at the ear) at 8 m, and with rain on, standing in the forest, drop sounds arrive.
 
 ## Report as the README says, and add
 
 `docs/island/VOICES.md` complete; every thing left on a stand-in and why; the measurements; and that none
 of it was heard.
+
+## The owner on how each place sounds (21 December 2026; these outrank anything above that disagrees)
+
+- **The suburb is an eerie quiet.** What you hear is your own footsteps on the road, ordinary human
+  footsteps on tarmac and pavement (plain, dry or wet by the weather, nothing added, nothing tonal), and
+  under them an ambient air that is "not fully obvious": a very low, wide bed, barely there (far wind in
+  wires, the faintest room tone of an empty town), 12 dB or more under the mainland's outdoor bed, with
+  long stretches where nothing happens at all. Birds on the wires call seldom. No constant sound may
+  draw the ear. Measure the suburb's bed with the walker standing still at noon in dry weather and
+  report its level against the camp's.
+- **The streetlights**: "the very slight subtle not loud low hum of the streetlights buzzing only as you
+  get very close to them". Low (the weight under 250 Hz, a little buzz above it), quiet, and gone by a
+  few metres. It must never be heard as a drone over the street.
+- **The boat has the sound of water underneath it**: always, while afloat, a soft slap and gurgle of water
+  against and under the hull (the engine's water grains through the hull's own wooden body, so it is heard
+  as coming from below and through the planks), slow at rest, quickening and brightening a little with
+  speed, with the odd hollow knock of a wavelet; the oars' catch and the rowlocks over it. At rest in fog
+  this is nearly the only sound.
+- **The forest is more alive**: the densest sound on the island. Constant drip and heavy single drops on
+  broad leaves, the frogs' ring, the canopy bird far off, the gliders, insects round the green lamps, the
+  lamps' slow chord, small movements in the litter, standing water answering drops. Alive, never loud: it
+  is many quiet things, each seldom, not a wall of noise.
+- **The crystal cave is where the sound design should shine**: "crystalline... cold sparkly massive
+  ethereal reverb, not overwhelming, just spacious and airy. glassy/icy, shimmery". The chamber's
+  reverberation is very long (6 to 9 s at mid frequencies), bright and cold (the top decays slower than
+  in any other room in the game, with a gentle high shimmer: a little of the tail fed back an octave up,
+  as the tacky lyre's send does, kept quiet), wide and diffuse with a long pre-delay so the dry sound
+  stays clear in front of it, and thin in the low end so it is airy and never muddy or overwhelming: the
+  reverberant level sits well under the direct sound. Drips, the crystal clusters when struck (glassy,
+  icy, sweet, long), the wall itself and the walker's own steps all ring into it. The passage down
+  narrows the sound and then the chamber opens it. Give `space.js` what it needs for this room, or build
+  the cave's reverberation as its own send in `src/deep.js`'s consort effects if `space.js` cannot be
+  that long and bright; say which you did. Measure decay time by band and report it.

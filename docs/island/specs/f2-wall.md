@@ -95,3 +95,18 @@ the view stays: `G.pin`).
 The wall as found, from the chamber and leaned in; after one groove; after heavy work (grooves, dents, a
 blurred patch) with the hand resting and the glow up; the same on low; the tool in the hand at the wall.
 Beside them, for the bar: the tree's face leaned in to (`forest.js`), the nearest thing the game has.
+
+## The owner on the cave's sound (21 December 2026)
+
+"The crystal cave is a great opportunity to do some interesting crystalline sound design, cold sparkly
+massive ethereal reverb, not overwhelming, just spacious and airy. glassy/icy, shimmery." The wall's own
+voice should be of that family: glassy, icy, shimmering partials over a clear body, never harsh, never
+loud; it is the instrument the chamber was made for. The chamber's reverberation itself is specified in
+`f5-voices.md` ("The owner on how each place sounds"); until that chunk is merged, give the wall a
+plain long bright send of its own so it can be judged, and say so.
+
+Note also: the owner has since settled that the wall is **Kerf's pressed grid**, not a carved wavetable:
+dents pressed into and drawn out of a material on an x/y grid whose position moves between four timbral
+points, with the crystal's depth and layers changing to mirror what is heard. The architect will revise
+this spec from `docs/island/DEEP-DESIGN.md` before the chunk starts; where the text above speaks of a
+scalpel and a 256 by 64 table, the design wins.
