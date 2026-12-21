@@ -35,7 +35,9 @@ const ride = () => { const b = S.boat; P.x = b.x; P.z = b.z; if (b.y !== undefin
 const far = () => Math.hypot(P.x, P.z) > 420, WADE = 0.9, HALF = 1300, MZ = ISLE.z / 2, dry = { x: 0, z: 0, ok: 0 };
 // On foot: no deeper than 0.9 m. Whoever steps deeper is moved up the slope of the bottom to where it is 0.9 m, so that going at the sea slantwise slides along it. Where there is no slope to follow
 // (put down in the middle of the sea) they are taken back to where they last stood, or straight to the nearer land. Gives true when the walker is afloat, and then nothing on land can stop them
-function bound(p) { if (G.afloat) { if (S.boat) ride(); return true; } p.x = Math.min(HALF, Math.max(-HALF, p.x)); p.z = Math.min(MZ + HALF, Math.max(MZ - HALF, p.z));
+// DRY: [x0, z0, x1, z1] of decks that stand over water (a dock): on one of those the walker is on boards, not wading, and is let be
+const DRY = [];
+function bound(p) { if (G.afloat) { if (S.boat) ride(); return true; } for (const r of DRY) if (p.x > r[0] && p.x < r[2] && p.z > r[1] && p.z < r[3]) { dry.x = p.x; dry.z = p.z; dry.ok = 1; return false; } p.x = Math.min(HALF, Math.max(-HALF, p.x)); p.z = Math.min(MZ + HALF, Math.max(MZ - HALF, p.z));
   let d = depth(p.x, p.z); if (d > WADE) { const e = 0.3, x0 = p.x, z0 = p.z;
     for (let i = 0; i < 12 && Math.abs(d - WADE) > 0.002; i++) { const gx = (groundH(p.x + e, p.z) - groundH(p.x - e, p.z)) / (2 * e), gz = (groundH(p.x, p.z + e) - groundH(p.x, p.z - e)) / (2 * e), g = gx * gx + gz * gz; if (g < 1e-4) break; const k = (SEA_Y - groundH(p.x, p.z) - WADE) / g, l = Math.min(1, 1.5 / (Math.abs(k) * Math.sqrt(g))); p.x += gx * k * l; p.z += gz * k * l; d = depth(p.x, p.z); }
     if (d > WADE + 0.01) { if (dry.ok && Math.hypot(dry.x - x0, dry.z - z0) < 30) { p.x = dry.x; p.z = dry.z; } else { let ax = x0, az = z0, bx, bz; if (z0 > MZ) { bx = ISLE.x; bz = ISLE.z; } else { bx = Math.min(EDGE, Math.max(-EDGE, x0)); bz = Math.min(EDGE, Math.max(-EDGE, z0)); } for (let i = 0; i < 30; i++) { const mx = (ax + bx) / 2, mz = (az + bz) / 2; if (depth(mx, mz) > WADE) { ax = mx; az = mz; } else { bx = mx; bz = mz; } } p.x = bx; p.z = bz; } } }
@@ -131,4 +133,4 @@ function init(scene) { S.scene = scene; const t0 = performance.now(); scene.trav
 // a plain ground in the island's shape, so that there is something to stand on until the streets are laid (they claim it: TAKEN.add('isle-ground'))
 part({ name: 'isle-ground', at: [ISLE.x, ISLE.z], r: ISLE.r, stand: 1, async build(g) { const W = 680, n = 136, geo = new THREE.PlaneGeometry(W, W, n, n).rotateX(-Math.PI / 2), p = geo.attributes.position, q = geo.attributes.normal, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { const x = p.getX(i) + ISLE.x, z = p.getZ(i) + ISLE.z; p.setY(i, groundH(x, z)); normalAt(x, z, v); q.setXYZ(i, v.x, v.y, v.z); if (!(i % 64)) await rest(); } geo.computeBoundingSphere(); const m = new THREE.Mesh(geo, await groundMat(ISLE.x, ISLE.z, W, 256, null, 1)); m.position.set(ISLE.x, 0, ISLE.z); m.receiveShadow = true; g.add(m); } });
 
-export { init, frame, part, model, node, keep, afloat, setAfloat, on, emit, bound, far, rest, groundMat, normalAt, TAKEN, DOCKS, S as SEAM };
+export { init, frame, part, model, node, keep, afloat, setAfloat, on, emit, bound, far, rest, groundMat, normalAt, TAKEN, DRY, DOCKS, S as SEAM };
