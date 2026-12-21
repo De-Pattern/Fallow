@@ -102,7 +102,7 @@ Sizes are width by height by depth as processed; t is triangles. (The `being_` a
 | `office_screen_figure` | about 400 flat triangles; walk | 0.60 x 1.87 x 0.27 m, 384 t, 9 KB | **usable as is** | Exactly as asked. |
 | `island_litter` | ten things; 300 to 1,500 t each | 2.22 x 0.13 x 0.75 m, 6,524 t, 180 KB | **usable as is** | All there. Simple; vhs_tape 2.7 cm thick, right. |
 | `fire_ring_island` | nine stones, ashes, five worn places; 4,000 t | 3.25 x 0.44 x 3.34 m, 4,004 t, 135 KB | **usable as is** | The five worn places are raised pads: sink them 12 cm. Stones are faceted. |
-| `field_computer` | 34 by 28 by 9 cm on its case, lid, trackball, knob, screen; 14,000 t | 0.50 x 0.53 x 0.47 m, 13,994 t, 650 KB | **usable as is** | The best of the batch. Open at 105 degrees; the whole with its case is 50 by 53 by 47 cm. The missing corner bumper is there, or rather not. |
+| `field_computer` | 34 by 28 by 9 cm on its case, lid, trackball, knob, screen; 14,000 t | 0.50 x 0.53 x 0.47 m, 13,994 t, 650 KB | **usable as is** | The best of the batch. Open at 105 degrees; the whole with its case is 50 by 53 by 47 cm. One corner bumper is missing, as asked. |
 
 ## To send back
 

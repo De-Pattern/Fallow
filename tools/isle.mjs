@@ -3,7 +3,7 @@
 //   node tools/isle.mjs sheets [n,n..]   contact sheets to docs/island/shots/models-<n>.jpg (one browser, not the game, closed however the run ends)
 import fs from 'node:fs'; import path from 'node:path'; import { ROOT, GPU_ARGS } from './lib.mjs';
 const MAN = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'manifest.json'), 'utf8')), mode = process.argv[2] || 'check';
-const seq = (s, n) => Array.from({ length: n }, (_, i) => s + (i + 1)), DOORS = ['front_door', 'back_door', 'garage_door', ...seq('inner_door_', 4)], CAR = ['door_fl', 'bonnet', 'boot'], PLAY = ['stand_idle', 'walk', 'sit_down', 'sit_idle', 'stand_up', 'boat_sit', 'play', 'look'], BEING = ['idle', 'lean', 'turn'], H = n => ({ h: n });
+const seq = (s, n) => Array.from({ length: n }, (_, i) => s + (i + 1)), DOORS = ['front_door', 'back_door', 'garage_door', ...seq('inner_door_', 4)], CAR = ['door_fl', 'bonnet', 'boot'], PLAY = ['stand_idle', 'walk', 'sit_down', 'sit_idle', 'stand_up', 'boat_sit', 'play', 'look'], BEING = ['idle', 'lean', 'turn'];
 // what each brief asks: size in metres [w, h, d] (null: not said), triangles (for a set, of its largest thing), parts ('set/part' for a part of one thing of a set), clips
 const B = {
   boat: { s: [null, null, 5.5], t: 18000, p: ['hull', 'oar_left', 'oar_right', 'rowlock_left', 'rowlock_right'], q: { hull: [1.7, null, 5.5], oar_left: [2.6, null, null], oar_right: [2.6, null, null] } }, dock_timber: { s: [1.6, null, 14], t: 9000 }, dock_concrete: { s: [3, null, 16], t: 9000 },
