@@ -1,8 +1,9 @@
 # The deep engine: the design
 
-Stage A of `specs/f1-deep.md`, 21 December 2026. **No engine code has been written.** This says what is in the
-owner's synthesizers, what of it is carried over, under which message, at what cost, and how it will be tested by
-people who cannot hear it. Nothing in it has been heard.
+Written as Stage A of `specs/f1-deep.md` on 21 December 2026, accepted the same day with the decisions below, and
+brought up to date when Stage B was built (`src/deep.js`). It says what is in the owner's synthesizers, what of it is
+carried over, under which message, at what cost, and how it is tested by people who cannot hear it. **Nothing in it has
+been heard.**
 
 Read at these commits (source paths below are inside each repository):
 
@@ -11,25 +12,29 @@ Read at these commits (source paths below are inside each repository):
 | `Ravel_FM1` | `62626d9` | firmware, C, single-precision float, 44,100 Hz. The sound is in `firmware/app/` |
 | `Kerf-Synth` | `02a1bc5` | plug-in. The engine exists twice, "line for line": `ui/*.js` and `Source/Engine/*.h` |
 | `DN2-Rift` | `071ec70` | firmware. The drums are signal-processor assembly held bit for bit to a Python model, `src/dnfw/junction/` (here `jn/`) |
-| `Silt-Synth` | none | **not readable**: GitHub answers 404 without a login (private, renamed or gone). See 1.6 |
+| `Silt-Synth` | none | not readable without a login, and left alone (1.6) |
 
-## 0. Four things to settle first
+## 0. What was decided
 
-The spec was written before the sources were read. In four places it describes something that is not there.
+By the owner:
 
-1. **There is no eight-operator formant voice in `Ravel_FM1`.** "HYBRID FM" is **four** operators whose sum goes through
-   three moving formant filters, with noise through two more. No operator is itself a formant; there are no unvoiced
-   operators, no width and skirt per operator, no envelope per operator, no pitch envelope.
-   *Proposed:* port it as it is, as kind `fm`, and build the eight-and-eight voice as a second kind, `fs`, plainly
-   marked **new work, not a port** (2.2).
-2. **Kerf does not hold a wavetable that is carved.** Its block is a picture and a modulator: two chosen waves crossed on
-   a grid of 28 by 16, with dents that heal in 1.5 s. Its tools are *carve, pull, pinch, smear, twist*. There is no
-   scalpel. *Proposed:* the `table` kind is **new work** that uses Kerf's own numbers where it has them (2.4).
-3. **The cost check contradicts itself.** 16 `fm`, 8 `table` and 6 drums cost about 26% of real time here; 35% of
-   the busy scene is about 17%. Both cannot hold. *Proposed:* those counts are what can be *allocated*; a budget in
-   points decides what may *sound* (3.3).
-4. **Licences.** `Ravel_FM1` is GPL-3.0-only and `DN2-Rift` AGPL-3.0; the game is closed. The owner may license his own
-   code to his own game, but only what is his. Section 5 says which parts look clean.
+1. **All four repositories are wholly his own work and he permits their code in Fallow, whatever licence file each
+   carries.**
+2. His sources may be built and run in the scratch folder to make reference sounds. Nothing of theirs enters the
+   repository but ported arithmetic.
+3. The formant voice he meant is the four-operator one in `Ravel_FM1`. It is ported as `fm`. There is no eight-and-eight
+   voice.
+4. Kerf as it is on GitHub is what he wants: **a material you press dents into, on a grid, where the place on the grid
+   moves between four points of timbre, so that pressing and place both alter the sound.** It is ported as the `table`
+   voice, with its 28 by 16 grid and its four points. How long a dent takes to heal can be set: 1.5 s as in the source,
+   or 0 and it stays. The carved table of 256 by 64 and the scalpel, which stood here before, are gone.
+5. `Silt-Synth` is left. FASCIA: not now.
+
+By the architect:
+
+6. A budget in points (170 on the desktop, 85 on low) takes the place of the spec's cost check (3.3).
+7. The formant and the cymbal checks are as worded in section 4.
+8. Three hooks in `src/engine.js` and no fourth. With and without the deep engine the old one renders bit for bit the same.
 
 ## 1. What is in the sources
 
@@ -241,7 +246,7 @@ The filter is a four-stage diode ladder. `src/engine.js` already has it, the MAS
 | `on` | `kind, id, pos, vel, hz` (or `note`), `p: {…}`, `rf, pw, g, dur` | starts a voice, or strikes again one of that `id` |
 | `set` | `id, hz, g, pos, p` | moves a sounding voice, over 10 ms; choices change at the next note |
 | `off`, `kill` | `id` | lets go; or stops in 5 ms |
-| `table`, `tpatch` | as the spec | 2.4 |
+| `table`, `tpatch`, `press` | 2.4 | the pressed block |
 | `at` | `t` or `dt`, `m` | above |
 | `budget` | `n` | 3.3 |
 | `ask` | `rid, id` | for the test hook: points in use, voices, levels, or a table back |
@@ -257,22 +262,11 @@ they stand. Every kind also takes `bend: [semitones, seconds]`, a pitch envelope
   noise: same shape, same energy. For a **bow, breath or scrape** that cannot be done without one more line in `bank`.
   Until that is allowed, `tap: 'ring'` takes the thing's sound instead, a block late.
 
-### 2.2 `fm`, a port; and `fs`, new
+### 2.2 `fm`
 
-**`fm`** is 1.2 whole: 12 routings, 32 ratios, 8 waves, the body, the sequences (rate in seconds a frame: the game
-has no tempo here), low, band and high filter, the articulation. Left out: the ladder and vowel filters.
-
-**`fs`** is what the spec asked for. Eight voiced operators, as **two of the source's four-operator sets**, each with one
-of its routings; each operator an ordinary one or a formant one. With `P` the operator's period and `t` the time since
-its last period began:
-
-    formant:  y = sin^(2s)(π t/D)·sin(2π·Fc·t + m)   for t < D, else 0      D = min(2/width, P)
-
-It starts from nothing at each period, so the note stays exactly the note, while `Fc` is in Hz and does not follow it.
-*Width* is the band at −6 dB (at skirt 1); *skirt* is `s`, 1 to 3. It cannot be narrower than twice the note: narrower
-belongs to `fm`'s filters. Eight unvoiced operators: noise through two one-pole low-passes at half the width, times a
-sine at `Fc` (HARMONIC's method, `rv_synth.c:2496`). Each operator has attack, decay, sustain, release; and there is
-`bend`.
+1.2 whole: 12 routings, 32 ratios, 8 waves, the body, the sequences (`frate` is seconds a frame, as the game has no tempo
+here; 0 lets `morph` scrub), the source's ladder, low, band and high filters and its low-pass gate, the filter's envelope,
+the articulation. Left out: the vowel, digital, MS and SEM filters.
 
 ### 2.3 The bodies
 
@@ -284,48 +278,44 @@ sine at `Fc` (HARMONIC's method, `rv_synth.c:2496`). Each operator has attack, d
 | `tine` | `kalimba, marimba, epiano` | 1.4. For the crystal's plinks, the harp's hammers |
 
 All can go `into` an old body. New: `strike` with `body: 'none'` gives the bare exciter, to ring the game's own things.
+A tine's and a horn's middle knobs go by the model's own names (`rust`, `buzz`, `stick`, `bark`; `reed`, `bore`, `growl`).
 
-### 2.4 `table`, new
+### 2.4 `table`: the pressed block
 
-**Size: 256 across by 64 up**, 32-bit floats, −1 to 1. Also taken: 64 or 128 across, 16 or 32 up (the beings' skin is
-128 by 64). Row by row, `data[y·w + x]`. Eight tables are held.
+**1.7's voice, whole**: the eight forms, the three families of wave, the five tools, the dials (strike, bore, drift), the
+diode ladder and its drive, the crush, and the spectral part that smear and pinched-down need. Left out, as effects the
+game has its own of: the resonator, the delay, the cuts, the plate; and the sequencer.
 
-**Reading.** `u` across is one cycle at the voice's pitch; `v` up picks two rows and blends them by straight line. Every
-256 samples (5 ms), a voice that has moved, been patched or changed pitch does this once:
+A **block** is kept by name, apart from any voice, and up to sixteen of them:
 
-1. blend the two rows; take off the mean;
-2. transform the 256 points; keep harmonics 1 to `min(127, 0.45·sr/f)`; turn back into 1,024 points;
-3. fade from the last cycle to this one over the next 256 samples.
+- **28 by 16 marks**, 0 (whole) to 1 (pressed right through), row by row, `data[y·28 + x]`; `y` runs away from whoever
+  stands before it, so up the screen;
+- **where each of the five tools stands**, two numbers from −1 to 1;
+- **`heal`**, seconds for a mark to fall to a third: 1.5, or 0 and it stays.
 
-It is read by a cubic through four points. This is **better than the source**, which does not limit its band.
-*Measured on a throwaway saw table* (the worst thing off a harmonic, against the strongest partial): 98 Hz −83 dB,
-1,000 Hz −100, 4,186 Hz −95, 8,000 Hz −92. The spec asks −60. A patch is fully heard within 11 ms (asked: 20), with no
-step, and costs nothing until somebody plays those rows.
+**The four points of timbre are the four ends of the tool in hand** (1.7's table: smear, for instance, goes from partials
+pulled down to partials pulled up one way, and from holes to blur the other). The middle of the block is none of them, the
+rim is as far as it goes, and every place between is a blend. The other tools stay where they were left, and all five
+are heard at once.
 
-- **A row's ends must meet**, or it buzzes. The page sees to that: the wall's outer 8% is pinned already; a skin wraps.
-- **Level**: times `(0.25/(rms + 0.02))^0.5`, so a shallow place is quieter but not silent.
-- **Excited** (`from`): a follower on the strike (1 ms up, `ring` seconds down) is its loudness, and the strike itself
-  pushes the phase a little. Held (`gate`): the articulation. `ride` 0 to 1: Kerf's locked orbit, on this table.
-- **Depth to pitch** is the page's job: it knows where the hand is, and sends `hz`.
+**A press does both things, as in the source.** At `x, y` (0 to 1) it puts the tool there, and it leaves 1.7's round mark:
+`+0.22·amt·exp(−d²)`, `d² = (Δi² + 2.2Δj²)/rad²`. The marks are heard by the orbit that rides the block: `driftr` is how much,
+and from `driftx` 0.65 up it turns in step with the note and is part of the tone. **With `driftr` at 0 marks
+are silent**, and only place is heard; the source's own setting is 0.35.
 
-**The tools**, for `wallcore.js` (spec `f2`). `d² = (Δx² + 11.5·Δy²)/r²` in cells, applied where `d² < 4`. The 11.5 is
-Kerf's 2.2 carried from a grid of 28 by 16 to one of 256 by 64, so the mark keeps its shape on the block (2.9 on 128 by
-64). `amount` is per step of the stroke.
+Messages: `table` (`id`, `data`, `tools`, `heal`, `del`), `tpatch` (`x, y, w, h, data`: marks only) and, new, `press`
+(`id, x, y, tool, amt`; `amt` 0 moves the tool and leaves no mark). A voice of kind `table` plays the block of its own `id`,
+or of `tab`, so that several voices can play one block.
 
-| Tool | Kernel | From |
-| --- | --- | --- |
-| pressure, in and out | `h ∓= 0.22·amount·exp(−d²)`, `r` 29 cells (pull's 3.2 of 28) | Kerf's mark |
-| scalpel | `h −= 0.22·amount·(1 − 2d²)·exp(−d²)`, `d` across the stroke only, `r` 1 to 3 cells: a groove with raised lips that adds up to nothing | **new**: the same mark, sharpened |
-| blur | `h += (mean − h)(1 − e^(−dt/0.3))·e^(−d²)`, `mean` of 3 by 3; then `h += (found − h)(1 − e^(−dt/5))·e^(−d²)` | **new**. After 20 s under 2% is left at its centre, as `f2` asks |
-| limit | `tanh`, from ±0.8 only, joined smoothly | new |
-
-Kerf's dents heal by themselves; the wall's must not. Its spectral *smear* is left out: here a place is soft because it
-is smooth.
+- **Struck** (`from`): the blow is the loudness, opens the filter, nudges the phase, and dies over `ringing` seconds. New.
+- **Folding** is the source's: two reads a sample and their mean, no limit to the band. At 8 kHz the worst thing under the
+  note is 28 dB below it. Kept, because it is the voice; it matters little at the pitches the wall and the lustres use.
+- Smeared or pinched down it is heard 21 ms late, as in the source.
 
 ### 2.5 `drum`, a port
 
 All six TYPEs, all 32 knobs, HAT's half rate, the ceiling, the fade on a second hit. `type` by name; `hz`, or `note`
-about 60. ECO unless asked otherwise.
+about 60. ECO unless asked otherwise. `from` pours the blow in as charge.
 
 ### 2.6 Left out, and why
 
@@ -333,14 +323,14 @@ about 60. ECO unless asked otherwise.
   synthesizer's sounds, not a thing's); PARTICLE and FORMANT (`fm` covers them); the guitar (its amplifier is **not the
   owner's work**: section 5; its string is much the same as `phys` string); PERC, WEFT, the effects and buses. The game
   has its own rooms.
-- Kerf: the waves, ladder and orbit already in `cut`; its resonator, delay, plate, crusher, sequencer.
+- Kerf: its effects and its sequencer.
 - RIFT: everything but JUNCTION. **Worth knowing about**: FASCIA (`src/dnfw/fascia/model.py`), two exciters into two
-  of nine sixteen-mode bodies that pull on each other. The owner called its sounds "all perfect". It would be heavier
-  than anything here and was not asked for.
+  of nine sixteen-mode bodies that pull on each other. It would be heavier than anything here. Not
+  now (the owner).
 
 ## 3. What it costs
 
-### 3.1 How it was measured
+### 3.1 How it was measured, before it was built
 
 On this machine (a 12th-generation i7 laptop, Node 26, **shared with other work, 96% loaded at one reading**), 48 kHz,
 128 a block. Each figure is the best of 12 to 14 short windows, the middle one in brackets, as a share of real time on
@@ -355,98 +345,150 @@ third. The two measuring scripts were throwaway and are not in the repository.
 
 35% of the busy scene is **17.4%** of real time.
 
-### 3.2 A voice
+### 3.2 A voice, as built
 
-Operations are adds, multiplies and table reads a sample, counted roughly. Putting any sound in its place costs another
-0.17% (`emit`, headphones) and up to 0.03% (`hear`): that is in "placed".
+Measured with six of each sounding, headphones, placed; best of nine windows, the middle one in brackets, on the same
+shared machine, which was slower that hour than when 3.1 was measured (an empty engine 1.3 to 1.4%).
 
-| Voice | Operations | Alone | Placed | Points |
-| --- | --- | --- | --- | --- |
-| `fm` | 130 | 0.53% (0.85) | 0.73% | 7 |
-| `fs`, all 16 operators | 330 | 1.24% (1.67) | 1.44% | 14 |
-| `strike`, 8 modes | 85 | 0.18% (0.43) | 0.38% | 4 |
-| `phys`, `resin`, `tine` (a bowed string measured) | 60 to 95 | 0.19% (0.22) | 0.39% | 4 |
-| `table`, moving | 60, and two transforms every 256 | 0.88% (1.06) | 1.08% | 11 |
-| `drum`, SNARE and its like, ECO | 210 | 0.59% (0.68) | 0.79% | 8 |
-| `drum`, CYMBAL, ECO / all edges | 270 / 380 | 0.73% / 0.96% | 0.93% / 1.16% | 9 / 12 |
+| Voice | Of real time | Points |
+| --- | --- | --- |
+| `fm` | 1.1% (1.2 to 1.8) | 9 |
+| `strike` | 0.6 to 0.7% | 5 |
+| `phys` | 0.5 to 0.6% | 5 |
+| `resin` | 0.6 to 0.8% | 6 |
+| `tine` | 1.0 to 1.3% | 9 |
+| `table`; smeared, pinched down or thinned; orbit in step | 1.1%; 2.9%; 1.9% | 10; 26; 15 |
+| `drum`; `cymbal` | 0.8 to 1.2%; 1.6 to 2.1% | 8 to 10; 14 to 16 |
+
+About a third more than 3.1's stand-ins said, and the smeared block and the cymbal more than that.
 
 ### 3.3 What may sound at once
 
-- The spec's 16 `fm`, 8 `table`, 6 drums come to **about 26%**: near four times faster than real time, but half as much
-  again as the cap allows. So the test becomes two: those alone under 40% of real time; and the busy scene with a
-  **full budget** within 35%.
-- **Budget: 170 points on the desktop, 85 on low.** A point is a tenth of a percent here. A full one, for instance: 8
-  `fm`, 4 `table`, 4 drums, 4 bodies (about 15%). Points and not a count, because voices differ nearly fourfold.
-- Allocated at start and never after: 16 `fm` or `fs`, 8 `table`, 8 `drum`, 12 bodies.
+- **170 points on the desktop, 85 on low** (`deepBudget`; the page sets it from the quality). A point is about a tenth of a
+  percent of real time.
 - **Shedding**: over budget, a new voice takes the place of the quietest let-go one, then of the quietest held one, which
-  fades in 5 ms. A voice feeding `into` is judged by what it feeds. The new sound is never the one refused.
-- **No phone was measured.** 85 is half, as the spec says, and a guess.
+  fades in 5 ms. A voice feeding `into` is judged by what it feeds. **The new sound is never the one refused.**
+- Made at the start, and nothing made after: 16 `fm`, 8 `table`, 8 `drum`, 12 `strike`, 12 `tine`, 8 `phys`, 8 `resin`.
+- *Measured by turns, busy scene of 3.1 with and without the deep engine filled to 142 points* (6 `fm`, 3 blocks, 4 drums, 4
+  `resin`): it adds 17% of real time to an empty engine, and 29 to 33% to what the busy scene costs.
+- 16 `fm`, 8 blocks and 6 drums all at once, which the budget would not allow: 29% of real time at best.
+- Rendering makes no arrays. It does make short-lived numbers, as the old engine does: twelve `fm` make about 2.2 MB a
+  second for the sweeper, twelve bowed things in the old engine 3.7.
+- **No phone was measured.** 85 is half, and a guess.
 
 ## 4. How each is tested without ears
 
-In `tools/test-deep.mjs`. First the two that protect the game: six old renders bit-identical to `main`'s with no Deep, and
-with Deep silent. The spec's other checks stand, except where this says otherwise.
+`node tools/test-deep.mjs [part]` (`V=1` prints every number). First the two that protect the game: six renders of the old
+engine, from what it did on `main`, bit for bit, with no deep engine there and with one that is never spoken to.
 
 | What | Test |
 | --- | --- |
-| `fm` | one sine; Bessel sidebands at index 2 (level 45.3, modulators' envelope held at 1) within 0.5 dB; each state's three formants, driven by noise, within 3% in frequency and 1 dB; the sequences' frames on time |
-| `fs` | **the spec's test cannot pass as worded**: every partial is a multiple of the note, so at 220 Hz none is within 30 Hz of 1,000. Test the *envelope*: a parabola, in dB, through the strongest partial and its neighbours. Worked out from the equation it peaks at 1,000.3 Hz for a note of 110 and 998.6 for 220 |
-| `strike`, `phys`, `resin`, `tine` | modes where the ratios put them (0.2%); T60 within 10%; pitch within 3 cents, 30 Hz to 2 kHz; the bow and the reed settle on the note, and stay bounded at both ends of every knob |
-| `table` | as the spec, with −75 dB in place of −60 |
-| `drum` | once the charge is in, the network's energy never rises; the peak never passes 0.9; at the defaults **KICK and TOM twice alike to the last bit, the other four not** (their junctions draw noise) |
-| `drum`, length | "silent within 4 s" is probably not true of CYMBAL: by its losses alone it takes 9.5 s to fall 60 dB, less what its junctions eat. Ask 4 s of the other five, 10 of it |
-| blocks | the same voice, its blocks cut at random places, renders the same: this is where the half-rate parts would break |
-| `at`, `into`, `from`, place, no allocation | as the spec |
+| each port | **82 of the sources' own sounds, rendered by the sources' own code** and kept as levels in thirds of an octave (`tools/deep-ref.json`; no sound is kept). Every band within 30 dB of the loudest is within 1 dB. Five are allowed more: below |
+| `fm` | one operator at 440 Hz within 0.01 Hz and 0.1% of its strength; two at 1:1, index 2, within 0.5 dB of Bessel |
+| `fm`, the formant | **as reworded**: with the body in, each partial's gain follows the state's own curve within 1 dB for every partial within 24 dB of its top, at a note of 110 Hz and again at 220, so the formants stay where they are when the note moves; and that curve is highest within 30 Hz of the state's first formant. (*No partial need lie within 30 Hz of it: partials are multiples of the note.*) |
+| `strike`, `phys`, `resin`, `tine` | a disc's modes within 0.2% of its ratios, T60 within 10%; tuning at five notes from 60 to 880 Hz; 216 voices with their knobs thrown anywhere, finite and bounded |
+| `table` | the page's marks and the engine's the same; healing; each tool's four ends and middle all unalike; a press heard within 20 ms and without a click |
+| `drum` | once the charge is in, the network never gains any; never over 0.9; **`kick` and `tom` twice are the same blow twice, the other four never** |
+| `drum`, length | **as reworded**: `kick`, `snare`, `hat`, `clap` and `tom` are under −60 dBFS within 4 s of a full blow, `cymbal` within 10 |
+| joined | each voice the same however its blocks are cut; begun on its sample; fed into a sheet of metal, and struck by glass; left and right; a room's reflections; on the recorder; never over budget; ending by itself |
 
-### Can the originals be run here to compare?
+### Beside the sources
 
-**It looks so, for all three that could be read**, on this Windows machine with what is already on it. This was judged by
-parsing only: **nothing of theirs was built or run.**
+Built with gcc 13.1 (Ravel), run in node (Kerf) and in Python with numpy (JUNCTION), in the scratch folder. The noise of each
+was begun from the same number as the port's (`seed`), so that even noisy sounds can be laid side by side. Ravel's `fm`, `strike`
+and `phys` were built with its control step at 32 samples (`-DRV_SUB=32`, a setting of its own), which is the step here.
 
-| Source | How | Seen so far |
-| --- | --- | --- |
-| Ravel | gcc 13.1 is here. A small driver of ours round `rv_params.c`, `rv_synth.c` and `rv_strike.c`, writing a file | the driver and those files pass `gcc -fsyntax-only`, nothing missing. Linking not tried |
-| Kerf | its engine is JavaScript and its own checks run it in node | its three files pass `node --check`; the C++ parses too, with `-std=gnu++17` |
-| JUNCTION | `live.py` with numpy, which the Python 3.13 here has. Slow, so a second or two a render | read, not started |
+- Kerf: the same to the last bits, but for what it draws by chance (grains, the flutter of the stretched formants).
+- JUNCTION: worst band 0.1 dB at the defaults of all six; KICK, SNARE, CLAP, CYMBAL and TOM within 0.001 sample by
+  sample over the first 50 ms.
+- Ravel: nearly all within 0.1 dB. The worst held to 1 dB is 0.75.
 
-So the spec's comparison is on: one factory sound of each ported kind, each at the source's own rate, within 1 dB in
-third-octave bands; KICK and TOM also sample by sample over the first 50 ms. It means **building and running the
-owner's code** in the scratch folder, which this stage was told not to do, so it needs a yes (question 5). The test keeps
-the band levels, not audio.
+Allowed more, and why: `tine-roll` (3 dB: when each stroke of a roll falls is chance), pinched to the right (5: grains) and to
+the left (2: flutter), `strike-strings` (1.5: read between samples and so in tune, where the source is up to 39 cents out),
+`fm-growl` (1.5: strong feedback, which parts in the last digits).
 
 ## 5. Licences
 
-Plainly, and not as a lawyer. The game has no licence file, calls itself `UNLICENSED`, and goes to a store.
+The owner holds all four and permits them here (0). `Ravel_FM1`'s guitar amplifier follows someone else's project
+(`rv_engine.c:1881`) and its CZ engine an emulator; neither is used. Its bowed string and reeds follow the well-known
+published waveguide models, as its comments say. Kinds and knobs carry no maker's name in the game.
 
-- **`Ravel_FM1`: GPL-3.0-only.** `THIRD_PARTY.md` lists what is others': the hardware layer, loader, USB, build tools, the
-  CZ engine (BSD, after an emulator). It lists nothing else in `rv_synth.c`, and nothing in `rv_strike.c`, `rv_dsp.h` or
-  `rv_math.h`. Two cautions: the bowed and blown models say in comments that they follow **STK**'s, a free toolkit whose
-  terms should be read and credited; and the guitar's amplifier follows another GPL project (`rv_engine.c:1881`),
-  which `THIRD_PARTY.md` does not mention, so it is **not taken**.
-- **`DN2-Rift`: AGPL-3.0-or-later**, and itself a fork. `THIRD-PARTY.md` names nothing in `junction/`, and the notes there
-  have it as RIFT's own (v0.43). It uses a few small functions from `organ/` and `fascia/`, which say they are Ravel's or
-  RIFT's. The public history carries only the owner's account, so it cannot show who wrote what came from the fork.
-- **`Kerf-Synth`: no licence at all**, so all rights stay with its owner. (Two font licences, irrelevant here.)
-- A closed game may take code from a GPL project only if whoever holds the rights allows it. **The owner should say so
-  once, in writing, for the parts named here**, and that they are his. A line at the top of `src/deep.js` can record it.
-- Kinds and knobs carry no maker's name in the game.
+## 6. What the wall, the lustres and the instruments must change
 
-## 6. Questions this leaves open
+The specs `f2-wall.md`, `f3-beings.md` and `f4-instruments.md` were written for a carved table. What follows is what they
+should say now. The helpers are in `src/core/deep.js`; other chunks write no message of their own.
 
-For the architect:
+### 6.1 What the page sends, and what the engine keeps
 
-1. **`fs`**: build the eight-and-eight voice as well as the port, or the port alone and see? *Proposed: both, `fm` first.*
-2. **`table`**: is a new voice with Kerf's numbers what is wanted, given that Kerf has no such table? *Proposed: yes.*
-3. **The checks reworded**: cost (3.3), the formant's peak and the cymbal's length (4). Agreed?
-4. **A fourth line in `src/engine.js`**, in `bank`, to hand out the exciter's signal, so that a *bow or breath* can drive
-   a table or a drum? It would be held bit for bit like the rest. *Proposed: not now.*
+| The page sends | The engine keeps |
+| --- | --- |
+| `tableSend(id, { heal: 0, data, tools })` once, when the thing is first near or a kept game is loaded | the 448 marks, the five tools' places, the healing |
+| `tablePress(id, x, y, tool, amt)` as the hand moves, at most 30 a second | the same press, on its own copy |
+| `tablePatch(id, rect, data)` when the page changes marks some other way (6.3) | those marks |
+| `deepOn('table', id, …)`, `deepSet(id, { hz, g, pos })`, `deepOff(id)` | the voice |
 
-For the owner:
+The page keeps its own copy for drawing with `dentPress` and `dentHeal`, which do the engine's sums exactly; `deepAsk(id)`
+gives the engine's back to compare.
 
-5. May his three repositories' code be **built and run** in the scratch folder, to make reference sounds?
-6. **Licence**: does he permit the parts named in section 5 in the closed game, and are they wholly his?
-7. **`Silt-Synth`** cannot be read. Open it, or leave it? *Proposed: leave it; RIFT has a port of it.*
-8. By the formant FM voice, did he mean HYBRID FM as it is in Ravel, or is there an eight-operator one elsewhere?
-   (Main branches were read, and Ravel's `software` and `perc-wip` searched. `DN2-Rift` listed a branch called `fmplus`
-   on the day of writing; an hour later it was gone, unread.)
-9. Is **FASCIA** wanted for the island's things, later?
+### 6.2 The wall (`f2`)
+
+- **`wallcore.js`**: 28 by 16 marks from 0 to 1, and five places, in place of 256 by 64 heights from −1 to 1. Its tools are
+  `dentPress`, `dentPlace` and what is below; there is no scalpel, no raised lip, no swelling out, no `tanh`, no energy floor
+  (a whole block sounds). `seed()` becomes a form, five resting places for the tools, and no marks.
+  A kept wall is 448 bytes and ten numbers.
+- **The mesh** can still be fine. It should be the marks read smoothly between their 28 by 16 points, over the wall's own bulge.
+- **Tools.** Five, by their names: `carve pull pinch smear twist`, and the hand. In place of finding three and choosing with
+  1 to 4: three models stand for three of the five, or the models change (the architect's to say). Suggested: **scalpel →
+  `carve`, press → `pull`, blur → `smear`**, `pinch` and `twist` not offered; the option line then reads `1 hand  2 carve  3 pull
+  4 smear  wheel how hard  Esc leave`. The wheel is `amt`, since the size of a mark is the tool's. The right button and `flip()`
+  have nothing to do.
+- **Playing.** Where the tool stands is the timbre: near an edge it is that end of the tool, in the middle none. `u` as the
+  place in the waveform and `v` as the row are gone. The hand alone moves no tool: it plays the wall as it was left, `g` from how fast
+  it moves. The pitch can still fall with the mark under the hand (`hz`, up to an octave). Give the voice `driftr` 0.6 or more
+  and `driftx` 0.75 or more, or the marks are not heard.
+- **Struck**: `from` the engine's strike, `form: 'enamel'`, `ringing` 1. **Bowed**: hold the voice, `striker` 0.9.
+- **What stays**: `heal: 0`, so marks stay until they are smoothed. Smoothing (for "the wall cannot be ruined"): the page eases
+  its own marks toward 0 round the hand and sends the rectangle with `tablePatch`. That is not in the source.
+- **What is seen is what is heard**: deep marks dark; edges between marked and whole bright; the wall milky as `smear` is up,
+  grained as `pinch` is right. Read these from the tools' places, not from the marks.
+- **Checks to reword**: the stroke's reach (within twice the tool's radius: 2 cells, 3.2 for `pull`, 4 for `smear`); "more energy
+  above 2 kHz on a cut groove than on a blurred place" becomes "the four ends of the tool give four spectra".
+
+### 6.3 The lustres (`f3`)
+
+- 28 by 16 marks a body, not 128 by 64, with `heal: 0`. The first kind are the nearest thing in the game to what the owner
+  asked for: pressing and place, both heard.
+- **An impression travels**: the page moves its own marks along the body and thins them, then sends the whole block with
+  `tablePatch`, once a second. The engine must not heal them as well.
+- `tablePress` with the hand's place round (`x`) and along (`y`) the body. Suggested tools, so that the four are four materials:
+  arch `pull`, column `smear`, basin `carve`, lattice `twist`.
+- The base pitches stand. `form: 'vellum'` or `'plaster'`, `fcut` under 900, for weight under 1.5 kHz. The `fm` voice beside it, quiet,
+  as the spec has it: a table is not fed through an `fm`.
+- The slap: `from` the strike on `skin`, as the spec has it.
+- `smear` costs 26 points a voice. Four lustres sounding at once with it would pass the low budget.
+
+### 6.4 The instruments (`f4`)
+
+- **Skins**: the drums as the spec has them. The after-ring of `high slap`: an `fm` with `algo: 6` (one operator bending another), a root ratio, `dec` short.
+- **Tacky lyre**: `tine` (`kalimba`, `bend` for the creep) or `strike` with `body: 'strings'`, or the old engine's bank; the snap and
+  peel are the chunk's own.
+- **Low bow**: there are no "formant operators". Use `fm`: `form` and `morph` are the moving centres (set `morph` slowly, and by
+  velocity), `feedbk` the rasp, a second `fm` an octave down the sub; `slide` for notes that run into each other without a new attack.
+  Or `resin` `bow` alone, which is bowed by nature and far nearer the thing described.
+- **Long reed**: `resin` `horn`. `growl` is the voice through the horn, `multi` the breaking note, `keys` the pads, `air` the breath, `slide`
+  the joined notes.
+- **Table harp**: above, `tine` or `strike` strings; below, `fm` with one operator, or `phys` `bowed`.
+- **What it may cost**: 170 points for everything sounding, the consort included; 85 on low. Five players with two voices
+  each are 60 to 90.
+
+## 7. How the port differs from its sources
+
+- Strike's two strings are read between samples, so they are in tune; the source's are up to 39 cents out.
+- Voices are worked out in 64-bit numbers with 32-bit delay lines, where the source has 32 and 16. Tails go on past where the
+  source's stop, and are ended by level instead.
+- Ravel's filters and pitch move every 0.7 ms, not every 2.9. The wanderers of `resin` and `tine` keep the source's pace.
+- With its formants in, `fm` comes out one sample late: they run on pairs of samples.
+- The filter follows the pitch that sounds. The source follows the key, before a sound's own transposition.
+- Kerf's voice, crush and spectral part are per voice here; there, one crush and one spectrum for all of them.
+- New, and not in any source: `bend`, `slide`, `seed`, `heal` as a setting, `press` as a message, `from` for a table or a drum,
+  `body: 'none'`.
