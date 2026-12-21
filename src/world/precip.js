@@ -3,12 +3,12 @@
 import * as THREE from 'three';
 import { Q } from '../core/quality.js';
 import { scene } from './gfx.js';
-import { HGLSL, hmap } from './ground.js';
+import { HGLSL, HU } from './ground.js';
 import { U } from './uniforms.js';
 import { eaves } from './things.js';
 
 const precipU = { rain: { value: 0.5 }, snow: { value: 0 }, light: { value: new THREE.Color(0.6, 0.62, 0.64) } };
-const base = { time: U.time, cam: U.cam, wind: U.wind, rainAmt: precipU.rain, snowAmt: precipU.snow, light: precipU.light, hT: { value: hmap } };
+const base = { time: U.time, cam: U.cam, wind: U.wind, rainAmt: precipU.rain, snowAmt: precipU.snow, light: precipU.light, hT: HU.hT, hAt: HU.hAt };
 const rnd3 = n => { const a = new Float32Array(n * 3); for (let i = 0; i < a.length; i++) a[i] = Math.random(); return a; };
 // rain: two verts per drop, the second trails behind along the fall
 const RN = Math.floor(9000 * Q.drops), rainM = (() => { const g = new THREE.BufferGeometry(), seed = new Float32Array(RN * 6), end = new Float32Array(RN * 2), s = rnd3(RN); for (let i = 0; i < RN; i++) for (let k = 0; k < 2; k++) { seed.set([s[i * 3], s[i * 3 + 1], s[i * 3 + 2]], (i * 2 + k) * 3); end[i * 2 + k] = k; }

@@ -6,7 +6,7 @@ import { Q } from '../core/quality.js';
 import { FLOORS, SITES, groundH, pathDist, forest } from './land.js';
 import { scene, renderer, cyl } from './gfx.js';
 import { pbr, parts, wxOf } from './assets.js';
-import { NOISE, HGLSL, hmap } from './ground.js';
+import { NOISE, HGLSL, hmap, HU } from './ground.js';
 import { U } from './uniforms.js';
 import { colliders } from './things.js';
 
@@ -100,7 +100,7 @@ function layer(geoMats, o) { const n = o.at ? o.at.length : Math.max(8, Math.flo
   const aOff = new THREE.InstancedBufferAttribute(off, 2), aRn = new THREE.InstancedBufferAttribute(rn, 4);
   for (const [geo, src] of geoMats) { const ig = new THREE.InstancedBufferGeometry(); ig.index = geo.index; for (const k in geo.attributes) ig.setAttribute(k, geo.attributes[k]); ig.setAttribute('off', aOff); ig.setAttribute('rn', aRn); ig.instanceCount = n;
     const mat = src.clone(); if (mat.map) { mat.alphaTest = Math.min(mat.alphaTest || 0.4, 0.4); mat.side = THREE.DoubleSide; } mat.envMapIntensity = 0.8;
-    const un = { hT: { value: hmap }, vclear: U.clear, vcam: U.cam, vtime: U.time, vwind: U.wind, vsnow: U.snow, vp: { value: new THREE.Vector4(o.win, o.win * (o.fade || 0.36), o.bend === undefined ? 1 : o.bend, o.sink || 0.02) }, vk: { value: new THREE.Vector4(o.freq || 0.07, o.lo === undefined ? 0.42 : o.lo, o.hi === undefined ? 0.62 : o.hi, o.seedOff || 0) }, vf: { value: new THREE.Vector3(o.wood || 0, o.marsh || 0, o.snow === undefined ? 1.2 : o.snow) }, vt0: { value: new THREE.Color(o.t0 === undefined ? 0xffffff : o.t0) }, vt1: { value: new THREE.Color(o.t1 === undefined ? 0xffffff : o.t1) } };
+    const un = { hT: HU.hT, hAt: HU.hAt, vclear: U.clear, vcam: U.cam, vtime: U.time, vwind: U.wind, vsnow: U.snow, vp: { value: new THREE.Vector4(o.win, o.win * (o.fade || 0.36), o.bend === undefined ? 1 : o.bend, o.sink || 0.02) }, vk: { value: new THREE.Vector4(o.freq || 0.07, o.lo === undefined ? 0.42 : o.lo, o.hi === undefined ? 0.62 : o.hi, o.seedOff || 0) }, vf: { value: new THREE.Vector3(o.wood || 0, o.marsh || 0, o.snow === undefined ? 1.2 : o.snow) }, vt0: { value: new THREE.Color(o.t0 === undefined ? 0xffffff : o.t0) }, vt1: { value: new THREE.Color(o.t1 === undefined ? 0xffffff : o.t1) } };
     mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, un);
       sh.vertexShader = `attribute vec2 off; attribute vec4 rn; uniform vec3 vcam; uniform vec3 vclear[16]; uniform float vtime, vwind; uniform vec4 vp, vk; uniform vec3 vf; varying float vTint, vHy;\n${NOISE}\n${HGLSL}\n` + sh.vertexShader
         .replace('#include <beginnormal_vertex>', 'float vc = cos(rn.x), vs = sin(rn.x); vec3 objectNormal = normalize(mix(vec3(normal.x * vc - normal.z * vs, normal.y, normal.x * vs + normal.z * vc), vec3(0., 1., 0.), .5));')
