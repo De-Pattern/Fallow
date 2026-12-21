@@ -101,7 +101,7 @@ function putAway(p) { const names = new Set(), free = x => { if (x && x.dispose 
   for (const k in LISTS) { const l = LISTS[k], out = new Set(p.mine ? p.mine[k] : []); for (let i = l.length - 1; i >= 0; i--) if (out.has(l[i]) || (l[i].mesh && under(l[i].mesh, p.group))) l.splice(i, 1); } p.mine = null; p.group.clear(); p.state = 'none'; }
 
 function frame(dt, t) { S.t = t; let next = null, nd = 1e9, n = 0;
-  for (const p of S.parts) { const d = distTo(p), no = p.stand && TAKEN.has(p.name); if (p.awake && (no || d > S.rest)) sleep(p); if (p.state === 'made' && !p.awake) { if (!no && d < S.wake) wake(p); else if (no || t - p.since > S.away) putAway(p); } if (p.state === 'none' && !no && d < S.wake && d < nd) { nd = d; next = p; } if (p.awake) { n++; call(p, 'frame', dt, t); } }
+  for (const p of S.parts) { const d = distTo(p), no = p.stand && TAKEN.has(p.name); if (p.awake && (no || d > S.rest)) sleep(p); if (p.state === 'made' && !p.awake) { if (!no && d <= S.wake) wake(p); else if (no || t - p.since > S.away) putAway(p); } if (p.state === 'none' && !no && d <= S.wake && d < nd) { nd = d; next = p; } if (p.awake) { n++; call(p, 'frame', dt, t); } }
   S.awake = n; if (next && !S.making) { build(next); if (next.state === 'made') wake(next); }
   if (S.skirt) S.skirt.visible = Math.hypot(P.x, P.z) < 620;
   // the boat has been rowed by now: the eye goes where it is in this same picture, and nobody aboard walks, jumps or wades
