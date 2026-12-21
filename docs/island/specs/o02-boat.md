@@ -25,10 +25,18 @@ Branch `island/o02-boat`, worktree `../Fallow-o02-boat`, test `tools/play40.mjs`
 5. She cannot leave `'sea'`: against land or a dock she stops softly with a `knock`. She cannot be lost:
    if the walker is ashore and more than 400 m from her, she is at the dock nearest the walker.
 6. **Seats.** Export `seats()`: five world positions and facings on the benches and one in the bow, updated
-   each frame, for passengers to be put on by other chunks. The dog (`src/game/dog.js`: read, do not edit;
-   it exposes its position) takes the bow place when the walker boards within 6 m of it: do this by the
-   hook `dog.js` already has for being carried or placed, and if it has none, leave the dog ashore and say
-   so in your report.
+   each frame, for passengers to be put on by other chunks. **Oliver, the dog, always comes** (the owner's word: he comes on the boat and to the island).
+   This chunk may edit `src/game/dog.js` for it, as little as it can; read the file whole first and keep
+   everything he already does. When the walker steps in, Oliver, wherever he is, runs to the boat (if he is
+   more than 40 m off he is brought to the dock's landward end out of sight and runs from there), jumps in
+   and sits in the bow place facing forward, ears and head moving as they do when he sits; the walker can
+   row at once, and if she leaves the dock before he arrives he is in the bow by the time she is 15 m out
+   (never left behind, never seen to appear). Under way he looks where the boat is going, turns his head to
+   a splash or a thing passed close, and lies down after a minute of steady rowing. When the walker steps
+   out he jumps out after and follows as he does on the mainland; on the island he follows everywhere he
+   follows on the mainland, and his own place is kept with the game on whichever shore he is. He never
+   swims the crossing and is never on the other shore from the walker. Sounds he already makes (paws,
+   panting, a shake) stay as they are; add his claws on the boat's planks as a thing's strike on the hull.
 7. The recorder can be held and used aboard exactly as ashore. `island.save('boat', ...)` keeps where she
    lies and whether the walker is aboard.
 
@@ -40,8 +48,9 @@ Branch `island/o02-boat`, worktree `../Fallow-o02-boat`, test `tools/play40.mjs`
 - Driven at the mainland shore away from a dock she stops and does not enter `'main'`.
 - A kept game made aboard mid-sea loads aboard at the same place.
 - `seats()` returns six places inside the hull's box.
+- Oliver: stepping in with him 30 m away, he is seated in the bow within 12 s; rowing off at once with him 200 m away, he is in the bow before the boat is 15 m out; after stepping out on the island he is within 8 m of the walker within 10 s and follows her 100 m inland; a kept game made on the island loads with him beside her; `tools/play.mjs`'s checks of the dog still pass.
 
 ## Pictures (`docs/island/shots/o02-boat.jpg`)
 
-The timber dock with the boat tied; aboard looking over the bow; aboard looking back at the oars
+The timber dock with the boat tied; aboard looking over the bow with Oliver in it; aboard looking back at the oars
 mid-stroke; the island dock; the same four on low.

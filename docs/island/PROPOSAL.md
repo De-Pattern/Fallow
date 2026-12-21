@@ -34,7 +34,8 @@ Nothing has a timer, nothing can be failed, nothing is scored, and no screen eve
 - A timber dock at the southernmost point of the mainland, a path leading to it from the mast. South is +z;
   the dock stands at about x 0, z 292. A second, concrete, dock on the island's north shore.
 - A small wooden boat, clinker-built, 5.5 m, open, one thwart for you and benches for five more, a place in
-  the bow for the dog. `E` to step in, `E` to step out at either dock or on any shallow shore.
+  the bow for the dog. **Oliver always comes**: he jumps in when you do, rides in the bow, and follows you
+  on the island as he does at home. `E` to step in, `E` to step out at either dock or on any shallow shore.
 - **You steer it with the keys you walk with**: forward and back row, left and right turn, the mouse looks
   round freely. It has weight: it takes a moment to gather way and a while to stop. Shift rows harder.
 - It sounds: oars in rowlocks, the stroke, water along the planks, the knock at the dock. All of it can be
