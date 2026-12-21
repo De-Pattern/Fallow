@@ -1,6 +1,6 @@
-# Gumroad: a draft for the owner to approve (21 December 2026)
+# Gumroad: the page with the iPhone file (21 December 2026)
 
-**Nothing here is published.** The product page is as it was.
+**Published on 21 December 2026 on the owner's word**, as written below: the iPhone file added, the description's last paragraphs replaced, the iPhone section added to the download page. The six flagged points at the end were shown to him first and stand as notes.
 
 ## What is on Gumroad now (noted before anything changes, and before 2.0)
 
