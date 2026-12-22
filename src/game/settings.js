@@ -9,10 +9,10 @@ const ACTIONS = [['KeyW', 'walk forward'], ['KeyS', 'walk back'], ['KeyA', 'step
   ['KeyI', 'use a soldered device'], ['KeyN', 'press a take into a stone · retie'], ['KeyY', 'next stone'], ['KeyL', 'loop what you do'], ['KeyO', 'remember a passage'],
   ['Digit1', 'hands'], ['Digit2', 'stick'], ['Digit3', 'bow'], ['Digit4', 'pegs and tape'], ['Digit5', 'the watch'], ['Tab', 'bag'], ['KeyH', 'the list of controls'], ['F4', 'photo mode']];
 const FIXED = new Set(['Escape', 'ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight', 'F1', 'F5', 'F9', 'F10', 'F11', 'F12']);
-const SET = { sens: 1, invY: 0, map: {}, wait: null };   // map: the action's own key -> the key that does it now (only where they differ)
-try { const s = JSON.parse(localStorage.getItem('fallow.set') || 'null'); if (s) { SET.sens = +s.sens || 1; SET.invY = s.invY ? 1 : 0; SET.map = s.map || {}; } } catch (e) { /* no storage */ }
+const SET = { sens: 1, invY: 0, plain: 0, map: {}, wait: null };   // map: the action's own key -> the key that does it now (only where they differ)
+try { const s = JSON.parse(localStorage.getItem('fallow.set') || 'null'); if (s) { SET.sens = +s.sens || 1; SET.invY = s.invY ? 1 : 0; SET.plain = s.plain ? 1 : 0; SET.map = s.map || {}; } } catch (e) { /* no storage */ }
 let inv = {}; const rebuild = () => { inv = {}; for (const a in SET.map) inv[SET.map[a]] = a; }; rebuild();
-const keep = () => { try { localStorage.setItem('fallow.set', JSON.stringify({ sens: SET.sens, invY: SET.invY, map: SET.map })); } catch (e) { /* ignore */ } };
+const keep = () => { try { localStorage.setItem('fallow.set', JSON.stringify({ sens: SET.sens, invY: SET.invY, plain: SET.plain, map: SET.map })); } catch (e) { /* ignore */ } };
 const keyFor = a => SET.map[a] || a, actionOf = k => inv[k] || k;
 // bind: the key `k` now does action `a`; whatever `k` did before goes to the key `a` had
 function bind(a, k) { if (FIXED.has(k)) return false; const old = keyFor(a), b = actionOf(k); if (old === k) return true; const put = (act, key) => { if (act === key) delete SET.map[act]; else SET.map[act] = key; }; put(a, k); put(b, old); rebuild(); keep(); return true; }
@@ -25,6 +25,8 @@ const PADHELP = [['left stick', 'walk (press: run)'], ['right stick', 'look (pre
 // the panel
 function drawSettings(host, el, slider, redraw, rec) { const S = el('div', 'wide');
   S.append(el('h3', '', 'Picture')); const q = el('div', 'btns'); for (const n of ['low', 'medium', 'high']) q.append(el('button', Q.name === n ? 'on' : '', n, () => setQuality(n))); q.append(el('span', 'dim', 'changing it loads the page again; the game is kept first')); S.append(q);
+  // the island is seen faintly as if on an old tape (src/island/grade.js); for anyone it bothers, plain
+  const ip = el('div', 'btns'); ip.append(el('span', '', 'island picture'), el('button', SET.plain ? '' : 'on', 'as intended', () => { SET.plain = 0; keep(); redraw(); }), el('button', SET.plain ? 'on' : '', 'plain', () => { SET.plain = 1; keep(); redraw(); })); S.append(ip);
   S.append(el('h3', '', 'Looking')); const l = el('div', 'btns'); l.append(slider('mouse and stick', SET.sens, 0.3, 3, v => { SET.sens = v; keep(); }, v => (+v).toFixed(2) + '×'), el('button', SET.invY ? 'on' : '', 'up is down', () => { SET.invY = SET.invY ? 0 : 1; keep(); redraw(); })); S.append(l);
   S.append(el('h3', '', 'The recorder, when it has heard something')); const c = el('div', 'btns'); for (const [k, t] of [['ask', 'offer it'], ['keep', 'always keep it'], ['off', 'never offer']]) c.append(el('button', rec.catch === k ? 'on' : '', t, () => { rec.catch = k; rec.offer = null; redraw(); })); S.append(c);
   S.append(el('h3', '', 'Keys')); S.append(el('p', 'dim', SET.wait ? 'Press the key for: ' + ACTIONS.find(a => a[0] === SET.wait)[1] + '   (Esc leaves it as it is)' : 'Click one, then press the key you want. The key it takes gives up its place in exchange. Shift, Esc and the keys on the recorder, the four-track and the table stay as they are.'));
