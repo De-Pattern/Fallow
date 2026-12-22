@@ -19,6 +19,7 @@ import { sd, touch } from '../game/hands.js';
 import { part, node, emit, keep } from './index.js';
 import * as L from './layout.js';
 import * as lamps from './lamps.js';
+import { coldOn, coldOff, coldSet } from '../core/cold.js';
 
 const V3 = THREE.Vector3, low = () => Q.name === 'low', T = 0.12, OPP = { x0: 'x1', x1: 'x0', z0: 'z1', z1: 'z0' }, PI = Math.PI, H2 = PI / 2;
 // which way a thing faces (a model's own front is -z): toward +x, -x, +z, -z
@@ -340,7 +341,10 @@ function snowTex() { if (TVN.tex) return TVN.tex; const w = 64, hh = 48; TVN.d =
 function snow() { const d = TVN.d; for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 200 + 20 | 0; d[i] = v * 0.9; d[i + 1] = v * 0.97; d[i + 2] = v; d[i + 3] = 255; } TVN.tex.needsUpdate = true; }
 // the television's picture: snow on its screen, and a lamp the colour of it on the room round it
 function tvOn(h, tv, x, z, f) { const t = snowTex(); tv.traverse(c => { if (!c.isMesh) return; const swap = m => /screen/i.test(m.name) ? (m.userData.snow || (m.userData.snow = Object.assign(new THREE.MeshBasicMaterial({ map: t, toneMapped: true }), { name: 'screen snow' }))) : m; c.material = Array.isArray(c.material) ? c.material.map(swap) : swap(c.material); });
-  const p = l2w(h, x, f + 0.55, z); h.tv = lamps.add({ x: p.x, y: p.y, z: p.z, k: 0.6, c: 0x9fb2c4, r: 7 }); h.lights.push(h.tv); }
+  const p = l2w(h, x, f + 0.55, z); h.tv = lamps.add({ x: p.x, y: p.y, z: p.z, k: 0.6, c: 0x9fb2c4, r: 7 }); h.lights.push(h.tv); h.tvP = [p.x, p.y, p.z]; }
+// what is switched on in a house is heard in it: the set's snow as hiss, crackle and a thread of mains; the fridge as a low hum that shudders. Only while somebody is near
+function power(h, near) { if (!A.ready) return; if (near && !h.snd) { h.snd = 1; if (h.tvP) coldOn('static', 'tv-' + h.kind, { pos: h.tvP, rf: 2.2, g: 0.2, p: { hiss: 0.7, tone: 2300, crackle: 5, buzz: 0.07, hz: 60, rumble: 0, swell: 0.35 } }); if (h.frP) coldOn('static', 'fr-' + h.kind, { pos: h.frP, rf: 1.8, g: 0.075, p: { hiss: 0.004, tone: 600, crackle: 0, buzz: 0.34, hz: 60, rumble: 0.55, swell: 0.12 } }); }
+  else if (!near && h.snd) { h.snd = 0; if (h.tvP) coldOff('tv-' + h.kind, 0.4); if (h.frP) coldOff('fr-' + h.kind, 0.4); } }
 
 // the ranch: front room with the fan, kitchen with the fridge humming, two bedrooms, bathroom, garage with the washing line
 function ranch(h, inner) { const R = h.R, fr = R('front'), kt = R('kitchen'), b1 = R('bed1'), b2 = R('bed2'), ba = R('bath'), gg = R('garage');
@@ -349,7 +353,7 @@ function ranch(h, inner) { const R = h.R, fr = R('front'), kt = R('kitchen'), b1
   // the fan, turning slowly, and its pull cord
   const fan = fit(h, inner, 'ceiling_fan', 1.44, C - 0.38, -1.84, 0, { obj: { name: 'the ceiling fan', mat: 'metal', size: 0.9, isle: 'ceiling fan' } }); h.fan = { g: node(fan, 'blades'), w: 0.55, on: 1 }; { const p = l2w(h, 1.44, C - 0.55, -1.84); B('dark', 1.435, C - 0.72, -1.805, 1.445, C - 0.36, -1.795); const pull = addObj({ name: 'the fan\'s pull cord', mat: 'chain', size: 0.2, pos: l2w(h, 1.44, C - 0.7, -1.8), r: 0.12, verbs: 's', far: 2.4, isle: 'pull chain', house: h.kind }); h.things.push(pull); const mv = mover(h, { k: 1, to: 1, apply() {} }); opens(pull, mv, ['start the fan', 'stop the fan']); mv.on = v => { h.fan.on = v; }; void p; } fan.obj.pos.y = h.y0 + C - 0.2;
   // the kitchen: counters under the window, the stove, the fridge in the corner humming, the table and chairs, one fallen
-  counter(h, kt, 'z1', -0.04, 2.62, 1.4); const fridge = fit(h, inner, 'fridge', 3.06, F, 3.9, YAW['z-'], { block: 1, obj: { name: 'the fridge', mat: 'metal', size: 1.6, isle: 'fridge hum' } }); const fd = hingeOf(h, fridge, 'door', (g, k) => { g.rotation.y = -k * 1.7; }); opens(fridge.obj, fd, ['open it', 'shut it']); h.fridge = fridge.obj;
+  counter(h, kt, 'z1', -0.04, 2.62, 1.4); const fridge = fit(h, inner, 'fridge', 3.06, F, 3.9, YAW['z-'], { block: 1, obj: { name: 'the fridge', mat: 'metal', size: 1.6, isle: 'fridge hum' } }); { const q = l2w(h, 3.06, F + 0.8, 3.9); h.frP = [q.x, q.y, q.z]; } const fd = hingeOf(h, fridge, 'door', (g, k) => { g.rotation.y = -k * 1.7; }); opens(fridge.obj, fd, ['open it', 'shut it']); h.fridge = fridge.obj;
   fit(h, inner, 'stove', -0.44, F, 3.92, YAW['z-'], { block: 1, obj: { name: 'the stove', mat: 'metal', size: 1.1, isle: 'enamelled gas stove' } });
   fit(h, inner, 'kitchen_table', 0.6, F, 2.05, 0.05, { block: 1, obj: { name: 'the kitchen table', mat: 'wood', size: 1.3, isle: 'formica table on steel legs' } }); for (const [x, z, yaw, o] of [[0.15, 1.45, 0.2], [1.1, 1.5, -0.3], [0.1, 2.7, PI + 0.1], [1.35, 2.85, PI - 0.6, 1]]) fit(h, inner, 'chair', x, F + (o ? 0.24 : 0), z, yaw, { tilt: o ? 1.35 : 0, obj: { name: 'a chair', mat: 'wood', size: 0.6, isle: 'vinyl chair on steel legs' } });
   const ph = fit(h, inner, 'wall_phone', kt.x0 + 0.06, F + 1.3, 2.4, YAW['x+'], { obj: { name: 'the wall phone', mat: 'hollow', size: 0.35, isle: 'phone' } }); const hs = hingeOf(h, ph, 'handset', (g, k) => { g.position.set(0, -0.35 * k, -0.12 * k); g.rotation.x = k * 0.3; }); opens(ph.obj, hs, ['lift the handset', 'hang it up']);
@@ -377,7 +381,7 @@ const BM = {}; function bundle() { const g = new THREE.Group(), pm = BM.p || (BM
 // the split-level: the living room and kitchen on the street's level, bedrooms half a flight up, the den half a flight down with the television on
 function split(h, inner) { const R = h.R, lv = R('living'), kt = R('kitchen'), b1 = R('bed1'), b2 = R('bed2'), dn = R('den'), ub = R('ubath');
   fit(h, inner, 'sofa', lv.x0 + 0.46, LM, -2.6, YAW['x+'], { block: 1, obj: { name: 'a sofa', mat: 'wood', size: 2, isle: 'sofa, sprung' } }); fit(h, inner, 'armchair', -1.6, LM, -1.2, -2.2, { block: 1, obj: { name: 'an armchair', mat: 'wood', size: 1.2, isle: 'armchair, sprung' } }); fit(h, inner, 'coffee_table', -3.7, LM, -2.6, H2, { block: 1, obj: { name: 'a low table', mat: 'wood', size: 1, isle: 'veneered chipboard table' } });
-  counter(h, kt, 'z1', -5.0, -3.4, -4.3); fit(h, inner, 'fridge', -5.45, LM, 5.1, YAW['z-'], { block: 1, obj: { name: 'the fridge', mat: 'metal', size: 1.6, isle: 'fridge, dead' } }); fit(h, inner, 'stove', -2.95, LM, 5.12, YAW['z-'], { block: 1, obj: { name: 'the stove', mat: 'metal', size: 1.1, isle: 'enamelled gas stove' } });
+  counter(h, kt, 'z1', -5.0, -3.4, -4.3); fit(h, inner, 'fridge', -5.45, LM, 5.1, YAW['z-'], { block: 1, obj: { name: 'the fridge', mat: 'metal', size: 1.6, isle: 'fridge hum' } }); { const q = l2w(h, -5.45, LM + 0.8, 5.1); h.frP = [q.x, q.y, q.z]; } fit(h, inner, 'stove', -2.95, LM, 5.12, YAW['z-'], { block: 1, obj: { name: 'the stove', mat: 'metal', size: 1.1, isle: 'enamelled gas stove' } });
   fit(h, inner, 'kitchen_table', -3.3, LM, 2.4, H2, { block: 1, obj: { name: 'the kitchen table', mat: 'wood', size: 1.3, isle: 'formica table on steel legs' } }); for (const [x, z, yaw] of [[-2.65, 1.9, -H2 + 0.2], [-2.7, 2.9, -H2 - 0.3], [-3.95, 2.0, H2], [-3.9, 2.95, H2 + 0.4]]) fit(h, inner, 'chair', x, LM, z, yaw, { obj: { name: 'a chair', mat: 'wood', size: 0.6, isle: 'vinyl chair on steel legs' } });
   const ph = fit(h, inner, 'wall_phone', kt.x1 - 0.06, LM + 1.3, 1.1, YAW['x-'], { obj: { name: 'the wall phone', mat: 'hollow', size: 0.35, isle: 'phone, dead' } }); opens(ph.obj, hingeOf(h, ph, 'handset', (g, k) => { g.position.set(0, -0.35 * k, -0.12 * k); g.rotation.x = k * 0.3; }), ['lift the handset', 'hang it up']);
   fit(h, inner, 'bed_single', 4.85, LU, -4.4, YAW['x-'], { block: 1, obj: { name: 'a bed', mat: 'wood', size: 1.6, isle: 'sprung mattress on a frame' } }); const dr = fit(h, inner, 'dresser', b1.x0 + 0.27, LU, -3.0, YAW['x+'], { block: 1, obj: { name: 'a chest of drawers', mat: 'wood', size: 1.1, isle: 'chest of drawers' } }); drawers(h, dr, 'split');
@@ -418,7 +422,7 @@ for (const lot of LOTS) part({ name: 'house ' + lot.n, at: lot.at, r: 18, async 
     shell(h, holder); floors(h); doors(h, inner); ({ house_ranch: ranch, house_split: split, house_twostorey: twostorey })[lot.kind](h, inner); meshes(holder, OUTK);
     lamps.litAll(out); for (const c of h.cols) { c.k = { x0: c.x0, x1: c.x1, z0: c.z0, z1: c.z1 }; colliders.push(c); }
     root.updateMatrixWorld(true); for (const o of h.things) if (o.mesh && !o.pos) o.pos = o.mesh.getWorldPosition(new V3()); restoreH(h); h.made = true; emit('houses', { type: 'made', kind: lot.kind }); },
-  wake() { if (A.ready) post({ type: 'walls', list: walls }); }, sleep() { const h = HS[lot.kind]; if (h) { if (h.tv) h.tv.k = 0; h.made = false; } },
+  wake() { if (A.ready) post({ type: 'walls', list: walls }); }, sleep() { const h = HS[lot.kind]; if (h) { if (h.tv) h.tv.k = 0; power(h, false); h.made = false; } },
   frame(dt, t) { const h = HS[lot.kind]; if (!h || !h.made) return; houseFrame(h, dt, t); } });
 
 // ---------- walls that hold at any speed. The game's colliders are pushed out of by the nearest edge, and a wall is thin: a step of 0.2 m or more (walking on a slow frame,
@@ -443,7 +447,7 @@ function keepIn(h) { const c = Math.cos(h.face), s = Math.sin(h.face), dx = P.x 
 
 // ---------- every frame, while near
 const _p = new V3(), FAR = 1e7;
-function houseFrame(h, dt, t) { const lx = P.x - h.x, lz = P.z - h.z, near = Math.hypot(lx, lz) < 32, fy = P.y - h.y0; h.inner.visible = near;
+function houseFrame(h, dt, t) { const lx = P.x - h.x, lz = P.z - h.z, near = Math.hypot(lx, lz) < 32, fy = P.y - h.y0; h.inner.visible = near; power(h, near);
   // which rooms the walker is in the height of: rooms over rooms are told apart so, and so are their walls and furniture
   for (const r of h.rooms) G[r.key] = (r.bottom || fy >= r.lo - 0.7) && fy < r.c - 0.4;
   for (const c of h.cols) { const on = !c.off && fy >= c.y0 - 0.5 && fy <= c.y1 - 0.5; c.x0 = on ? c.k.x0 : FAR; c.x1 = on ? c.k.x1 : FAR; c.z0 = on ? c.k.z0 : FAR; c.z1 = on ? c.k.z1 : FAR; }
