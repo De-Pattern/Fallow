@@ -21,16 +21,16 @@ import { FO, CLEARING, LAMPS, WAY, depth, shade } from './forest2.js';
 const LOW = Q.name === 'low', V3 = THREE.Vector3, N = GX * GY, TAU = Math.PI * 2;
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), sm = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 // the four. size: the stand-in's box; r and far: how near the hand must be; tool: which end of the engine's pressing is its own; hz: its base; form and fcut: the block's stuff and its ceiling;
-// flow: how an impression travels, in cells a second round (u) and along (v) the body: down the arch and the coat, round the basin's rim, along the twisted ribs. wrapU: the block joins round
+// flow: how an impression travels, in cells a second round (u) and along (v) the body: down the arch and the coat, round the basin's rim, along the twisted ribs. wrapU: the block joins round (it does on all four)
 const KINDS = [
-  { kind: 'arch', name: 'the black arch', size: [1.68, 2.3, 0.48], r: 0.85, tool: 'pull', hz: 73, form: 'vellum', fcut: 640, flow: [0, -0.036], wrapU: false },
-  { kind: 'column', name: 'the black coat', size: [0.81, 1.9, 0.82], r: 0.5, tool: 'smear', hz: 110, form: 'plaster', fcut: 760, flow: [0, -0.034], wrapU: false },
+  { kind: 'arch', name: 'the black arch', size: [1.68, 2.3, 0.48], r: 0.85, tool: 'pull', hz: 73, form: 'vellum', fcut: 640, flow: [0, -0.036], wrapU: true },
+  { kind: 'column', name: 'the black coat', size: [0.81, 1.9, 0.82], r: 0.5, tool: 'smear', hz: 110, form: 'plaster', fcut: 760, flow: [0, -0.034], wrapU: true },
   { kind: 'basin', name: 'the black basin', size: [1.61, 1.1, 1.61], r: 0.85, tool: 'carve', hz: 55, form: 'vellum', fcut: 520, flow: [0.04, 0], wrapU: true },
-  { kind: 'lattice', name: 'the black ribs', size: [0.99, 2.6, 1.0], r: 0.55, tool: 'twist', hz: 147, form: 'plaster', fcut: 860, flow: [0.022, 0.03], wrapU: false }];
+  { kind: 'lattice', name: 'the black ribs', size: [0.99, 2.6, 1.0], r: 0.55, tool: 'twist', hz: 147, form: 'plaster', fcut: 860, flow: [0.022, 0.03], wrapU: true }];
 // the way from the clearing to the cave (forest2.js keeps it to itself): nothing stands on it
 const BACK = [[0, 983], [9, 1010], [15, 1040], [20, 1060]];
 const segDist = (w, x, z) => { let b = 1e9; for (let i = 1; i < w.length; i++) { const [ax, az] = w[i - 1], dx = w[i][0] - ax, dz = w[i][1] - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); b = Math.min(b, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return b; };
-const B = KINDS.map((k, i) => Object.assign({ i, id: 'lus' + i, d: new Float32Array(N), sw: new Float32Array(N), acc: [0, 0], x: 0, y: 0, z: 0, yaw: 0, set: false, grp: null, obj: null, mixer: null, idle: null, lean: null, crown: null, mat: null, tex: null, sent: false, on: false, hit: new V3(), u: 0.5, v: 0.5, pu: 0.5, pv: 0.5, speed: 0, press: 0, pressT: 0, still: 0, held: 0, act: null, hard: [], away: false, lastTouch: -1e9, rc: null, uvb: [0, 0, 1, 1], scale: new V3(1, 1, 1), feet: null, dirty: false, presses: 0, slaps: 0, water: null }, k));
+const B = KINDS.map((k, i) => Object.assign({ i, id: 'lus' + i, d: new Float32Array(N), sw: new Float32Array(N), acc: [0, 0], x: 0, y: 0, z: 0, yaw: 0, set: false, grp: null, obj: null, mixer: null, idle: null, lean: null, crown: null, mat: null, tex: null, sent: false, on: false, hit: new V3(), u: 0.5, v: 0.5, pu: 0.5, pv: 0.5, speed: 0, press: 0, pressT: 0, still: 0, held: 0, act: null, hard: [], away: false, lastTouch: -1e9, rc: null, box: [0, 1, 0, 1], boxY: [0, 1], scale: new V3(1, 1, 1), feet: null, dirty: false, presses: 0, slaps: 0, water: null }, k));
 const L = { t: 0, nextAct: 70, nextAll: 600, all: null, events: [], placed: false, hold: null, down: false, downT: 0, sounding: [], sim: false, seed: 9241, ready: false };
 // the game's own dice for what they do, so a kept game and a test go the same way
 const rnd = () => { let t = (L.seed = (L.seed + 0x6D2B79F5) | 0); t = Math.imul(t ^ (t >>> 15), 1 | t); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, rr = (a, b) => a + (b - a) * rnd();
@@ -49,22 +49,25 @@ function place(flat) { const near = LAMPS.map(l => [l[0], l[1]]).filter(l => Mat
 // ---------- the skin
 // the film's colour by the cosine of the angle to the eye and the film's thickness: interference in a film of oil (n 1.33) 280 to 430 nm thick (chosen so that it is mostly petrol blue, with violet, teal and green and a little gold, and almost never orange or red), at three wavelengths, then greyed toward its own
 // brightness so it is never the whole rainbow at once. The shader works it out; on low it reads the same numbers from this picture
-const filmAt = (cv, th) => { const ct = Math.sqrt(1 - (1 - cv * cv) / 1.77), d = 280 + 150 * th, I = [640, 540, 445].map(l => 0.5 - 0.5 * Math.cos(TAU * 2 * 1.33 * d * ct / l)), g = I[0] * 0.3 + I[1] * 0.45 + I[2] * 0.25; return I.map(v => g + (v - g) * 0.5); };
+const filmAt = (cv, th) => { const ct = Math.sqrt(1 - (1 - cv * cv) / 1.77), d = 280 + 150 * th, I = [640, 540, 445].map(l => 0.5 - 0.5 * Math.cos(TAU * 2 * 1.33 * d * ct / l)), g = I[0] * 0.3 + I[1] * 0.45 + I[2] * 0.25; return I.map(v => g + (v - g) * 0.6); };
 let LUT = null; const lut = () => { if (LUT) return LUT; const w = 64, h = 32, a = new Uint8Array(w * h * 4); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const c = filmAt(i / (w - 1), j / (h - 1)), k = (j * w + i) * 4; a[k] = c[0] * 255; a[k + 1] = c[1] * 255; a[k + 2] = c[2] * 255; a[k + 3] = 255; } LUT = new THREE.DataTexture(a, w, h, THREE.RGBAFormat); LUT.magFilter = LUT.minFilter = THREE.LinearFilter; LUT.wrapT = THREE.MirroredRepeatWrapping; LUT.needsUpdate = true; return LUT; };
 const FILM = `vec3 film(float cv,float th){
 #ifdef LS_LUT
   return texture2D(lsLut,vec2(cv,th)).rgb;
 #else
-  float ct=sqrt(1.-(1.-cv*cv)/1.77); vec3 I=.5-.5*cos(6.2832*2.*1.33*(280.+150.*th)*ct/vec3(640.,540.,445.)); float g=dot(I,vec3(.3,.45,.25)); return mix(vec3(g),I,.5);
+  float ct=sqrt(1.-(1.-cv*cv)/1.77); vec3 I=.5-.5*cos(6.2832*2.*1.33*(280.+150.*th)*ct/vec3(640.,540.,445.)); float g=dot(I,vec3(.3,.45,.25)); return mix(vec3(g),I,.6);
 #endif
 }`;
 const HASH = `float lh(vec3 c){ return fract(sin(dot(c,vec3(12.9898,78.233,37.719)))*43758.5453); } vec3 lh3(vec3 c){ return fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*43758.5453); }
   float ln3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(lh(i),lh(i+vec3(1,0,0)),f.x),mix(lh(i+vec3(0,1,0)),lh(i+vec3(1,1,0)),f.x),f.y),mix(mix(lh(i+vec3(0,0,1)),lh(i+vec3(1,0,1)),f.x),mix(lh(i+vec3(0,1,1)),lh(i+vec3(1,1,1)),f.x),f.y),f.z); }`;
+// The marks are wrapped round the body by which way each part of it faces (round: the angle of where it is across the body against whether it faces front or back; along: its height). The models'
+// own texture coordinates are a flat picture from the front, which would put every mark on the front and the back at once. Where round has no meaning (a point facing straight up or
+// down in the middle) the body does not give.
 // the body gives where it is marked, along its normals, before the bones move it, so the model's own movements still work. lsSc: the model's own scale (its points are stored small), so a mark is metres
-const VPARS = 'uniform sampler2D lsMark; uniform vec4 lsUV; uniform vec2 lsOff; uniform vec3 lsSc, lsCam; varying vec3 vLo, vLc; varying vec2 vLm, vLu;\n';
+const VPARS = 'uniform sampler2D lsMark; uniform vec4 lsBox; uniform vec2 lsBoxY, lsOff; uniform vec3 lsSc, lsCam; varying vec3 vLo, vLc; varying vec2 vLm, vLu;\n';
 const VERT = `#include <begin_vertex>
-  { vec2 lu=clamp((uv-lsUV.xy)*lsUV.zw,0.,1.); vLu=lu; vec2 lt=((lu-lsOff)*vec2(${GX - 1}.,${GY - 1}.)+.5)/vec2(${GX}.,${GY}.); vec4 mk=texture2D(lsMark,lt); vLm=mk.rg;
-    vec3 nw=normalize(normal/lsSc); transformed+=nw*(mk.g*.01-mk.r*.06)/lsSc; vLo=position*lsSc; vLc=lsCam*lsSc; }`;
+  { vec2 q=vec2(clamp((position.x-lsBox.x)/lsBox.y,-1.,1.),normal.z+.35*clamp((position.z-lsBox.z)/lsBox.w,-1.,1.)); float rq=length(q); vec2 lu=vec2(fract(atan(q.y,q.x)/6.2832+.75),clamp((position.y-lsBoxY.x)*lsBoxY.y,0.,1.)); vLu=lu; vec2 lt=((lu-lsOff)*vec2(${GX - 1}.,${GY - 1}.)+.5)/vec2(${GX}.,${GY}.); vec4 mk=texture2D(lsMark,lt); vLm=mk.rg;
+    vec3 nw=normalize(normal/lsSc); transformed+=nw*(mk.g*.01-mk.r*.06)*smoothstep(.04,.22,rq)/lsSc; vLo=position*lsSc; vLc=lsCam*lsSc; }`;
 // drops running down it, slow, as small bumps in the normal (not on low)
 const DROPS = `#include <normal_fragment_maps>
 #ifndef LS_LUT
@@ -75,15 +78,15 @@ const DROPS = `#include <normal_fragment_maps>
 const FPARS = 'uniform sampler2D lsLut; uniform float lsT, lsBr; uniform vec3 lampP[9]; varying vec3 vLo, vLc; varying vec2 vLm, vLu;\n' + HASH + '\n' + FILM + '\n';
 // what light does on it, after the forest has had its say (vCan: x the lamps' light here, y the sky's share, z how deep in the forest). The lamps are the nine green ones; nothing here is a light in the scene
 const OUT = `{ vec3 N=normalize(normal), V=normalize(vViewPosition); float cv=clamp(dot(N,V),0.,1.), fr=.04+.96*pow(1.-cv,5.), gr=pow(1.-cv,2.2);
-  float th=clamp(ln3(vLo*1.4+vec3(0.,lsT*.03,lsT*.017))*.7+ln3(vLo*4.1-vec3(lsT*.045))*.25-.08+.3*vLm.y+.22*vLm.x+.06*lsBr,0.,1.); vec3 fc=film(cv,th);
-  vec3 q=(vLo-normalize(vLc-vLo)*.0045)/.0052, cc=floor(q); float fk=step(.962,lh(cc))*smoothstep(.48,.12,length(fract(q)-.5-(lh3(cc+3.)-.5)*.35)); vec3 cn=normalize(N+(lh3(cc)-.5)*1.7);
+  float th=clamp(ln3(vLo*1.4+vec3(0.,lsT*.03,lsT*.017))*.7+ln3(vLo*4.1-vec3(lsT*.045))*.25-.08+.3*vLm.y+.45*vLm.x+.06*lsBr,0.,1.); float pool=1.+1.8*vLm.y+2.2*vLm.x; vec3 fc=film(cv,th);
+  vec3 q=(vLo-normalize(vLc-vLo)*.0045)/.0052, cc=floor(q); float fk=step(.95,lh(cc))*smoothstep(.48,.12,length(fract(q)-.5-(lh3(cc+3.)-.5)*.35)); vec3 cn=normalize(N+(lh3(cc)-.5)*1.7);
   vec3 wl=mix(lampC,vec3(dot(lampC,vec3(.333))),.7); float sp=0., br=0., gl=0., tr=0.;
   for(int i=0;i<9;i++){ vec3 d=(viewMatrix*vec4(lampP[i],1.)).xyz+vViewPosition; float qq=dot(d,d); if(qq>900.) continue; vec3 Ld=d*inversesqrt(qq); float a=1.-qq/900.; a=a*a*9./(1.+qq*.16); float nl=dot(N,Ld); vec3 H=normalize(Ld+V); float nh=max(dot(N,H),0.);
     sp+=a*(pow(nh,600.)*2.4+pow(nh,48.)*.1)*step(0.,nl); br+=a*(pow(nh,12.)*.7+.12)*max(nl,0.)*(.25+gr); gl+=a*pow(max(dot(cn,H),0.),90.)*(1.-.6*max(nl,0.)); tr+=a*pow(max(dot(V,-Ld),0.),6.)*pow(1.-cv,5.); }
   float sky=vCan.y*(.25+.75*day);
-  outgoingLight+=lampC*sp + fc*wl*br*(.3+.7*fr)*(1.+1.8*vLm.y) + fc*(.002+.05*gr)*sky*(1.+1.5*vLm.y) + vec3(.72,.84,1.)*fk*(gl*1.3+.025*sky*pow(max(dot(cn,V),0.),160.))*(1.-fr) + vec3(.045,.024,.008)*tr*dot(lampC,vec3(.333)); }`;
+  outgoingLight+=lampC*sp + fc*wl*br*(.5+1.1*fr)*pool + fc*(.003+.085*gr+.05*vLm.x)*sky*pool + vec3(.86,.92,1.)*fk*(gl*1.8+.025*sky*pow(max(dot(cn,V),0.),160.))*(1.-fr) + vec3(.026,.017,.009)*tr*dot(lampC,vec3(.333)); }`;
 function skin(b, src) { const m = new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.13, metalness: 0, normalMap: src && src.normalMap || null, roughnessMap: src && src.roughnessMap || null, envMapIntensity: 0.85 }); if (m.normalMap) m.normalScale.set(0.22, 0.22); m.name = 'film'; m.defines = LOW ? { LS_LUT: '' } : {};
-  const u = { lsMark: { value: b.tex }, lsUV: { value: new THREE.Vector4(...b.uvb) }, lsOff: { value: new THREE.Vector2() }, lsSc: { value: b.scale }, lsCam: { value: new V3() }, lsLut: { value: LOW ? lut() : null }, lsT: { value: 0 }, lsBr: { value: 0 } }; b.uni = u;
+  const u = { lsMark: { value: b.tex }, lsBox: { value: new THREE.Vector4(...b.box) }, lsBoxY: { value: new THREE.Vector2(...b.boxY) }, lsOff: { value: new THREE.Vector2() }, lsSc: { value: b.scale }, lsCam: { value: new V3() }, lsLut: { value: LOW ? lut() : null }, lsT: { value: 0 }, lsBr: { value: 0 } }; b.uni = u;
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = VPARS + sh.vertexShader.replace('#include <begin_vertex>', VERT); sh.fragmentShader = FPARS + sh.fragmentShader.replace('#include <normal_fragment_maps>', DROPS); };
   m.customProgramCacheKey = () => 'lustre' + (LOW ? 'L' : ''); m.extra = [b.tex]; return shade(m, { name: 'lustre', out: OUT }); }
 const water = () => shade(wavy(new THREE.MeshStandardMaterial({ color: 0x060807, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.8 }), { name: 'lustre', noise: NOISE, rings: RINGS, slope: 's+=vec2(gn(p*7.+gt*.1)-.5,gn(p*7.-gt*.08+3.)-.5)*.01;' }), { name: 'basin' });
@@ -163,8 +166,8 @@ function simulate(sec, walker, step) { step = step || 1; const keepB = B.map(b =
 // ---------- the bodies, when their models are in
 const _v = new V3(), _ray = new THREE.Raycaster(), _c = new THREE.Vector2(0, 0), _bx = new THREE.Box3();
 function dress(b) { const g = b.grp; let film = null, src = null; g.traverse(c => { if (c.isMesh && (c.material.name === 'film' || !g.made)) { film = film || c; src = src || c.material; } if (c.isMesh && c.material.name === 'water') b.waterMesh = c; });
-  if (!film) return; const uv = film.geometry.attributes.uv; let u0 = 1e9, v0 = 1e9, u1 = -1e9, v1 = -1e9; if (uv) for (let k = 0; k < uv.count; k++) { const u = uv.getX(k), v = uv.getY(k); u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); } else { u0 = v0 = 0; u1 = v1 = 1; }
-  b.uvb = [u0, v0, 1 / Math.max(1e-4, u1 - u0), 1 / Math.max(1e-4, v1 - v0)]; 
+  if (!film) return; film.geometry.computeBoundingBox(); const bb = film.geometry.boundingBox; b.box = [(bb.min.x + bb.max.x) / 2, Math.max(1e-3, (bb.max.x - bb.min.x) / 2), (bb.min.z + bb.max.z) / 2, Math.max(1e-3, (bb.max.z - bb.min.z) / 2)]; b.boxY = [bb.min.y, 1 / Math.max(1e-3, bb.max.y - bb.min.y)];
+
   b.tex = new THREE.DataTexture(new Uint8Array(N * 4), GX, GY, THREE.RGBAFormat); b.tex.magFilter = b.tex.minFilter = THREE.LinearFilter; b.tex.wrapS = b.wrapU ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; upload(b);
   g.traverse(c => { if (!c.isMesh) return; if (c === b.waterMesh) { c.material = water(); b.water = c; return; } if (c.material.name === 'film' || !g.made) { c.material = b.mat = b.mat || skin(b, src); c.frustumCulled = false; } });
   // what the hand finds: the body at rest, the same shape and place without the bones (they move it a degree or two)
@@ -185,7 +188,10 @@ function seat(b) { b.grp.position.set(b.x, groundH(b.x, b.z), b.z); lie(b); face
 const _m1 = new THREE.Matrix4(), _m2 = new THREE.Matrix4();
 function rest(b, out) { const sk = b.film; if (!sk.isSkinnedMesh) return out.copy(sk.matrixWorld); const s = sk.skeleton; _m1.multiplyMatrices(s.bones[0].matrixWorld, s.boneInverses[0]); return out.multiplyMatrices(sk.matrixWorld, sk.bindMatrixInverse).multiply(_m1).multiply(sk.bindMatrix); }
 // where the eye's ray meets the body, as u and v of its marks
-function aim(b) { if (!b.rc) return false; rest(b, b.rc.matrixWorld); _ray.setFromCamera(_c, camera); _ray.far = 3.4; const h = _ray.intersectObject(b.rc, false)[0]; if (!h || !h.uv) return false; b.u = Math.min(1, Math.max(0, (h.uv.x - b.uvb[0]) * b.uvb[2])); b.v = Math.min(1, Math.max(0, (h.uv.y - b.uvb[1]) * b.uvb[3])); b.hit.copy(h.point); return true; }
+// where a stored point with its normal lies on the marks: the shader's own sums
+function wrapUV(b, p, n) { const c = x => Math.min(1, Math.max(-1, x)), qx = c((p.x - b.box[0]) / b.box[1]), qy = n.z + 0.35 * c((p.z - b.box[2]) / b.box[3]); let u = Math.atan2(qy, qx) / TAU + 0.75; u -= Math.floor(u); return [u, Math.min(1, Math.max(0, (p.y - b.boxY[0]) * b.boxY[1]))]; }
+const _p = new V3();
+function aim(b) { if (!b.rc) return false; rest(b, b.rc.matrixWorld); _ray.setFromCamera(_c, camera); _ray.far = 3.4; const h = _ray.intersectObject(b.rc, false)[0]; if (!h || !h.face) return false; _p.copy(h.point).applyMatrix4(_m2.copy(b.rc.matrixWorld).invert()); [b.u, b.v] = wrapUV(b, _p, h.face.normal); b.hit.copy(h.point); return true; }
 
 // ---------- the part
 part({ name: 'lustres', at: CLEARING, r: 60,
