@@ -364,6 +364,28 @@ The wall is kept with the game as you left it. Nothing done to it cannot be smoo
 
 **The picture on the island** is a little softer and warmer than at home, as if it had been taped. F1 has a setting to turn that off.
 
+### Under the north water
+
+North of the camp a path has been worn down to the shore, and at the shore it does not stop. Walk on into the water. It is shallow at first; keep walking and you go under, the water darkens round you, and you come up walking out of a pool in ice, somewhere else. Walking back down into that pool is the way home.
+
+**The place.** A plain of ice under a night sky with an aurora, a long way across. It snows there whatever the weather was where you came from. A few green lamps on leaning poles stand far apart, markers lead north from the pool, and the old tracks in the snow go where others have gone. You will see your own breath. The sky is the only light and it moves slowly; now and then all of it slides at once.
+
+**Struck.** Everything on the ice sounds, with `LMB` as anywhere: pieces of old ice from a man's height to a house's, thin plates, icicles, a gong of ice, steel drums, masts and their wires, flags of sheet steel, pipes of ice, an arch of bone, frozen rope, glass floats, a door with no hut, a bell frozen into its buoy, cut stones. An icy thing has a skin of snow over its body: the skin makes the first instant of the blow and the body rings, and where the skin has worn off, which is not the same all round a thing, the bare body answers. A bigger piece of the same stuff is deeper and rings longer. No two blows are alike.
+
+**The cracks.** The long cracks in the floor can be struck. A note falls from the top and runs off along the crack, and comes back from its ends.
+
+**Blown: the breathing holes.** Cones of ice with water in them, breathing mist. Look into one and hold `B`. The **wheel is the pressure of your breath**, moved while you blow; `Shift` is all of it. The great ones bubble like a straw in water, slowly and fatly when blown softly, churning when blown hard, and at the very top they spout. The middle one fills like a bag: it goes on sounding after you stop, sags and dies, and the water in it chokes it; blown hard it groans, and harder still its reeds break upward. The small ones are air, then a hoot, then jump to the notes above.
+
+**Slid along.** Two things are played by sliding. Look at a rod of the frozen kelp, or at the urchin's one long spine, and **hold `E`** (or the right button): the view stays, and the mouse is your hand. Sideways moves the hand along it and how fast you move is the bow; up and down is how hard you press. The sound follows the hand both ways, stays where the hand stops, and rings out when you let go. A rod can also be flicked with `LMB`, and the kelp itself nudged, which swings the water in it and bends everything still ringing. The spine goes from dark and nearly pure at one end to clangorous at the other.
+
+**Small things.** Frost flowers chime as they break under a hand or a foot and grow back. Ice pebbles skitter and chirp when struck. Packed snow squeaks underfoot, and now and then a crust lets go all round you with one deep sound.
+
+**What lives there.** None of it is after you. Stilt penguins stand about in groups and clatter their bills. A pale bear, rare and alone, stops and looks. Birds circle high up; sometimes one stops and pecks at the sky. Small fast runners cross the ice and freeze when you make a sound. Beetles tick in the snow, slowly here and there, fast and thick near a Keeper. The Keepers are tall and pale and go from stone to stone cutting marks; play something near one and it stops, listens, and gives it back a little wrong. A ring of low hooded ones hums one chord and falls silent the moment you face it. Something very large passes under the ice: you see it as a shadow where the ice is clear, and what you play it sometimes answers, late, from somewhere else, far lower. Against the far wall something sits with its face turned up; the sky comes out of it. Sound made in front of it, not right beside it, will turn its head, and the sky with it.
+
+**The television and the tapes.** In the survey's camp, north-east of the pool, a small television stands on a block, showing snow. Ten tapes lie about the place: `E` takes one. `E` on the television puts a tape in (the next one you carry) and `E` again takes it out. Each tape is a few seconds, going round. Its sound comes out of the set's own speaker, so stand in front of it with the recorder; nearer is louder and fuller. Putting a tape in is a sound too. The last tape cannot be found until you have played a few things down here.
+
+On a phone: holding the blow button and drawing the finger up the screen is more pressure, down is less; a long press on the kelp's rod or the spine holds on, and dragging the finger is the hand.
+
 ### Keeping your work and taking it away
 
 The game keeps itself every twenty seconds. `Esc` has three places to keep a copy as it is, a file to carry a game between machines, and "begin again".

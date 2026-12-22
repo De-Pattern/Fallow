@@ -46,12 +46,12 @@ function floorMat() { const m = new THREE.MeshStandardMaterial({ color: 0xffffff
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, FU); sh.vertexShader = 'varying vec3 vNw;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vNw=(modelMatrix*vec4(transformed,1.)).xyz;');
     sh.fragmentShader = `varying vec3 vNw; uniform sampler2D nMask, fthT; uniform vec3 nAt, nAur; uniform vec4 fthR; uniform float nT; float nSnow, nClear; ${NOISE}\n` + sh.fragmentShader.replace('#include <map_fragment>', `{ vec2 p=vNw.xz; vec4 mk=texture2D(nMask,(p-nAt.xy)/nAt.z+.5); float g1=gn(p*.55), g2=gn(p*3.1+7.), g3=gn(p*13.+3.);
       float sn=clamp(mk.r*1.25+(g1-.5)*.5+(g2-.5)*.22,0.,1.); sn=smoothstep(.34,.62,sn); float cl=mk.g*(1.-sn); nSnow=sn; nClear=cl;
-      vec3 ice=mix(vec3(.315,.335,.35),vec3(.06,.075,.088),cl); ice*=.86+.28*g1; float hair=smoothstep(.035,0.,abs(gn(p*.8+11.)-.5))*.5+smoothstep(.02,0.,abs(gn(p*2.7+3.)-.5))*.3; ice+=vec3(.16,.19,.21)*hair*(.4+.6*cl); float bub=smoothstep(.78,.9,gn(p*9.))*g3; ice+=vec3(.10,.115,.12)*bub*cl;
+      vec3 ice=mix(vec3(.315,.335,.35),vec3(.06,.075,.088),cl); ice*=.86+.28*g1; float hair=smoothstep(.03,0.,abs(gn(p*.8+11.)-.5))*.16*gn(p*.21)+smoothstep(.02,0.,abs(gn(p*2.7+3.)-.5))*.1*gn(p*.37+5.); ice+=vec3(.16,.19,.21)*hair*(.4+.6*cl); float bub=smoothstep(.78,.9,gn(p*9.))*g3; ice+=vec3(.10,.115,.12)*bub*cl;
       ice=mix(ice,vec3(.035,.10,.20),mk.b*mk.b*.75*(1.-sn*.7));
       vec3 snw=vec3(.56,.585,.60)*(.84+.2*g2+.1*g3); snw*=1.-.2*mk.a; snw=mix(snw,vec3(.42,.45,.48),smoothstep(.55,.2,sn+g2*.3)*.5);
       vec3 c=mix(ice,snw,sn);
-      if(fthR.w>.001){ vec2 fu=(p-fthR.xy)/(2.*fthR.z)+.5; if(fu.x>0.&&fu.x<1.&&fu.y>0.&&fu.y<1.){ float dp=texture2D(fthT,fu).b; float lod=1.+dp*3.5+ (1.-cl)*1.6; vec4 f=texture2D(fthT,fu,lod); float e=.006*(1.+dp*3.); f+=texture2D(fthT,fu+vec2(e,0.),lod)+texture2D(fthT,fu-vec2(e,0.),lod)+texture2D(fthT,fu+vec2(0.,e),lod)+texture2D(fthT,fu-vec2(0.,e),lod); f*=.2;
-          float edge=smoothstep(0.,.08,fu.x)*smoothstep(1.,.92,fu.x)*smoothstep(0.,.08,fu.y)*smoothstep(1.,.92,fu.y), see=(.22+.78*cl)*(1.-sn*.93)*(1.-mk.b*.5)*fthR.w*edge, sh=f.r*(1.-.62*f.b), fr=f.g*(1.-.7*f.b);
+      if(fthR.w>.001){ vec2 fu=(p-fthR.xy)/(2.*fthR.z)+.5; fu.y=1.-fu.y; if(fu.x>0.&&fu.x<1.&&fu.y>0.&&fu.y<1.){ float dp=texture2D(fthT,fu).b; float lod=1.+dp*3.5+ (1.-cl)*1.6; vec4 f=texture2D(fthT,fu,lod); float e=.006*(1.+dp*3.); f+=texture2D(fthT,fu+vec2(e,0.),lod)+texture2D(fthT,fu-vec2(e,0.),lod)+texture2D(fthT,fu+vec2(0.,e),lod)+texture2D(fthT,fu-vec2(0.,e),lod); f*=.2;
+          float edge=smoothstep(0.,.08,fu.x)*smoothstep(1.,.92,fu.x)*smoothstep(0.,.08,fu.y)*smoothstep(1.,.92,fu.y), see=(.42+.58*cl)*(1.-sn*.62)*(1.-mk.b*.4)*fthR.w*edge, sh=f.r*(1.-.62*f.b), fr=f.g*(1.-.7*f.b);
           c=mix(c,vec3(.012,.02,.028),clamp(sh*see*.92,0.,.9)); c+=vec3(.05,.065,.07)*fr*see*.55; } }
       diffuseColor.rgb=c; }`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.34,.1,nClear),.96,nSnow);'); };
   m.customProgramCacheKey = () => 'north-floor'; return m; }
@@ -147,7 +147,7 @@ function air(dt) { if (!G.started) return; way(dt); const here = inNorth(P); if 
   // the light is the sky's: grey-green with a little violet, turning as it turns
   _c.setRGB(lerp(0.555, 0.585, vio), lerp(0.635, 0.585, vio), lerp(0.60, 0.655, vio)); hemi.color.copy(_c); hemi.groundColor.setRGB(0.21, 0.235, 0.25); hemi.intensity = 1.25 * B; FU.nAur.value.copy(_c);
   const ya = (NP.yaw || 0); _d.set(Math.sin(ya) * 0.5, 0.52, -0.72).normalize(); sun.position.copy(eye).addScaledVector(_d, 120); sun.target.position.copy(eye); sun.intensity = 0.5 * B; sun.color.setRGB(_c.r * 1.05, _c.g * 1.1, _c.b * 1.05);
-  const mk = NP.murk; scene.fog.near = 0.0118 * (1 + mk * 40); scene.fog.far = 0.006; _c.setRGB(0.285, 0.315, 0.33).multiplyScalar(0.8 + 0.3 * B); scene.fog.color.copy(_c).lerp(_c2.setRGB(0.012, 0.022, 0.026), mk); SKY.u.hazeC.value.copy(scene.fog.color); precipU.light.value.copy(_c).multiplyScalar(1.5);
+  const mk = NP.murk; scene.fog.near = 0.0088 * (1 + mk * 40); scene.fog.far = 0.006; _c.setRGB(0.285, 0.315, 0.33).multiplyScalar(0.8 + 0.3 * B); scene.fog.color.copy(_c).lerp(_c2.setRGB(0.012, 0.022, 0.026), mk); SKY.u.hazeC.value.copy(scene.fog.color); precipU.light.value.copy(_c).multiplyScalar(1.5);
   // the sky's picture: drawn again every so often, blended between; turned as NP.skyQ says
   if (NP.skyG) { SKY.u.tt.value = t; SKY.u.bright.value = B; if (t - SKY.at >= SKY.every) drawSky(t); else SKY.u.k.value = clamp((t - SKY.at) / SKY.every, 0, 1); NP.skyG.quaternion.copy(NP.skyQ); SKY.u.flick.value.w = Math.max(0, SKY.u.flick.value.w - dt * 1.6);
     const dd = SKY.dead; dd.t -= dt; if (dd.t < 0) { if (dd.i < 0) { dd.i = (Math.random() * 56) | 0; dd.t = 0.35 + 0.9 * Math.random(); dd.n = (dd.n || 0) + 1; } else { dd.i = -1; dd.t = 18 + 40 * Math.random(); } SKY.pu.dead.value = dd.i; } }
