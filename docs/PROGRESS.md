@@ -1102,4 +1102,4 @@ The job is `docs/island/PROPOSAL.md`; each part was built from a spec in `docs/i
 - [x] The five animals and their calls
 - [x] The television, the ten tapes, the two that are the walker's own
 - [x] Tests in node and driven; the manual and the help list; phone
-- [ ] Released as 0.23 beside 0.22 on the store, marked old and new
+- [x] Released as 0.23 beside 0.22 on the store, marked old and new (23 December 2026)
