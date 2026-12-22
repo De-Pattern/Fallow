@@ -34,7 +34,7 @@ for (const id of want) if (!found.has(id)) console.log('MISSING', id);
 //   materials alike in everything but name (neon and plain) are not made one: the game knows them by name
 //   the nine pictures the whole batch is painted from (its colours are in the points) are named, so that the game can tell that two files carry the same one and keep it once
 // 1K for the players, the first beings, the boat, the instruments and the field computer; 512 px for the rest.
-const BIG = /^(ant_projector|ant_tv_vcr|ant_ice_chunk_[cd]|ant_breathing_hole_[bd]|ant_under_ice|player_|being_|inst_|boat$|field_computer$)/, PICS = { '6ef9d585': 'plain', fb0a2964: 'rough', f0b61b8e: 'normal', '10fadd86': 'cloth', dcd59b08: 'wood', caf2f1fd: 'letter_e', '38e75e51': 'bough', '311525a9': 'letters_linden', '0b99cc16': 'letters_4th' };
+const BIG = /^(ant_igloo|ant_projector|ant_tv_vcr|ant_ice_chunk_[cd]|ant_breathing_hole_[bd]|ant_under_ice|player_|being_|inst_|boat$|field_computer$)/, PICS = { '6ef9d585': 'plain', fb0a2964: 'rough', f0b61b8e: 'normal', '10fadd86': 'cloth', dcd59b08: 'wood', caf2f1fd: 'letter_e', '38e75e51': 'bough', '311525a9': 'letters_linden', '0b99cc16': 'letters_4th' };
 const trisOf = n => { let t = 0; n.traverse(c => { const m = c.getMesh(); if (m) for (const p of m.listPrimitives()) t += p.getIndices().getCount() / 3; }); return Math.round(t); };
 const node = (doc, name) => { const n = doc.getRoot().listNodes().find(n => n.getName() === name); if (!n) throw Error('no node ' + name); return n; };
 // far over its count: brought down to about n triangles, never moving a surface by more than err of the thing's size

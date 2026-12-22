@@ -21,7 +21,7 @@ function place() { const p = G.touch ? $('tacts') : $('prompt'); if (!p) return;
 addEventListener('resize', () => { F.pt = null; });
 function show(s) { if (!F.el) { F.el = document.createElement('div'); F.el.id = 'teach'; $('hud').append(F.el); } if (G.touch && s) s = touchWords(s); place(); if (s !== F.last) { F.last = s; F.el.textContent = s; F.el.style.opacity = s ? 1 : 0; } }
 function step(n) { G.first = n; F.t = 0; F.files = R.files.length; F.bag = held(); }
-function updateFirst(dt) { if (!G.started || G.first === undefined || G.first >= 9) { if (F.last) show(''); return; } if (G.panel && G.first !== 4) { show(''); return; } if (G.photo) { show(''); return; } F.t += dt; const d = Math.hypot(P.x - CAMP.x, P.z - CAMP.z);
+function updateFirst(dt) { if (G.started && G.boatHint && !G.panel && !G.photo) { const h = G.boatHint(); if (h) { show(h); return; } } if (!G.started || G.first === undefined || G.first >= 9) { if (F.last) show(''); return; } if (G.panel && G.first !== 4) { show(''); return; } if (G.photo) { show(''); return; } F.t += dt; const d = Math.hypot(P.x - CAMP.x, P.z - CAMP.z);
   switch (G.first) {
     case 0: show(F.t > 2.5 ? K('KeyW') + K('KeyA') + K('KeyS') + K('KeyD') + '  the fire' : ''); if (d < 3.6) step(1); break;
     case 1: show(G.target === kettle ? '[left button]  the kettle' : 'the kettle, by the fire'); if (touched.has(kettle.id)) step(2); else if (F.t > 6 && [...touched.values()].some(e => e && e.o && e.o.pos && !e.o.being)) step(2); break;

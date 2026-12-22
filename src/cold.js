@@ -10,7 +10,7 @@
 //   ask   what is sounding, for tests
 // The kinds: static (hiss, crackle, mains, a motor's shudder), crust (snow and frost under a blow or a foot), chirp (what a struck sheet of ice sends along itself),
 // hole (a breathing hole blown: big, the bag with water in it, small), rods (rods over water: bowed, flicked, swung), spine (one long spine slid along),
-// echo (what was just heard, come back changed), geiger (ticks by chance), clatter (a bill), hum (a chord with the mouth shut), groan (something very large)
+// echo (what was just heard, come back changed), vox (a voice made here given the shape of another sound, or of a mouth), geiger (ticks by chance), clatter (a bill), hum (a chord with the mouth shut), groan (something very large)
 (function (root) {
   const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, sst = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   class Dice { constructor(s) { this.s = s | 0 || 1; } bi() { let x = this.s; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; this.s = x; return x / 2147483648; } uni() { this.bi(); return (this.s >>> 8) / 16777216; } }
@@ -182,6 +182,29 @@
         const f = (p.f0 + (p.f1 - p.f0) * u * u) * (1 + 0.05 * this.j); this.ph += f / sr; if (this.ph >= 1) { this.ph -= 1; this.cy ^= 1; } const s = Math.pow(1 - this.ph, 3) * (this.cy && this.j > 0.1 ? 0.5 : 1) - 0.2, env = Math.pow(Math.sin(Math.PI * Math.pow(u, 0.7)), 1.4), wn = r.bi(); if (r.uni() < p.wet * 9 * env / sr) this.bub.add(90 + 200 * r.uni(), 0.25, 0.1 + 0.1 * r.uni());
         const src = s + wn * 0.06; let y = src * 0.3; for (let k = 0; k < 3; k++) { this.F[k].run(src); y += this.F[k].bp * [1.2, 0.8, 0.3][k]; } x[i] = Math.tanh((y + this.bub.run() * p.wet) * env * 1.2) * 0.6; } } }
   KINDS.groan = Groan;
+
+  // ---------- vox: one sound given the shape of another, and a throat. A bank of narrow bands listens to a `speaker` (what the recorder heard a moment ago, read from
+  // the first engine's memory; or a mouth moving through vowels) and follows how loud each band is; the same bank is then laid over a `carrier` made here (several
+  // saw voices at chosen intervals, a harmony, with some breath in it), so the carrier speaks with the speaker's shape and keeps its own pitch. That is a channel
+  // vocoder; with the bands smoothed it is the slow spectral morph. p: f0 the carrier's pitch, harm its intervals (ratios), air 0..1 breath in it, from 'mem' or
+  // 'vowel', back and len and rate (for mem, as echo), vow a path of vowels 0..4 (a e i o u) and vt seconds a vowel, smooth seconds the bands take to follow,
+  // crush bits (0 none), gate, fade
+  const VOW = [[730, 1090, 2440], [530, 1840, 2480], [270, 2290, 3010], [570, 840, 2410], [300, 870, 2240]];
+  class Vox { constructor(C) { const sr = C.sr, NB = 14; this.C = C; this.r = new Dice(C.r.bi() * 2e9); this.NB = NB; this.p = { f0: 110, harm: [1, 1.5, 2.01], air: 0.15, from: 'mem', back: 2, len: 2, rate: 1, vow: [0, 3, 2], vt: 0.7, smooth: 0.012, crush: 0, gate: 1, fade: 0.06 }; this.fc = new Float64Array(NB); this.A = []; this.S = []; this.env = new Float64Array(NB); this.tg = new Float64Array(NB); for (let i = 0; i < NB; i++) { this.fc[i] = 170 * Math.pow(5400 / 170, i / (NB - 1)); this.A.push(new Svf().set(this.fc[i], 5.5, sr)); this.S.push(new Svf().set(this.fc[i], 5.5, sr)); }
+      this.ph = new Float64Array(6); this.dt = new Float64Array(6); for (let i = 0; i < 6; i++) { this.ph[i] = this.r.uni(); this.dt[i] = 1 + (this.r.uni() - 0.5) * 0.008; } this.go = 0; this.pos = 0; this.t = 0; this.g = 0; this.done = 0; this.hold = 0; this.hc = 0; this.k = 0; }
+    set(p) { Object.assign(this.p, p); const E = this.C.E, sr = this.C.sr, q = this.p; if (!this.go) { this.go = 1; this.N = E.rbN || 0; this.start = this.N ? ((E.rbw - Math.floor(q.back * sr)) % this.N + this.N) % this.N : 0; this.len = Math.floor(q.len * sr); this.pos = 0; } }
+    off() { this.p.gate = 0; this.rel = 1; }
+    state() { let m = 0, bi = 0; for (let i = 0; i < this.NB; i++) if (this.env[i] > m) { m = this.env[i]; bi = i; } return { band: bi, hz: Math.round(this.fc[bi]), g: +this.g.toFixed(3) }; }
+    tick(x, n) { const p = this.p, E = this.C.E, sr = this.C.sr, NB = this.NB, r = this.r, ke = 1 - Math.exp(-1 / (Math.max(0.002, p.smooth) * sr)), kg = 1 - Math.exp(-1 / (Math.max(0.004, p.fade) * sr)), mem = p.from === 'mem', r0 = E.rb && E.rb[0], r1 = E.rb && E.rb[1], H = p.harm, nh = Math.min(6, H.length); let pk = 0;
+      for (let i = 0; i < n; i++) { let live = p.gate;
+        if (mem) { if (!this.N || !r0 || this.pos >= this.len - 1) { live = 0; if (this.g < 1e-4) this.done = 1; } else { const i0 = Math.floor(this.pos), fr = this.pos - i0, k0 = (this.start + i0) % this.N, k1 = (k0 + 1) % this.N, s = ((r0[k0] + r1[k0]) * (1 - fr) + (r0[k1] + r1[k1]) * fr) / 65534 * 6; this.pos += p.rate; for (let b = 0; b < NB; b++) { this.A[b].run(s); const a = this.A[b].bp < 0 ? -this.A[b].bp : this.A[b].bp; this.env[b] += (a - this.env[b]) * ke; } } }
+        else { if ((this.k++ & 63) === 0) { this.t += 64 / sr; const V = p.vow, u = this.t / p.vt, a = V[Math.floor(u) % V.length], b = V[(Math.floor(u) + 1) % V.length], w = u - Math.floor(u), ww = w * w * (3 - 2 * w), fa = VOW[a | 0], fb = VOW[b | 0]; for (let q = 0; q < NB; q++) { let g = 0.03; for (let f = 0; f < 3; f++) { const F = fa[f] + (fb[f] - fa[f]) * ww, d = Math.log2(this.fc[q] / F); g += [1, 0.6, 0.3][f] * Math.exp(-d * d * 14); } this.tg[q] = g * 0.35; } } for (let b = 0; b < NB; b++) this.env[b] += (this.tg[b] - this.env[b]) * ke; }
+        this.g += (live - this.g) * kg; let c = 0; for (let h = 0; h < nh; h++) { this.ph[h] += p.f0 * H[h] * this.dt[h] / sr; if (this.ph[h] >= 1) this.ph[h] -= 1; c += (2 * this.ph[h] - 1) / (1 + 0.4 * h); } c = c / Math.sqrt(nh) * (1 - p.air) + r.bi() * p.air * 1.2;
+        let y = 0; for (let b = 0; b < NB; b++) { this.S[b].run(c); y += this.S[b].bp * this.env[b]; } y *= 1.1 * this.g;
+        if (p.crush > 0) { if (--this.hc <= 0) { this.hc = 3; const q = Math.pow(2, p.crush) * 0.5; this.hold = Math.round(y * q) / q; } y = this.hold; }
+        x[i] = y; const m = y < 0 ? -y : y; if (m > pk) pk = m; }
+      if (this.rel && this.g < 1e-4) this.done = 1; this.lv = pk; } }
+  KINDS.vox = Vox;
 
   // ---------- a tape: what is sent to it comes out worn. A narrow band, a pitch that will not hold still, a soft ceiling, hiss and crackle under it and swelling now and then,
   // the motor's whine, a level that drops out; and a moment of loud snow whenever it is told (burst). p: wow, hiss, whine, on 0..1 (the heads on the tape), drop

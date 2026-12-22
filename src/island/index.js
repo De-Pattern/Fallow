@@ -102,11 +102,12 @@ const LISTS = { objs, colliders, zones, eaves, walls }, under = (o, g) => { for 
 const midOf = c => Array.isArray(c) ? [(c[0] + c[2]) / 2, (c[1] + c[3]) / 2] : c.pos ? [c.pos.x, c.pos.z] : c.x0 !== undefined ? [(c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2] : [c.x, c.z];
 async function build(p) { const was = {}; for (const k in LISTS) was[k] = new Set(LISTS[k]); p.state = 'making'; S.making = p; S.builds++; took = performance.now(); let slow = false;
   try { const r = p.def.build && p.def.build(p.group); if (r && r.then) { slow = true; await r; } } catch (e) { once(p.name + 'build', 'island: ' + p.name + ' could not be made', e); }
-  // its programs are made ready before it is shown, so that the first sight of it does not stop the picture
-  if (S.warm) try { await S.warm(p.group); } catch (e) { /* shown anyway */ }
   // while a slow one was being made the player may have thrown or set something down: that is theirs, not the part's
   const ours = c => { if (!slow || (c.mesh && under(c.mesh, p.group))) return true; if (c.dyn) return false; const [x, z] = midOf(c); return Math.hypot(x - p.at[0], z - p.at[1]) < p.r + 30; };
   p.mine = {}; for (const k in LISTS) p.mine[k] = LISTS[k].filter(c => !was[k].has(c) && ours(c)); p.mine.objs.forEach((o, i) => { if (/^o\d+$/.test(o.id)) o.id = 'isle:' + p.name + ':' + i; if (gone.has(o.id)) removeObj(o); });
+  // its programs are made ready before it is shown, so that the first sight of it does not stop the picture. (After what is its own has been counted: nothing made by
+  // anybody else while this waits may be taken for the part's)
+  if (S.warm) try { await S.warm(p.group); } catch (e) { /* shown anyway */ }
   p.state = 'made'; p.since = S.t; if (S.making === p) S.making = null; }
 const wake = p => { p.awake = true; p.group.visible = true; call(p, 'wake'); }, sleep = p => { p.awake = false; p.group.visible = false; p.since = S.t; call(p, 'sleep'); };
 const texsOf = m => { const l = (m.extra || []).slice(); for (const k in m) if (m[k] && m[k].isTexture) l.push(m[k]); for (const k in m.uniforms || {}) { const v = m.uniforms[k].value; if (v && v.isTexture) l.push(v); } return l; };

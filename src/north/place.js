@@ -18,7 +18,7 @@ import * as lamps from '../island/lamps.js';
 
 const V3 = THREE.Vector3, N = NORTH, LOW = Q.name === 'low', TAU = Math.PI * 2;
 // where things are, from the middle (x east, z south): every other file of the place reads these
-const at = (x, z) => [N.x + x, N.z + z], PLAN = { pool: [N.pool.x, N.pool.z], camp: at(30, 150), tv: at(34, 147), chunks: at(10, 90), ring: at(-30, -110), shrine: at(-64, -150), corridor: at(0, -160), projector: at(0, -231),
+const at = (x, z) => [N.x + x, N.z + z], PLAN = { pool: [N.pool.x, N.pool.z], camp: at(30, 150), tv: at(45, 141), chunks: at(10, 90), ring: at(-30, -110), shrine: at(-64, -150), corridor: at(0, -160), projector: at(0, -231),
   holes: [['a', -90, 90, 1, 0.3], ['b', 20, 10, 1, 2.1], ['c', -40, -60, 1, 4], ['d', 110, -40, 1, 1.2], ['a', 150, 60, 0.72, 3.3], ['c', 60, 185, 0.8, 5.1], ['b', -150, -30, 1.25, 0.9], ['c', 85, -150, 1.2, 2.6]].map(([k, x, z, s, yaw]) => ({ k, x: N.x + x, z: N.z + z, s, yaw })),
   lamps: [[-8, 196], [52, 128], [-96, 62], [96, 6], [-22, -62], [14, -128], [-70, -168], [8, -206]].map(([x, z]) => at(x, z)),
   cracks: [[[-190, 60], [-120, 44], [-60, 52], [0, 30], [70, 42], [140, 20], [200, 34]], [[-150, -40], [-90, -22], [-30, -34], [40, -10], [100, -30], [170, -80]], [[-40, 150], [-24, 90], [-44, 40], [-20, -20], [-36, -90], [-10, -150]], [[60, 42], [82, 80], [120, 110]], [[-90, -22], [-120, -70], [-170, -96]]].map(c => c.map(([x, z]) => at(x, z))),
@@ -50,10 +50,10 @@ function floorMat() { const m = new THREE.MeshStandardMaterial({ color: 0xffffff
       ice=mix(ice,vec3(.035,.10,.20),mk.b*mk.b*.75*(1.-sn*.7));
       vec3 snw=vec3(.56,.585,.60)*(.84+.2*g2+.1*g3); snw*=1.-.2*mk.a; snw=mix(snw,vec3(.42,.45,.48),smoothstep(.55,.2,sn+g2*.3)*.5);
       vec3 c=mix(ice,snw,sn);
-      if(fthR.w>.001){ vec2 fu=(p-fthR.xy)/(2.*fthR.z)+.5; fu.y=1.-fu.y; if(fu.x>0.&&fu.x<1.&&fu.y>0.&&fu.y<1.){ float dp=texture2D(fthT,fu).b; float lod=1.+dp*3.5+ (1.-cl)*1.6; vec4 f=texture2D(fthT,fu,lod); float e=.006*(1.+dp*3.); f+=texture2D(fthT,fu+vec2(e,0.),lod)+texture2D(fthT,fu-vec2(e,0.),lod)+texture2D(fthT,fu+vec2(0.,e),lod)+texture2D(fthT,fu-vec2(0.,e),lod); f*=.2;
-          float edge=smoothstep(0.,.08,fu.x)*smoothstep(1.,.92,fu.x)*smoothstep(0.,.08,fu.y)*smoothstep(1.,.92,fu.y), see=(.42+.58*cl)*(1.-sn*.62)*(1.-mk.b*.4)*fthR.w*edge, sh=f.r*(1.-.62*f.b), fr=f.g*(1.-.7*f.b);
-          c=mix(c,vec3(.012,.02,.028),clamp(sh*see*.92,0.,.9)); c+=vec3(.05,.065,.07)*fr*see*.55; } }
-      diffuseColor.rgb=c; }`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.34,.1,nClear),.96,nSnow);'); };
+      if(fthR.w>.001){ vec2 fu=(p-fthR.xy)/(2.*fthR.z)+.5; fu.y=1.-fu.y; if(fu.x>0.&&fu.x<1.&&fu.y>0.&&fu.y<1.){ float dp=texture2D(fthT,fu).b; float lod=.2+dp*3.+(1.-cl)*1.1+sn*1.2; vec4 f=texture2D(fthT,fu,lod); float e=.006*(1.+dp*3.); f+=texture2D(fthT,fu+vec2(e,0.),lod)+texture2D(fthT,fu-vec2(e,0.),lod)+texture2D(fthT,fu+vec2(0.,e),lod)+texture2D(fthT,fu-vec2(0.,e),lod); f*=.2;
+          float edge=smoothstep(0.,.08,fu.x)*smoothstep(1.,.92,fu.x)*smoothstep(0.,.08,fu.y)*smoothstep(1.,.92,fu.y), see=(.6+.4*cl)*(1.-sn*.5)*(1.-mk.b*.35)*fthR.w*edge, sh=f.r*(1.-.62*f.b), fr=f.g*(1.-.7*f.b);
+          c=mix(c,vec3(.012,.02,.028),clamp(sh*see*1.9,0.,.93)); c+=vec3(.05,.065,.07)*fr*see*.7; } }
+      diffuseColor.rgb=c; }`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.42,.3,nClear),.96,nSnow);'); };
   m.customProgramCacheKey = () => 'north-floor'; return m; }
 function floor(g) { const W = 600, n = LOW ? 150 : 220, geo = new THREE.PlaneGeometry(W, W, n, n).rotateX(-Math.PI / 2), p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, groundH(N.x + p.getX(i), N.z + p.getZ(i))); geo.computeVertexNormals();
   const m = new THREE.Mesh(geo, lamps.lit(floorMat())); m.position.set(N.x, 0, N.z); m.receiveShadow = true; m.name = 'north floor'; m.farKeep = 1; g.add(m); NP.floor = m;
@@ -138,7 +138,7 @@ function leave() { if (!NP.in) return; NP.in = false; G.north = false; if (KEPT.
 
 // ---------- the air of the place, each frame after the weather has had its say: no sun, the sky's light, the haze, the snow held
 const _c = new THREE.Color(), _c2 = new THREE.Color(), _d = new V3(), _e = new THREE.Euler();
-function air(dt) { if (!G.started) return; way(dt); const here = inNorth(P); if (here && !NP.in) arrive(); else if (!here && NP.in) leave();
+function air(dt) { if (!G.started) return; if (NP.logFrame) NP.logFrame(dt); way(dt); const here = inNorth(P); if (here && !NP.in) arrive(); else if (!here && NP.in) leave();
   if (!here) { if (NP.murk > 0.004) { scene.fog.near *= 1 + NP.murk * 40; scene.fog.color.lerp(_c.setRGB(0.012, 0.022, 0.026), NP.murk); } return; }
   NP.t += dt; const t = NP.t, B = 0.86 + 0.1 * Math.sin(t * 0.013) + 0.06 * Math.sin(t * 0.031 + 1) + (NP.lurch || 0) * 0.1, vio = 0.5 + 0.5 * Math.sin(t * 0.0071 + 2 + (NP.yaw || 0) * 1.3); NP.B = B; NP.vio = vio;
   Object.assign(wt, { cold: 1, rain: 0.34, wind: 0.12, fog: 0.5, cloud: 0.9 }); G.wxT = 300; G.onIsle = true; G.isleQuiet = 0.2; G.flash = 0;
