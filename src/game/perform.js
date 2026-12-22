@@ -16,11 +16,11 @@ const ARC = [0, -0.5, 0.5, -1, 1];
 function arc() { const x = P.x, z = P.z, y = P.y + 1.3, yaw = P.yaw; ARC.forEach((a, i) => { const d = 3.2, ang = yaw - a * 0.6; CS.place(i, [x - Math.sin(ang) * d, y, z - Math.cos(ang) * d]); }); CS.rooms([x - Math.sin(yaw) * 3.4, y + 0.4, z - Math.cos(yaw) * 3.4]); }
 function levels() { const a = T.arr; if (!a) return; CS.gain(null, a.master / 0.8); a.tracks.forEach((t, i) => CS.gain(i, t.vol / 0.8)); }
 // begin at a beat. loop: go round for ever; who: 'composer' or 'fire'; done: called when an arrangement that does not loop has been played through
-function start(arr, beat, loop, who, done) { if (!A.ready) return false; if (T.on) CS.all(); T.arr = arr; T.bpm = arr.bpm; T.loop = !!loop; T.t0 = now() + 0.14 - beat * 60 / arr.bpm; T.sent = beat; T.on = true; T.who = who || 'composer'; T.done = done || null; T.sentN = 0; T.log.length = 0; CS.tempo(arr.bpm); levels(); return true; }
+function start(arr, beat, loop, who, done) { if (!A.ready) return false; if (T.on) CS.all(); T.arr = arr; T.bpm = arr.bpm; T.loop = !!loop; T.t0 = now() + 0.14 - beat * 60 / arr.bpm; T.sent = beat; T.on = true; T.who = who || 'composer'; T.done = done || null; T.end = null; T.sentN = 0; T.log.length = 0; CS.tempo(arr.bpm); levels(); return true; }
 function halt() { if (!T.on) return; T.on = false; CS.all(); }
 const beatNow = () => (now() - T.t0) * T.bpm / 60;
-// called every frame: hand over what starts in the next stretch
-function pump() { if (!T.on) return; const a = T.arr; if (a.bpm !== T.bpm) { const b = beatNow(); T.bpm = a.bpm; T.t0 = now() - b * 60 / T.bpm; CS.tempo(T.bpm); } levels(); const b = beatNow(), len = R.beats(a), spb = 60 / T.bpm, head = T.loop ? b + LOOK / spb : Math.min(len, b + LOOK / spb);
+// called every frame: hand over what starts in the next stretch. T.end, if set, is a beat to finish at (a bar line, when the five are stopped): nothing after it is handed over
+function pump() { if (!T.on) return; const a = T.arr; if (a.bpm !== T.bpm) { const b = beatNow(); T.bpm = a.bpm; T.t0 = now() - b * 60 / T.bpm; CS.tempo(T.bpm); } levels(); const b = beatNow(), len = T.end !== null && T.end !== undefined ? Math.min(R.beats(a), T.end) : R.beats(a), spb = 60 / T.bpm, head = T.loop ? b + LOOK / spb : Math.min(len, b + LOOK / spb);
   if (b > T.sent) { T.skipped += 1; T.sent = b; }   // the page stood still for longer than the look ahead: what went by is gone
   if (head > T.sent) { for (const n of R.window(a, T.sent, head, T.loop)) { const when = T.t0 + n.t * spb; CS.note(n.track, n.p, n.v, n.d * spb, when); T.sentN++; if (T.log.length < 400) T.log.push([n.track, n.p, +when.toFixed(4)]); G.consortNote && G.consortNote(n.track, n.p, n.v, when, n.d * spb); } T.sent = head; }
   if (!T.loop && b >= len + 0.05) { T.on = false; const f = T.done; T.done = null; if (f) f(); } }
