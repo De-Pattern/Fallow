@@ -1,5 +1,5 @@
 // After the world is drawn: contact shadow in the creases (from depth), bloom, shafts from the sun through the fog,
-// a shallow focus when something is held close, the wrong air near the growth, then the 0.1 grade, vignette and grain.
+// a shallow focus when something is held close, the wrong air near the growth, then the 0.1 grade, vignette and grain. On the island, faintly, the tape (gk: src/island/grade.js).
 import * as THREE from 'three';
 import { Q } from '../core/quality.js';
 import { renderer, camera } from '../world/gfx.js';
@@ -8,12 +8,14 @@ const HF = THREE.HalfFloatType, LIN = THREE.LinearFilter;
 const mk = (type, depth, samples) => { const t = new THREE.WebGLRenderTarget(4, 4, { minFilter: LIN, magFilter: LIN, type: type || HF, depthBuffer: !!depth, samples: samples || 0 }); if (depth) { t.depthTexture = new THREE.DepthTexture(4, 4); t.depthTexture.type = THREE.UnsignedIntType; t.depthTexture.minFilter = t.depthTexture.magFilter = THREE.NearestFilter; } return t; };
 const rt = mk(HF, 1, Q.msaa), rtH = mk(), rtAO = mk(THREE.UnsignedByteType), rtSh = mk(), NB = Q.bloom, dn = [], up = []; for (let i = 0; i < NB; i++) { dn.push(mk()); up.push(mk()); }
 const pscene = new THREE.Scene(), pcam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; pscene.add(quad);
+// pre: what is done just before the world is drawn each time (the tape's strength and the island's fog, src/island/grade.js); n: passes drawn; comp: for a test, the last pass drawn with another material
+const hook = { pre: null, n: 0, comp: null };
 const VS = 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 const COMMON = `varying vec2 v; uniform vec2 res, nf, proj; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
   float lin(float d){ float z = d * 2. - 1.; return 2. * nf.x * nf.y / (nf.y + nf.x - z * (nf.y - nf.x)); }`;
 const shared = { res: { value: new THREE.Vector2(1, 1) }, nf: { value: new THREE.Vector2(0.06, 900) }, proj: { value: new THREE.Vector2(1, 1) } };
 const pass = (fs, un) => new THREE.ShaderMaterial({ uniforms: Object.assign(un, shared), depthTest: false, depthWrite: false, vertexShader: VS, fragmentShader: COMMON + fs });
-const draw = (mat, target) => { quad.material = mat; renderer.setRenderTarget(target); renderer.render(pscene, pcam); };
+const draw = (mat, target) => { hook.n++; quad.material = mat; renderer.setRenderTarget(target); renderer.render(pscene, pcam); };
 
 const aoM = pass(`uniform sampler2D tZ; vec3 vp(vec2 u){ float z = lin(texture2D(tZ, u).r); return vec3((u * 2. - 1.) * proj * z, z); }
   void main(){ vec3 p = vp(v); if (p.z > 90.) { gl_FragColor = vec4(1.); return; } vec3 n = normalize(cross(dFdx(p), dFdy(p))); if (n.z > 0.) n = -n; float a0 = h(gl_FragCoord.xy) * 6.2832, occ = 0., rad = .5 + p.z * .02;
@@ -27,8 +29,14 @@ const upM = pass(`uniform sampler2D tD, tA; uniform vec2 px; void main(){ vec3 s
 const shaftM = pass(`uniform sampler2D tZ; uniform vec2 sunUV; uniform vec3 col; uniform float amt;
   void main(){ vec2 d = sunUV - v; float n = 0.; vec2 st = d / 28.; vec2 u = v + st * h(gl_FragCoord.xy); for (int i = 0; i < 28; i++) { float open = step(.999999, texture2D(tZ, clamp(u, 0., 1.)).r); float fall = exp(-length((sunUV - u) * vec2(res.x / res.y, 1.)) * 2.6); n += open * fall; u += st; }
     float a = n / 28.; gl_FragColor = vec4(col * a * amt * exp(-length(d * vec2(res.x / res.y, 1.)) * .9), 1.); }`, { tZ: { value: rt.depthTexture }, sunUV: { value: new THREE.Vector2(0.5, 0.8) }, col: { value: new THREE.Color(1, 0.9, 0.75) }, amt: { value: 0 } });
-const pu = { tD: { value: rt.texture }, tZ: { value: rt.depthTexture }, tAO: { value: rtAO.texture }, tB: { value: up[0].texture }, tSh: { value: rtSh.texture }, tH: { value: rtH.texture }, time: { value: 0 }, shimmer: { value: 0 }, wet: { value: 0 }, flash: { value: 0 }, expo: { value: 0.8 }, aoAmt: { value: Q.ao ? 0.85 : 0 }, bloomAmt: { value: 0.16 }, dofAmt: { value: 0 }, focus: { value: 0.6 }, shOn: { value: 0 }, haze: { value: 0 }, hazeD: { value: 0 }, deep: { value: 0 }, veil: { value: 0 } };
-const compM = pass(`uniform sampler2D tD, tZ, tAO, tB, tSh, tH; uniform float time, shimmer, wet, flash, expo, aoAmt, bloomAmt, dofAmt, focus, shOn, haze, hazeD, deep, veil;
+const pu = { tD: { value: rt.texture }, tZ: { value: rt.depthTexture }, tAO: { value: rtAO.texture }, tB: { value: up[0].texture }, tSh: { value: rtSh.texture }, tH: { value: rtH.texture }, time: { value: 0 }, shimmer: { value: 0 }, wet: { value: 0 }, flash: { value: 0 }, expo: { value: 0.8 }, aoAmt: { value: Q.ao ? 0.85 : 0 }, bloomAmt: { value: 0.16 }, dofAmt: { value: 0 }, focus: { value: 0.6 }, shOn: { value: 0 }, haze: { value: 0 }, hazeD: { value: 0 }, deep: { value: 0 }, veil: { value: 0 }, gk: { value: 0 }, gdx: { value: 0 }, gsk: { value: -1 }, gGr: { value: 1 }, gio: { value: 0 }, gf: { value: 0 }, gw: { value: [0, 0, 1, 0, 0, 0] } };
+// the last pass. Its source holds the tape's lines between '// tape>' and '// <tape': without them it is the pass as it always was, drawn wherever the tape is 0; with them it is
+// a second program, drawn only on and near the island (the tape's loops change how a graphics card compiles even the lines they do not touch, so the country never runs them at all)
+const stripTape = t => t.replace(/\n\/\/ tape>[\s\S]*?\n\/\/ <tape/g, '');
+const FS = `uniform sampler2D tD, tZ, tAO, tB, tSh, tH; uniform float time, shimmer, wet, flash, expo, aoAmt, bloomAmt, dofAmt, focus, shOn, haze, hazeD, deep, veil;
+// tape>
+  uniform float gk, gdx, gsk, gGr, gio, gf, gw[6];
+// <tape
   float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
   vec3 raw(vec2 u){ return min(texture2D(tD, u).rgb, vec3(16.)); }
   void main(){ vec2 uv = v; vec2 asp = vec2(res.x / res.y, 1.);
@@ -39,6 +47,20 @@ const compM = pass(`uniform sampler2D tD, tZ, tAO, tB, tSh, tH; uniform float ti
     if (deep > .001) uv += vec2(sin(uv.y * 14. + time * 1.1), cos(uv.x * 11. - time * .9)) * deep * .0032;
     vec2 c = uv - .5; float r2 = dot(c, c), ab = .0009 + shimmer * .006 + r2 * .0035 + hazeD * .0028 + deep * .002; vec2 pr = c * ab + bend * shimmer * .004;
     vec3 col = vec3(raw(uv + pr).r, raw(uv).g, raw(uv - pr).b); float z = lin(texture2D(tZ, uv).r);
+// tape>
+    // the tape, on the island only: the picture's place wanders a fraction of a pixel, the light resampled by a windowed sinc so that it stays sharp, one faint skewed band now and then;
+    // the colour, as a ratio to the light, smeared about 4 px (at 1080 lines) and laid 1 px to the right, from the same six samples (three tenths of the sharp colour is kept: the lens's own fringes); saturated reds and oranges smear further right still.
+    // Not on low (GT 0): there only colour, blacks and grain
+    #if GT
+    if (gk > .001) { vec3 W3 = vec3(.3, .59, .11); float s = res.y / 1080., sk = gsk < 0. ? 0. : exp(-pow((uv.y - gsk) * res.y / (6. * s + 2.), 2.)) * .9, ox = (gdx + sk) * gk, hw = 2. * s + .6;
+      float px = floor(gl_FragCoord.x) + ox, ix = sk > .001 ? floor(px) : floor(gl_FragCoord.x) + gio, f = sk > .001 ? px - ix : gf, Y = 0., ws = 0., wc = 0.; vec3 cb = vec3(0.);
+      // the sinc's weights are the same for every pixel (the drift is), and are worked out once a frame (gw, for the whole pixels gio and the fraction gf); in the skewed band a plain tent does
+      for (int i = -2; i <= 3; i++) { vec3 q = raw(vec2((ix + float(i) + .5) / res.x, uv.y)); float d = float(i) - f, w = sk > .001 ? max(0., 1. - abs(d)) : gw[i + 2], c = max(0., 1. - abs(d + s) / hw);
+        Y += w * dot(q, W3); ws += w; cb += q * c; wc += c; } Y /= ws; cb /= max(wc, 1e-4);
+      vec3 bl = vec3(0.); for (int i = 1; i < 3; i++) { vec3 q = min(raw(vec2((ix - float(i) * 2. - 1. + .5) / res.x, uv.y)), vec3(1.5)); float m = smoothstep(.25, .75, (q.r - q.b) / (q.r + .04)) * smoothstep(.02, .3, q.r); bl += q * m * (1.3 - .4 * float(i)); }
+      float Y0 = max(dot(col, W3), 1e-4), Yn = max(Y0 + Y - dot(raw(uv), W3), 0.); col = Yn * mix(col / Y0, cb / max(dot(cb, W3), 1e-4), .7 * gk * smoothstep(0., .004, dot(cb, W3))) + bl * .05 * gk; }
+    #endif
+// <tape
     if (dofAmt > .001) { float coc = clamp(abs(1. / focus - 1. / z) * dofAmt, 0., 1.); vec3 b = vec3(0.); float a0 = h(gl_FragCoord.xy) * 6.28; for (int i = 0; i < 8; i++) { float a = a0 + float(i) * .7854; b += texture2D(tH, uv + vec2(cos(a), sin(a)) / asp * coc * (.006 + .006 * mod(float(i), 2.))).rgb; } col = mix(col, b / 8., smoothstep(.04, .5, coc)); }
     if (aoAmt > 0.) { vec2 e = 2. / res; float ao = (texture2D(tAO, uv + e * vec2(-1., -.5)).r + texture2D(tAO, uv + e * vec2(1., .5)).r + texture2D(tAO, uv + e * vec2(-.5, 1.)).r + texture2D(tAO, uv + e * vec2(.5, -1.)).r) * .25; col *= mix(1., ao, aoAmt * exp(-z * .025)); }
     // a second, fainter world laid a little to one side
@@ -49,22 +71,36 @@ const compM = pass(`uniform sampler2D tD, tZ, tAO, tB, tSh, tH; uniform float ti
     col *= expo; col = mix(col, .8 + (col - .8) / (1. + (col - .8) * 1.2), step(.8, col)); col = pow(clamp(col, 0., 2.5), vec3(.4545)); // to display values, with a soft shoulder
     float l = dot(col, vec3(.3, .59, .11));
     if (shimmer > .002) { float edge = clamp(length(vec2(dFdx(l), dFdy(l))) * res.y * .02, 0., 1.); vec3 rb = .5 + .5 * cos(6.283 * (uv.x * 1.3 + uv.y * .8 + l * 2. + dot(bend, vec2(3.)) + time * .04 + vec3(0., .33, .67))); col += shimmer * rb * (.035 * smoothstep(.15, .8, l) + .1 * edge * edge); }
-    col = mix(vec3(l), col, .8) * vec3(.96, 1., .985) * 1.12; col = col * (1.14 - .12 * col); col = mix(col, col * col * (3. - 2. * col), .5); col *= 1. - r2 * .8; col += (h(uv * res + fract(time) * 91.) - .5) * .05; col += flash * .25; gl_FragColor = vec4(col, 1.); }`, pu);
+    col = mix(vec3(l), col, .8) * vec3(.96, 1., .985) * 1.12; col = col * (1.14 - .12 * col); col = mix(col, col * col * (3. - 2. * col), .5);
+// tape>
+    // the tape's colour, as remembered: blacks lifted a little toward a cool brown-violet, whites rolled off early, warm orange-pink in the light and violet in the shade, greens yellowed and dulled, a few percent less colour
+    float TG = (h(uv * res + fract(time) * 91.) - .5) * .05;
+    if (gk > .001) { float L = dot(col, vec3(.3, .59, .11)), hiL = smoothstep(.42, .95, L), loL = 1. - smoothstep(.04, .42, L), gm = clamp((col.g - max(col.r, col.b)) * 5., 0., 1.); vec3 t = col;
+      t += vec3(.016, .005, -.011) * hiL + vec3(.002, -.005, .011) * loL; t += vec3(.012, -.004, -.006) * gm; t = mix(vec3(dot(t, vec3(.3, .59, .11))), t, GT > 0 ? .99 : .965); vec3 hi = max(t - .76, 0.); t -= hi * hi * .9;
+      t += vec3(.034, .028, .040) * pow(1. - clamp(L, 0., 1.), 4.); col = mix(col, t, gk);
+      // its grain, in place of the country's: finer and softer, streaked along the line, a little more in the dark, new every frame
+      float fy = floor(gl_FragCoord.y), xs = gl_FragCoord.x / 2.6, xi = floor(xs), xf = smoothstep(0., 1., xs - xi), tt = fract(time * 7.13) * 113.;
+      float tg = (mix(h(vec2(xi, fy) + tt), h(vec2(xi + 1., fy) + tt), xf) - .5) * (.02 + .024 * (1. - smoothstep(.05, .6, L))); TG = mix(TG, tg, gk) * gGr; }
+// <tape
+    col *= 1. - r2 * .8; col += (h(uv * res + fract(time) * 91.) - .5) * .05; col += flash * .25; gl_FragColor = vec4(col, 1.); }`, compM = pass(stripTape(FS), pu), tapeM = pass(FS.replace('col += (h(uv * res + fract(time) * 91.) - .5) * .05;', 'col += TG;'), pu); tapeM.defines = { GT: Q.name === 'low' ? 0 : 1 };
 
 function resize() { const w = innerWidth, hgt = innerHeight; renderer.setSize(w, hgt); const pr = renderer.getPixelRatio(), W = Math.max(8, Math.floor(w * pr)), H = Math.max(8, Math.floor(hgt * pr)); rt.setSize(W, H); rtH.setSize(W >> 1, H >> 1); rtAO.setSize(W >> 1, H >> 1); rtSh.setSize(W >> 2, H >> 2); for (let i = 0; i < NB; i++) { dn[i].setSize(Math.max(2, W >> (i + 2)), Math.max(2, H >> (i + 2))); up[i].setSize(Math.max(2, W >> (i + 2)), Math.max(2, H >> (i + 2))); }
   camera.aspect = w / hgt; camera.updateProjectionMatrix(); shared.proj.value.set(Math.tan(camera.fov * Math.PI / 360) * camera.aspect, Math.tan(camera.fov * Math.PI / 360)); shared.nf.value.set(camera.near, camera.far); } addEventListener('resize', resize); resize();
 
 const _s = new THREE.Vector3();
 // sh: { dir (unit, toward the sun), amt, col } or null
-function render(scene, cam, sh) { renderer.setRenderTarget(rt); renderer.render(scene, cam);
+// for a test: the last pass alone drawn again, with the pass the tape uses or the plain one, onto what was drawn last
+hook.again = tape => draw(tape ? tapeM : compM, null);
+let warm = 0;
+function render(scene, cam, sh) { if (!warm) { warm = 1; quad.material = tapeM; renderer.compile(pscene, pcam); } if (hook.pre) hook.pre(scene, cam); renderer.setRenderTarget(rt); renderer.render(scene, cam);
   const W = rt.width, H = rt.height; shared.res.value.set(W, H);
   if (Q.ao) draw(aoM, rtAO);
   let on = 0; if (Q.shafts && sh && sh.amt > 0.01) { _s.copy(sh.dir).multiplyScalar(500).add(cam.position).project(cam); const front = _s.z < 1 && sh.dir.dot(cam.getWorldDirection(new THREE.Vector3())) > 0.05; if (front && Math.abs(_s.x) < 1.6 && Math.abs(_s.y) < 1.6) { shaftM.uniforms.sunUV.value.set(_s.x * 0.5 + 0.5, _s.y * 0.5 + 0.5); shaftM.uniforms.amt.value = sh.amt * (1 - Math.max(0, Math.max(Math.abs(_s.x), Math.abs(_s.y)) - 1) / 0.6); shaftM.uniforms.col.value.copy(sh.col); draw(shaftM, rtSh); on = 1; } } pu.shOn.value = on;
   if (Q.dof && pu.dofAmt.value > 0.001) draw(halfM, rtH);
   draw(brightM, dn[0]); for (let i = 1; i < NB; i++) { downM.uniforms.tD.value = dn[i - 1].texture; downM.uniforms.px.value.set(1 / dn[i - 1].width, 1 / dn[i - 1].height); draw(downM, dn[i]); }
   for (let i = NB - 1; i >= 0; i--) { upM.uniforms.tD.value = i === NB - 1 ? dn[i].texture : up[i + 1].texture; upM.uniforms.tA.value = i === NB - 1 ? dn[i].texture : dn[i].texture; upM.uniforms.px.value.set(1 / dn[i].width, 1 / dn[i].height); if (i === NB - 1) { downM.uniforms.tD.value = dn[i].texture; downM.uniforms.px.value.set(1 / dn[i].width, 1 / dn[i].height); draw(downM, up[i]); } else draw(upM, up[i]); }
-  draw(compM, null); }
+  draw(hook.comp || (pu.gk.value > 0 ? tapeM : compM), null); }
 
 // the lens was changed (a scene that narrows the view): what is worked out from depth has to know
 const lens = () => shared.proj.value.set(Math.tan(camera.fov * Math.PI / 360) * camera.aspect, Math.tan(camera.fov * Math.PI / 360));
-export { rt, pu, resize, render, lens };
+export { rt, pu, resize, render, lens, hook, compM, tapeM, VS, stripTape };
