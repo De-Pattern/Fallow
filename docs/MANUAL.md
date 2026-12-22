@@ -324,6 +324,46 @@ Paths lead from the camp to a warehouse, a manor, a lab hut (the soldering bench
 
 **Going under.** Walk through the very middle of the pool at the bottom of the quarry (the pit with the tall stones round it), or of the pond, and for twenty-six seconds you sink: the surface going away above you, long splinters of coloured light coming down through the water, and fish from a mile down coming out of the dark and past you. You can look about; you cannot walk. Then you are standing in the water again. Once a day at each.
 
+### Across the water
+
+The country now ends in a shore, and past it is sea on every side. South of the mast a path runs down to a wooden dock, and a boat lies at it.
+
+**The boat.** Look at her and press `E` to step in. You row with the keys you walk with: `W` is a stroke ahead, `S` astern, `A` and `D` turn her, `Shift` rows harder. She has weight: she gathers way over a few strokes and carries it when the oars stop. The view is yours to turn; she does not turn it. `E` steps out, onto a dock if one is alongside or into the shallows ahead of her bow. She cannot sink and cannot be lost: left far behind, she is at the dock on your own shore. Oliver rides in the bow. The oars, the rowlocks, the hull and the water under her all sound, and the recorder takes them.
+
+**The clear places.** In three places on the way across the water is suddenly clear, and something very large stands a long way down. She slows there by herself.
+
+**The island** lies due south, a little over a minute's rowing. It has a concrete dock on its north shore. Its lamps come on at dusk and in fog. Nothing from the mainland lives there. Everything on it sounds, as at home: a mailbox, a car, a fence, a pole, a shutter.
+
+- **The town.** A few streets of houses. Three of them can be gone into (the doors open with `E`): a fridge that is still on, a television showing snow, a wall telephone, an upright piano and a child's toy keyboard that the keys (`` ` ``) will play.
+- **The office**, east of the middle street: three floors of corridor. Its machines each do something on `E` (a printer prints a line, a fax feeds its paper, a handset lifts) and can be struck. The lift is called with `E`.
+- **The mall**, down the road round the west side: push its doors with `E`. Two floors, stopped escalators that are stairs now, shutters, a fountain. When it rains outside it rains through the roof.
+- **The forest**, in the middle. Lamps burn green there by day and by night. The roots of the big trees are hollow walls and make good drums. Four wet black things stand near the lamps: look at one and hold the left button to lay a hand on it. It keeps the mark of your hand for a while, and sounds where it is touched. A click alone is a slap. They do nothing to you.
+- **The cave.** Its mouth is in the ground on the forest's south side. The passage goes down and round; past the second turn the crystal in its walls is the only light. Everything sounds different down there: the cave answers every sound made in it.
+
+**The crystal wall** is in the hollow at the back of the cave's chamber. Three tools lie on a shelf to its left: take them with `F`. Look at the wall:
+
+- **Hold the left button**: your hand is on it where you look. A bare hand plays it and leaves no mark. With a tool it is pressed, and what you press changes how it looks and how it sounds together. Moving faster is louder; pressed places are lower.
+- **Right button**: strike it.
+- **`E`, or the middle button**: change what is in the hand: bare hand, the glass blade (a narrow mark), the pressing stone (a wide one), the felt (smooths marks away). **The wheel** is how hard.
+- **The keys**: the first time a tool touches the wall the keyboard comes up at the foot of the screen (or press `` ` ``). A key held is its pitch, for as long as it is down, while the mouse goes on shaping the sound. `` ` `` or `Esc` puts the keys away; while they are up the middle button changes the tool.
+
+The wall is kept with the game as you left it. Nothing done to it cannot be smoothed away.
+
+**The five.** In a clearing in the middle of the forest five tall ones sit round a cold fire ring, four with instruments. Press `E` on any of them. The one with empty hands shows what is missing: two halves of its instrument. Several of each lie about the island, in the houses, the office, the mall and the forest; when you look at one the line of options names it, and `E` takes it. Bring one of each back and press `E` on the one with empty hands. Then `E` asks them to come: they follow you in a line, sit in the boat when you step in, cross with you, and sit at your fire. If you go too far ahead they wait.
+
+**The composer.** Once they are seated, a field computer stands by the fire. `E` leans in to its screen; `Esc` leans out. It arranges music for the five, one track each:
+
+- **Top row:** REC, PLAY, STOP, LOOP, where you are in bars and in time, BPM (drag it), BARS, the length (three minutes at most), MASTER, UNDO, REDO, SAVE, and eight numbered slots.
+- **Each track:** click its name to open it. `A` arms it, `M` mutes, `S` plays it alone, and the slider is its level.
+- **SKINS** opens into six rows of sixteen steps: click a step on, again for an accent, again for off. COPY BAR copies the bar to the next.
+- **The other four** open into a grid of notes: click to set one, drag to move it, drag its end to lengthen it, right-click to take it away.
+- **Playing it in:** arm a track, press REC, then `` ` `` for the keys, and play. What you play is written to the armed track.
+- **SAVE** keeps the arrangement and gives it to the five.
+
+**Having them play.** With an arrangement saved, look at any of the five and press `E`. They play it through once, each on its own instrument, and stop; `E` again stops them sooner. Walk round them and the balance changes. The recorder takes it like anything else, and at the bedroll the arrangement can be taken away as a file with the rest.
+
+**The picture on the island** is a little softer and warmer than at home, as if it had been taped. F1 has a setting to turn that off.
+
 ### Keeping your work and taking it away
 
 The game keeps itself every twenty seconds. `Esc` has three places to keep a copy as it is, a file to carry a game between machines, and "begin again".

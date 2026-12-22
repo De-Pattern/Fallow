@@ -49,6 +49,25 @@ function call(e) { if (!A.ready || !e || !e.at) return; const pos = Array.isArra
   else if (/glider/.test(k)) post({ type: 'strike', key: 'iglide', d: { mat: 'carpet', size: 0.5, p: pos, rf: 4 }, vel: 0.06, hard: 0.2 }); }
 on('call', call);
 
+// ---------- the machines of the office and what else moves by itself indoors. Each is a small mechanism made of the engine's own blows and of the formant voice, low and short, never a tone that stands
+const fmNote = (id, t, hz, dur, g, pos, p) => at(t, { type: 'deep', op: 'on', kind: 'fm', id, hz, vel: 0.6, pos, rf: 5, g, dur, p });
+const tick = (t, key, mat, size, pos, vel, hard) => at(t, { type: 'strike', key, d: { mat, size, p: pos, rf: 4 }, vel, hard: hard === undefined ? 0.5 : hard });
+const BUZZ = { algo: 0, level1: 110, level2: 90, level3: 40, level4: 0, ratio1: 1, ratio2: 2, ratio3: 5, wave1: 'saw', feedbk: 30, atk: 0, dec: 20, sus: 110, rel: 6, cut: 78, res: 10 }, MOTOR = { algo: 0, level1: 120, level2: 60, level3: 0, level4: 0, ratio1: 1, ratio2: 3, feedbk: 20, atk: 20, dec: 60, sus: 110, rel: 30, cut: 50 }, BELL = { algo: 2, level1: 110, level2: 70, level3: 0, level4: 0, ratio1: 1, ratio2: 3.5, moddec: 50, atk: 0, dec: 70, sus: 0, rel: 60, cut: 96 };
+let mN = 0;
+function machine(e) { if (!A.ready || !e || !e.at || Math.hypot(e.at[0] - P.x, e.at[2] - P.z) > 40) return; const p = e.at, t = now() + 0.03, k = 'imach' + (mN++ % 4), w = e.what || '';
+  if (w === 'line') { for (let i = 0; i < 14; i++) tick(t + i * 0.047 + Math.random() * 0.006, k + (i & 1), 'hplastic', 0.22, p, 0.05 + 0.04 * Math.random(), 0.7); fmNote(k, t, 372 + 20 * Math.random(), 0.66, 0.035, p, BUZZ); tick(t + 0.72, k + 'r', 'laminate', 0.7, p, 0.14, 0.4); tick(t + 0.9, k + 'p', 'hplastic', 0.3, p, 0.07, 0.6); }
+  else if (w === 'send') { const f = [1171, 1907, 1489, 2233, 987]; let tt = t; for (let i = 0; i < 9; i++) { const d = 0.09 + 0.1 * Math.random(); fmNote(k + (i & 1), tt, f[(i * 2 + (Math.random() * 2 | 0)) % f.length] * (0.985 + 0.03 * Math.random()), d, 0.018, p, { algo: 0, level1: 110, level2: 0, level3: 0, level4: 0, atk: 0, dec: 10, sus: 120, rel: 4, cut: 90 }); tt += d + 0.02; } fmNote(k + 'm', tt + 0.1, 92, 1.4, 0.03, p, MOTOR); for (let i = 0; i < 6; i++) tick(tt + 0.2 + i * 0.21, k + 'g', 'hplastic', 0.25, p, 0.04, 0.5); }
+  else if (/copy|scan|lamp/.test(w)) { fmNote(k, t, 140, 1.6, 0.03, p, MOTOR); at(t + 0.02, { type: 'deep', op: 'set', id: k, hz: 210 }); tick(t + 1.7, k + 'c', 'sheetal', 1.2, p, 0.12, 0.4); }
+  else if (/glug|bubble|cooler/.test(w)) { for (let i = 0; i < 4; i++) at(t + i * 0.13 + Math.random() * 0.05, { type: 'bubble', f: 160 + 140 * Math.random(), a: 0.09, p }); }
+  else if (/shred/.test(w)) { fmNote(k, t, 118, 1.1, 0.03, p, BUZZ); }
+  else if (/tick|clock/.test(w)) tick(t, k, 'hplastic', 0.12, p, 0.02, 0.8);
+  else tick(t, k, /key|button|press/.test(w) ? 'hplastic' : 'laminate', 0.2, p, 0.07 + 0.04 * Math.random(), 0.7); }
+on('office', machine);
+// the lift: a click when it is called, a low run while it moves, and on arriving a chime that is a little flat
+on('lift', e => { if (!A.ready || !e) return; const p = [P.x, P.y + 1.4, P.z], t = now() + 0.03; if (e.e === 'call') tick(t, 'ilift', 'hplastic', 0.2, p, 0.08, 0.7); else if (e.e === 'move') fmNote('iliftm', t, 54, 2.2, 0.035, p, MOTOR); else if (e.e === 'arrive') { fmNote('iliftc', t, 880 * 0.972, 1.1, 0.04, p, BELL); fmNote('iliftd', t + 0.32, 659.3 * 0.972, 1.3, 0.035, p, BELL); } else if (e.e === 'open') { tick(t, 'ilifto', 'sheetal', 2, p, 0.07, 0.3); tick(t + 0.5, 'ilifto', 'sheetal', 2.2, p, 0.05, 0.3); } });
+// a telephone in a house: two bells a hair apart, beating, in short bursts
+on('phone', e => { if (!A.ready || !e || e.type !== 'ring' || !e.pos) return; const p = [e.pos.x, e.pos.y, e.pos.z], t = now() + 0.03; for (let i = 0; i < 8; i++) { fmNote('iring' + (i & 1), t + i * 0.052, 1318, 0.05, 0.03, p, BELL); fmNote('irinb' + (i & 1), t + i * 0.052 + 0.004, 1344, 0.05, 0.026, p, BELL); } });
+
 // ---------- the quiet: over the island's streets the air's own bed is turned down four times and more, and nothing of the mainland's calls. The forest has its own life and is let be a little louder
 part({ name: 'isle-voices', at: [ISLE.x, ISLE.z], r: 330, frame(dt) { const here = P.z > 600 && region(P.x, P.z) === 'isle' || P.z > 640, deep = forest.depth ? forest.depth(P.x, P.z) : 0; G.onIsle = here; G.isleQuiet = here ? 0.22 + 0.3 * deep : 1; hum(dt); }, sleep() { G.onIsle = false; G.isleQuiet = 1; if (HUM.id) { deepOff(HUM.id); HUM.id = null; } } });
 export { retune, drop, call, HUM, WORDS };
