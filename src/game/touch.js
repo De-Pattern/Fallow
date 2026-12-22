@@ -14,7 +14,7 @@ import { R as REC, gainStep, monToggle } from './recorder.js';
 const T = { on: false, stick: null, look: null, shown: '', pop: false, btns: [], taps: 0, holds: 0 }, RAD = 58;
 const el = (tag, id, txt) => { const e = document.createElement(tag); if (id) e.id = id; if (txt !== undefined) e.textContent = txt; return e; };
 // what a name in square brackets in a prompt does: [kind, code, shift]
-function keyOf(k) { let m; if (/^(LMB|left button)$/.test(k)) return ['click']; if (/^(hold )?RMB$/.test(k)) return ['holdm']; if ((m = /^hold ([A-Z])$/.exec(k))) return ['hold', 'Key' + m[1]]; if ((m = /^([A-Z])$/.exec(k))) return ['tap', 'Key' + m[1]]; if ((m = /^Shift\+([A-Z])$/.exec(k))) return ['tap', 'Key' + m[1], 1];
+function keyOf(k) { let m; if (/^(LMB|left button)$/.test(k)) return ['click']; if (/^(hold )?RMB$/.test(k)) return ['holdm']; if ((m = /^hold ([A-Z])$/.exec(k))) return ['hold', 'Key' + m[1]]; if ((m = /^([A-Z])$/.exec(k))) return ['tap', 'Key' + m[1]]; if ((m = /^([0-9])$/.exec(k))) return ['tap', 'Digit' + m[1]]; if ((m = /^Shift\+([A-Z])$/.exec(k))) return ['tap', 'Key' + m[1], 1];
   if ((m = /^([0-9])$/.exec(k))) return ['tap', 'Digit' + m[1]]; if (k === ';') return ['tap', 'Semicolon']; if (k === 'Shift+;') return ['tap', 'Semicolon', 1]; const o = { Del: 'Delete', Enter: 'Enter', Space: 'Space', Esc: 'Escape', Tab: 'Tab', Left: 'ArrowLeft', Right: 'ArrowRight' }[k]; return o ? ['tap', o] : null; }
 // a button that presses an action: once for a tap, for as long as the finger is on it for a hold
 function press(b, act) { const [kind, code, shift] = act; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (x) { /* a made-up pointer */ }

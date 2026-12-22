@@ -1103,3 +1103,4 @@ The job is `docs/island/PROPOSAL.md`; each part was built from a spec in `docs/i
 - [x] The television, the ten tapes, the two that are the walker's own
 - [x] Tests in node and driven; the manual and the help list; phone
 - [x] Released as 0.23 beside 0.22 on the store, marked old and new (23 December 2026)
+- [x] The Fathom given thickness under the ice; runes in the stones; tapes by number; the moving beetle; the slide bar for phones; street trees; fences off the roads

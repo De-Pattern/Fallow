@@ -38,22 +38,23 @@ NP.snowAt = snowAt; NP.clearAt = clearAt; NP.crackD = (x, z) => lineD(x, z, CRAC
 kindHook((x, z) => z < NMID ? (snowAt(x, z) > 0.45 ? 'snow' : 'ice') : undefined);
 
 // ---------- the floor
-const FU = { nMask: { value: null }, nAt: { value: new THREE.Vector3(N.x, N.z, 560) }, fthT: { value: null }, fthR: { value: new THREE.Vector4(0, 0, 40, 0) }, nT: { value: 0 }, nAur: { value: new THREE.Color(0.5, 0.62, 0.54) } }; NP.floorU = FU;
+const FU = { nMask: { value: null }, nAt: { value: new THREE.Vector3(N.x, N.z, 560) }, fthT: { value: null }, fthR: { value: new THREE.Vector4(0, 0, 40, 0) }, fthD: { value: 0.5 }, nT: { value: 0 }, nAur: { value: new THREE.Color(0.5, 0.62, 0.54) } }; NP.floorU = FU;
 async function mask() { const S = 1024, d = new Uint8Array(S * S * 4), W = FU.nAt.value.z; for (let j = 0; j < S; j++) { const z = N.z + ((j + 0.5) / S - 0.5) * W; for (let i = 0; i < S; i++) { const x = N.x + ((i + 0.5) / S - 0.5) * W, k = (j * S + i) * 4, r = Math.hypot(x - N.x, z - N.z); if (r > N.r + 30) { d[k] = 255; continue; }
       const sn = snowAt(x, z), cd = lineD(x, z, CRACKS), td = lineD(x, z, PLAN.trails); d[k] = sn * 255; d[k + 1] = clamp((fbm(x * 0.034 + 40, z * 0.034 + 7, 3) - 0.53) * 5, 0, 1) * (1 - sn) * 255; d[k + 2] = (1 - sstep(0.1, 2.4, cd)) * 255; d[k + 3] = (1 - sstep(0.4, 2.2, td)) * 255; } if (!(j % 12)) await rest(6); }
   const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; }
 function floorMat() { const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, metalness: 0, envMapIntensity: 0.9 }); m.extra = [];
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, FU); sh.vertexShader = 'varying vec3 vNw;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vNw=(modelMatrix*vec4(transformed,1.)).xyz;');
-    sh.fragmentShader = `varying vec3 vNw; uniform sampler2D nMask, fthT; uniform vec3 nAt, nAur; uniform vec4 fthR; uniform float nT; float nSnow, nClear; ${NOISE}\n` + sh.fragmentShader.replace('#include <map_fragment>', `{ vec2 p=vNw.xz; vec4 mk=texture2D(nMask,(p-nAt.xy)/nAt.z+.5); float g1=gn(p*.55), g2=gn(p*3.1+7.), g3=gn(p*13.+3.);
+    sh.fragmentShader = `varying vec3 vNw; uniform sampler2D nMask, fthT; uniform vec3 nAt, nAur; uniform vec4 fthR; uniform float nT, fthD; float nSnow, nClear; ${NOISE}\n` + sh.fragmentShader.replace('#include <map_fragment>', `{ vec2 p=vNw.xz; vec4 mk=texture2D(nMask,(p-nAt.xy)/nAt.z+.5); float g1=gn(p*.55), g2=gn(p*3.1+7.), g3=gn(p*13.+3.);
       float sn=clamp(mk.r*1.25+(g1-.5)*.5+(g2-.5)*.22,0.,1.); sn=smoothstep(.34,.62,sn); float cl=mk.g*(1.-sn); nSnow=sn; nClear=cl;
       vec3 ice=mix(vec3(.315,.335,.35),vec3(.06,.075,.088),cl); ice*=.86+.28*g1; float hair=smoothstep(.03,0.,abs(gn(p*.8+11.)-.5))*.16*gn(p*.21)+smoothstep(.02,0.,abs(gn(p*2.7+3.)-.5))*.1*gn(p*.37+5.); ice+=vec3(.16,.19,.21)*hair*(.4+.6*cl); float bub=smoothstep(.78,.9,gn(p*9.))*g3; ice+=vec3(.10,.115,.12)*bub*cl;
       ice=mix(ice,vec3(.035,.10,.20),mk.b*mk.b*.75*(1.-sn*.7));
       vec3 snw=vec3(.56,.585,.60)*(.84+.2*g2+.1*g3); snw*=1.-.2*mk.a; snw=mix(snw,vec3(.42,.45,.48),smoothstep(.55,.2,sn+g2*.3)*.5);
       vec3 c=mix(ice,snw,sn);
-      if(fthR.w>.001){ vec2 fu=(p-fthR.xy)/(2.*fthR.z)+.5; fu.y=1.-fu.y; if(fu.x>0.&&fu.x<1.&&fu.y>0.&&fu.y<1.){ float dp=texture2D(fthT,fu).b; float lod=.2+dp*3.+(1.-cl)*1.1+sn*1.2; vec4 f=texture2D(fthT,fu,lod); float e=.006*(1.+dp*3.); f+=texture2D(fthT,fu+vec2(e,0.),lod)+texture2D(fthT,fu-vec2(e,0.),lod)+texture2D(fthT,fu+vec2(0.,e),lod)+texture2D(fthT,fu-vec2(0.,e),lod); f*=.2;
-          float edge=smoothstep(0.,.08,fu.x)*smoothstep(1.,.92,fu.x)*smoothstep(0.,.08,fu.y)*smoothstep(1.,.92,fu.y), see=(.6+.4*cl)*(1.-sn*.5)*(1.-mk.b*.35)*fthR.w*edge, sh=f.r*(1.-.62*f.b), fr=f.g*(1.-.7*f.b);
-          c=mix(c,vec3(.012,.02,.028),clamp(sh*see*1.9,0.,.93)); c+=vec3(.05,.065,.07)*fr*see*.7; } }
-      diffuseColor.rgb=c; }`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.42,.3,nClear),.96,nSnow);'); };
+      if(fthR.w>.001){ vec2 fu=(p-fthR.xy)/(2.*fthR.z)+.5; fu.y=1.-fu.y; if(fu.x>-.2&&fu.x<1.2&&fu.y>-.2&&fu.y<1.2){ vec3 V=normalize(cameraPosition-vNw); vec2 par=V.xz/max(V.y,.1); float dpm=1.2+fthD*10., lod=1.3+fthD*2.2+sn*.6, body=0., fril=0., soft=0., jit=gh(gl_FragCoord.xy+fract(nT)*7.);
+          for(int k=0;k<7;k++){ vec2 off=-par*(dpm+(float(k)+jit)*1.0); float L=length(off); if(L>18.) off*=18./L; vec2 u2=fu+vec2(off.x,-off.y)/(2.*fthR.z); float in2=step(0.,u2.x)*step(u2.x,1.)*step(0.,u2.y)*step(u2.y,1.); vec4 t=texture2D(fthT,u2,lod)*in2; body+=t.r; fril+=t.g; soft+=texture2D(fthT,u2,lod+2.2).r*in2; } body=clamp(body/7.*1.9,0.,1.); fril=clamp(fril/7.*1.6,0.,1.); soft=clamp(soft/7.*1.9,0.,1.);
+          float see=(.86+.14*cl)*(1.-sn*.3)*(1.-mk.b*.25)*fthR.w, rim=clamp(soft-body,0.,1.)+clamp(body-soft,0.,1.)*.5;
+          c=mix(c,vec3(.008,.013,.018),clamp(body*see*1.7*(1.-.45*fthD),0.,.95)); c+=vec3(.11,.135,.14)*fril*see*(1.-.6*fthD); c+=vec3(.2,.235,.245)*rim*see*(1.-.7*fthD)*.9; } }
+      diffuseColor.rgb=c; }`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.6,.52,nClear),.96,nSnow);'); };
   m.customProgramCacheKey = () => 'north-floor'; return m; }
 function floor(g) { const W = 600, n = LOW ? 150 : 220, geo = new THREE.PlaneGeometry(W, W, n, n).rotateX(-Math.PI / 2), p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, groundH(N.x + p.getX(i), N.z + p.getZ(i))); geo.computeVertexNormals();
   const m = new THREE.Mesh(geo, lamps.lit(floorMat())); m.position.set(N.x, 0, N.z); m.receiveShadow = true; m.name = 'north floor'; m.farKeep = 1; g.add(m); NP.floor = m;

@@ -13,6 +13,7 @@ import { coldOn, coldSet, coldOff, coldAt } from '../core/cold.js';
 import { clamp, lerp } from '../core/util.js';
 import { G, P, say } from '../game/state.js';
 import { now, at as atT } from '../game/stones.js';
+import { HOOKS } from '../game/input.js';
 import { part, model, rest, keep } from '../island/index.js';
 import * as lamps from '../island/lamps.js';
 import { NP, PLAN } from './place.js';
@@ -105,11 +106,13 @@ async function set(g) { mkScreen(); const [cx, cz] = PLAN.tv, y0 = groundH(cx, c
   TP.sp = [sp.x, sp.y, sp.z]; TP.pos = [x, y, z]; TP.front = [e[0], e[1]]; if (TP.lamp) lamps.drop(TP.lamp); TP.lamp = lamps.add({ x: sp.x + TP.front[0] * 0.6, y: sp.y, z: sp.z + TP.front[1] * 0.6, k: 0.5, c: 0xffcf9a, r: 6.5, gain: 0.8 });
   const o = addObj({ name: 'the television', mat: 'hplastic', size: 0.7, pos: sp.clone(), r: 0.42, verbs: 's', far: 2.8, d: { mat: 'hplastic', size: 0.7 } }); TP.o = o;
   o.use = () => { if (TP.st === 'play' || TP.st === 'loading') eject(); else if (TP.st === 'empty') { const l = [...TP.have].filter(n => n !== TP.last).sort((a, b) => a - b), n = l.length ? l[0] : TP.have.has(TP.last) ? TP.last : 0; if (!n) say('It shows snow. There is a slot for a tape under the screen.'); else insert(n); } };
-  o.field = () => TP.st === 'play' || TP.st === 'loading' ? ['[E] take the tape out', '[LMB] strike'] : TP.have.size ? ['[E] put a tape in (' + TP.have.size + ' carried)', '[LMB] strike'] : ['a slot for a tape', '[LMB] strike'];
+  // which tape goes in is chosen by its number: the keys 1 to 9 and 0 (for the tenth), for the tapes that are carried; E puts in the next one
+  o.field = () => TP.st === 'play' || TP.st === 'loading' ? ['[E] take the tape out', '[LMB] strike'] : TP.have.size ? ['tapes carried: put one in'].concat([...TP.have].sort((a, b) => a - b).map(n => '[' + (n % 10) + '] tape ' + n), ['[E] the next one']) : ['a slot for a tape', '[LMB] strike'];
+  if (!TP.hooked) { TP.hooked = 1; HOOKS.key.unshift(e => { if (!G.started || G.panel || G.photo || G.target !== TP.o || !TP.o || TP.st !== 'empty') return false; const m = /^Digit(\d)$/.exec(e.code); if (!m) return false; const n = +m[1] === 0 ? 10 : +m[1]; if (!TP.have.has(n)) return false; insert(n); return true; }); }
   addObj({ name: 'its stand', mat: 'wood', size: 0.8, pos: new V3(x, y + 0.3, z), r: 0.4, verbs: 'sr', far: 2.6 }); }
 // the tapes lying about. Each has its mark on its label
 const WHERE = [null, [38, 149], [-84, 94], [-66, -146], [-33, -106], [22, 14], [62, 164], [6, -166], [45.6, 141.9], [8, 206], [96, 74]];
-async function tapes(g) { TP.tapes.length = 0; for (let n = 1; n <= 10; n++) { const [ox, oz] = WHERE[n], x = N.x + ox + (n === 8 ? 0 : rnd(-0.4, 0.4)), z = N.z + oz + rnd(-0.4, 0.4), m = await putM(g, n % 3 === 1 ? 'tape_sleeve' : 'vhs_tape', x, z, { yaw: rnd(0, TAU), sink: -0.012 }), lb = find(m, 'label');
+async function tapes(g) { TP.tapes.length = 0; for (let n = 1; n <= 10; n++) { const [ox, oz] = WHERE[n], x = N.x + ox + (n === 8 ? 0 : rnd(-0.4, 0.4)), z = N.z + oz + rnd(-0.4, 0.4), m = await putM(g, 'vhs_tape', x, z, { yaw: rnd(0, TAU), sink: -0.012 }), lb = find(m, 'label'); if (n % 3 === 1) await putM(g, 'tape_sleeve', x + rnd(0.18, 0.3), z + rnd(-0.2, 0.2), { yaw: rnd(0, TAU), sink: -0.008 });
     if (lb) { const c = document.createElement('canvas'); c.width = 64; c.height = 32; const cx = c.getContext('2d'); cx.fillStyle = '#b8b2a2'; cx.fillRect(0, 0, 64, 32); count(cx, n, 8, 6, 4.4, '#2a2622'); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; lb.traverse(q => { if (q.isMesh) q.material = new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }); }); }
     const T = { n, m, x, z, o: null }; TP.tapes.push(T); if (TP.have.has(n) || TP.in === n) { m.visible = false; continue; } if (n === 10 && !TP.t10) { m.visible = false; continue; } offer(T); if (!(n % 3)) await rest(); } }
 function offer(T) { T.m.visible = true; const o = addObj({ name: 'a tape', mat: 'hplastic', size: 0.25, pos: new V3(T.x, groundH(T.x, T.z) + 0.05, T.z), r: 0.22, verbs: 's', far: 2.6, d: { mat: 'hplastic', size: 0.25 } }); T.o = o; o.use = () => take(T); o.field = () => ['[E] take the tape', '[LMB] strike']; }

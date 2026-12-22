@@ -39,7 +39,7 @@ function underClear(gg) { UNDER.length = 0;
   CLEAR.forEach(([x, z, w], i) => { const g = new THREE.Group(), mat = deepMat(), dark = new THREE.MeshBasicMaterial({ color: DEEP, fog: false, transparent: true }), side = new THREE.MeshBasicMaterial({ color: DEEP, fog: false, side: THREE.BackSide, transparent: true }); g.visible = false; gg.add(g); UNDER.push({ g, x, z, w, mats: [mat, dark, side] });
     const [name, h] = TREES[i], t = model(name, [h * 0.8, h, h * 0.8]); t.position.set(x, SEA_Y - 5.5 - h, z); t.rotation.y = i * 2.1; g.add(t); t.ready.then(ok => { if (ok) t.traverse(c => { if (c.isMesh) { c.material = mat; c.castShadow = c.receiveShadow = false; } }); });
     // and under the tree nothing: a floor of the depth's own colour, so that the bed's fog is not seen through the clear water
-    const f = new THREE.Mesh(new THREE.CircleGeometry(w * 0.75, 40).rotateX(-Math.PI / 2), dark); f.position.set(x, SEA_Y - 7 - h, z); g.add(f); const wall = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.75, w * 0.75, h + 6, 40, 1, true), side); wall.position.set(x, SEA_Y - 4 - h / 2, z); g.add(wall); }); }
+    const f = new THREE.Mesh(new THREE.CircleGeometry(w * 0.75, 40).rotateX(-Math.PI / 2), dark); f.position.set(x, SEA_Y - 7 - h, z); g.add(f); const wall = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.75, w * 0.75, h + 6.95, 40, 1, true), side); wall.position.set(x, SEA_Y - 0.05 - (h + 6.95) / 2, z); g.add(wall); }); }
 
 // ---------- the sea itself, and a thing to touch where the walker can reach it
 const SEA = { mesh: null, obj: null }, _v = new THREE.Vector3();

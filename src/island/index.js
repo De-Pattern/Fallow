@@ -1,6 +1,7 @@
 // The seam between the country and the island. Everything across the water is a part: it is made the first time somebody comes near, lives while they are near, and is put
 // away when they have been gone a while. Here too are the stand-ins for models that have not come yet, a bus on which the parts speak to each other without knowing each
 // other, their fields in the kept game, how far a walker can go, and the piece of ground between the old edge of the land and the bottom of the sea.
+import { roadDist, onPark } from './layout.js';
 import * as THREE from 'three';
 import { clone as cloneRigged } from 'three/addons/utils/SkeletonUtils.js';
 import { Q } from '../core/quality.js';
@@ -118,7 +119,7 @@ function putAway(p) { const names = new Set(), free = x => { if (x && x.dispose 
   for (const k in LISTS) { const l = LISTS[k], out = new Set(p.mine ? p.mine[k] : []); for (let i = l.length - 1; i >= 0; i--) if (out.has(l[i]) || (l[i].mesh && under(l[i].mesh, p.group))) l.splice(i, 1); } p.mine = null; p.group.clear(); p.state = 'none'; }
 
 function frame(dt, t) { S.t = t; let next = null, nd = 1e9, n = 0;
-  for (const p of S.parts) { const d = distTo(p), no = p.stand && TAKEN.has(p.name); if (p.awake && (no || d > S.rest)) sleep(p); if (p.state === 'made' && !p.awake) { if (!no && d <= S.wake) wake(p); else if (no || t - p.since > S.away) putAway(p); } if (p.state === 'none' && !no && d <= S.wake && d < nd) { nd = d; next = p; } if (p.awake) { n++; call(p, 'frame', dt, t); } }
+  for (const p of S.parts) { const d = distTo(p), no = p.stand && TAKEN.has(p.name); if (p.awake && (no || d > S.rest)) sleep(p); if (p.state === 'made' && !p.awake) { if (!no && d <= S.wake) wake(p); else if (no || t - p.since > S.away || (d > S.rest + 220 && t - p.since > 10)) putAway(p); } if (p.state === 'none' && !no && d <= S.wake && d < nd) { nd = d; next = p; } if (p.awake) { n++; call(p, 'frame', dt, t); } }
   S.awake = n; if (next && !S.making) { build(next); if (next.state === 'made') wake(next); }
   if (S.skirt) for (const m of S.skirt.children) { const [a, b] = m.userData.side; m.visible = TW / 2 - (P.x * a + P.z * b) < 200; }
   // the boat has been rowed by now: the eye goes where it is in this same picture, and nobody aboard walks, jumps or wades
@@ -149,7 +150,7 @@ async function bareEdge() { const im = hmap.image, n = im.width, d = im.data; fo
 function init(scene) { S.scene = scene; const t0 = performance.now(); scene.traverse(c => { if (c.geometry) share(c.geometry); if (c.material) [].concat(c.material).forEach(share); }); for (const p of S.parts) scene.add(p.group); MORE.island = [plain, restore]; S.initMs = performance.now() - t0; S.shore = (async () => { await bareEdge(); S.skirt = await skirt(); S.shoreMs = performance.now() - t0; })(); }
 
 // a plain ground in the island's shape, so that there is something to stand on until the streets are laid (they claim it: TAKEN.add('isle-ground'))
-part({ name: 'isle-ground', at: [ISLE.x, ISLE.z], r: ISLE.r, stand: 1, async build(g) { const W = 680, n = 136, geo = new THREE.PlaneGeometry(W, W, n, n).rotateX(-Math.PI / 2), p = geo.attributes.position, q = geo.attributes.normal, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { const x = p.getX(i) + ISLE.x, z = p.getZ(i) + ISLE.z; p.setY(i, groundH(x, z)); normalAt(x, z, v); q.setXYZ(i, v.x, v.y, v.z); if (!(i % 32)) await rest(10); } geo.computeBoundingSphere(); const m = new THREE.Mesh(geo, await groundMat(ISLE.x, ISLE.z, W, 256, null, 1)); m.position.set(ISLE.x, 0, ISLE.z); m.receiveShadow = true; g.add(m); } });
+part({ name: 'isle-ground', at: [ISLE.x, ISLE.z], r: ISLE.r, stand: 1, async build(g) { const W = 680, n = 136, geo = new THREE.PlaneGeometry(W, W, n, n).rotateX(-Math.PI / 2), p = geo.attributes.position, q = geo.attributes.normal, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { const x = p.getX(i) + ISLE.x, z = p.getZ(i) + ISLE.z; p.setY(i, groundH(x, z) - (roadDist(x, z).d < 0.4 || onPark(x, z) ? 0.24 : 0)); normalAt(x, z, v); q.setXYZ(i, v.x, v.y, v.z); if (!(i % 32)) await rest(10); } geo.computeBoundingSphere(); const m = new THREE.Mesh(geo, await groundMat(ISLE.x, ISLE.z, W, 256, null, 1)); m.position.set(ISLE.x, 0, ISLE.z); m.receiveShadow = true; g.add(m); } });
 
 const setWarm = f => { S.warm = f; }, setFree = f => { S.free = f; };
 export { setWarm, setFree, init, frame, part, model, node, flock, keep, afloat, setAfloat, on, emit, bound, far, rest, groundMat, normalAt, TAKEN, DRY, DOCKS, S as SEAM };
