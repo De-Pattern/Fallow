@@ -3,6 +3,7 @@
 // far off at a step (the cave, the house in the woods) he is there too. His model moves its own head, ears, eyes, jaw and coat; it has no walk, so his legs are
 // swung here: every point of him below the elbow is carried forward and back in a trot, and he bounds a little as he goes.
 // In the boat he has the bow (O.ride: a place and a facing that whoever rows her keeps true): he sits there and looks where she is going, and is at the walker's heel again when they step out.
+// O.shy: a place ({ x, z }) he is uneasy about: he keeps the walker between himself and it.
 // A hand for him (E) and he sits: his haunches go down, his hind legs fold under him, he looks up at you with his mouth open, and stays so until you walk off.
 import * as THREE from 'three';
 import { clamp } from '../core/util.js';
@@ -32,7 +33,7 @@ HOOKS.key.push(e => { if (e.code !== 'KeyE' || !obj || G.target !== obj) return 
 // his voice: breath in and out a little over three times a second while he pants, and under a hand small rising whimpers, nearly cries, quiet
 const mouth = () => [O.x - Math.sin(O.yaw) * 0.16, O.y + 0.24, O.z - Math.cos(O.yaw) * 0.16], pantS = k => post({ type: 'strike', key: 'opant' + (k & 1), d: { mat: 'air', size: k & 1 ? 0.34 : 0.4, ring: 0.5, p: mouth() }, vel: (k & 1 ? 0.3 : 0.22) * (O.sitting ? 1 : 0.6), hard: 0.08 }), whimper = u => { post({ type: 'creature', dur: 0.16 + 0.2 * u, f0: 760 + 240 * u, f1: 1020 + 420 * u, sub: 0, br: 0.12, va: [900, 1700, 3100], vb: [1100, 2100, 3300], vib: 0.02, jit: 0.03, gain: 0.035, p: mouth() }); O.whimpers = (O.whimpers || 0) + 1; };
 const SIT = [-1.0, 1.9, -0.9], HEADUP = 0.55, turn = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
-function updateDog(dt, t) { if (!src) return; if (!G.started || O.asleep) { g.visible = false; return; } g.visible = true; UNI.clear.value[2].set(O.x, O.z, 0.6); let dx = P.x - O.x, dz = P.z - O.z, d = Math.hypot(dx, dz); const pg = groundH(P.x, P.z), off = Math.abs(P.y - pg) > 2.5;
+function updateDog(dt, t) { if (!src) return; if (!G.started || O.asleep) { g.visible = false; return; } g.visible = true; UNI.clear.value[2].set(O.x, O.z, 0.6); let dx = P.x - O.x, dz = P.z - O.z; if (O.shy && !O.ride) { const sx = P.x - O.shy.x, sz = P.z - O.shy.z, sd = Math.hypot(sx, sz); if (sd < 14 && sd > 0.1) { dx += sx / sd * 1.6; dz += sz / sd * 1.6; } } let d = Math.hypot(dx, dz); const pg = groundH(P.x, P.z), off = Math.abs(P.y - pg) > 2.5;
   // taken somewhere at a step, or left far behind: he is at your heel again
   if (O.ride) { O.x = O.ride.x; O.z = O.ride.z; O.sp = 0; O.going = 0; dx = dz = 0; d = 0; O.rode = 1; } else if (d > 55 || O.rode || (off && Math.abs(O.y - P.y) > 3) || (!off && O.under)) { O.rode = 0; O.x = P.x + Math.sin(P.yaw) * 1.3 + 0.6; O.z = P.z + Math.cos(P.yaw) * 1.3; O.y = off ? P.y : groundH(O.x, O.z); O.sp = 0; O.went++; dx = P.x - O.x; dz = P.z - O.z; d = Math.hypot(dx, dz); } O.under = off;
   if (O.sitting && d > 3.6) { O.sitting = 0; O.until = 0; } if (O.sitting) O.going = 0; else if (d > 2.3) O.going = 1; else if (d < 1.35) O.going = 0; O.sitK = (O.sitK || 0) + ((O.sitting || O.ride ? 1 : 0) - (O.sitK || 0)) * Math.min(1, dt * 5); U.sit.value = O.sitK; const ts = O.going ? clamp((d - 1.1) * 2.1, 1.1, d > 9 ? 8.6 : 5.4) : 0; O.sp += (ts - O.sp) * Math.min(1, dt * 5); O.far = Math.max(O.far, d);
