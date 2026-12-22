@@ -362,6 +362,10 @@ The wall is kept with the game as you left it. Nothing done to it cannot be smoo
 
 **Having them play.** With an arrangement saved, look at any of the five and press `E`. They play it through once, each on its own instrument, and stop; `E` again stops them sooner. Walk round them and the balance changes. The recorder takes it like anything else, and at the bedroll the arrangement can be taken away as a file with the rest.
 
+**Finding the two halves.** Once the five have asked, a small amber mark on the compass shows the way to the nearest half still wanted, and the line of words at the foot of the screen says which way and how far. With both in hand it leads back to the five.
+
+**The mall** has one pair of doors standing open. `E` on the doors drags them shut or open; shut, they are a wall. Two shops are open, three shutters are half up and go up with `E`, and the rest are shut.
+
 **The picture on the island** is a little softer and warmer than at home, as if it had been taped. F1 has a setting to turn that off.
 
 ### Under the north water

@@ -10,6 +10,9 @@ import { G, P } from '../game/state.js';
 import { now, at } from '../game/stones.js';
 import { part, on } from './index.js';
 import { LAMPS as STREET } from './streets.js';
+import { LOTS, lotAt } from './layout.js';
+import { catScore } from './catscore.js';
+import { deepAt } from '../core/deep.js';
 import * as forest from './forest2.js';
 
 // ---------- what each word is made of: [what the word holds, material, size times, more for the sound]
@@ -68,6 +71,11 @@ on('lift', e => { if (!A.ready || !e) return; const p = [P.x, P.y + 1.4, P.z], t
 // a telephone in a house: two bells a hair apart, beating, in short bursts
 on('phone', e => { if (!A.ready || !e || e.type !== 'ring' || !e.pos) return; const p = [e.pos.x, e.pos.y, e.pos.z], t = now() + 0.03; for (let i = 0; i < 8; i++) { fmNote('iring' + (i & 1), t + i * 0.052, 1318, 0.05, 0.03, p, BELL); fmNote('irinb' + (i & 1), t + i * 0.052 + 0.004, 1344, 0.05, 0.026, p, BELL); } });
 
+// ---------- two cats behind a house, once. After the walker has been among the houses most of a minute, on a street and not indoors, from behind the nearest house but one: never seen
+const CATS = { done: 0, t: 0, n: 0, at: null };
+function cats(dt) { if (CATS.done || !A.ready || G.afloat || G.panel) return; const mine = lotAt(P.x, P.z, 0), near = LOTS.map(l => [Math.hypot(l.at[0] - P.x, l.at[1] - P.z), l]).filter(q => q[0] < 60 && q[1] !== mine).sort((a, b) => a[0] - b[0]); if (near.length < 2 || mine) return; CATS.t += dt; if (CATS.t < 45 || Math.random() > dt / 12) return;
+  const l = near[Math.min(1, near.length - 1)][1], dx = l.at[0] - P.x, dz = l.at[1] - P.z, d = Math.hypot(dx, dz) || 1, x = l.at[0] + dx / d * 9, z = l.at[1] + dz / d * 9, y = P.y - 1.2, t0 = now() + 0.2; CATS.done = 1; CATS.n++; CATS.at = [x, z];
+  for (const [t, op, o] of catScore(x, y, z)) { if (op === 'strike') at(t0 + t, Object.assign({ type: 'strike' }, o)); else deepAt(t0 + t, op, o); } A.hark('cats'); }
 // ---------- the quiet: over the island's streets the air's own bed is turned down four times and more, and nothing of the mainland's calls. The forest has its own life and is let be a little louder
-part({ name: 'isle-voices', at: [ISLE.x, ISLE.z], r: 330, frame(dt) { const here = P.z > 600 && region(P.x, P.z) === 'isle' || P.z > 640, deep = forest.depth ? forest.depth(P.x, P.z) : 0; G.onIsle = here; G.isleQuiet = here ? 0.22 + 0.3 * deep : 1; hum(dt); }, sleep() { G.onIsle = false; G.isleQuiet = 1; if (HUM.id) { deepOff(HUM.id); HUM.id = null; } } });
-export { retune, drop, call, HUM, WORDS };
+part({ name: 'isle-voices', at: [ISLE.x, ISLE.z], r: 330, frame(dt) { const here = P.z > 600 && region(P.x, P.z) === 'isle' || P.z > 640, deep = forest.depth ? forest.depth(P.x, P.z) : 0; G.onIsle = here; G.isleQuiet = here ? 0.22 + 0.3 * deep : 1; hum(dt); if (here && deep < 0.05) cats(dt); }, sleep() { G.onIsle = false; G.isleQuiet = 1; if (HUM.id) { deepOff(HUM.id); HUM.id = null; } } });
+export { retune, drop, call, HUM, WORDS, CATS };

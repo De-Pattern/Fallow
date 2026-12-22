@@ -1104,3 +1104,5 @@ The job is `docs/island/PROPOSAL.md`; each part was built from a spec in `docs/i
 - [x] Tests in node and driven; the manual and the help list; phone
 - [x] Released as 0.23 beside 0.22 on the store, marked old and new (23 December 2026)
 - [x] The Fathom given thickness under the ice; runes in the stones; tapes by number; the moving beetle; the slide bar for phones; street trees; fences off the roads
+- [x] Released as 0.25 (23 December 2026): web, Windows, Android, iPhone, the store
+- [x] 0.26: nothing thin can be run through; the way to the halves; two cats; a character for every solid thing; fences played

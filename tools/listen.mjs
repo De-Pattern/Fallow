@@ -43,6 +43,8 @@ const pant = (e, k, p) => e.strike('opant' + (k & 1), { mat: 'air', size: k & 1 
   S['drone board, folded and bright'] = [10, e => e.msg({ type: 'bdrone', p: bp, drift: 0.9, shape: 0.95, blend: 0.1, tone: 0.8, hold: 1 }), (t, e, b) => { if (b === 8) e.msg({ type: 'bdrone', note: ['a', 55, 0.9] }); if (b === 700) e.msg({ type: 'bdrone', note: ['b', 82.4, 0.8] }); }]; }
 S['oliver-pant'] = [3, null, (t, e, b) => { const k = Math.floor(t * 7), k0 = Math.floor((t - 128 / SR) * 7); if (k !== k0) pant(e, k, [0.3, 0.3, -0.8]); }];
 S['oliver-whimper'] = [2.5, null, (t, e, b) => { if (b === 8) whim(e, [0.3, 0.3, -0.8], 0.2); if (b === 300) whim(e, [0.3, 0.3, -0.8], 0.9); if (b === 420) whim(e, [0.3, 0.3, -0.8], 0.5); }];
+// four different things of one material and one size, struck alike: each has its own pitch and character from its own number (as the game gives it)
+for (const mat of ['wood', 'stone', 'glass', 'hplastic']) for (let k = 1; k <= 4; k++) { const sid = (k * 2654435761) >>> 0, tune = Math.pow(2, (((Math.imul(sid, 2654435761) >>> 8) % 1000) / 999 - 0.5) * 0.5); S['own-' + mat + '-' + k] = [2.5, null, (t, e, b) => { if (b === 8) e.msg({ type: 'strike', key: 'own' + k, d: { mat, size: 1, sid, tune, pan: 0, dist: 1.5 }, vel: 0.7, hard: 0.6 }); }]; }
 // footsteps: eight of them on each kind of ground
 for (const gr of ['earth', 'leaves', 'gravel', 'mud', 'wood', 'stone']) S['steps-' + gr] = [4, null, (t, e, b) => { if (b % 170 === 8) e.msg({ type: 'event', ev: 'step', ground: gr, wet: 0.3, vel: 0.3 * 0.4, pan: b % 340 ? 0.25 : -0.25, dist: 1.2 }); }];
 // twelve pieces of one metal, one size, struck one after the other: they should all be metal and no two the same

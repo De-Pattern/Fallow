@@ -1,4 +1,4 @@
-// The mall. Outside the town, across a cracked car park, a blank ribbed concrete front whose entrance has lost half its cladding; one pair of doors stands a hand's width open.
+// The mall. Outside the town, across a cracked car park, a blank ribbed concrete front whose entrance has lost half its cladding; one pair of doors stands open (E drags them shut or open; shut, they are a wall).
 // Inside: two floors round an atrium under a pyramid skylight, shuttered shops along two arms, stopped escalators, a dry fountain, a fig in a planter that went on growing up
 // into the light, a food court at the far end under a stepped ceiling, and behind it a service corridor standing in water. Teal and magenta neon, a third of it still lit.
 // Rain comes in through one broken pane, three floors, onto the fig and into the fountain.
@@ -251,7 +251,7 @@ function pivot(n, ax, side) { const r = n.children[0]; if (!r) return; n.updateW
   const l = n.parent.worldToLocal(w.clone()); n.position.copy(l); r.position.sub(l); }
 
 // ---------- what moves: the doors, shutters going up, trolleys pushed, the horse rocking, handsets lifted, cranks turned
-const M = { doors: 0, rolled: [], up: false, deep: 0, hid: [], drips: 0, dripT: 0, rain: 0, trol: [], rock: null, hand: [], crank: [], sh: [], fish: [], neonM: null, glow: null, tint: null, shaft: null, dust: null, rainM: null, out: null, inn: null, made: false, poleLamp: null, door: [], t: 0 };
+const M = { doors: 1, rolled: [], up: false, deep: 0, hid: [], drips: 0, dripT: 0, rain: 0, trol: [], rock: null, hand: [], crank: [], sh: [], fish: [], neonM: null, glow: null, tint: null, shaft: null, dust: null, rainM: null, out: null, inn: null, made: false, poleLamp: null, door: [], t: 0 };
 const strike = (o, v, hard) => { if (!A.ready) return; post({ type: 'strike', key: o.id, d: sd(o), vel: v, hard: hard === undefined ? 0.5 : hard }); touch(o.id, o); };
 function doorsTo(open, quick) { M.doors = open ? 1 : 0; if (quick) M.door.forEach(d => { d.k = M.doors; }); for (const c of M.doorC) c.off = !!(open ? c.shut : c.wide); level(M.up ? 1 : 0); }
 function rollUp(b, quick) { if (!M.rolled.includes(b.n)) M.rolled.push(b.n); const s = M.sh.find(q => q.b === b); if (s) { s.go = 1; if (quick) s.k = 1; if (s.c) s.c.off = true; } level(M.up ? 1 : 0); }

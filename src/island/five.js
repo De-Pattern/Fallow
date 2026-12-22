@@ -202,6 +202,12 @@ function glances(dt) { if (!F.pl.some(p => p.perf)) { F.glance = null; return; }
 
 // ---------- what the option line says, and E
 const asks = () => 'find the two halves of its instrument   ' + (F.got[0] + F.got[1]) + ' of 2';
+// a nudge, once they have asked: where the nearest half still wanted lies (a mark on the compass and a line of words), and with both in hand, the way back to them
+const WAYN = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+function wayTo() { if (F.st !== 'asked' || G.afloat) return null; let tx, tz, what; if (F.got[0] && F.got[1]) { const h = F.pl[4]; tx = h.x; tz = h.z; what = 'both halves in hand: the five are'; } else { let bd = 1e9; for (const h of F.halves) { if (F.got[h.k] || F.taken.includes(h.n)) continue; const d = Math.hypot(h.x - P.x, h.z - P.z); if (d < bd) { bd = d; tx = h.x; tz = h.z; what = HALF[h.k].name + ' lies'; } } if (bd > 1e8) return null; }
+  const dx = tx - P.x, dz = tz - P.z, d = Math.hypot(dx, dz), b = (Math.atan2(dx, -dz) * 180 / Math.PI + 360) % 360; return { b, d, what }; }
+G.compassMark = () => { const w = wayTo(); return w ? w.b : null; };
+G.wayHint = () => { const w = wayTo(); if (!w || w.d < 6) return ''; return w.what + ' ' + WAYN[Math.round(w.b / 45) % 8] + ', ' + String(Math.round(w.d / 5) * 5).padStart(3, '\u2007') + ' m'; };
 function fieldOf(p) { const st = F.st; if (F.hook && F.hook.field) { const r = F.hook.field(p); if (r) return r; } if (st === 'waiting') return ['[E] stand before them']; if (st === 'asked') return p.i === 4 && F.got[0] && F.got[1] ? ['[E] give them', asks()] : [asks()];
   if (st === 'whole') return ['[E] ask them to come']; if (st === 'seated' && p.mode === 'sit') return ['[E] ask them to come']; return []; }
 function use(p) { const st = F.st; if (F.hook && F.hook.use && F.hook.use(p)) return true; if (F.t < F.nextUse) return true; F.nextUse = F.t + 0.6;
