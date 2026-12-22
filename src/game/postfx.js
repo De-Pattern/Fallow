@@ -73,14 +73,14 @@ const FS = `uniform sampler2D tD, tZ, tAO, tB, tSh, tH; uniform float time, shim
     if (shimmer > .002) { float edge = clamp(length(vec2(dFdx(l), dFdy(l))) * res.y * .02, 0., 1.); vec3 rb = .5 + .5 * cos(6.283 * (uv.x * 1.3 + uv.y * .8 + l * 2. + dot(bend, vec2(3.)) + time * .04 + vec3(0., .33, .67))); col += shimmer * rb * (.035 * smoothstep(.15, .8, l) + .1 * edge * edge); }
     col = mix(vec3(l), col, .8) * vec3(.96, 1., .985) * 1.12; col = col * (1.14 - .12 * col); col = mix(col, col * col * (3. - 2. * col), .5);
 // tape>
-    // the tape's colour, as remembered: blacks lifted a little toward a cool brown-violet, whites rolled off early, warm orange-pink in the light and violet in the shade, greens yellowed and dulled, a few percent less colour
+    // the tape's colour, as remembered: blacks lifted a little toward a cool brown-violet (a dark colour carried up with them, mostly, so the shade is not greyed), whites rolled off early, warm orange-pink in the light and violet in the shade, greens yellowed and dulled, and all of it a few percent less colour than before (the factor above 1 only gives back part of what the warming of a blue-grey fog and the lift take)
     float TG = (h(uv * res + fract(time) * 91.) - .5) * .05;
     if (gk > .001) { float L = dot(col, vec3(.3, .59, .11)), hiL = smoothstep(.42, .95, L), loL = 1. - smoothstep(.04, .42, L), gm = clamp((col.g - max(col.r, col.b)) * 5., 0., 1.); vec3 t = col;
-      t += vec3(.016, .005, -.011) * hiL + vec3(.002, -.005, .011) * loL; t += vec3(.012, -.004, -.006) * gm; t = mix(vec3(dot(t, vec3(.3, .59, .11))), t, GT > 0 ? .99 : .965); vec3 hi = max(t - .76, 0.); t -= hi * hi * .9;
-      t += vec3(.034, .028, .040) * pow(1. - clamp(L, 0., 1.), 4.); col = mix(col, t, gk);
+      t += vec3(.008, .0025, -.0055) * hiL + vec3(.001, -.0025, .0055) * loL; t += vec3(.012, -.004, -.006) * gm; t = mix(vec3(dot(t, vec3(.3, .59, .11))), t, GT > 0 ? 1.04 : 1.03); vec3 hi = max(t - .76, 0.); t -= hi * hi * .9;
+      float lf = pow(1. - clamp(L, 0., 1.), 4.), tl = dot(t, vec3(.3, .59, .11)); t += vec3(.031, .026, .031) * lf + (t - tl) * (.028 * lf / max(tl, .04)) * .7; col = mix(col, t, gk);
       // its grain, in place of the country's: finer and softer, streaked along the line, a little more in the dark, new every frame
       float fy = floor(gl_FragCoord.y), xs = gl_FragCoord.x / 2.6, xi = floor(xs), xf = smoothstep(0., 1., xs - xi), tt = fract(time * 7.13) * 113.;
-      float tg = (mix(h(vec2(xi, fy) + tt), h(vec2(xi + 1., fy) + tt), xf) - .5) * (.02 + .024 * (1. - smoothstep(.05, .6, L))); TG = mix(TG, tg, gk) * gGr; }
+      float tg = (mix(h(vec2(xi, fy) + tt), h(vec2(xi + 1., fy) + tt), xf) - .5) * (.02 + .016 * (1. - smoothstep(.05, .6, L))); TG = mix(TG, tg, gk) * gGr; }
 // <tape
     col *= 1. - r2 * .8; col += (h(uv * res + fract(time) * 91.) - .5) * .05; col += flash * .25; gl_FragColor = vec4(col, 1.); }`, compM = pass(stripTape(FS), pu), tapeM = pass(FS.replace('col += (h(uv * res + fract(time) * 91.) - .5) * .05;', 'col += TG;'), pu); tapeM.defines = { GT: Q.name === 'low' ? 0 : 1 };
 
