@@ -68,7 +68,8 @@ else it could have been. Nothing here is waiting on you; change any of it when y
 - **Street trees** are the suburb's own two maples (in leaf and bare), one before most lots, none within 26 m of a house that can be gone into.
 - **The ranch's and the split-level's televisions hiss and their fridges hum**; the two-storey house has no power.
 - **In the boat a line of words** says where the other shore lies, how far, where her bow points and which way to turn. The crossing was rowed in a test with W alone: 140 seconds, dock to dock, straight south.
-- **Oliver sits on the bow deck** now, found by measuring the hull.
+- **Oliver sat on the bow deck** in 0.23 and looked to be floating; from 0.24 he is back on the floor of the bow, as in 0.21.
+- **The skins player is the tree body** (`FALLOW_Sounding_Tree.zip`, 23 December). That archive held one model only, so the other four are still robed.
 - **The five are the five new bodies** (the 2K edition, pictures reduced to 1024 px here).
 - **Frame times**: far things are judged by both the middle of their shape and their own origin, and only what is within about 110 m has its pictures uploaded early; none of that on the low setting.
 
