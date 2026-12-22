@@ -33,7 +33,8 @@ function spot(p, pitch) { const i = p.i;
   if (i === 0) { const r = pitch | 0, big = r === 0 || r === 1 || r === 4, off = r === 0 ? [0, 0, 0.05] : r === 4 ? [-0.1, 0, 0] : r === 3 ? [0, 0, 0.045] : [0, 0, 0]; const v = pp(p, big ? 'head_large' : 'head_small'); if (!v) return null; const q = v.clone(); q.x += off[0]; q.z += off[2]; return [big ? 0 : 1, wrist(q, r === 0 ? 0.6 : 1)]; }
   if (i === 1) { const m = 1 + Math.round(clamp((pitch - RANGE[1][0]) / (RANGE[1][1] - RANGE[1][0]), 0, 1) * 5); p.alt = p.alt ? 0 : 1; return [p.alt, wrist(pp(p, 'membrane_' + m, [0, -0.3, 0.02]))]; }
   if (i === 2) { const k = clamp((pitch - RANGE[2][0]) / (RANGE[2][1] - RANGE[2][0]), 0, 1), y = 1.42 - 0.5 * k, z = -0.155 + (y - 0.177) / (1.821 - 0.177) * 0.132; const v = p.im ? p.g.worldToLocal(instToWorld(p, new V3(0, y, z))) : null; return [0, v && v.add(new V3(-0.03, 0, 0.06))]; }
-  if (i === 3) { const k = 11 - Math.round(clamp((pitch - RANGE[3][0]) / (RANGE[3][1] - RANGE[3][0]), 0, 1) * 10); p.key = k; return [k <= 5 ? 0 : 1, wrist(pp(p, 'key_' + k), 0.8)]; }
+  // the horn: its upper eight keys, the lowest note on the eighth (the three nearest the bell are out of the hands' reach in the model's playing pose)
+  if (i === 3) { const k = 8 - Math.round(clamp((pitch - RANGE[3][0]) / (RANGE[3][1] - RANGE[3][0]), 0, 1) * 7); p.key = k; return [k <= 4 ? 0 : 1, wrist(pp(p, 'key_' + k), 0.8)]; }
   const ks = harpKeys(p); if (!ks) return null; const n = Math.round(clamp((pitch - RANGE[4][0]) / (RANGE[4][1] - RANGE[4][0]), 0, 1) * 24), q = ks[n]; p.key = q.k; return [q.v.x < -0.06 ? 0 : 1, wrist(q.v.clone())]; }
 // the harp's 25 keys from the player's left to its right (it is turned half round, so the model's first key is on the right)
 function harpKeys(p) { if (p.hk25) return p.hk25; const out = []; for (let k = 1; k <= 25; k++) { const v = pp(p, 'key_' + k); if (!v) return null; out.push({ k, v }); } out.sort((a, b) => a.v.x - b.v.x); return (p.hk25 = out); }
@@ -83,7 +84,7 @@ function pre(dt) { placeComputer(); const pf = S.pf; if (!pf) return; const tn =
     p.ik = [0, 1].map(s => { if (!playing || p.lift < 0.98) return null; const v = at(p, s, tn); return v ? p.g.localToWorld(v) : null; });
     // the low bow: the right arm bows across, turning at each new note and through long ones; the bow goes with the hand
     if (p.i === 2 && p.parts && p.parts.bow) { while (pf.bowAt.length && pf.bowAt[0] <= tn) { pf.bowAt.shift(); pf.bdir = -pf.bdir; pf.bT = 0; } pf.bT = (pf.bT || 0) + dt; const going = playing && PLAYING.on; if (pf.bT > 1.7) { pf.bdir = -pf.bdir; pf.bT = 0; } if (going) pf.bx = clamp(pf.bx + pf.bdir * 0.15 * dt, -0.12, 0.12); if (Math.abs(pf.bx) >= 0.12) pf.bdir = -Math.sign(pf.bx); p.parts.bow.position.x = pf.bx * p.lift;
-      if (p.ik[1] !== null && playing && p.lift > 0.98) { const b = pp(p, 'bow', [0.33, 0.03, 0.02]); if (b) { b.x += pf.bx; p.ik[1] = p.g.localToWorld(wrist(b, 0.6)); } } }
+      if (p.ik[1] !== null && playing && p.lift > 0.98) { const b = pp(p, 'bow', [0, 0.03, 0.02]); if (b) { b.x += pf.bx; p.ik[1] = p.g.localToWorld(wrist(b, 0.6)); } } }
     // the horn's and the harp's keys go down while their notes sound
     if (p.i === 3 || p.i === 4) { const down = new Set(); for (const [k, a, b] of PRESS[p.i]) if (tn >= a - 0.04 && tn < b) down.add(k); while (PRESS[p.i].length && PRESS[p.i][0][2] < tn - 2) PRESS[p.i].shift(); for (const k in p.parts) { const n = +k.slice(4), g = p.parts[k], d = down.has(n) ? 1 : 0; g.position.y += ((p.i === 4 ? -0.006 : -0.005) * d - g.position.y) * Math.min(1, dt * 40); } } } }
 // after: the horn player's cowl swells on every breath
