@@ -5,7 +5,7 @@
 // Nothing here is a maker's watch: the case, strap, keys and glass are built from boxes, and the glass is drawn.
 import * as THREE from 'three';
 import { clamp } from '../core/util.js';
-import { groundH } from '../world/land.js';
+import { groundH } from '../world/land.js'; import { region } from '../world/land.js';
 import { camera } from '../world/gfx.js';
 import { G, P, say } from './state.js';
 import { HOOKS } from './input.js';
@@ -16,8 +16,10 @@ const fmt = v => String(Math.round(v)).padStart(4, ' '), hm = tod => { const h =
 const heading = yaw => ((Math.round(-yaw * 180 / Math.PI) % 360) + 360) % 360, CARD = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], card = h => CARD[Math.round(h / 45) % 8];
 // what is passed about: "46 -100", or with the way you face as a third number, in degrees from north. Anything with two numbers in it is read
 const code = m => Math.round(m.x) + ' ' + Math.round(m.z) + (m.h === undefined ? '' : ' ' + m.h);
-function parse(s) { const n = String(s || '').replace(/[−–]/g, '-').match(/-?\d+(?:\.\d+)?/g); if (!n || n.length < 2) return null; const x = +n[0], z = +n[1], h = n.length > 2 ? ((+n[2] % 360) + 360) % 360 : undefined; if (!(Math.abs(x) <= LIM && Math.abs(z) <= LIM)) return null; return { x, z, h }; }
-const away = () => G.below || G.inWoods || G.dreaming || G.under || G.rapt || G.photo;
+function parse(s) { const n = String(s || '').replace(/[−–]/g, '-').match(/-?\d+(?:\.\d+)?/g); if (!n || n.length < 2) return null; const x = +n[0], z = +n[1], h = n.length > 2 ? ((+n[2] % 360) + 360) % 360 : undefined; if (!(dryAt(x, z))) return null; return { x, z, h }; }
+const away = () => G.below || G.inWoods || G.dreaming || G.under || G.rapt || G.photo || G.afloat;
+// a place can be marked and gone to wherever there is ground to stand on: the old country, its shore, and the island across the water
+const dryAt = (x, z) => Math.abs(x) <= 1300 && z >= -1300 && z <= 2300 && region(x, z) !== 'sea';
 // ---------- the thing itself, in the camera's space: forearm along x (elbow to the left), the glass toward the eye
 const rig = new THREE.Group(); rig.visible = false; rig.scale.setScalar(1.8); camera.add(rig);
 const M = (c, r, m) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m || 0 }), resin = M(0x17181a, 0.5), plate = M(0x232629, 0.38), steel = M(0x8d9093, 0.35, 0.8), cloth = M(0x30332f, 0.95), glove = M(0x2a2b2c, 0.9);
@@ -58,7 +60,7 @@ const note = s => { W.note = s; W.noteT = 2.6; W.dirty = true; };
 // ---------- what it does
 function mark() { if (away()) return note('NOT FROM HERE'); if (W.marks.length >= MAX) return note('FULL: FORGET ONE'); W.marks.push({ x: Math.round(P.x), z: Math.round(P.z), h: heading(P.yaw), d: G.day || 1, t: G.tod || 0 }); W.sel = W.marks.length - 1; note('SAVED ' + W.marks.length + ': ' + code(W.marks[W.sel])); return true; }
 function forget() { if (!W.marks[W.sel]) return; W.marks.splice(W.sel, 1); W.sel = clamp(W.sel, 0, Math.max(0, W.marks.length - 1)); note('FORGOTTEN'); }
-function go(m) { if (!m) return false; if (away()) { note('NOT FROM HERE'); return false; } W.jump = { x: clamp(m.x, -LIM, LIM), z: clamp(m.z, -LIM, LIM), h: m.h, t: 0, done: false }; W.entry = ''; close(); return true; }
+function go(m) { if (!m) return false; if (away()) { note('NOT FROM HERE'); return false; } W.jump = { x: m.x, z: m.z, h: m.h, t: 0, done: false }; W.entry = ''; close(); return true; }
 function copy() { const m = W.marks[W.sel], s = code(m || { x: P.x, z: P.z, h: heading(P.yaw) }); try { navigator.clipboard.writeText(s).then(() => note('COPIED ' + s), () => note(s)); } catch (e) { note(s); } return s; }
 function paste(text) { const m = parse(text); if (!m) { note('NO PLACE IN THAT'); return false; } W.entry = code(m); W.dirty = true; return true; }
 function open() { if (G.panel === 'watch') return close(); if (G.panel || !G.started || G.rapt || G.photo) return false; G.panel = 'watch'; W.entry = ''; W.noteT = 0; W.dirty = true; return true; }
