@@ -1,15 +1,18 @@
 // What is far off in the fog is not drawn. The fog (gfx.js) leaves a small thing nine parts in ten gone at some distance that changes with the weather; past it the thing is
 // moved to a layer no camera looks at, so neither the picture nor the sun's shadow pass spends a call on it, and it comes back when the walker does. Nothing's own `visible`
 // is touched, so no part of the game is argued with. Big things (the ground, the sea, a cliff) are left alone, and so is whatever the fog does not touch or draws itself.
-// The list is walked a slice at a time: all of it about twice a second.
+// A thing that says its own bounds are not to be trusted (frustumCulled false, or a skinned one) is left alone. The list is walked a slice at a time: all of it about twice a second.
 import * as THREE from 'three';
 import { scene, camera } from './gfx.js';
-const F = { on: true, list: [], i: 0, hid: 0, cut: 400, cutBig: 600, passes: 0 }, _c = new THREE.Vector3(), HID = 2, SEEN = 1;
+const F = { on: true, x: 0, z: 0, list: [], i: 0, hid: 0, cut: 400, cutBig: 600, passes: 0 }, _c = new THREE.Vector3(), HID = 2, SEEN = 1;
+// a ray cast into the world (for a floor, a stair, what is looked at) must find a thing whether or not it is being drawn: every ray looks in the hidden layer too
+for (const k of ['intersectObject', 'intersectObjects']) { const f = THREE.Raycaster.prototype[k]; THREE.Raycaster.prototype[k] = function (...a) { this.layers.enable(1); return f.apply(this, a); }; }
 const reach = (n, k) => { const a = 0.35 * n * n, b = n * 0.93; return (-b + Math.sqrt(b * b + 4 * a * k)) / (2 * a); };
-function gather() { F.list.length = 0; scene.traverse(o => { if (!(o.isMesh || o.isLine || o.isPoints) || o.isInstancedMesh || o.farKeep) return; const m = Array.isArray(o.material) ? o.material[0] : o.material; if (!m || m.fog === false || m.isShaderMaterial || !o.geometry) return; F.list.push(o); }); F.i = 0; F.passes++; }
+function gather() { F.list.length = 0; scene.traverse(o => { if (!(o.isMesh || o.isLine || o.isPoints) || o.isInstancedMesh || o.farKeep || o.frustumCulled === false || o.isSkinnedMesh) return; const m = Array.isArray(o.material) ? o.material[0] : o.material; if (!m || m.fog === false || m.isShaderMaterial || !o.geometry) return; F.list.push(o); }); F.i = 0; F.passes++; }
 function back() { scene.traverse(o => { if (o.farHid) { o.layers.mask = SEEN; o.farHid = 0; } }); F.hid = 0; }
 function farFrame() { if (!F.on) { if (F.hid) back(); return; } if (F.i >= F.list.length) { gather(); const n = Math.max(0.0008, scene.fog.near); F.cut = Math.min(880, Math.max(120, reach(n, 2.3))); F.cutBig = Math.min(880, Math.max(160, reach(n, 3.6))); }
-  const L = F.list, end = Math.min(L.length, F.i + Math.ceil(L.length / 26) + 1), cx = camera.position.x, cz = camera.position.z;
+  const L = F.list, cx = camera.position.x, cz = camera.position.z, jump = Math.hypot(cx - F.x, cz - F.z) > 6; F.x = cx; F.z = cz; if (jump) { gather(); F.jumps = (F.jumps || 0) + 1; }   // moved all at once (the watch, a way under, a test): everything is looked at again now
+  const end = jump ? L.length : Math.min(L.length, F.i + Math.ceil(L.length / 26) + 1);
   for (; F.i < end; F.i++) { const o = L[F.i], g = o.geometry; if (o.layers.mask !== SEEN && !o.farHid) continue; if (!g.boundingSphere) g.computeBoundingSphere(); const bs = g.boundingSphere, e = o.matrixWorld.elements, r = bs.radius * Math.max(Math.hypot(e[0], e[1], e[2]), Math.hypot(e[8], e[9], e[10]));
     if (!(r < 150)) { if (o.farHid) { o.layers.mask = SEEN; o.farHid = 0; F.hid--; } continue; } _c.copy(bs.center).applyMatrix4(o.matrixWorld); const d = Math.hypot(_c.x - cx, _c.z - cz) - r, far = d > (r < 12 ? F.cut : F.cutBig);
     if (far && !o.farHid) { o.layers.mask = HID; o.farHid = 1; F.hid++; } else if (!far && o.farHid) { o.layers.mask = SEEN; o.farHid = 0; F.hid--; } } }
@@ -17,9 +20,10 @@ export { F as FAR, farFrame };
 
 // ---------- pictures are put on the graphics card before they are first looked at. A texture goes up the first time something wearing it is drawn, and a turn of the head
 // at camp used to bring up dozens at once and stop the picture for a second or two. Now they go up a few a frame from the moment the page is there (faster while the
-// door is still shut and nobody is looking), so that by the time a thing is seen its pictures are already where they are needed.
+// door is still shut and nobody is looking), so that by the time a thing is seen its pictures are already where they are needed. Only for what stands within a hundred
+// metres or so, and not at all on the low setting, where memory is short.
 import { renderer } from './gfx.js';
 const W = { q: [], seen: new WeakSet(), t: 0, done: 0, k: 0 }, KEYS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap', 'bumpMap'];
-function warmFrame(dt, started) { W.t -= dt; if (W.t <= 0) { W.t = 2.5; scene.traverse(o => { if (!o.material) return; for (const m of [].concat(o.material)) for (const k of KEYS) { const t = m[k]; if (t && t.isTexture && !W.seen.has(t)) { W.seen.add(t); W.q.push(t); } } }); }
-  let n = started ? (++W.k % 2 ? 1 : 0) : 4; while (n-- > 0 && W.q.length) { const t = W.q.pop(), im = t.image; if (!im || (im.complete === false) || renderer.properties.get(t).__webglTexture) { n++; continue; } try { renderer.initTexture(t); W.done++; } catch (e) { /* it goes up when it is drawn */ } } }
+function warmFrame(dt, started) { if (W.off) return; W.t -= dt; if (W.t <= 0) { W.t = 2.5; const cx = camera.position.x, cz = camera.position.z; scene.traverse(o => { if (!o.material || !o.visible || !o.isMesh) return; const e = o.matrixWorld.elements; if (Math.hypot(e[12] - cx, e[14] - cz) > 110) return; for (const m of [].concat(o.material)) for (const k of KEYS) { const t = m[k]; if (t && t.isTexture && !t.isRenderTargetTexture && !t.isVideoTexture && !t.isDepthTexture && !t.isCubeTexture && !W.seen.has(t)) { W.seen.add(t); W.q.push(t); } } }); }
+  let n = started ? (++W.k % 2 ? 1 : 0) : 4; while (n-- > 0 && W.q.length) { const t = W.q.pop(), im = t.image; if (!im || (im.complete === false) || !(im.width > 0) || renderer.properties.get(t).__webglTexture) { if (W.q.length) n++; continue; } try { renderer.initTexture(t); W.done++; } catch (e) { /* it goes up when it is drawn */ } } }
 export { W as WARM, warmFrame };

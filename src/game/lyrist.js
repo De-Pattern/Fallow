@@ -13,7 +13,7 @@ import { modesOf } from './rigcore.js';
 import { REAL } from './real.js';
 
 // when a finger meets a string, and which: seconds into the eight-second round, string 1 to 6
-const PLUCKS = [[0.25, 3], [0.75, 5], [1.25, 1], [1.75, 6], [2.25, 2], [2.75, 4], [3.25, 3], [3.75, 6], [4.25, 2], [4.75, 5], [5.25, 1], [5.75, 4], [6.25, 3], [6.75, 6], [7.25, 2], [7.75, 4]], ROUND = 8;
+const PLUCKS = [[0.4, 1], [1.2, 2], [2.0, 3], [2.8, 4], [3.6, 5], [4.4, 6], [5.2, 5], [6.0, 4], [6.8, 3], [7.6, 2]], ROUND = 8;   // when its fingers come to which string, as its movement was made (the second model, with the arms joined)
 // six strings, low to high, in semitones from the lowest; and the notes one of them may be found to have moved to
 const TUNES = [[0, 3, 5, 7, 10, 12], [0, 2, 5, 7, 9, 12], [0, 1, 5, 7, 8, 12], [0, 4, 6, 7, 11, 14], [0, 2, 3, 7, 8, 12], [0, 5, 7, 10, 14, 15], [0, 1, 4, 5, 8, 11], [0, 3, 7, 10, 14, 17]];
 const L = { on: 0, up: 0, g: null, mx: null, act: null, t0: 0, k: 0, pace: 1, full: 0.9, wander: 0.3, flo: 0.6, air: 1, left: 0, kinds: {}, did: '', tune: 0, base: 147, strings: TUNES[0].slice(), mat: 'gut', rounds: 0, n: 0, last: null, yaw: 0, was: '' };
