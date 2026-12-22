@@ -161,7 +161,7 @@ function rectW(h, x0, z0, x1, z1) { const a = l2w(h, x0, 0, z0), b = l2w(h, x1, 
 function plan(lot) { const sz = L.SIZE[lot.kind], r = lot.rect; let y = Math.max(groundH(lot.at[0], lot.at[1]), groundH(r[0], r[1]), groundH(r[2], r[1]), groundH(r[0], r[3]), groundH(r[2], r[3])) + 0.03; for (let x = r[0]; x <= r[2]; x += 1) for (let z = r[1]; z <= r[3]; z += 1) y = Math.max(y, groundH(x, z) + 0.05);
   const d = PLANS[lot.kind], h = { kind: lot.kind, lot, n: lot.n, x: lot.at[0], z: lot.at[1], face: lot.face, y0: y, sz, d, mv: [], cols: [], keyed: [], things: [], lights: [], key: lot.kind.replace('house_', '') };
   h.rooms = d.rooms.map(q => { const o = q[10] || {}, r0 = { id: q[0], name: q[1], x0: q[2], z0: q[3], x1: q[4], z1: q[5], f: q[6], c: q[7], fl: q[8], wl: q[9], up: o.up, n: o.n }; r0.lo = r0.up ? Math.min(r0.up[0], r0.up[1]) : r0.f; r0.key = 'hz' + h.key + r0.id; return r0; });
-  const R = id => h.rooms.find(q => q.id === id); h.R = R;
+  const R = id => h.rooms.find(q => q.id === id); h.R = R; for (const r of h.rooms) r.bottom = !h.rooms.some(q => q !== r && q.lo < r.lo && q.x0 < r.x1 && q.x1 > r.x0 && q.z0 < r.z1 && q.z1 > r.z0);
   h.open = d.open.map(q => ({ a: R(q[0]), s: q[1], c: q[2], w: q[3], v0: q[4], v1: q[5], kind: q[6], b: q[7] ? R(q[7]) : null })).map(o => Object.assign(o, { u0: o.c - o.w / 2, u1: o.c + o.w / 2, walk: o.v1 - o.v0 > 1.9 }));
   // the daylight: each window into its room; each doorway between rooms passes a little on
   for (const r0 of h.rooms) { r0.lights = []; r0.amb = 0.34; }
@@ -362,17 +362,17 @@ function ranch(h, inner) { const R = h.R, fr = R('front'), kt = R('kitchen'), b1
   leaves(h, inner, h.outer, [[1.4, -3.6, 1.3, F, 0], [5.2, -3.3, 1.8, 0.1, 0.5]]); }
 
 // the drawers of a dresser: each slides out along its own front, the top one with letters in it
-function drawers(h, dr, which) { for (let i = 1; i <= 3; i++) { const g = node(dr, 'drawer_' + i), mv = mover(h, { g, k: i === 2 ? 0.55 : 0, apply() { g.position.z = -0.32 * this.k; } }), s = SETSIZE.dresser, ob = addObj({ name: 'a drawer', mat: 'wood', size: 0.6, pos: inFrame(h, dr, 0, 0.14 + (i - 1) * 0.28, -0.3), r: 0.25, verbs: 'sr', far: 2.4, isle: 'chipboard drawer', house: h.kind, pri: 0.1 }); void s; h.things.push(ob); opens(ob, mv, ['pull it out', 'push it in']); mv.g.add(drawerBox()); if (i === 2) { h.drawer = mv; mv.g.add(bundle()); } } }
+function drawers(h, dr, which) { for (let i = 1; i <= 3; i++) { const g = node(dr, 'drawer_' + i), mv = mover(h, { g, k: i === 2 ? 1 : 0, apply() { g.position.z = -0.32 * this.k; } }), s = SETSIZE.dresser, ob = addObj({ name: 'a drawer', mat: 'wood', size: 0.6, pos: inFrame(h, dr, 0, 0.14 + (i - 1) * 0.28, -0.3), r: 0.25, verbs: 'sr', far: 2.4, isle: 'chipboard drawer', house: h.kind, pri: 0.1 }); void s; h.things.push(ob); opens(ob, mv, ['pull it out', 'push it in']); mv.g.add(drawerBox()); if (i === 2) { h.drawer = mv; mv.g.add(bundle()); } } }
 // a point in a piece's own frame, in the world
 const inFrame = (h, m, x, y, z) => { const c = Math.cos(m.rotation.y), s = Math.sin(m.rotation.y); return l2w(h, m.position.x + x * c + z * s, m.position.y + y, m.position.z - x * s + z * c); };
 // the box of a drawer, in the drawer's own frame (its front is at z 0 and it runs back toward +z): one mesh
-let DRAWG = null; function drawerBox() { if (!DRAWG) { const parts = [[-0.55, -0.1, 0.02, 0.55, -0.088, 0.44], [-0.56, -0.1, 0.02, -0.545, 0.075, 0.44], [0.545, -0.1, 0.02, 0.56, 0.075, 0.44], [-0.56, -0.1, 0.43, 0.56, 0.075, 0.445]], gs = parts.map(([x0, y0, z0, x1, y1, z1]) => new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2).toNonIndexed());
+let DRAWG = null; function drawerBox() { if (!DRAWG) { const parts = [[-0.55, -0.05, 0.02, 0.55, -0.038, 0.44], [-0.56, -0.05, 0.02, -0.545, 0.075, 0.44], [0.545, -0.05, 0.02, 0.56, 0.075, 0.44], [-0.56, -0.05, 0.43, 0.56, 0.075, 0.445]], gs = parts.map(([x0, y0, z0, x1, y1, z1]) => new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2).toNonIndexed());
     const pos = [], nor = [], uv = []; for (const g of gs) { pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); uv.push(...g.attributes.uv.array); } DRAWG = new THREE.BufferGeometry(); DRAWG.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); DRAWG.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); DRAWG.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); DRAWG.setAttribute('color', new THREE.Float32BufferAttribute(new Array(pos.length).fill(0.62), 3)); share(DRAWG); }
   const m = new THREE.Mesh(DRAWG, MT.cab); m.receiveShadow = true; return m; }
 // in a drawer: a bundle of letters tied with string and a few photographs, curling
 const BM = {}; function bundle() { const g = new THREE.Group(), pm = BM.p || (BM.p = inOf(SM({ color: 0xe8e2cf, roughness: 0.9 }))), sm = BM.s || (BM.s = inOf(SM({ color: 0x9a8d72, roughness: 1 }))), ph = BM.f || (BM.f = inOf(SM({ color: 0x5a5650, roughness: 0.4 })));
   for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.004, 0.11), pm); m.position.set(-0.18, 0.06 + i * 0.005, 0.02 + i * 0.003); m.rotation.y = rr(-0.06, 0.06); g.add(m); } { const s = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.03, 0.115), sm); s.position.set(-0.18, 0.07, 0.03); g.add(s); }
-  for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.002, 0.15), ph); m.position.set(0.12 + i * 0.05, 0.062 + i * 0.003, rr(-0.03, 0.05)); m.rotation.y = rr(-0.4, 0.4); m.rotation.z = rr(-0.05, 0.05); g.add(m); } g.position.set(0.08, -0.148, 0.04); return g; }
+  for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.002, 0.15), ph); m.position.set(0.12 + i * 0.05, 0.062 + i * 0.003, rr(-0.03, 0.05)); m.rotation.y = rr(-0.4, 0.4); m.rotation.z = rr(-0.05, 0.05); g.add(m); } g.position.set(0.08, -0.098, 0.15); return g; }
 
 // the split-level: the living room and kitchen on the street's level, bedrooms half a flight up, the den half a flight down with the television on
 function split(h, inner) { const R = h.R, lv = R('living'), kt = R('kitchen'), b1 = R('bed1'), b2 = R('bed2'), dn = R('den'), ub = R('ubath');
@@ -406,7 +406,7 @@ function twostorey(h, inner) { const R = h.R, fr = R('front'), kt = R('kitchen')
   h.tub = bathroom(h, ub, 'z1', [-2.3, 4.0, H2], [-4.4, 2.3]);
   // the swing on the porch, hung from the ceiling: E sets it going
   { const pv = new THREE.Group(); pv.position.set(-3.0, C, -5.5); h.outer.add(pv); const sw = node('house_twostorey', 'porch_swing', [1.85, 2.0, 0.6]); sw.position.y = -2.0; pv.add(sw); lamps.litAll(sw); const o = addObj({ name: 'the porch swing', mat: 'wood', size: 1.3, pos: l2w(h, -3.0, F + 0.5, -5.5), r: 0.75, verbs: 'sr', far: 3, isle: 'slatted swing on chains', house: h.kind, mesh: sw }); o.pos.copy(l2w(h, -3.0, F + 0.5, -5.5)); h.things.push(o);
-    h.swing = { g: pv, a: 0, v: 0 }; o.use = () => { h.swing.v += 0.9; strike(o, 0.2, 0.3); }; o.useName = 'set it swinging'; h.cols.push(Object.assign(rectW(h, -3.95, -5.8, -2.05, -5.2), { y0: -99, y1: 99 })); }
+    h.swing = { g: pv, a: 0, v: 0 }; o.use = () => { h.swing.v += 0.9; h.swing.peak = 0; strike(o, 0.2, 0.3); }; o.useName = 'set it swinging'; h.cols.push(Object.assign(rectW(h, -3.95, -5.8, -2.05, -5.2), { y0: -99, y1: 99 })); }
   leaves(h, inner, h.outer, [[2.0, -3.4, 1.0, F, 0], [-2.8, -5.2, 1.5, F, 0.55]]); void b2; void ch; }
 
 // ---------- the parts
@@ -421,17 +421,40 @@ for (const lot of LOTS) part({ name: 'house ' + lot.n, at: lot.at, r: 18, async 
   wake() { if (A.ready) post({ type: 'walls', list: walls }); }, sleep() { const h = HS[lot.kind]; if (h) { if (h.tv) h.tv.k = 0; h.made = false; } },
   frame(dt, t) { const h = HS[lot.kind]; if (!h || !h.made) return; houseFrame(h, dt, t); } });
 
+// ---------- walls that hold at any speed. The game's colliders are pushed out of by the nearest edge, and a wall is thin: a step of 0.2 m or more (walking on a slow frame,
+// running, loping) can come out on its far side. So each house also keeps the walker in the room they are in: they leave its floor only through an opening that is open,
+// and come in from outside only through an open door. A shut door, the garage door and every wall hold.
+const passable = o => o.walk && o.kind !== 'garage' && !(o.leaf && o.leaf.k < 0.25);
+function keepIn(h) { const c = Math.cos(h.face), s = Math.sin(h.face), dx = P.x - h.x, dz = P.z - h.z, fy = P.y - h.y0; let x = dx * c - dz * s, z = dx * s + dz * c, moved = false;
+  const inR = r => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1 && fy >= r.lo - 0.6 && fy < r.c;
+  // put somewhere (a jump further than a stride, the first frame near): the room is found again, not kept
+  if (!h.last || Math.hypot(x - h.last[0], z - h.last[1]) > 1.2) { h.cur = null; h.last = null; }
+  let r = h.cur; if (r && !(fy >= r.lo - 0.6 && fy < r.c + 0.5)) r = h.cur = null;
+  if (r && !inR(r)) { let gone = 0; for (const s0 of ['x0', 'x1', 'z0', 'z1']) { const sd0 = sideOf(r, s0), across = sd0.ax === 'x' ? x : z, along = sd0.ax === 'x' ? z : x, d = (sd0.at - across) * sd0.n; if (d <= 0) continue;
+      if (holesOf(h, r, s0).some(o => passable(o) && along > o.u0 + 0.03 && along < o.u1 - 0.03)) { gone = Math.max(gone, d); continue; } const v = sd0.at + sd0.n * 0.1; if (sd0.ax === 'x') x = v; else z = v; moved = true; }
+    if (!moved && gone > T + 0.06) h.cur = r = null; }
+  // come from outside this frame (the last place was outside the walls, a stride away): only through an open outer door, whose face the step crossed. Otherwise out again by the nearest face
+  if (!moved && !h.cur && h.last && !h.last[2]) { const [x0l, z0l] = h.last; for (const w of h.d.wings) { const [x0, z0, x1, z1] = w.r; if (!(x > x0 && x < x1 && z > z0 && z < z1)) continue;
+      const door = h.open.some(o => { if (o.b || !passable(o)) return false; const q = sideOf(o.a, o.s), pl = q.at - q.n * T, a0 = q.ax === 'x' ? x0l : z0l, a1 = q.ax === 'x' ? x : z, b0 = q.ax === 'x' ? z0l : x0l, b1 = q.ax === 'x' ? z : x; if ((a0 - pl) * (a1 - pl) > 0) return false; const t = Math.abs(a1 - a0) < 1e-6 ? 0 : (pl - a0) / (a1 - a0), along = b0 + (b1 - b0) * t; return along > o.u0 + 0.03 && along < o.u1 - 0.03; });
+      if (door) break; const e = [[x - x0, 'x', x0 - 0.12], [x1 - x, 'x', x1 + 0.12], [z - z0, 'z', z0 - 0.12], [z1 - z, 'z', z1 + 0.12]].sort((a, b) => a[0] - b[0])[0]; if (e[1] === 'x') x = e[2]; else z = e[2]; moved = true; break; } }
+  if (!moved) { const now = h.rooms.find(inR); if (now) h.cur = now; }
+  if (moved) { P.x = h.x + x * c + z * s; P.z = h.z - x * s + z * c; h.kept = (h.kept || 0) + 1; }
+  h.last = [x, z, h.d.wings.some(w => x > w.r[0] && x < w.r[2] && z > w.r[1] && z < w.r[3])]; }
+
 // ---------- every frame, while near
 const _p = new V3(), FAR = 1e7;
 function houseFrame(h, dt, t) { const lx = P.x - h.x, lz = P.z - h.z, near = Math.hypot(lx, lz) < 32, fy = P.y - h.y0; h.inner.visible = near;
   // which rooms the walker is in the height of: rooms over rooms are told apart so, and so are their walls and furniture
-  for (const r of h.rooms) G[r.key] = fy >= r.lo - 0.7 && fy < r.c - 0.4;
+  for (const r of h.rooms) G[r.key] = (r.bottom || fy >= r.lo - 0.7) && fy < r.c - 0.4;
   for (const c of h.cols) { const on = !c.off && fy >= c.y0 - 0.5 && fy <= c.y1 - 0.5; c.x0 = on ? c.k.x0 : FAR; c.x1 = on ? c.k.x1 : FAR; c.z0 = on ? c.k.z0 : FAR; c.z1 = on ? c.k.z1 : FAR; }
   for (const m of h.mv) { if (Math.abs(m.to - m.k) > 1e-3) { m.k += Math.sign(m.to - m.k) * Math.min(Math.abs(m.to - m.k), dt * 2.2); m.apply(); } }
-  if (!near) return;
+  if (!near) { h.cur = null; h.last = null; return; }
+  if (Math.hypot(lx, lz) < 16) keepIn(h); else { h.cur = null; h.last = null; }
+  // what the windows let in falls with the day: after dark a room has only what is on in it
+  IU.hsK.value = 0.9 * (1 - 0.85 * (G.night || 0));
   if (h.fan) { h.fan.w += ((h.fan.on ? 0.55 : 0) - h.fan.w) * Math.min(1, dt * 0.3); h.fan.g.rotation.y += h.fan.w * dt; }
   if (h.tv) { TVN.t -= dt; if (TVN.t < 0) { TVN.t = 0.05; snow(); } h.tv.k = 0.6 + 0.16 * Math.random(); }
-  if (h.swing) { const s = h.swing; s.v += (-9.8 / 2.0 * Math.sin(s.a) - 0.25 * s.v) * dt; s.a += s.v * dt; s.g.rotation.x = s.a; }
+  if (h.swing) { const s = h.swing; s.v += (-9.8 / 2.0 * Math.sin(s.a) - 0.25 * s.v) * dt; s.a += s.v * dt; s.g.rotation.x = s.a; s.peak = Math.max(s.peak || 0, Math.abs(s.a)); }
   if (PHONE.h && PHONE.h.house === h) { if (PHONE.t > 0) { PHONE.t -= dt; PHONE.ph += dt; const on = (PHONE.ph % 6) < 2 && PHONE.h.mv.k < 0.1, f = on ? Math.random() * 2 - 1 : 0; PHONE.jx = f * 0.004; PHONE.jy = Math.abs(f) * 0.006; PHONE.jr = f * 0.05; } else PHONE.jx = PHONE.jy = PHONE.jr = 0; PHONE.h.mv.apply(); } }
 PHONE.jx = PHONE.jy = PHONE.jr = 0;
 
@@ -440,7 +463,7 @@ PHONE.jx = PHONE.jy = PHONE.jr = 0;
 function ring(s) { PHONE.t = s || 24; PHONE.ph = 0; const o = PHONE.h && PHONE.h.obj; emit('phone', { type: 'ring', s: PHONE.t, pos: o ? o.pos.clone() : null, obj: o }); return !!o; }
 const RAY = new THREE.Raycaster(), DOWN = new V3(0, -1, 0);
 // places where something could have been left, across the three houses: { x, y, z, yaw, where, house }. Those in a drawer are in the drawer left half open
-function spots() { const out = []; for (const lot of LOTS) { const h0 = HS[lot.kind] || plan(lot), list = SPOTS[lot.kind]; for (const [x, y, z, yaw, where, ref] of list) { let p = l2w(h0, x, y, z); if (h0.made) { h0.root.updateMatrixWorld(true); if (ref === 'drawer' && h0.drawer) p = h0.drawer.g.localToWorld(new V3(0.4, -0.084, 0.09)); else { const was = h0.inner.visible; h0.inner.visible = true; RAY.set(_p.set(p.x, ref === 'piano' ? h0.y0 + 2.4 : p.y + 0.3, p.z), DOWN); RAY.far = ref === 'piano' ? 2.4 : 0.7; const hit = RAY.intersectObject(h0.root, true)[0]; h0.inner.visible = was; if (hit) p.y = hit.point.y + 0.004; } } out.push({ x: p.x, y: p.y, z: p.z, yaw: yaw + h0.face, where, house: lot.kind }); } } return out; }
+function spots() { const out = []; for (const lot of LOTS) { const h0 = HS[lot.kind] || plan(lot), list = SPOTS[lot.kind]; for (const [x, y, z, yaw, where, ref] of list) { let p = l2w(h0, x, y, z); if (h0.made) { h0.root.updateMatrixWorld(true); if (ref === 'drawer' && h0.drawer) p = h0.drawer.g.localToWorld(new V3(0.4, -0.034, 0.22)); else { const was = h0.inner.visible; h0.inner.visible = true; RAY.set(_p.set(p.x, ref === 'piano' ? h0.y0 + 2.4 : p.y + 0.3, p.z), DOWN); RAY.far = ref === 'piano' ? 2.4 : 0.7; const hit = RAY.intersectObject(h0.root, true)[0]; h0.inner.visible = was; if (hit) p.y = hit.point.y + 0.004; } } out.push({ x: p.x, y: p.y, z: p.z, yaw: yaw + h0.face, where, house: lot.kind }); } } return out; }
 // the same places before a house has been made (kept in step with the lists in ranch(), split() and twostorey())
 const SPOTS = { house_ranch: [[-6.32, F + 0.53, -2.4, 0, 'on a bed'], [-3.85, F + 0.36, -2.7, H2, 'in an open drawer', 'drawer'], [0.6, F + 0.8, 2.05, 0, 'on the kitchen table'], [5.9, 0.12, -1.6, 0.4, 'in the garage'], [-2.9, F + 0.13, -3.47, 0, 'in the bath']],
   house_split: [[4.85, LU + 0.53, -4.4, -H2, 'on a bed'], [2.17, LU + 0.36, -3.0, -H2, 'in an open drawer', 'drawer'], [2.3, LD + 0.35, -1.0, -H2, 'on the den\'s sofa'], [-3.3, LM + 0.8, 2.4, 0, 'on the kitchen table']],
