@@ -1058,5 +1058,23 @@ Nothing here was heard. Pictures were looked at as stills.
 - Scraping by a held finger is checked on the emulated phone by `play9` ("a finger held still scrapes for as long as it stays"). The finger as the bow arm, the + and −, and medium on a real phone were not tried.
 - Checks for 0.20: engine tests pass; `play38` (now 60 checks, both ways up), `play9` (its smallest button is now 28 px when options are many, 40 when few), `play7` and `play37` pass. The iPhone app compiled and began on the simulated iPhone with these changes. Other play tests not run. Nothing heard. Not on a real phone yet.
 
-## The island (proposed 21 December 2026; nothing built)
-- The proposal, seven mockups, the model briefs, a brainstorm handoff, the split of the work and fourteen spec files are in `docs/island/`. Building waits for the owner to read `docs/island/PROPOSAL.md` and answer its four questions; the list of chunks is `docs/island/TASKS.md`, and boxes are added here when it starts.
+## The island (21 and 22 December 2026): 0.21
+The job is `docs/island/PROPOSAL.md`; each part was built from a spec in `docs/island/specs/`, most by separate sessions on their own branches, read and merged here. What the owner was not asked and was decided for him is in `docs/island/TODO-OWNER.md`.
+- [x] The seam: sea level, the island's ground, the walk limit at the water, parts that are made near and put away far, stand-ins, a bus, kept fields (`src/island/index.js`, `land.js`).
+- [x] The sea round the country and the island, three clear places with a drowned tree under each, things standing in the shallows (`sea.js`).
+- [x] Two docks and the boat, rowed with the walking keys, with weight; Oliver in the bow; six seats (`boat.js`).
+- [x] The island's plan and its streets: roads, pavements, 25 houses on their lots, poles and wires, sodium lamps, yards, the school, the car park; grass on its lawns (`layout.js`, `streets.js`).
+- [x] Lamplight without lights: the eight nearest lamps light whatever is near them (`lamps.js`). A real light froze the game for half a minute and is never to be added.
+- [x] Three houses that can be gone into, the office, the mall (`houses.js`, `office.js`, `mall.js`).
+- [x] The forest, its green lamps and its clearing; the cave, its crystal and its chamber (`forest2.js`, `cave.js`).
+- [x] The models: 74 files in three batches, checked against their briefs (`docs/island/models-in.md`).
+- [x] The deep engine: the owner's formant FM, strikes and bodies, pressed block and drums ported and measured against 82 of his own sounds; rooms (echo, plate, shimmer) added (`src/deep.js`).
+- [x] The crystal wall: the pressed block seen and heard as one thing, worked where you look, glistening; the keyboard comes up with a tool; the cave's long cold room (`wall.js`).
+- [x] The lustres: four wet black ones in the forest that keep the mark of a hand and sound where they are touched (`lustres.js`).
+- [x] The island's animals: birds on the wires, waders, the canopy bird, gliders, lamp insects, frogs (`fauna2.js`), and their calls (`voices.js`).
+- [x] The five: asked for two halves, following, seated in the boat, seated at the fire (`five.js`).
+- [x] The composer: an arrangement as data, the field computer's screen, the five instruments, playing on the engine's clock, playing in from the keyboard, the five playing it with their hands on their notes, the file at the bedroll (`arrcore.js`, `composer.js`, `consortcore.js`, `perform.js`, `fiveplay.js`).
+- [x] The island's voices: its materials, drops, the lamps' hum close by, the office's machines, the suburb's quiet (`voices.js`).
+- [x] The tape look, faint, faded in on the crossing (`grade.js`).
+- [x] The manual, the help list and the project notes.
+- Not heard: any of it. Not done: see the end of `docs/island/TODO-OWNER.md`.
