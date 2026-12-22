@@ -18,7 +18,9 @@ const HT = 384, hmap = (() => { const d = new Uint16Array(HT * HT * 4), hf = THR
    
     ok *= 1 - 0.97 * m.trod; ok *= 1 - 0.6 * m.gravel; d[k] = hf(hh); d[k + 1] = hf(ok); d[k + 2] = hf(sstep(0.36, 0.52, forest(x, z))); d[k + 3] = hf(m.marsh); }
   const t = new THREE.DataTexture(d, HT, HT, THREE.RGBAFormat, THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
-const HGLSL = `uniform sampler2D hT; vec4 H(vec2 w){ return texture2D(hT, (w/${TW.toFixed(1)}+.5)*${((HT - 1) / HT).toFixed(6)}+${(0.5 / HT).toFixed(6)}); }`;
+// The map that grass and rain read can be changed for another piece of land (the island has its own): HU.hT is the map, HU.hAt where its middle is and how far across it lies. Everything that reads it shares these two
+const HU = { hT: { value: hmap }, hAt: { value: new THREE.Vector3(0, 0, TW) } };
+const HGLSL = `uniform sampler2D hT; uniform vec3 hAt; vec4 H(vec2 w){ return texture2D(hT, ((w-hAt.xy)/hAt.z+.5)*${((HT - 1) / HT).toFixed(6)}+${(0.5 / HT).toFixed(6)}); }`;
 const NOISE = `float gh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+vec2(1,1)),f.x),f.y);} float gf(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*gn(p);p=p*2.03+7.1;a*=.5;}return s;}`;
 // rings where drops land, as a slope to add to the water's normal
 const RINGS = `vec2 rings(vec2 p, float t, float amt){ vec2 s=vec2(0.); for(int k=0;k<2;k++){ vec2 q=p*(k==0?2.6:4.3)+float(k)*17.3; vec2 c=floor(q); float ph=fract(t*(1.6+float(k)*.5)+gh(c)*5.); vec2 o=fract(q)-.5-(vec2(gh(c+floor(t*1.6+gh(c)*5.)),gh(c*1.7-floor(t*1.6+gh(c)*5.)))-.5)*.6; float r=length(o); float wv=sin(r*52.-ph*20.)*smoothstep(.42,.0,r)*(1.-ph)*smoothstep(0.,.08,r); s+=normalize(o+1e-4)*wv; } return s*amt; }`;
@@ -64,4 +66,4 @@ const FN = 180, foot = (() => { const t = tex(64, 128, (g, w, h) => { g.clearRec
 function footprint(x, z, yaw, kind) { const o = foot.o, e = 0.2, hx = groundH(x + e, z) - groundH(x - e, z), hz = groundH(x, z + e) - groundH(x, z - e); o.position.set(x, groundH(x, z) + 0.012, z); o.rotation.set(Math.atan2(hz, 2 * e), yaw, -Math.atan2(hx, 2 * e), 'YXZ'); o.scale.setScalar(1); o.updateMatrix();
   foot.m.setMatrixAt(foot.i, o.matrix); foot.m.setColorAt(foot.i, kind === 'snow' ? foot.c.setRGB(0.25, 0.28, 0.33) : foot.c.setRGB(0.022, 0.018, 0.014)); foot.i = (foot.i + 1) % FN; foot.m.instanceMatrix.needsUpdate = true; foot.m.instanceColor.needsUpdate = true; }
 
-export { TW, terrain, water, splat, footprint, NOISE, RINGS, inside, hmap, HGLSL };
+export { TW, terrain, water, splat, footprint, NOISE, RINGS, inside, hmap, HGLSL, HU, HT };
