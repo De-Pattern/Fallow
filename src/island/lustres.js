@@ -2,7 +2,7 @@
 // anything; they hold still so slowly that you are not sure they moved, and now and then all four are facing the same empty place. Their skin is one block of 28 by 16 marks each, wrapped
 // round the body by its texture coordinates: what the hand presses into it is seen (the body gives along its normals, up to 6 cm), heard (the deep engine's pressed block, docs/island/DEEP-DESIGN.md
 // 6.3) and kept; an impression stays, then slides along the body and thins, and is gone in about eight minutes. Worked where the walker looks: the left button held is a hand laid on it, a click a slap.
-// The skin is black soft plastic gone wet: a clear coat, drops running down it, blue-white flecks set inside it, and over it a thin film of oil whose colours turn with the angle and pool under a hand.
+// The skin is black soft plastic gone wet: a clear coat, drops running down it, the owner's blue-white flecks in it (painted in the model's own colours; light glints in them, a few at a time, as the eye moves), and over it a thin film of oil whose colours turn with the angle and pool under a hand.
 import * as THREE from 'three';
 import { Q } from '../core/quality.js';
 import { camera } from '../world/gfx.js';
@@ -49,13 +49,13 @@ function place(flat) { const near = LAMPS.map(l => [l[0], l[1]]).filter(l => Mat
 // ---------- the skin
 // the film's colour by the cosine of the angle to the eye and the film's thickness: interference in a film of oil (n 1.33) 280 to 430 nm thick (chosen so that it is mostly petrol blue, with violet, teal and green and a little gold, and almost never orange or red), at three wavelengths, then greyed toward its own
 // brightness so it is never the whole rainbow at once. The shader works it out; on low it reads the same numbers from this picture
-const filmAt = (cv, th) => { const ct = Math.sqrt(1 - (1 - cv * cv) / 1.77), d = 280 + 150 * th, I = [640, 540, 445].map(l => 0.5 - 0.5 * Math.cos(TAU * 2 * 1.33 * d * ct / l)), g = I[0] * 0.3 + I[1] * 0.45 + I[2] * 0.25; return I.map(v => g + (v - g) * 0.6); };
+const filmAt = (cv, th) => { const ct = Math.sqrt(1 - (1 - cv * cv) / 1.77), d = 280 + 150 * th, I = [640, 540, 445].map(l => 0.5 - 0.5 * Math.cos(TAU * 2 * 1.33 * d * ct / l)), g = I[0] * 0.3 + I[1] * 0.45 + I[2] * 0.25; return I.map(v => g + (v - g) * 0.52); };
 let LUT = null; const lut = () => { if (LUT) return LUT; const w = 64, h = 32, a = new Uint8Array(w * h * 4); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const c = filmAt(i / (w - 1), j / (h - 1)), k = (j * w + i) * 4; a[k] = c[0] * 255; a[k + 1] = c[1] * 255; a[k + 2] = c[2] * 255; a[k + 3] = 255; } LUT = new THREE.DataTexture(a, w, h, THREE.RGBAFormat); LUT.magFilter = LUT.minFilter = THREE.LinearFilter; LUT.wrapT = THREE.MirroredRepeatWrapping; LUT.needsUpdate = true; return LUT; };
 const FILM = `vec3 film(float cv,float th){
 #ifdef LS_LUT
   return texture2D(lsLut,vec2(cv,th)).rgb;
 #else
-  float ct=sqrt(1.-(1.-cv*cv)/1.77); vec3 I=.5-.5*cos(6.2832*2.*1.33*(280.+150.*th)*ct/vec3(640.,540.,445.)); float g=dot(I,vec3(.3,.45,.25)); return mix(vec3(g),I,.6);
+  float ct=sqrt(1.-(1.-cv*cv)/1.77); vec3 I=.5-.5*cos(6.2832*2.*1.33*(280.+150.*th)*ct/vec3(640.,540.,445.)); float g=dot(I,vec3(.3,.45,.25)); return mix(vec3(g),I,.52);
 #endif
 }`;
 const HASH = `float lh(vec3 c){ return fract(sin(dot(c,vec3(12.9898,78.233,37.719)))*43758.5453); } vec3 lh3(vec3 c){ return fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*43758.5453); }
@@ -79,15 +79,19 @@ const FPARS = 'uniform sampler2D lsLut; uniform float lsT, lsBr; uniform vec3 la
 // what light does on it, after the forest has had its say (vCan: x the lamps' light here, y the sky's share, z how deep in the forest). The lamps are the nine green ones; nothing here is a light in the scene
 const OUT = `{ vec3 N=normalize(normal), V=normalize(vViewPosition); float cv=clamp(dot(N,V),0.,1.), fr=.04+.96*pow(1.-cv,5.), gr=pow(1.-cv,2.2);
   float th=clamp(ln3(vLo*1.4+vec3(0.,lsT*.03,lsT*.017))*.7+ln3(vLo*4.1-vec3(lsT*.045))*.25-.08+.3*vLm.y+.45*vLm.x+.06*lsBr,0.,1.); float pool=1.+1.8*vLm.y+2.2*vLm.x; vec3 fc=film(cv,th);
-  vec3 q=(vLo-normalize(vLc-vLo)*.0045)/.0052, cc=floor(q); float fk=step(.95,lh(cc))*smoothstep(.48,.12,length(fract(q)-.5-(lh3(cc+3.)-.5)*.35)); vec3 cn=normalize(N+(lh3(cc)-.5)*1.7);
+  vec3 q=vLo/.006, cc=floor(q); float fk=0.;
+#ifdef USE_COLOR
+  fk=smoothstep(.06,.17,vColor.g)*step(.93,lh(cc))*smoothstep(.5,.15,length(fract(q)-.5-(lh3(cc+3.)-.5)*.35));
+#endif
+  vec3 cn=normalize(N+(lh3(cc)-.5)*1.7);
   vec3 wl=mix(lampC,vec3(dot(lampC,vec3(.333))),.7); float sp=0., br=0., gl=0., tr=0.;
   for(int i=0;i<9;i++){ vec3 d=(viewMatrix*vec4(lampP[i],1.)).xyz+vViewPosition; float qq=dot(d,d); if(qq>900.) continue; vec3 Ld=d*inversesqrt(qq); float a=1.-qq/900.; a=a*a*9./(1.+qq*.16); float nl=dot(N,Ld); vec3 H=normalize(Ld+V); float nh=max(dot(N,H),0.);
     sp+=a*(pow(nh,600.)*2.4+pow(nh,48.)*.1)*step(0.,nl); br+=a*(pow(nh,12.)*.7+.12)*max(nl,0.)*(.25+gr); gl+=a*pow(max(dot(cn,H),0.),90.)*(1.-.6*max(nl,0.)); tr+=a*pow(max(dot(V,-Ld),0.),6.)*pow(1.-cv,5.); }
   float sky=vCan.y*(.25+.75*day);
   outgoingLight+=lampC*sp + fc*wl*br*(.5+1.1*fr)*pool + fc*(.003+.085*gr+.05*vLm.x)*sky*pool + vec3(.86,.92,1.)*fk*(gl*1.8+.025*sky*pow(max(dot(cn,V),0.),160.))*(1.-fr) + vec3(.026,.017,.009)*tr*dot(lampC,vec3(.333)); }`;
-function skin(b, src) { const m = new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.13, metalness: 0, normalMap: src && src.normalMap || null, roughnessMap: src && src.roughnessMap || null, envMapIntensity: 0.85 }); if (m.normalMap) m.normalScale.set(0.22, 0.22); m.name = 'film'; m.defines = LOW ? { LS_LUT: '' } : {};
+function skin(b, src, painted) { const m = new THREE.MeshStandardMaterial({ color: painted ? 0xffffff : 0x050506, vertexColors: !!painted, roughness: 0.13, metalness: 0, normalMap: src && src.normalMap || null, roughnessMap: src && src.roughnessMap || null, envMapIntensity: 0.85 }); if (m.normalMap) m.normalScale.set(0.22, 0.22); m.name = 'film'; m.defines = LOW ? { LS_LUT: '' } : {};
   const u = { lsMark: { value: b.tex }, lsBox: { value: new THREE.Vector4(...b.box) }, lsBoxY: { value: new THREE.Vector2(...b.boxY) }, lsOff: { value: new THREE.Vector2() }, lsSc: { value: b.scale }, lsCam: { value: new V3() }, lsLut: { value: LOW ? lut() : null }, lsT: { value: 0 }, lsBr: { value: 0 } }; b.uni = u;
-  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = VPARS + sh.vertexShader.replace('#include <begin_vertex>', VERT); sh.fragmentShader = FPARS + sh.fragmentShader.replace('#include <normal_fragment_maps>', DROPS); };
+  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = VPARS + sh.vertexShader.replace('#include <begin_vertex>', VERT); sh.fragmentShader = FPARS + sh.fragmentShader.replace('#include <normal_fragment_maps>', DROPS).replace('#include <color_fragment>', '#include <color_fragment>\n#ifdef USE_COLOR\n  diffuseColor.rgb*=mix(1.,.45,smoothstep(.06,.17,vColor.g));\n#endif'); };
   m.customProgramCacheKey = () => 'lustre' + (LOW ? 'L' : ''); m.extra = [b.tex]; return shade(m, { name: 'lustre', out: OUT }); }
 const water = () => shade(wavy(new THREE.MeshStandardMaterial({ color: 0x060807, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.8 }), { name: 'lustre', noise: NOISE, rings: RINGS, slope: 's+=vec2(gn(p*7.+gt*.1)-.5,gn(p*7.-gt*.08+3.)-.5)*.01;' }), { name: 'basin' });
 
@@ -169,7 +173,7 @@ function dress(b) { const g = b.grp; let film = null, src = null; g.traverse(c =
   if (!film) return; film.geometry.computeBoundingBox(); const bb = film.geometry.boundingBox; b.box = [(bb.min.x + bb.max.x) / 2, Math.max(1e-3, (bb.max.x - bb.min.x) / 2), (bb.min.z + bb.max.z) / 2, Math.max(1e-3, (bb.max.z - bb.min.z) / 2)]; b.boxY = [bb.min.y, 1 / Math.max(1e-3, bb.max.y - bb.min.y)];
 
   b.tex = new THREE.DataTexture(new Uint8Array(N * 4), GX, GY, THREE.RGBAFormat); b.tex.magFilter = b.tex.minFilter = THREE.LinearFilter; b.tex.wrapS = b.wrapU ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; upload(b);
-  g.traverse(c => { if (!c.isMesh) return; if (c === b.waterMesh) { c.material = water(); b.water = c; return; } if (c.material.name === 'film' || !g.made) { c.material = b.mat = b.mat || skin(b, src); c.frustumCulled = false; } });
+  g.traverse(c => { if (!c.isMesh) return; if (c === b.waterMesh) { c.material = water(); b.water = c; return; } if (c.material.name === 'film' || !g.made) { c.material = b.mat = b.mat || skin(b, src, !!c.geometry.attributes.color && g.made); c.frustumCulled = false; } });
   // what the hand finds: the body at rest, the same shape and place without the bones (they move it a degree or two)
   b.rc = new THREE.Mesh(film.geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); b.rc.matrixAutoUpdate = false; b.film = film; g.updateMatrixWorld(true); rest(b, _m2).decompose(_v, new THREE.Quaternion(), b.scale);
   _bx.setFromObject(g); const sz = _bx.getSize(_v); b.span = [Math.max(sz.x, sz.z) * 1.3, sz.y]; b.h = sz.y;
