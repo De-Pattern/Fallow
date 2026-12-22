@@ -27,3 +27,10 @@ Everything here is yours to overrule. Nothing was heard: every level and tone wa
 - **The spectral and vocal synthesis from your screen recording** has not been looked at yet; you asked for it after this.
 - **The Fathom's roll** (opening to twice its size) is rare by design and was not seen in a test.
 - **The case of instruments does not open**, and the tent cannot be gone into.
+
+## Added on 23 December
+
+- **The igloo** is Astra's, with its fishing hole, small fire and green glove. It stands a hand's breadth above the ice so that the water in the hole shows. The television is against its far wall on its own stand; a socket box and a cable to it were added here, since the model has none.
+- **The Fathom's shadow** was made darker and sharper after the first pictures showed almost nothing. It is seen in test pictures as dark shapes in the ice from twenty metres and as the whole floor going dark when one stands over it. Whether it reads as a creature swimming, in motion, has not been judged by eye in play.
+- **The vocoder** (`vox` in `src/cold.js`), after your screen recording: a bank of fourteen bands that lays the shape of one sound on a chord made here, or the shape of a moving mouth. The Keepers now give back what you played in their own reedy voice as well, the Fathom's answer has a low throat under it, and the chanting under the ice is a mouth moving through vowels. The harmony voices are part of it; the bit reduction is a knob on it (`crush`). The cepstral morph in the recording is the same idea done finer; it was not built as such.
+- **The watch on an upright phone** was black because it was held further off than the plane that is in focus. It is now made smaller where it is. Seen in an emulated phone only.

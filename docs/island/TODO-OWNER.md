@@ -62,3 +62,19 @@ else it could have been. Nothing here is waiting on you; change any of it when y
 - **The five are one body at five heights and shades**, as the models came.
 - **Oliver's place in the bow** was moved when the rope went and has not been photographed since.
 - **Four tests were changed to match the game as joined up** (the seam's, the cave's, the composer's and the tape look's): each had a check that was true of its part alone and is not true of the whole. What was changed is in the commits.
+
+## Since 0.21 (22 and 23 December)
+
+- **Street trees** are the suburb's own two maples (in leaf and bare), one before most lots, none within 26 m of a house that can be gone into.
+- **The ranch's and the split-level's televisions hiss and their fridges hum**; the two-storey house has no power.
+- **In the boat a line of words** says where the other shore lies, how far, where her bow points and which way to turn. The crossing was rowed in a test with W alone: 140 seconds, dock to dock, straight south.
+- **Oliver sits on the bow deck** now, found by measuring the hull.
+- **The five are the five new bodies** (the 2K edition, pictures reduced to 1024 px here).
+- **Frame times**: far things are judged by both the middle of their shape and their own origin, and only what is within about 110 m has its pictures uploaded early; none of that on the low setting.
+
+### Open, and not understood
+
+- **The office's upper stairs.** In `play43` the walker cannot get from the first landing to the second flight whenever the build's version number is 0.22, and can when it is 0.21, with the same source otherwise (tried three times each way). Nothing in the game reads the number except to show it, so the cause is some race in how the office is put together, not found. In play it may or may not stop you on those stairs. If it does, say so and it will be hunted properly.
+- **`play48` (the five brought home by boat) brings the test's page down** on the walk from the dock to the camp, on 0.21 as well as on the new builds, on 23 December. It passed on 0.21 the day before. Not understood; it may be this machine.
+- **`play59`'s timing check** (a voice there a few milliseconds before its note) and the counts of voices in `play44` fail now and then.
+- **`tools/play.mjs`**, the first play-through, fails five checks on 0.21 as on the new builds (the phones key, keeping a thing, the bench, the recorder's offer). It has not been kept up.

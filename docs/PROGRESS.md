@@ -1088,18 +1088,18 @@ The job is `docs/island/PROPOSAL.md`; each part was built from a spec in `docs/i
 - [x] Tested and released as 0.22: web, Windows, Android, iPhone, the store
 
 ## Under the north water (22 December 2026 on): 0.23. `docs/north/PLAN.md`
-- [ ] The 58 models taken in (`docs/north/MODELS-IN.md`)
-- [ ] The ground of the place in `land.js`; the path, the lane in the north shore, going under and coming up, and the way back
-- [ ] The ice, the dome and its sky, the light, the snow held, the haze, the green lamps
-- [ ] Breath seen, and the shiver
-- [ ] The cold engine's voices: ice as skin and body, no two blows alike for every material, the crack's chirp, snow underfoot and the whump
-- [ ] The breathing holes: blown, the wheel as pressure; big, medium (the bag with water in it) and small
-- [ ] The slide: the kelp's rods and the urchin's spine
-- [ ] Everything else to play: chunks, plates, icicles, gong, drums, masts and wires, flags, floats, door, cello, arch, rope, organ, bell, drum, slab, flowers, pebbles
-- [ ] The Fathom under the ice: its shadow, its roll, its bolt, its answer
-- [ ] The Projector and the sky that turns with its head; what moves it
-- [ ] The Keepers and the Congregation
-- [ ] The five animals and their calls
-- [ ] The television, the ten tapes, the two that are the walker's own
-- [ ] Tests in node and driven; the manual and the help list; phone
+- [x] The 58 models taken in (`docs/north/MODELS-IN.md`)
+- [x] The ground of the place in `land.js`; the path, the lane in the north shore, going under and coming up, and the way back
+- [x] The ice, the dome and its sky, the light, the snow held, the haze, the green lamps
+- [x] Breath seen, and the shiver
+- [x] The cold engine's voices: ice as skin and body, no two blows alike for every material, the crack's chirp, snow underfoot and the whump
+- [x] The breathing holes: blown, the wheel as pressure; big, medium (the bag with water in it) and small
+- [x] The slide: the kelp's rods and the urchin's spine
+- [x] Everything else to play: chunks, plates, icicles, gong, drums, masts and wires, flags, floats, door, cello, arch, rope, organ, bell, drum, slab, flowers, pebbles
+- [x] The Fathom under the ice: its shadow, its roll, its bolt, its answer
+- [x] The Projector and the sky that turns with its head; what moves it
+- [x] The Keepers and the Congregation
+- [x] The five animals and their calls
+- [x] The television, the ten tapes, the two that are the walker's own
+- [x] Tests in node and driven; the manual and the help list; phone
 - [ ] Released as 0.23 beside 0.22 on the store, marked old and new
