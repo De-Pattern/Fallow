@@ -266,3 +266,47 @@ Paste the Island look and Delivery blocks of MODELS.md first, then: "File names,
 - `bird_canopy.glb`: One continuous body from bill to tail, the head flowing into the neck, at 8,000 triangles.
 
 Smaller, if there is another round: `house_ranch.glb` lapped siding on the walls, each board's lower edge casting its line; `home_set.glb` sofa and armchair: the plaid dull brown and faded, the cushions sagging. Do not remake the crystal clusters (the owner keeps the sharp ones).
+
+## Batch 04
+
+21 December 2026, "Island kit 04", sent by the owner with these words: replace the players and beings with these new versions, this is how he wants them, and replace the frogs with these new frogs. Ten files with the names they had (`being_arch`, `being_column`, `being_basin`, `being_lattice`, the five `player_`, `frog_glass`) and one new, `frog_glass_low`. They replace the second batch's whatever this table says of them: what is written here is so that nothing built breaks, not a judgement.
+
+The zip was unpacked with the system's tar into a folder of its own; nothing in it was run. Its text (README, Changed.txt, Inventory.csv, anchors.json) was read as information. Each file was processed beside the game's (`node tools/made.mjs --force --isle-in=assets/in/island4 --isle-out=assets/in/island4-out`), measured against it (`node tools/isle.mjs compare`, `check --dir --src`, `pose`), its hands set against the instruments at their anchors in `play` (the clip sampled and the hands' points skinned by hand), and photographed second batch above batch 04 (`node tools/isle.mjs pairs <n> --new=island4-out --name=models4`). Then the sources were put in `assets/in/island/<name>/` and processed into `public/scan/models/` (the same bytes as beside).
+
+**All eleven in place. 31.6 MB for the island's 74 files (was 31.7 for 73).** These ten are 7.9 MB (were 8.2), the low frog 0.12 MB. Triangles: beings 29,192 / 46,080 / 25,296 / 31,196 (the same as before), players 30,648 to 33,852 (were 37,324 to 41,188), frog 24,004 (was 16,020; 3,000 asked), low frog 2,976. None is over 60,000, so none was thinned. Textures 1K for the beings and players, 512 for the frogs, as before.
+
+Pictures: `shots/models4-1.jpg` arch and column, `-2` basin and lattice, `-3` to `-7` the players (skins, lyre, bow, reed, harp; every clip, and `play` with the instrument at its anchor), `-8` the frog, the new frog and the low frog (front, side, three-quarter, above, each clip). Every sheet was looked at, and the hands of all five from close by.
+
+### What a building chunk must know
+
+- **Names, bones and clips: nothing missing, nothing renamed.** The players keep the same 46 joints in the same tree (`Hem` included), every clip of the brief with its length (`bow_stroke`, `ask`, `assemble` too); the beings `Root` and `Crown`, `idle` `lean` `turn`, materials `film` and (basin) `water`; the frog `Body`, `Sac`, `Knee-1`, `Knee1`, `sit` `call` `hop` with their lengths.
+- **The players' size at rest has changed in depth by more than 5%.** They have no robe now (see the table): body at rest 0.38 to 0.40 m deep where it was 0.50 to 0.51, widths 1 to 4% narrower, heights the same to the centimetre. A `model('player_x', [w, h, d])` given the old depth would stretch them front to back by a third: give the new sizes (skins 1.065 x 2.317 x 0.392, lyre 0.794 x 2.377 x 0.400, bow 0.831 x 2.497 x 0.393, reed 0.757 x 2.407 x 0.384, harp 0.900 x 2.197 x 0.394), or pin the model's scale to 1. Their rest pose (no clip) now stands on the ground (lowest point 3 mm; it hung 11 cm up), but always play a clip.
+- **The frog's size has changed by more than 5%:** 0.113 x 0.049 x 0.093 m where it was 0.091 x 0.053 x 0.094 (its legs reach 2 cm further out each side, it is 4 mm lower). `frog_glass_low` is the same size.
+- **Instrument anchors unchanged.** The kit's `anchors.json` gives exactly the numbers already written above (skins 0, 0.055, -0.645; lyre 0, 0.244, -0.536; lowbow 0, 0, -0.554; reed -0.015, 0.153, -0.304; tableharp 0, 0.268, -0.526). In `play` the new hands sit 2 to 4 cm higher than the second batch's and within 1 cm of them sideways (the reed's 2.5 to 3 cm nearer the middle); the fingertips of the drummer and the harp player come within 0.2 to 2 cm of their instruments, the others as near as before. The bow is still part of `inst_lowbow` and does not follow the hand in `bow_stroke`.
+- **Heights in the clips:** within 3 cm of the second batch's. Seated (`sit_idle`, `play`) 2 cm taller; `boat_sit` hips at 0.544 m (were 0.510: 3.4 cm higher on the same 0.4 m bench); every clip on the ground (lowest point within 1 mm). `walk` still covers 1.41 m/s at its own speed (play it at 0.85 for 1.2 m/s), but the top of the cowl now rises and falls 7 cm in each step.
+- **Beings: the flecks are back.** The four bodies, bones, clips and sizes are the second batch's to the millimetre; the only change is the blue-white flecks painted again into the points' colours (`COLOR_0`, about 1.5% of the points, flat 3 cm lozenges on the surface). The kit's own note asks for vertex colours on and any flecks the game makes itself off; the earlier note here said turn `vertexColors` off to lose them. Either works on these files; the beings chunk decides. The `film` material is still made solid here, as for the earlier batches.
+- **The frog** has lost its `membrane` material (the sac is now in `wet`); it is opaque, teal and black, not translucent grey-green. `frog_glass_low` (2,976 triangles) is the same frog, the same bones and clips, the same node names, its root node also named `frog_glass`: **for low quality and for a frog seen from further than a few metres**; the two can be swapped without changing any code but the file's name.
+
+### What tools/made.mjs does differently for this batch
+
+- `player_reed` and `player_lyre` came with a patch of each hip (where the hand hangs beside it at rest) skinned to that hand's inner finger: in `walk`, `sit_down` and `play` a torn sheet of hip, about 20 by 10 cm, went with the hand and stood out from the body (seen in the pictures, measured: points following a finger 7 to 21 cm from its bone, where in the other three players no finger point is more than 6 cm from its bone; the second batch's reed had none). `unhanded()` gives each point that follows a hand or finger bone but lies more than 6.5 cm from that bone's line the joints, weights and colour (it was painted dark like the hand) of the nearest point that follows no arm bone: 356 points on the reed, 106 on the lyre. Nothing else in the files changes. The other three are left as they came (on them the same test moves 0 to 4 fingertip points, which belong to the fingers).
+- `frog_glass_low` is listed under `"isle"` in the manifest and given a brief in `tools/isle.mjs` (that of the frog).
+- `tools/isle.mjs pairs` and `pose`, and `tools/isle.html`, take `--new=<folder under assets/in>` (and `pairs` `--name=<sheet name>`), so that a batch can be set beside the game's from any folder; `pairs` shows `stand_up` too.
+
+### The table
+
+| File | Verdict | What came | What a building chunk must know |
+|---|---|---|---|
+| `being_arch` | **replaced** | The second batch's body to the millimetre, with the blue-white flecks painted back on (206 of 14,598 points). 29,192 t. | Flecks: see above. |
+| `being_column` | **replaced** | As the arch: the same body (46,080 t, the narrow opening at the front), flecks back. | Flecks. |
+| `being_basin` | **replaced** | As the arch; `water` the same small disc in the hollow. 25,296 t. | Flecks. |
+| `being_lattice` | **replaced** | As the arch. 31,196 t. | Flecks. |
+| `player_skins` | **replaced** | No robe: one skinned surface of the same grey-brown felt, close round a thin body with two legs, ribbed down the chest, the shins and feet dark like boots; the same cowl with the dark face hollow and a ragged edge; long forearms, hands dark with three long thin spike fingers and a broader inner one. Sits cross-legged on the ground, the knees out. `Hem` carries nothing. 33,852 t. | Depth at rest 0.39 m (was 0.51). Hands 4 cm higher in `play`, on the drum heads. |
+| `player_lyre` | **fixed here** | As skins, slighter. A patch of each hip followed the hand: put right (106 points). 31,576 t. | Depth 0.40 m. |
+| `player_bow` | **replaced** | As skins, the tallest and darkest. 33,008 t. | Depth 0.39 m. Left hand on the neck, right hand where the bow was: the bow does not follow it. |
+| `player_reed` | **fixed here** | As skins, the long neck. A patch of each hip followed the hand: put right (356 points). 30,648 t. | Depth 0.38 m. Hands 2 to 3 cm nearer the middle in `play`. |
+| `player_harp` | **replaced** | As skins, the smallest; in `ask` the two dark hands are held out together, in `assemble` brought together over the lap. 30,812 t. | Depth 0.39 m. |
+| `frog_glass` | **replaced** | A new frog: wider, opaque, blotched teal and black, five toes on the front feet, the legs part of the body in `hop`; the `membrane` material is gone. 24,004 t (3,000 asked), left as it came. | 0.113 x 0.049 x 0.093 m. |
+| `frog_glass_low` | **new** | The same frog in 2,976 t, the same bones, clips and node names. | For low quality and at a distance. |
+
+Not checked: any of it in the game itself (no island chunk on this branch stands a player, being or frog up yet), in motion (only stills at a quarter, half and three quarters), or on a real GPU beyond the headless one.
