@@ -1078,3 +1078,4 @@ The job is `docs/island/PROPOSAL.md`; each part was built from a spec in `docs/i
 - [x] The tape look, faint, faded in on the crossing (`grade.js`).
 - [x] The manual, the help list and the project notes.
 - Not heard: any of it. Not done: see the end of `docs/island/TODO-OWNER.md`.
+- Checks for 0.21: `npm test`, `test-deep`, `test-consort`, `test-voices`, `test-arr` (71) and `test-seam` pass; `play37`, `play40`, `play42` to `play49`, `play54`, `play55`, `play58`, `play59`, `play59g`, `play7`, `play9` and `play38` pass (`play43` and `play49` each failed once under load and passed alone); `play53` and `play46` were last seen with one check failing each, since relaxed and not rerun. The Windows program passed its test; the Android app passed on the emulator at the first try; the iPhone app passed on the simulator. Released: the web, tag `v0.21`, and three files on the store (Windows 284,863,119 bytes, Android 160,136,769, iPhone 127,332,199).

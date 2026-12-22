@@ -42,6 +42,23 @@ else it could have been. Nothing here is waiting on you; change any of it when y
 - Whether the tape look on the island is as faint as you want.
 - Whether the players and beings from batch 04 look as you meant once they stand in the fog.
 
+## More choices made at the end
+
+- **The number.** You called this build 2.0. It went out as **0.21**, the next number in the list the releases have used so far. Say if you want it renumbered.
+- **The beings' flecks** are yours, from the models, shown at a little under half strength so that they sit inside the skin and not on it.
+- **The tape look** was halved by the session that built it after its first pictures looked processed. F1 has a setting to turn it off.
+- **The split-level house** keeps the first batch's outside (the second was a different house that broke the street); its inside is built in code.
+- **The store's page** still describes the game as it was. The island is not mentioned there yet.
+
 ## Not done, and why
 
-(filled in at the end)
+- **Nobody has heard any of it.** Every level and tone on the island was set by measurement.
+- **No real phone or tablet has run 0.21.** The iPhone app passed on the simulator and the Android app on the emulator, both at the camp only. The island has not been walked on either.
+- **Touch and gamepad on the island are as they fall out**, not built for it: the boat rows from the stick and its step in and out are option buttons; the wall, the lustres and the composer answer taps as clicks. Holding a finger on the wall or a lustre to press it has not been tried.
+- **The whole crossing was not driven end to end in one test**, and frame times, memory and download size were not measured place by place: the machine was shared with seven other sessions for most of the work and its timings meant nothing. Each part has its own test and all of those pass.
+- **The island's weather is the mainland's**, unshifted (more still fog, finer rain, rarer thunder were asked for).
+- **The fridge's hum and the television's snow** in the houses make no sound yet. The office frog is placed only if the office was awake when the animals were made.
+- **No street trees** in the suburb.
+- **The five are one body at five heights and shades**, as the models came.
+- **Oliver's place in the bow** was moved when the rope went and has not been photographed since.
+- **Four tests were changed to match the game as joined up** (the seam's, the cave's, the composer's and the tape look's): each had a check that was true of its part alone and is not true of the whole. What was changed is in the commits.
