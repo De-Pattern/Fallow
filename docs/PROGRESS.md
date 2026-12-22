@@ -1085,7 +1085,7 @@ The job is `docs/island/PROPOSAL.md`; each part was built from a spec in `docs/i
 - [x] The televisions that are on hiss and crackle, and the fridges hum and shudder (`src/cold.js`, a third engine; `tools/test-cold.mjs`)
 - [x] The fire's ghost with its arms joined (the new model)
 - [x] Frame times, place by place (`tools/frames.mjs`): far things in the fog not drawn (`src/world/far.js`), shadows every other frame below high, programs and pictures ready before first sight
-- [ ] Tested and released as 0.22: web, Windows, Android, iPhone, the store
+- [x] Tested and released as 0.22: web, Windows, Android, iPhone, the store
 
 ## Under the north water (22 December 2026 on): 0.23. `docs/north/PLAN.md`
 - [ ] The 58 models taken in (`docs/north/MODELS-IN.md`)
