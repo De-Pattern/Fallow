@@ -50,13 +50,19 @@ function isleH(x, z) { const dx = x - ISLE.x, dz = z - ISLE.z, r = Math.hypot(dx
   if (i <= 0) h = under(x, z, -i); else h = lerp(SEA_Y - 0.6, SEA_Y + 2.1 + 0.6 * wob(x * 0.014 + 80, z * 0.014 + 3) + 0.4 * (fbm(x * 0.09, z * 0.09, 3) - 0.44), sstep(0, 24, i)) + 6 * (1 - sstep(0, 112, r)) + (1 - sstep(60, 110, r)) * 0.9 * (fbm(x * 0.07 + 20, z * 0.07, 3) - 0.44);
   return z < 760 && x > -30 && x < 30 ? landing(h, x, z, PADS.isle, DOCKS.isle[1] - z, 1e9) : h; }
 const MID = 500;
-function groundH(x, z) { return outside(x, z) ? z > MID ? isleH(x, z) : mainH(x, z) : landH(x, z); }
+// ---------- the place under the north water (docs/north/PLAN.md): a long way north in these numbers and well below the sea, a floor of ice 250 m to its wall. It has drifts, a bank
+// up to the wall that the haze hides, and at its south end a pool whose bed runs down southward under the wall: the way in and the way out. NLANE is the lane in the mainland's
+// north shore where the walker is let down past wading depth to get there.
+const NORTH = { x: 0, z: -1500, r: 250, y: -60, pool: { x: 0, z: -1285, w: 6, y: -60.3 } }, NMID = -700, NLANE = { x: 0, w: 9, z: -EDGE };
+function northH(x, z) { const dx = x - NORTH.x, dz = z - NORTH.z, r = Math.hypot(dx, dz), p = NORTH.pool, al = z - (p.z - 8), side = 1 - sstep(p.w - 1.6, p.w + 1.2, Math.abs(x - p.x)), inP = side > 0 && al > 0 ? side * sstep(0, 3, al) : 0;
+  let h = NORTH.y + 0.55 * wob(x * 0.011 + 7, z * 0.011 + 31) + 0.2 * (fbm(x * 0.07, z * 0.07 + 9, 3) - 0.44); h += (1 - inP) * sstep(NORTH.r - 24, NORTH.r + 16, r) * 18; if (inP > 0) h = lerp(h, NORTH.y - 0.25 - 0.36 * Math.min(al, 17), inP); return h; }
+function groundH(x, z) { return outside(x, z) ? z < NMID ? northH(x, z) : z > MID ? isleH(x, z) : mainH(x, z) : landH(x, z); }
 // 'main', 'sea' or 'isle'. All of the square is mainland, the quarry's floor with it, which is lower than the sea and dry
-function region(x, z) { if (!outside(x, z)) return 'main'; if (z > MID) return isleH(x, z) > SEA_Y ? 'isle' : 'sea'; const q = shoreAt(x, z); return q.e < 60 && mainH(x, z, q) > SEA_Y ? 'main' : 'sea'; }
+function region(x, z) { if (!outside(x, z)) return 'main'; if (z < NMID) return 'north'; if (z > MID) return isleH(x, z) > SEA_Y ? 'isle' : 'sea'; const q = shoreAt(x, z); return q.e < 60 && mainH(x, z, q) > SEA_Y ? 'main' : 'sea'; }
 // metres of sea over the ground, 0 on land (the pond, the mere and the quarry's pool are not the sea: waterAt knows those)
 const depth = (x, z) => region(x, z) === 'sea' ? SEA_Y - groundH(x, z) : 0;
 // the level of the water standing at a point, if there is any: gy is the ground there
-function waterAt(x, z, gy) { if (outside(x, z)) return gy < SEA_Y - 0.03 && region(x, z) === 'sea' ? SEA_Y : null; if (gy < QPOOL.y - 0.03 && Math.hypot(x - QPOOL.x, z - QPOOL.z) < QPOOL.r * 1.1) return QPOOL.y; if (gy < POND_Y - 0.05 && Math.hypot(x - SITES.pond[0], z - SITES.pond[1]) < SITES.pond[2] * 1.3) return POND_Y; if (gy < MERE.y - 0.03 && Math.hypot(x - MERE.x, z - MERE.z) < MERE.r * 1.3) return MERE.y; return null; }
+function waterAt(x, z, gy) { if (z < NMID) { const p = NORTH.pool; return gy < p.y - 0.03 && Math.abs(x - p.x) < p.w + 2 && z > p.z - 9 ? p.y : null; } if (outside(x, z)) return gy < SEA_Y - 0.03 && region(x, z) === 'sea' ? SEA_Y : null; if (gy < QPOOL.y - 0.03 && Math.hypot(x - QPOOL.x, z - QPOOL.z) < QPOOL.r * 1.1) return QPOOL.y; if (gy < POND_Y - 0.05 && Math.hypot(x - SITES.pond[0], z - SITES.pond[1]) < SITES.pond[2] * 1.3) return POND_Y; if (gy < MERE.y - 0.03 && Math.hypot(x - MERE.x, z - MERE.z) < MERE.r * 1.3) return MERE.y; return null; }
 for (const k in SITES) { const s = SITES[k]; s[3] = 0; } for (const k in SITES) { const s = SITES[k]; s[3] = k === 'pond' ? POND_Y : (fbm(s[0] * 0.012 + 3, s[1] * 0.012 + 9, 5) - 0.5) * 22; }
 { let mn = 1e9; for (let i = 0; i < 400; i++) { const a = i * 2.39996, r = Math.sqrt(i / 400) * MERE.r * 1.3; mn = Math.min(mn, baseH(MERE.x + Math.cos(a) * r, MERE.z + Math.sin(a) * r)); } MERE.y = mn - 0.1; }
 
@@ -64,6 +70,8 @@ for (const k in SITES) { const s = SITES[k]; s[3] = 0; } for (const k in SITES) 
 // ---------- paths: trodden mud from the camp to each place, never quite straight
 const PATHS = []; for (const k in SITES) { if (k === 'camp') continue; const a = SITES.camp, b = SITES[k], n = 14, pts = [], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), px = -dz / L, pz = dx / L;
   for (let i = 0; i <= n; i++) { const t = i / n, w = Math.sin(t * Math.PI) * (fbm(t * 3.1 + b[0] * 0.07, b[1] * 0.05, 3) - 0.5) * L * 0.32; pts.push([a[0] + dx * t + px * w, a[1] + dz * t + pz * w]); } PATHS.push(pts); }
+// one more, to the north shore, where the ground has been worn down to the water (the way to the place under it)
+{ const a = SITES.camp, b = [NLANE.x + 1, -EDGE - 22], n = 18, pts = [], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), px = -dz / L, pz = dx / L; for (let i = 0; i <= n; i++) { const t = i / n, w = Math.sin(t * Math.PI) * (fbm(t * 2.3 + 11.7, 4.1, 3) - 0.5) * L * 0.2 * (1 - sstep(0.7, 1, t)); pts.push([a[0] + dx * t + px * w, a[1] + dz * t + pz * w]); } PATHS.push(pts); }
 function pathDist(x, z) { let best = 1e9; for (const p of PATHS) for (let i = 0; i < p.length - 1; i++) { const ax = p[i][0], az = p[i][1], bx = p[i + 1][0] - ax, bz = p[i + 1][1] - az, t = clamp(((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz), 0, 1), d = Math.hypot(x - ax - bx * t, z - az - bz * t); if (d < best) best = d; } return best; }
 // what the ground is made of at a point, each 0..1: mud, leaves, gravel, and how readily water stands there. The rest is forest floor.
 function groundMix(x, z) { if (outside(x, z)) return shoreMix(x, z); return landMix(x, z); }
@@ -94,4 +102,4 @@ function groundKind(x, z) { if (outside(x, z)) return farKind(x, z); if (Math.hy
 { let mn = 1e9; for (let i = 0; i < 80; i++) { const a = i * 2.39996, r = Math.sqrt(i / 80) * TARN.r; mn = Math.min(mn, baseH(TARN.x + Math.cos(a) * r, TARN.z + Math.sin(a) * r)); } TARN.y = mn + 0.12; }
 QPOOL.y = SITES.quarry[3] - QUARRY_D + 0.02;
 export { TARN, MERE, QPOOL, waterAt, FLOORS, QUARRY_D, SITES, POND_Y, groundH, PATHS, pathDist, groundMix, groundKind, forest,
-  SEA_Y, MAIN_R, EDGE, ISLE, DOCKS, PADS, region, depth, shoreAt, kindHook, STEP_AS, STEP_KNOWN, stepKind };
+  NORTH, NMID, NLANE, northH, SEA_Y, MAIN_R, EDGE, ISLE, DOCKS, PADS, region, depth, shoreAt, kindHook, STEP_AS, STEP_KNOWN, stepKind };

@@ -4,12 +4,13 @@
 // The list is walked a slice at a time: all of it about twice a second.
 import * as THREE from 'three';
 import { scene, camera } from './gfx.js';
-const F = { on: true, list: [], i: 0, hid: 0, cut: 400, cutBig: 600, passes: 0 }, _c = new THREE.Vector3(), HID = 2, SEEN = 1;
+const F = { on: true, x: 0, z: 0, list: [], i: 0, hid: 0, cut: 400, cutBig: 600, passes: 0 }, _c = new THREE.Vector3(), HID = 2, SEEN = 1;
 const reach = (n, k) => { const a = 0.35 * n * n, b = n * 0.93; return (-b + Math.sqrt(b * b + 4 * a * k)) / (2 * a); };
 function gather() { F.list.length = 0; scene.traverse(o => { if (!(o.isMesh || o.isLine || o.isPoints) || o.isInstancedMesh || o.farKeep) return; const m = Array.isArray(o.material) ? o.material[0] : o.material; if (!m || m.fog === false || m.isShaderMaterial || !o.geometry) return; F.list.push(o); }); F.i = 0; F.passes++; }
 function back() { scene.traverse(o => { if (o.farHid) { o.layers.mask = SEEN; o.farHid = 0; } }); F.hid = 0; }
 function farFrame() { if (!F.on) { if (F.hid) back(); return; } if (F.i >= F.list.length) { gather(); const n = Math.max(0.0008, scene.fog.near); F.cut = Math.min(880, Math.max(120, reach(n, 2.3))); F.cutBig = Math.min(880, Math.max(160, reach(n, 3.6))); }
-  const L = F.list, end = Math.min(L.length, F.i + Math.ceil(L.length / 26) + 1), cx = camera.position.x, cz = camera.position.z;
+  const L = F.list, cx = camera.position.x, cz = camera.position.z, jump = Math.hypot(cx - F.x, cz - F.z) > 6; F.x = cx; F.z = cz; if (jump) { gather(); F.jumps = (F.jumps || 0) + 1; }   // moved all at once (the watch, a way under, a test): everything is looked at again now
+  const end = jump ? L.length : Math.min(L.length, F.i + Math.ceil(L.length / 26) + 1);
   for (; F.i < end; F.i++) { const o = L[F.i], g = o.geometry; if (o.layers.mask !== SEEN && !o.farHid) continue; if (!g.boundingSphere) g.computeBoundingSphere(); const bs = g.boundingSphere, e = o.matrixWorld.elements, r = bs.radius * Math.max(Math.hypot(e[0], e[1], e[2]), Math.hypot(e[8], e[9], e[10]));
     if (!(r < 150)) { if (o.farHid) { o.layers.mask = SEEN; o.farHid = 0; F.hid--; } continue; } _c.copy(bs.center).applyMatrix4(o.matrixWorld); const d = Math.hypot(_c.x - cx, _c.z - cz) - r, far = d > (r < 12 ? F.cut : F.cutBig);
     if (far && !o.farHid) { o.layers.mask = HID; o.farHid = 1; F.hid++; } else if (!far && o.farHid) { o.layers.mask = SEEN; o.farHid = 0; F.hid--; } } }

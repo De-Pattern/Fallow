@@ -38,7 +38,7 @@ const far = () => Math.hypot(P.x, P.z) > 420, WADE = 0.9, HALF = 1300, MZ = ISLE
 // (put down in the middle of the sea) they are taken back to where they last stood, or straight to the nearer land. Gives true when the walker is afloat, and then nothing on land can stop them
 // DRY: [x0, z0, x1, z1] of decks that stand over water (a dock): on one of those the walker is on boards, not wading, and is let be
 const DRY = [];
-function bound(p) { if (G.afloat) { if (S.boat) ride(); return true; } for (const r of DRY) if (p.x > r[0] && p.x < r[2] && p.z > r[1] && p.z < r[3]) { dry.x = p.x; dry.z = p.z; dry.ok = 1; return false; } p.x = Math.min(HALF, Math.max(-HALF, p.x)); p.z = Math.min(MZ + HALF, Math.max(MZ - HALF, p.z));
+function bound(p) { if (S.free && S.free(p)) return false; if (G.afloat) { if (S.boat) ride(); return true; } for (const r of DRY) if (p.x > r[0] && p.x < r[2] && p.z > r[1] && p.z < r[3]) { dry.x = p.x; dry.z = p.z; dry.ok = 1; return false; } p.x = Math.min(HALF, Math.max(-HALF, p.x)); p.z = Math.min(MZ + HALF, Math.max(MZ - HALF, p.z));
   let d = depth(p.x, p.z); if (d > WADE) { const e = 0.3, x0 = p.x, z0 = p.z;
     for (let i = 0; i < 12 && Math.abs(d - WADE) > 0.002; i++) { const gx = (groundH(p.x + e, p.z) - groundH(p.x - e, p.z)) / (2 * e), gz = (groundH(p.x, p.z + e) - groundH(p.x, p.z - e)) / (2 * e), g = gx * gx + gz * gz; if (g < 1e-4) break; const k = (SEA_Y - groundH(p.x, p.z) - WADE) / g, l = Math.min(1, 1.5 / (Math.abs(k) * Math.sqrt(g))); p.x += gx * k * l; p.z += gz * k * l; d = depth(p.x, p.z); }
     if (d > WADE + 0.01) { if (dry.ok && Math.hypot(dry.x - x0, dry.z - z0) < 30) { p.x = dry.x; p.z = dry.z; } else { let ax = x0, az = z0, bx, bz; if (z0 > MZ) { bx = ISLE.x; bz = ISLE.z; } else { bx = Math.min(EDGE, Math.max(-EDGE, x0)); bz = Math.min(EDGE, Math.max(-EDGE, z0)); } for (let i = 0; i < 30; i++) { const mx = (ax + bx) / 2, mz = (az + bz) / 2; if (depth(mx, mz) > WADE) { ax = mx; az = mz; } else { bx = mx; bz = mz; } } p.x = bx; p.z = bz; } } }
@@ -94,7 +94,8 @@ function flock(name, list, o) { o = o || {}; const g = new THREE.Group(); g.name
 // The things of a part are given names that are the same each time it is made, so one that was taken stays taken.
 function part(d) { const had = S.parts.find(p => p.name === d.name); if (had) { once('twice ' + d.name, 'island: there is already a part named ' + d.name); return had; } const p = Object.assign({ r: 50, at: [0, 0] }, d, { group: new THREE.Group(), state: 'none', awake: false, since: 0, mine: null }); p.def = d; p.group.name = 'isle ' + d.name; p.group.visible = false; if (S.scene) S.scene.add(p.group); S.parts.push(p); return p; }
 const call = (p, what, ...a) => { const f = p.def[what]; if (!f) return; try { return f.apply(p.def, a); } catch (e) { once(p.name + what, 'island: ' + p.name + ' ' + what, e); } };
-const distTo = p => { const w = S.boat || P; return Math.hypot(w.x - p.at[0], w.z - p.at[1]) - p.r; };
+// a part may say it is wanted though the walker is far from it (def.near: the place under the north water is made while they stand at the shore that leads to it)
+const distTo = p => { if (p.def.near && p.def.near()) return 0; const w = S.boat || P; return Math.hypot(w.x - p.at[0], w.z - p.at[1]) - p.r; };
 // give way to the picture: resolves in the next few milliseconds, but only if this much time has been used since it last did
 let took = 0; const rest = (ms = 5) => { const n = performance.now(); if (n - took < ms) return null; return new Promise(r => setTimeout(() => { took = performance.now(); r(); }, 0)); };
 const LISTS = { objs, colliders, zones, eaves, walls }, under = (o, g) => { for (; o; o = o.parent) if (o === g) return true; return false; };
@@ -149,5 +150,5 @@ function init(scene) { S.scene = scene; const t0 = performance.now(); scene.trav
 // a plain ground in the island's shape, so that there is something to stand on until the streets are laid (they claim it: TAKEN.add('isle-ground'))
 part({ name: 'isle-ground', at: [ISLE.x, ISLE.z], r: ISLE.r, stand: 1, async build(g) { const W = 680, n = 136, geo = new THREE.PlaneGeometry(W, W, n, n).rotateX(-Math.PI / 2), p = geo.attributes.position, q = geo.attributes.normal, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { const x = p.getX(i) + ISLE.x, z = p.getZ(i) + ISLE.z; p.setY(i, groundH(x, z)); normalAt(x, z, v); q.setXYZ(i, v.x, v.y, v.z); if (!(i % 32)) await rest(10); } geo.computeBoundingSphere(); const m = new THREE.Mesh(geo, await groundMat(ISLE.x, ISLE.z, W, 256, null, 1)); m.position.set(ISLE.x, 0, ISLE.z); m.receiveShadow = true; g.add(m); } });
 
-const setWarm = f => { S.warm = f; };
-export { setWarm, init, frame, part, model, node, flock, keep, afloat, setAfloat, on, emit, bound, far, rest, groundMat, normalAt, TAKEN, DRY, DOCKS, S as SEAM };
+const setWarm = f => { S.warm = f; }, setFree = f => { S.free = f; };
+export { setWarm, setFree, init, frame, part, model, node, flock, keep, afloat, setAfloat, on, emit, bound, far, rest, groundMat, normalAt, TAKEN, DRY, DOCKS, S as SEAM };

@@ -3,7 +3,7 @@
 // moves the place along the thing. A hand that has not been told anything moves by itself, slowly, so a phone or a gamepad can hold a button and be heard.
 import { clamp } from '../core/util.js';
 import { post, A } from '../core/audio.js';
-import { G, P } from './state.js';
+import { G, P, keys } from './state.js';
 import { sd, where, touch } from './hands.js';
 import { HOOKS } from './input.js';
 import { objs, onAdd } from '../world/things.js';
@@ -14,12 +14,14 @@ const SINGS = new Set(['metal', 'pipe', 'tine', 'glass', 'bell', 'brass', 'coppe
 const able = o => { if (!o || !o.d || !o.verbs || o.water || o.knob || o.jack || o.deck || o.being || o.trunk || o.fol || o.tree || o.verbs.includes('b') || o.verbs.includes('q')) return; if (SINGS.has(o.d.mat) && o.verbs.includes('r')) o.verbs += 'b'; };
 for (const o of objs) able(o); onAdd.push(able);
 const canBow = o => !!o && ((o.verbs && o.verbs.includes('b')) || !!(o.inst && o.inst.rig)), bowing = () => G.tool === 2 && G.hasBow;
-const kindOf = o => !o ? null : o.fol && !(bowing() && canBow(o)) ? 'fol' : bowing() && canBow(o) ? 'bow' : null;
+// a thing that is slid along (o.slide): held with the right button or with E, the hand goes along it as the mouse goes sideways; how fast is the bow, up and down how hard
+const kindOf = o => !o ? null : o.slide ? 'slide' : o.fol && !(bowing() && canBow(o)) ? 'fol' : bowing() && canBow(o) ? 'bow' : null;
 HOOKS.move.push(e => { if (!B.on) return false; B.sx += e.movementX || 0; B.sy += e.movementY || 0; B.far += Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0); return true; });
 addEventListener('wheel', e => { if (!B.on || G.panel) return; B.x = clamp(B.x - Math.sign(e.deltaY) * 0.06, 0, 1); e.stopImmediatePropagation(); }, { capture: true, passive: true });
 function begin(o, k) { B.on = 1; B.o = o; B.kind = k; B.v = 0; B.p = k === 'bow' ? 0.42 : 0.3; B.x = k === 'bow' ? (o.inst ? 0.3 : clamp(where(o), 0, 1)) : 0.3; B.sx = B.sy = B.far = B.t = 0; B.auto = 1; B.n++; G.pin = o; }
-function end() { B.on = 0; B.o = null; G.pin = null; B.v = 0; }
-function updateHold(dt) { const o = G.pin || G.target, k = G.started && G.rmb && !G.panel ? kindOf(o) : null, d = o && o.pos ? Math.hypot(o.pos.x - P.x, o.pos.z - P.z) : 0; if (!k || (B.on && d > (o.far || 3.2) + (o.r || 0.5) + 0.8)) { if (B.on) end(); return; } if (!B.on) begin(o, k); B.kind = k;
+function end() { if (B.kind === 'slide' && B.o && B.o.slideEnd) B.o.slideEnd(B); B.on = 0; B.o = null; G.pin = null; B.v = 0; }
+function updateHold(dt) { const o = G.pin || G.target, k = G.started && (G.rmb || (keys.KeyE && o && o.slide)) && !G.panel ? kindOf(o) : null, d = o && o.pos ? Math.hypot(o.pos.x - P.x, o.pos.z - P.z) : 0; if (!k || (B.on && d > (o.far || 3.2) + (o.r || 0.5) + 0.8)) { if (B.on) end(); return; } if (!B.on) begin(o, k); B.kind = k;
+  if (k === 'slide') { B.t += dt; if (B.auto && B.far > 6) B.auto = 0; const raw = B.sx / Math.max(dt, 1e-3) / 900; if (B.auto && B.t > 0.35) { const w = 0.5 + 0.5 * Math.sin((B.t - 0.35) * 0.9 - 1.57); B.v += (0.45 * Math.abs(Math.cos((B.t - 0.35) * 0.9 - 1.57)) + 0.1 - B.v) * Math.min(1, dt * 6); B.x = 0.08 + 0.84 * w; } else { B.x = clamp(B.x + B.sx * 0.0016, 0, 1); B.v += (clamp(Math.abs(raw), 0, 1.5) - B.v) * (1 - Math.exp(-dt * (Math.abs(raw) > B.v ? 16 : 2.2))); } B.p = clamp(B.p + B.sy * 0.0032, 0.04, 1); B.sx = B.sy = 0; G.playedAt = performance.now(); if (o.slide) o.slide(B, dt); return; }
   B.t += dt; if (B.auto && B.far > 6) B.auto = 0; const raw = B.sx / Math.max(dt, 1e-3) / 900; B.v += (clamp(raw, -1.5, 1.5) - B.v) * (1 - Math.exp(-dt * 15)); B.p = clamp(B.p + B.sy * 0.0032, 0.04, 1); B.sx = B.sy = 0;
   if (B.auto && B.t > 0.35) { if (k === 'bow') B.v = 0.48 * Math.sin((B.t - 0.35) * 2.4); else { B.v = 0.35 * Math.abs(Math.sin(B.t * 2.1)); B.p = 0.34 + 0.22 * Math.sin(B.t * 2.1 - 1); } } else if (k === 'fol' && B.t < 0.5 && !B.auto) B.p = Math.max(B.p, 0.3);
   const s = B.v > 0.05 ? 1 : B.v < -0.05 ? -1 : 0; if (s && s !== B.dir) { B.dir = s; B.strokes++; } }
@@ -31,5 +33,5 @@ const sawModes = bend => { const f = 210 * Math.pow(2, 1.75 * clamp(bend, 0, 1))
 function bowNote(o, semi, vel) { if (!bowing() || !canBow(o)) return false; const key = o.id + '#b' + semi, base = o.inst && o.inst.d ? Object.assign({}, o.inst.d, { p: [o.pos.x, o.pos.y, o.pos.z] }) : sd(o), d = Object.assign({}, base, { tune: (base.tune || 1) * Math.pow(2, semi / 12), gr: grip(), bp: 0.35 + 0.3 * vel, bx: 0.25 }); B.dir = -B.dir; d.bv = B.dir * (0.25 + 0.45 * vel); if (o.saw) d.modes = { f: [262 * Math.pow(2, semi / 12)], t: [2.2], g: [1] }; d.retune = 1; A.hark(o.name); post({ type: 'sus', key, d, kind: 17, amt: 1 }); touch(o.id, o); B.notes.set(semi, key); return true; }
 function bowOff(semi) { for (const [s, key] of [...B.notes]) if (semi === undefined || s === semi) { post({ type: 'sus', key, d: { mat: 'wood' }, kind: 17, amt: 0 }); B.notes.delete(s); } }
 G.bowNote = bowNote; G.bowOff = bowOff; G.BOW = B; G.bowD = bowD;
-const n2 = v => v.toFixed(2).padStart(5), holdLine = () => !B.on ? '' : B.kind === 'bow' ? 'stroke ' + n2(B.v) + '   ' + (B.o.saw ? 'bend ' : 'pressure ') + n2(B.p) + '   place ' + n2(B.x) : 'hand ' + n2(Math.abs(B.v)) + '   pressure ' + n2(B.p);
+const n2 = v => v.toFixed(2).padStart(5), holdLine = () => !B.on ? '' : B.kind === 'slide' ? 'along ' + n2(B.x) + '   hand ' + n2(B.v) + '   pressure ' + n2(B.p) : B.kind === 'bow' ? 'stroke ' + n2(B.v) + '   ' + (B.o.saw ? 'bend ' : 'pressure ') + n2(B.p) + '   place ' + n2(B.x) : 'hand ' + n2(Math.abs(B.v)) + '   pressure ' + n2(B.p);
 export { B as BOW, canBow, bowing, updateHold, bowD, sawModes, bowNote, bowOff, holdLine };

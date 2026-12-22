@@ -56,5 +56,5 @@ function blow(o, dt) {
 }
 // the wheel, while blowing at a thing in the world
 addEventListener('wheel', e => { if (!BR.o || G.panel) return; BR.s = clamp(BR.s - Math.sign(e.deltaY) * 0.08, 0.12, 1); e.stopImmediatePropagation(); }, { capture: true, passive: true });
-const word = o => '[hold B] ' + kindOf(o)[1], line = () => BR.o ? 'breath ' + BR.cur.toFixed(2).padStart(5) + '   wheel: softer, harder   Shift: hard' + (BR.cur < 0.03 && BR.t > 2 ? '   out of breath' : '') : '';
+const word = o => '[hold B] ' + (o.blowWord || kindOf(o)[1]), line = () => BR.o ? 'breath ' + BR.cur.toFixed(2).padStart(5) + '   wheel: softer, harder   Shift: hard' + (BR.cur < 0.03 && BR.t > 2 ? '   out of breath' : '') : '';
 export { BR as BREATH, kindOf, defOf, blow, word as breathWord, line as breathLine };
