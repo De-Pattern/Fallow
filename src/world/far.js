@@ -1,7 +1,7 @@
 // What is far off in the fog is not drawn. The fog (gfx.js) leaves a small thing nine parts in ten gone at some distance that changes with the weather; past it the thing is
 // moved to a layer no camera looks at, so neither the picture nor the sun's shadow pass spends a call on it, and it comes back when the walker does. Nothing's own `visible`
 // is touched, so no part of the game is argued with. Big things (the ground, the sea, a cliff) are left alone, and so is whatever the fog does not touch or draws itself.
-// A thing is far only if both the middle of its shape and its own origin are (a shape's bounds are not always to be trusted). The list is walked a slice at a time: all of it about twice a second.
+// A thing that says its bounds are not to be trusted (frustumCulled false) is far only if its own origin is far too, and is left alone if that origin is the world's. The list is walked a slice at a time: all of it about twice a second.
 import * as THREE from 'three';
 import { scene, camera } from './gfx.js';
 const F = { on: true, x: 0, z: 0, list: [], i: 0, hid: 0, cut: 400, cutBig: 600, passes: 0 }, _c = new THREE.Vector3(), HID = 2, SEEN = 1;
@@ -14,7 +14,7 @@ function farFrame() { if (!F.on) { if (F.hid) back(); return; } if (F.i >= F.lis
   const L = F.list, cx = camera.position.x, cz = camera.position.z, jump = Math.hypot(cx - F.x, cz - F.z) > 6; F.x = cx; F.z = cz; if (jump) { gather(); F.jumps = (F.jumps || 0) + 1; }   // moved all at once (the watch, a way under, a test): everything is looked at again now
   const end = jump ? L.length : Math.min(L.length, F.i + Math.ceil(L.length / 26) + 1);
   for (; F.i < end; F.i++) { const o = L[F.i], g = o.geometry; if (o.layers.mask !== SEEN && !o.farHid) continue; if (!g.boundingSphere) g.computeBoundingSphere(); const bs = g.boundingSphere, e = o.matrixWorld.elements, r = bs.radius * Math.max(Math.hypot(e[0], e[1], e[2]), Math.hypot(e[8], e[9], e[10]));
-    if (!(r < 150)) { if (o.farHid) { o.layers.mask = SEEN; o.farHid = 0; F.hid--; } continue; } _c.copy(bs.center).applyMatrix4(o.matrixWorld); const cut = r < 12 ? F.cut : F.cutBig, d = Math.hypot(_c.x - cx, _c.z - cz) - r, far = d > cut && Math.hypot(e[12] - cx, e[14] - cz) > cut + 30;
+    if (!(r < 150)) { if (o.farHid) { o.layers.mask = SEEN; o.farHid = 0; F.hid--; } continue; } _c.copy(bs.center).applyMatrix4(o.matrixWorld); const cut = r < 12 ? F.cut : F.cutBig, d = Math.hypot(_c.x - cx, _c.z - cz) - r, far = d > cut && (o.frustumCulled !== false || (Math.hypot(e[12] - cx, e[14] - cz) > cut + 30 && Math.hypot(e[12], e[14]) > 1));
     if (far && !o.farHid) { o.layers.mask = HID; o.farHid = 1; F.hid++; } else if (!far && o.farHid) { o.layers.mask = SEEN; o.farHid = 0; F.hid--; } } }
 export { F as FAR, farFrame };
 
