@@ -1079,3 +1079,27 @@ The job is `docs/island/PROPOSAL.md`; each part was built from a spec in `docs/i
 - [x] The manual, the help list and the project notes.
 - Not heard: any of it. Not done: see the end of `docs/island/TODO-OWNER.md`.
 - Checks for 0.21: `npm test`, `test-deep`, `test-consort`, `test-voices`, `test-arr` (71) and `test-seam` pass; `play37`, `play40`, `play42` to `play49`, `play54`, `play55`, `play58`, `play59`, `play59g`, `play7`, `play9` and `play38` pass (`play43` and `play49` each failed once under load and passed alone); `play53` and `play46` were last seen with one check failing each, since relaxed and not rerun. The Windows program passed its test; the Android app passed on the emulator at the first try; the iPhone app passed on the simulator. Released: the web, tag `v0.21`, and three files on the store (Windows 284,863,119 bytes, Android 160,136,769, iPhone 127,332,199).
+
+## The island's loose ends (22 December 2026): 0.22
+- [x] Maples on the verges of the island's streets (the suburb's own models, in leaf and bare)
+- [x] The televisions that are on hiss and crackle, and the fridges hum and shudder (`src/cold.js`, a third engine; `tools/test-cold.mjs`)
+- [x] The fire's ghost with its arms joined (the new model)
+- [x] Frame times, place by place (`tools/frames.mjs`): far things in the fog not drawn (`src/world/far.js`), shadows every other frame below high, programs and pictures ready before first sight
+- [ ] Tested and released as 0.22: web, Windows, Android, iPhone, the store
+
+## Under the north water (22 December 2026 on): 0.23. `docs/north/PLAN.md`
+- [ ] The 58 models taken in (`docs/north/MODELS-IN.md`)
+- [ ] The ground of the place in `land.js`; the path, the lane in the north shore, going under and coming up, and the way back
+- [ ] The ice, the dome and its sky, the light, the snow held, the haze, the green lamps
+- [ ] Breath seen, and the shiver
+- [ ] The cold engine's voices: ice as skin and body, no two blows alike for every material, the crack's chirp, snow underfoot and the whump
+- [ ] The breathing holes: blown, the wheel as pressure; big, medium (the bag with water in it) and small
+- [ ] The slide: the kelp's rods and the urchin's spine
+- [ ] Everything else to play: chunks, plates, icicles, gong, drums, masts and wires, flags, floats, door, cello, arch, rope, organ, bell, drum, slab, flowers, pebbles
+- [ ] The Fathom under the ice: its shadow, its roll, its bolt, its answer
+- [ ] The Projector and the sky that turns with its head; what moves it
+- [ ] The Keepers and the Congregation
+- [ ] The five animals and their calls
+- [ ] The television, the ten tapes, the two that are the walker's own
+- [ ] Tests in node and driven; the manual and the help list; phone
+- [ ] Released as 0.23 beside 0.22 on the store, marked old and new
