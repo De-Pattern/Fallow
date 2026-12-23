@@ -149,12 +149,13 @@ const MURK = document.createElement('div'); MURK.id = 'murk'; MURK.style.cssText
 const inLane = p => p.z < NLANE.z - 26 && p.z > NMID && Math.abs(p.x - NLANE.x) < NLANE.w, inNorth = p => p.z < NMID, nearLane = () => P.z < -150 && P.z > NMID && Math.abs(P.x - NLANE.x) < 110;
 setFree(p => { if (inNorth(p)) { const dx = p.x - N.x, dz = p.z - N.z, r = Math.hypot(dx, dz), lim = N.r - 6; if (r > lim && !(Math.abs(p.x - N.pool.x) < N.pool.w && p.z > N.pool.z - 9)) { p.x = N.x + dx / r * lim; p.z = N.z + dz / r * lim; } if (Math.abs(p.x - N.pool.x) < N.pool.w + 1 && p.z > N.pool.z - 9) { p.x = clamp(p.x, N.pool.x - N.pool.w + 0.7, N.pool.x + N.pool.w - 0.7); p.z = Math.min(p.z, N.pool.z + 10); } return true; }
   // the lane lets down only somebody who has walked into it from the shore: set down in its deep water from elsewhere, one is put ashore like anywhere
-  const near = Math.abs(p.x - NLANE.x) < NLANE.w + 3 && p.z < NLANE.z - 10 && p.z > NLANE.z - 70, dry = near && SEA_Y - groundH(p.x, p.z) < 0.85; if (dry) LANE.ok = performance.now(); if (inLane(p) && performance.now() - LANE.ok < 1500) { LANE.ok = performance.now(); p.x = clamp(p.x, NLANE.x - NLANE.w + 0.6, NLANE.x + NLANE.w - 0.6); p.z = Math.max(p.z, NLANE.z - 62); return true; } return false; });
-const LANE = { ok: -1e9 };
+  const near = Math.abs(p.x - NLANE.x) < NLANE.w + 3 && p.z < NLANE.z - 10 && p.z > NLANE.z - 70, dry = near && SEA_Y - groundH(p.x, p.z) < 0.85; if (dry) LANE.ok = LANE.clk; if (inLane(p) && LANE.clk - LANE.ok < 1500) { LANE.ok = LANE.clk; p.x = clamp(p.x, NLANE.x - NLANE.w + 0.6, NLANE.x + NLANE.w - 0.6); p.z = Math.max(p.z, NLANE.z - 62); return true; } return false; });
+// (its clock is the game's own, counted in frames that are never longer than a tenth of a second: a long hitch while the place is being made must not shut the lane on someone in it)
+const LANE = { ok: -1e9, clk: 0 };
 function way(dt) { const here = inNorth(P), lane = inLane(P), gy = groundH(P.x, P.z), wl = here ? waterAt(P.x, P.z, gy) : lane ? SEA_Y : null; G.sinkD = here || lane ? 9 : 0; const head = wl === null ? -9 : wl - (P.y + 1.62), want = sstep(-0.12, 0.75, head); NP.murk += (want - NP.murk) * Math.min(1, dt * (want > NP.murk ? 1.5 : 1.1)); NP.head = head;
   if (NP.murk < 0.5) NP.arm = true;   // only somebody who has been up in the air since the last time is taken across
   if (NP.murk > 0.97 && head > 0.7 && NP.made && (!NP.play || NP.play.made) && NP.arm) { NP.arm = false; if (lane) { const al = 7.7; P.x = N.pool.x + (P.x - NLANE.x) * 0.5; P.z = N.pool.z - 8 + al; P.y = groundH(P.x, P.z); P.vy = 0; if (Math.cos(P.yaw) < 0.3) P.yaw = 0; NP.moved = performance.now(); NP.crossings = (NP.crossings || 0) + 1; arrive(); }
-    else if (here && P.z > N.pool.z - 0.5) { P.x = NLANE.x + (P.x - N.pool.x) * 0.5; { let z = NLANE.z - 26; while (z > NLANE.z - 60 && SEA_Y - groundH(P.x, z) < 2.75) z -= 0.25; P.z = z; } P.y = groundH(P.x, P.z); P.vy = 0; if (Math.cos(P.yaw) > -0.3) P.yaw = Math.PI; LANE.ok = performance.now(); NP.moved = performance.now(); NP.crossings = (NP.crossings || 0) + 1; leave(); } }
+    else if (here && P.z > N.pool.z - 0.5) { P.x = NLANE.x + (P.x - N.pool.x) * 0.5; { let z = NLANE.z - 26; while (z > NLANE.z - 60 && SEA_Y - groundH(P.x, z) < 2.75) z -= 0.25; P.z = z; } P.y = groundH(P.x, P.z); P.vy = 0; if (Math.cos(P.yaw) > -0.3) P.yaw = Math.PI; LANE.ok = LANE.clk; NP.moved = performance.now(); NP.crossings = (NP.crossings || 0) + 1; leave(); } }
   const m = NP.murk; MURK.style.display = m > 0.004 ? 'block' : 'none'; if (m > 0.004) MURK.style.opacity = (m * m * 0.985).toFixed(3); }
 const KEPT = { wt: null, env: null, envI: 1, map: null, mapAt: null };
 function arrive() { if (NP.in) return; NP.in = true; G.north = true; KEPT.wt = Object.assign({}, wt); Object.assign(wt, { cold: 1, rain: 0.34, wind: 0.12, fog: 0.5, cloud: 0.9 }); Object.assign(wx, wt); for (const f of NP.hooks) if (f.arrive) f.arrive(); }
@@ -162,7 +163,7 @@ function leave() { if (!NP.in) return; NP.in = false; G.north = false; if (KEPT.
 
 // ---------- the air of the place, each frame after the weather has had its say: no sun, the sky's light, the haze, the snow held
 const _c = new THREE.Color(), _c2 = new THREE.Color(), _d = new V3(), _e = new THREE.Euler();
-function air(dt) { if (!G.started) return; if (NP.logFrame) NP.logFrame(dt); way(dt); const here = inNorth(P); if (here && !NP.in) arrive(); else if (!here && NP.in) leave();
+function air(dt) { if (!G.started) return; LANE.clk += Math.min(dt, 0.1) * 1000; if (NP.logFrame) NP.logFrame(dt); way(dt); const here = inNorth(P); if (here && !NP.in) arrive(); else if (!here && NP.in) leave();
   if (!here) { if (NP.murk > 0.004) { scene.fog.near *= 1 + NP.murk * 40; scene.fog.color.lerp(_c.setRGB(0.012, 0.022, 0.026), NP.murk); } return; }
   NP.t += dt; const t = NP.t, B = 0.86 + 0.1 * Math.sin(t * 0.013) + 0.06 * Math.sin(t * 0.031 + 1) + (NP.lurch || 0) * 0.1, vio = 0.5 + 0.5 * Math.sin(t * 0.0071 + 2 + (NP.yaw || 0) * 1.3); NP.B = B; NP.vio = vio;
   Object.assign(wt, { cold: 1, rain: 0.34, wind: 0.12, fog: 0.5, cloud: 0.9 }); G.wxT = 300; G.onIsle = true; G.isleQuiet = NP.windCut ? 0 : 0.2; if (NP.windCut) wx.wind = 0; G.flash = 0;
@@ -184,7 +185,7 @@ NP.flickAt = (dx, dy, dz, k) => { _d.set(dx, dy, dz).normalize().applyQuaternion
 async function heights() { const W = 600, d = new Uint16Array(HT * HT * 4), hf = THREE.DataUtils.toHalfFloat; for (let j = 0; j < HT; j++) { for (let i = 0; i < HT; i++) { const x = N.x + (i / (HT - 1) - 0.5) * W, z = N.z + (j / (HT - 1) - 0.5) * W, k = (j * HT + i) * 4; d[k] = hf(groundH(x, z)); d[k + 1] = hf(0); d[k + 2] = hf(0.15); d[k + 3] = hf(0.1); } if (!(j % 32)) await rest(6); } const tx = new THREE.DataTexture(d, HT, HT, THREE.RGBAFormat, THREE.HalfFloatType); tx.magFilter = tx.minFilter = THREE.LinearFilter; tx.needsUpdate = true; return tx; }
 
 part({ name: 'north', at: [N.x, N.z], r: N.r + 20, near: nearLane,
-  async build(g) { NP.made = false; FU.nMask.value = await mask(); floor(g); await rest(); dome(g); if (!NP.env) NP.env = envOf(); if (!NP.map) NP.map = await heights(); greens(g); puffs(g); await rest(); glaciers(g); NP.glacier = GL; NP.group = g; NP.made = true; },
+  async build(g) { NP.made = false; FU.nMask.value = await mask(); floor(g); await rest(); dome(g); if (!NP.env) NP.env = envOf(); if (!NP.map) NP.map = await heights(); greens(g); puffs(g); await rest(); await glaciers(g, rest); NP.glacier = GL; NP.group = g; NP.made = true; },
   frame() { /* the air does the work, after the weather: G.airHook */ },
   sleep() { if (NP.in && !inNorth(P)) leave(); } });
 
