@@ -1,6 +1,9 @@
 // The handheld recorder: a thing in the left hand. Two crossed capsules, a screen, a record light, a gain wheel, keys.
 // It hears from where it is: every frame the engine is told where the capsules are and where they point,
 // whether it is in the hand, raised and aimed, or left somewhere while you walk away.
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { makeHand } from './handrig.js';
 import * as THREE from 'three';
 import { clamp } from '../core/util.js';
 import { scene, camera, renderer } from '../world/gfx.js';
@@ -24,6 +27,7 @@ function stamp() { const hr = Math.floor(G.tod * 24), mn = Math.floor((G.tod * 2
 function newFile(name, ch) { const f = { id: R.nextId++, name: name || stamp(), day: G.day, tod: G.tod, len: 0, ch: ch || 2, marks: [], gen: 0 }; R.files.push(f); return f; }
 
 // ---------- the object
+const RECM = await (async () => { try { return (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(import.meta.env.BASE_URL + 'scan/grown/recorder.glb')).scene; } catch (e) { console.warn('the modelled recorder did not come', e); return null; } })();
 const g = new THREE.Group(), dev = new THREE.Group(); g.add(dev); scene.add(camera); camera.add(g);
 const std = (color, roughness, metalness, x) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness, metalness: metalness || 0 }, x || {}));
 const MT = { body: std(0x1c1e20, 0.5, 0.15), dark: std(0x0b0c0d, 0.3, 0.2), grille: std(0x8d8f8c, 0.38, 0.85), key: std(0x33373b, 0.6), glove: std(0x1f1d1b, 1), red: std(0x7e1712, 0.45, 0, { emissive: 0xff2a14, emissiveIntensity: 0 }), lamp: std(0x2a0806, 0.3, 0, { emissive: 0xff2010, emissiveIntensity: 0 }), stick: std(0x3a3027, 0.95) };
@@ -55,6 +59,13 @@ const wheelP = add(new THREE.CylinderGeometry(0.0065, 0.0065, 0.005, 16), MT.key
 // the hand under it: a dark glove, enough to say it is held
 const hand = new THREE.Group(); g.add(hand); add(new THREE.BoxGeometry(0.086, 0.03, 0.1), MT.glove, 0.002, -0.026, 0.03, hand); for (let i = 0; i < 4; i++) { const f = add(new THREE.CapsuleGeometry(0.0085, 0.03, 3, 8), MT.glove, 0.04, -0.004, -0.008 + i * 0.021, hand); f.rotation.z = 0.35; }
 { const th = add(new THREE.CapsuleGeometry(0.0105, 0.034, 3, 8), MT.glove, -0.041, -0.006, 0.012, hand); th.rotation.set(1.2, 0, -0.3); const arm = add(new THREE.CylinderGeometry(0.036, 0.05, 0.42, 10), MT.glove, -0.02, -0.11, 0.26, hand); arm.rotation.x = 1.15; }
+// The recorder as it was modelled (tools/blender/recorder.py), in place of the drawn one: the same keys under the same names, each now where the model has it. And the left hand that holds it.
+let ringM = null; if (RECM) { for (const c of [...dev.children]) if (c !== scr && c !== wheelG && c !== wheelP && !keyMeshes.includes(c)) c.visible = false; scr.scale.set(0.93, 0.9, 1); scr.position.set(0, 0.01286, -0.0358); wheelG.position.x = 0.0335; wheelP.position.x = -0.0335;
+  const grain = (() => { const n = 128, d = new Uint8Array(n * n * 4); for (let i = 0; i < n * n; i++) { d[i * 4] = 128 + (Math.random() - 0.5) * 60; d[i * 4 + 1] = 128 + (Math.random() - 0.5) * 60; d[i * 4 + 2] = 250; d[i * 4 + 3] = 255; } const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; })(); void grain;
+  RECM.updateMatrixWorld(true); RECM.traverse(o => { if (o.isMesh && o.material) { o.material.envMapIntensity = /capsule|gun/.test(o.material.name) ? 1.35 : 1; if (o.material.name === 'recring') { o.material = MT.lamp; MT.lamp.color.set(0x5a0a08); ringM = o; } } });
+  const parts = [...RECM.children]; for (const p of parts) { const m = /^key_(\w+)/.exec(p.name); if (!m) { dev.add(p); continue; } const k = keyMeshes.find(q => q.userData.key === m[1]); if (!k) { dev.add(p); continue; } for (const c of [...k.children]) k.remove(c); k.position.copy(p.position); k.userData.y0 = p.position.y; p.position.set(0, 0, 0); k.add(p); p.traverse(c => { c.userData.key = m[1]; }); } }
+const lhP = new THREE.Vector3(), lhE = new THREE.Vector3(), lhQ = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(-0.72, 0, -0.69), new THREE.Vector3(0, -1, 0), new THREE.Vector3(-0.69, 0, 0.72))); R.lhT = { p: [-0.08, -0.03, 0.07], f: [0.97, 0.1, -0.2], b: [0.2, -1, 0] }; R.lhSet = () => { const T = R.lhT, f = new THREE.Vector3(...T.f).normalize(), b = new THREE.Vector3(...T.b); b.addScaledVector(f, -b.dot(f)).normalize(); lhQ.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(b, f.clone().negate()), b, f.clone().negate())); }; R.lhSet();
+const LH = makeHand(-1); if (LH) { for (const c of hand.children) c.visible = false; g.add(LH.g); LH.set('dev'); R.LH = LH; }
 g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
 // what holds it when it is left: a stick pushed into the ground, or a cord
 const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, 1, 6), MT.stick); stand.visible = false; scene.add(stand);
@@ -178,6 +189,8 @@ function updateRecorder(dt, t) { catchTick(); g.visible = !(R.held && (G.under |
   const ang = Math.hypot(P.yaw - lastYaw, P.pitch - lastPitch) / Math.max(dt, 1e-3); lastYaw = P.yaw; lastPitch = P.pitch;
   if (R.held) { const a = R.raise, b = R.look, sw = P.speed ? Math.sin(t * 7.5) * 0.004 : 0, L = i => (LOW[i] + (UP[i] - LOW[i]) * a) * (1 - b) + NEARP[i] * b, nar = clamp(camera.aspect / 1.6, 0.3, 1); G.narrow = nar; g.position.set(L(0) * (nar + (1 - nar) * b), L(1) + sw + Math.sin(t * 0.9) * 0.0015 + (1 - nar) * 0.03 * (1 - b), L(2) - (1 - nar) * 0.1 * (1 - b)); g.rotation.set(L(3), L(4), L(5)); }
   else if (R.at && R.at.how === 'hung') g.rotation.set(R.at.pitch + Math.sin(t * 1.3) * 0.03, R.at.yaw + Math.sin(t * 0.7) * 0.06, 0, 'YXZ');
+  // the hand that holds it: the case lies in the palm, the fingers come round its right edge, the thumb lies up the left one and goes to a key when a key is pressed
+  if (R.LH) { const H = R.LH; H.g.visible = R.held; if (R.held) { let kp = null; for (const k of keyMeshes) if ((k.userData.down || 0) > 0) kp = k; R.thumb = (R.thumb || 0) + ((kp ? 1 : 0) - (R.thumb || 0)) * Math.min(1, dt * 18); lhE.set(-0.16, -0.17, 0.3); H.nudge[12] = 0.5 * R.thumb; H.nudge[13] = 0.45 * R.thumb; H.nudge[14] = 0.35 * R.thumb; H.aim(lhP.set(...R.lhT.p), lhQ, lhE); H.update(dt, t); } }
   // where the capsules are and where they point
   g.updateWorldMatrix(true, true); v1.set(0, 0.004, -0.11).applyMatrix4(dev.matrixWorld); dev.getWorldQuaternion(q1); v2.set(0, 0, -1).applyQuaternion(q1);
   if (R.held && R.raise > 0.01) { camera.getWorldDirection(fwdCam); v2.multiplyScalar(1 - R.raise).addScaledVector(fwdCam, R.raise).normalize(); }
@@ -194,7 +207,7 @@ function updateRecorder(dt, t) { catchTick(); g.visible = !(R.held && (G.under |
   // the object itself
   R.lit = Math.max(0, R.lit - dt / 9); smat.emissiveIntensity = 0.05 + 0.16 * Math.min(1, R.lit * 3 + (recording() ? 0.5 : 0)); const clip = A.viz.mic && A.viz.mic[4];
   MT.lamp.emissiveIntensity = recording() ? (clip ? 9 : 4.5) : 0; MT.red.emissiveIntensity = recording() ? 0.5 : 0; wheelG.rotation.y = -R.gain / 100 * 4.6; wheelP.rotation.y = R.hp / 10 * 4.2;
-  for (const k of keyMeshes) { const d = k.userData.down || 0; k.userData.down = Math.max(0, d - dt); k.position.y = 0.012 - (d > 0 ? 0.0016 : 0); }
+  for (const k of keyMeshes) { const d = k.userData.down || 0; k.userData.down = Math.max(0, d - dt); k.position.y = (k.userData.y0 || 0.012) - (d > 0 ? 0.0014 : 0); }
   scrT -= dt; if (scrT < 0 && (R.held || near())) { scrT = R.look > 0.5 ? 0.06 : 0.1; drawScreen(); }
 }
 const fwdCam = new THREE.Vector3();

@@ -99,7 +99,10 @@ const _s = new THREE.Vector3();
 // for a test: the last pass alone drawn again, with the pass the tape uses or the plain one, onto what was drawn last
 hook.again = tape => draw(tape ? tapeM : compM, null);
 let warm = 0;
-function render(scene, cam, sh) { if (!warm) { warm = 1; quad.material = tapeM; renderer.compile(pscene, pcam); } if (hook.pre) hook.pre(scene, cam); const W = rt.width, H = rt.height; shared.res.value.set(W, H);
+// Every material's program is given to the driver at once, before the first picture, and it makes them side by side on all the processors it has. Asked for one at a time, as each thing was first drawn, they were made one after another and that was most of the wait.
+const PRE = { st: 0, t: 0, n: 0 }; hook.made = PRE;
+function premake(scene, cam) { if (PRE.st === 2) return true; if (!scene.environment) return true; if (PRE.st === 0) { PRE.st = 1; PRE.t = performance.now(); renderer.debug.checkShaderErrors = /[?&]shaders\b/.test(location.search); const old = renderer.getRenderTarget(); renderer.setRenderTarget(rt); const done = () => { PRE.st = 2; PRE.ms = Math.round(performance.now() - PRE.t); }; try { renderer.compileAsync(scene, cam).then(done, done); PRE.n = renderer.info.programs.length; } catch (e) { done(); } renderer.setRenderTarget(old); setTimeout(done, 60000); } return PRE.st === 2; }
+function render(scene, cam, sh) { if (!premake(scene, cam)) return; if (!warm) { warm = 1; quad.material = tapeM; renderer.compile(pscene, pcam); } if (hook.pre) hook.pre(scene, cam); const W = rt.width, H = rt.height; shared.res.value.set(W, H);
   if (!NEW) { renderer.setRenderTarget(rt); renderer.render(scene, cam); if (Q.ao) draw(aoM, rtAO); }
   else { cam.updateMatrixWorld(); const pe = cam.projectionMatrix.elements, p8 = pe[8], p9 = pe[9], f = LU.frame.value = (LU.frame.value + 1) % 4096, j = JIT[f % 16];
     LU.pVP.value.copy(LU.cVP.value); LU.cVP.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); LU.eye.value.setFromMatrixPosition(cam.matrixWorld);

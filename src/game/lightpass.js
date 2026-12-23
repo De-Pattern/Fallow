@@ -44,7 +44,7 @@ const LIGHT = `uniform sampler2D tD, tZ, tAO, tM; uniform float aoAmt, mistOn, r
     float mir = 1. - c0.a; if (mir > .04 && reflect > .01 && z < 140.) { vec3 P = wp(v, d), I = normalize(P - eye); vec3 gn0 = normalize(cross(dFdx(P), dFdy(P)));
       if (abs(gn0.y) > .72) { vec2 rp = rings(P.xz, gt, rainAmt * .5) + (vec2(gn(P.xz * 5. + gt * .6), gn(P.xz * 5. - gt * .5 + 9.)) - .5) * (.02 + .05 * windAmt); rp *= smoothstep(60., 4., z); vec3 N = normalize(vec3(rp.x * .55, 1., rp.y * .55)), R = reflect_(I, N); R.y = max(R.y, .015); R = normalize(R);
         float F = .03 + .97 * pow(1. - clamp(dot(-I, N), 0., 1.), 5.), t = .12 + z * .006, t0 = 0., hit = 0.; vec2 hu = v; float j = ign(gl_FragCoord.xy);
-        for (int i = 0; i < SR; i++) { float tt = t * (1. + .22 * j); vec4 q = VP * vec4(P + R * tt, 1.); if (q.w < .05) break; vec2 u = q.xy / q.w * .5 + .5; if (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1.) break; float sz = lin(texture2D(tZ, u).r), df = q.w - sz;
+        for (int i = 0; i < SR; i++) { float tt = t * (1. + .1 * j); vec4 q = VP * vec4(P + R * tt, 1.); if (q.w < .05) break; vec2 u = q.xy / q.w * .5 + .5; if (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1.) break; float sz = lin(texture2D(tZ, u).r), df = q.w - sz;
           if (df > 0. && df < .35 + tt * .22 && sz < 400.) { float a = t0, b = tt; for (int r = 0; r < 5; r++) { float m = (a + b) * .5; vec4 qq = VP * vec4(P + R * m, 1.); vec2 uu = qq.xy / qq.w * .5 + .5; if (qq.w > lin(texture2D(tZ, uu).r)) { b = m; hu = uu; } else a = m; } hit = 1.; break; }
           t0 = tt; t *= SG; }
         if (hit > 0.) { vec2 ed = smoothstep(vec2(0.), vec2(.09), hu) * smoothstep(vec2(0.), vec2(.09), 1. - hu); float conf = ed.x * ed.y; vec3 hc = at(hu); vec3 add = F * mir * conf * (hc - fogC) * .94; col = max(col + add * reflect, col * .3); } } }
@@ -63,10 +63,10 @@ const TAA = `uniform sampler2D tD, tZ, tP; uniform float reset; ${WP}
     m1 /= 9.; vec3 sg = sqrt(max(m2 / 9. - m1 * m1, vec3(0.)));
     vec2 vel = vec2(0.); if (lin(zd) > .62) { vec3 P = wp(zu, min(zd, .999999)); vec4 a = cVP * vec4(P, 1.), b = pVP * vec4(P, 1.); vel = b.xy / b.w * .5 - a.xy / a.w * .5; }   // what is in the hands goes with the eye
     vec2 hu = v + vel; float mv = length(vel * res); vec3 h = yc(tm(cat(hu))); vec3 dv = h - m1, un = abs(dv / max(sg * 1.2, vec3(.0025))); float mu = max(un.x, max(un.y, un.z)); if (mu > 1.) h = m1 + dv / mu;
-    float a = max(mix(.07, .2, clamp(mv * .06, 0., 1.)), .42 * texture2D(tD, v).a);   /* rings on water are new every moment */ if (hu.x < 0. || hu.x > 1. || hu.y < 0. || hu.y > 1. || reset > .5) a = 1.;
+    float a = max(mix(.07, .2, clamp(mv * .06, 0., 1.)), .16 * texture2D(tD, v).a);   /* rings on water are new every moment */ if (hu.x < 0. || hu.x > 1. || hu.y < 0. || hu.y > 1. || reset > .5) a = 1.;
     gl_FragColor = vec4(itm(max(ry(mix(h, c, a)), vec3(0.))), 1.); }`;
 
-const DEF = { SL: Q.name === 'high' ? 3 : 2, ST: Q.name === 'high' ? 6 : 4, MS: Q.name === 'high' ? 14 : 9, SR: Q.ssr ? (Q.name === 'high' ? 30 : 18) : 0, SG: Q.name === 'high' ? '1.235' : '1.4' };
+const DEF = { SL: Q.name === 'high' ? 3 : 2, ST: Q.name === 'high' ? 6 : 4, MS: Q.name === 'high' ? 14 : 9, SR: Q.ssr ? (Q.name === 'high' ? 30 : 24) : 0, SG: Q.name === "high" ? "1.235" : "1.3" };
 // a low-discrepancy walk of the pixel, eight steps long
 const HAL = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }, JIT = Array.from({ length: 16 }, (_, i) => [HAL(i + 1, 2) - 0.5, HAL(i + 1, 3) - 0.5]);
 export { LU, AO as AO_FS, MIST as MIST_FS, LIGHT as LIGHT_FS, TAA as TAA_FS, DEF, JIT, HU as LAND };

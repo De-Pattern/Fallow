@@ -1,0 +1,18 @@
+// The hands photographed at what they do. node tools/hands-shot.mjs <outPrefix> [name,name]   (under a minute; time for the arm is slowed so that each moment can be caught)
+import { open, enter, until } from './lib.mjs';
+const out = process.argv[2], only = process.argv[3] ? process.argv[3].split(',') : null, s = await open({ width: 960, height: 600, query: '?q=medium' }), pg = s.page; await enter(pg); const E = (f, a) => pg.evaluate(f, a), wait = ms => pg.waitForTimeout(ms);
+await E(() => { fallow.G.first = 9; for (const k of ['rain', 'wind', 'snow']) fallow.wx[k] = fallow.wt[k] = 0; fallow.wx.fog = fallow.wt.fog = 0.15; fallow.G.wxT = 9999; fallow.tod = 0.5; document.getElementById('hud') && (document.getElementById('hud').style.opacity = 0); });
+const btn = (b, on) => E(([b, on]) => (on ? document.querySelector('canvas:not(#bench)') : window).dispatchEvent(new MouseEvent(on ? 'mousedown' : 'mouseup', { button: b, bubbles: true })), [b, on]), shot = n => pg.screenshot({ path: `${out}-${n}.jpg`, type: 'jpeg', quality: 86 });
+const at = (name, d, h) => E(([name, d, h]) => { const P = fallow.P, o = fallow.objs.filter(o => o.name === name && o.pos).sort((a, b) => Math.hypot(a.pos.x - P.x, a.pos.z - P.z) - Math.hypot(b.pos.x - P.x, b.pos.z - P.z))[0]; if (!o) return 'no ' + name; P.x = o.pos.x; P.z = o.pos.z + d; P.y = -50; P.yaw = 0; window.T = o; setTimeout(() => { P.pitch = Math.atan2(o.pos.y - (P.y + 1.68), d); }, 200); return o.name + ' ' + o.mat; }, [name, d, h]);
+const frozen = async (n, u, go) => { await E(() => { fallow.G.armSlow = 1; }); await go(); await E(u => new Promise(r => { const f = () => { const A = fallow.ARM; if (A.dur && A.t / A.dur >= u || A.act === 'idle') { fallow.G.armSlow = 0.0001; r(); } else requestAnimationFrame(f); }; f(); }), u); await wait(250); await shot(n); await E(() => { fallow.G.armSlow = 1; }); await btn(0, 0); await wait(500); };
+const run = async (n, f) => { if (only && !only.includes(n)) return; try { await f(); console.log(n, await E(() => [fallow.ARM.cur, +(fallow.G.lean || 0).toFixed(2), fallow.target && fallow.target.name])); } catch (e) { console.log(n, 'FAILED', String(e).slice(0, 160)); } };
+await wait(600);
+await run('idle', async () => { console.log(await at('oil drum', 1.5)); await wait(900); await shot('idle'); });
+await run('strike', async () => { await at('oil drum', 1.5); await wait(700); await frozen('strike', 0.42, () => btn(0, 1)); });
+await run('rub', async () => { await at('oil drum', 1.4); await wait(700); await btn(2, 1); await wait(900); await shot('rub'); await btn(2, 0); await wait(300); });
+await run('stick', async () => { await at('oil drum', 1.5); await E(() => { fallow.G.mallet = fallow.G.mallet || { hard: 0.8, name: 'x' }; fallow.G.tool = 1; }); await wait(700); await shot('stick'); await frozen('stickhit', 0.42, () => btn(0, 1)); await E(() => { fallow.G.tool = 0; }); });
+await run('bow', async () => { await at('oil drum', 1.3); await E(() => { fallow.G.hasBow = true; fallow.G.tool = 2; }); await wait(700); await btn(2, 1); await wait(900); await shot('bow'); await btn(2, 0); await E(() => { fallow.G.tool = 0; }); });
+await run('take', async () => { await at('fallen branch', 1.1); await wait(700); await frozen('take', 0.42, () => pg.keyboard.press('KeyF')); });
+await run('blow', async () => { await pg.keyboard.down('KeyB'); await wait(600); await shot('blow'); await pg.keyboard.up('KeyB'); });
+await run('raise', async () => { await pg.keyboard.down('KeyQ'); await wait(700); await shot('raise'); await pg.keyboard.up('KeyQ'); });
+console.log('errors', s.errs.slice(0, 5)); await s.close(); process.exit(0);
