@@ -1110,18 +1110,19 @@ The job is `docs/island/PROPOSAL.md`; each part was built from a spec in `docs/i
 
 ## After the first real playthrough (23 December 2026): `docs/north/FIXES-1.md` and `docs/island/FIXES-2.md`. Released when all of it is done (the owner lifted the wait the same evening).
 
-- [ ] 1. Why so much was missing: found, and each thing answered for
-- [ ] 2. The Fathom: under the ice, one body, parallax, the roll
-- [ ] 3. The Projector: a head on a neck, the beam, the sky moving with it
-- [ ] 4. The sky: stars, aurora, the birds that peck
-- [ ] 5. The space: glaciers, landmarks, the wind's loudspeakers, more things
-- [ ] 6. The volcanoes: keys set the pitch, bubbles
-- [ ] 7. The urchin and the keys
-- [ ] 8. Scraping everywhere, more variance
-- [ ] 9. The ten tapes
-- [ ] 10. The Congregation, beetles, runners, bear
-- [ ] 11. Breath and shiver
-- [ ] 12. The recorder catches everything heard
-- [ ] 13. Running on a phone
-- [ ] Job 2: the five stay on the island; the computer at their fire; kept games put right
-- [ ] Tested on a phone and on desktop; one checklist for the owner
+- [x] 1. Why so much was missing: found, and each thing answered for
+- [x] 2. The Fathom: under the ice, one body, parallax, the roll
+- [x] 3. The Projector: a head on a neck, the beam, the sky moving with it
+- [x] 4. The sky: stars, aurora, the birds that peck
+- [x] 5. The space: glaciers, landmarks, the wind's loudspeakers, more things
+- [x] 6. The volcanoes: keys set the pitch, bubbles
+- [x] 7. The urchin and the keys
+- [x] 8. Scraping everywhere, more variance
+- [x] 9. The ten tapes
+- [x] 10. The Congregation, beetles, runners, bear
+- [x] 11. Breath and shiver
+- [x] 12. The recorder catches everything heard
+- [x] 13. Running on a phone
+- [x] Job 2: the five stay on the island; the computer at their fire; kept games put right
+- [x] Tested on a phone and on desktop; one checklist for the owner
+- [x] Asked afterwards: the five as Salt Linen; pan, three bands and a tempo slider in the arranger

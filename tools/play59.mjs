@@ -1,4 +1,4 @@
-// The five play (src/island/fiveplay.js): seated at the camp fire with an arrangement saved, E has them play it. Voices of the deep engine start for each track at its notes' times, each
+// The five play (src/island/fiveplay.js): seated at their own fire on the island (where they stay, since 0.27) with an arrangement saved, E has them play it. Voices of the deep engine start for each track at its notes' times, each
 // player's hand is on the place for a note as it sounds (keys down on the horn and the harp), the performance ends by itself and on E within a bar, a take recorded meanwhile is not silent,
 // the one in the fire plucks nothing meanwhile, and the bedroll offers the arrangement as a WAV of the right length that is not silent. Measured; nothing is heard.   node tools/play59.mjs [--shots=prefix]
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
@@ -6,15 +6,15 @@ import { open, enter, until } from './lib.mjs';
 const shots = process.argv.find(a => a.startsWith('--shots='))?.slice(8), fails = []; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails.push(m); };
 const s = await open({ width: 1000, height: 562, query: '?q=low' }), pg = s.page; await enter(pg); const E = (f, a) => pg.evaluate(f, a), wait = ms => pg.waitForTimeout(ms), shot = async n => { if (shots) await pg.screenshot({ path: `${shots}-${n}.jpg`, type: 'jpeg', quality: 88 }); };
 const objOf = i => E(i => { const o = fallow.five.FIVE.pl[i].obj; return [o.pos.x, o.pos.y, o.pos.z]; }, i);
-const standBy = async (i, d) => { const o = await objOf(i), c = await E('[fallow.land.SITES.camp[0], fallow.land.SITES.camp[1]]'), dx = o[0] - c[0], dz = o[2] - c[1], q = Math.hypot(dx, dz), x = o[0] + dx / q * (d || 1.9), z = o[2] + dz / q * (d || 1.9);
+const standBy = async (i, d) => { const o = await objOf(i), c = await E('(() => { const r = fallow.forest2.ring(); return [r.x, r.z]; })()'), dx = o[0] - c[0], dz = o[2] - c[1], q = Math.hypot(dx, dz), x = o[0] + dx / q * (d || 1.9), z = o[2] + dz / q * (d || 1.9);
   for (let k = 0; k < 3; k++) { await E(([x, z, o]) => { const P = fallow.P; P.x = x; P.z = z; P.yaw = Math.atan2(-(o[0] - x), -(o[2] - z)); P.pitch = Math.atan2(o[1] - (P.y + 1.68), Math.hypot(o[0] - x, o[2] - z)); }, [x, z, o]); await wait(300); } };
 const field = () => E('fallow.G.target && fallow.G.target.field ? fallow.G.target.field().join("  |  ") : ""');
 await E(() => { fallow.G.first = 9; fallow.G.tod = 0.5; }); await wait(400);
 try {
   // ---------- the five seated at the camp fire, an arrangement saved on the computer
-  await E(() => fallow.five.restoreFive({ v: 1, st: 'seated', got: [1, 1], where: null, taken: [], fire: 'camp', shy: null, crossed: 1, left: false, leftFrom: 'camp', pl: [0, 1, 2, 3, 4].map(() => ['sit', 0, 0, 0, 'camp']) }));
-  let built = false; for (let k = 0; k < 60 && !built; k++) { await wait(1000); built = await E('fallow.five.FIVE.pl.every(p => p.rig && p.im && p.im.made && p.partsOk)'); } ok(built, 'the five sit at the camp fire with their instruments: ' + await E('fallow.five.FIVE.st'));
-  const cpu = await E(() => { const w = fallow.composer.WORLD, c = fallow.land.SITES.camp; return w.obj ? Math.hypot(w.obj.pos.x - c[0], w.obj.pos.z - c[1]) : -1; }); ok(Math.abs(cpu - 2.2) < 0.05, 'the field computer stands 2.2 m from the fire they sit at (' + cpu.toFixed(2) + ')');
+  await E(() => { const r = fallow.forest2.ring(), P = fallow.P; P.x = r.x + 0.3; P.z = r.z - 6.5; P.y = fallow.groundH(P.x, P.z); }); await wait(1500); await E(() => fallow.five.restoreFive({ v: 1, st: 'seated', got: [1, 1], where: null, taken: [], fire: 'isle', shy: null, crossed: 0, left: false, leftFrom: 'isle', pl: [0, 1, 2, 3, 4].map(() => ['sit', 0, 0, 0, 'isle']) }));
+  let built = false; for (let k = 0; k < 60 && !built; k++) { await wait(1000); built = await E('fallow.five.FIVE.pl.every(p => p.rig && p.im && p.im.made && p.partsOk)'); } ok(built, 'the five sit at their own fire with their instruments: ' + await E('fallow.five.FIVE.st'));
+  let cpu = -1; for (let k = 0; k < 30 && cpu < 0; k++) { await wait(400); cpu = await E(() => { const w = fallow.composer.WORLD, r = fallow.forest2.ring(); return w.obj ? Math.hypot(w.obj.pos.x - r.x, w.obj.pos.z - r.z) : -1; }); } ok(Math.abs(cpu - 2.2) < 0.05, 'the field computer stands 2.2 m from the fire they sit at (' + cpu.toFixed(2) + ')');
   await E(() => { const c = fallow.composer, R = c.arr, a = c.arrangement(); R.setBpm(a, 120); R.setBars(a, 4); for (let st = 0; st < 64; st += 4) R.step(a, st % 16 === 8 ? 2 : 0, st); R.step(a, 3, 6); R.step(a, 3, 22); R.step(a, 4, 30); R.step(a, 5, 42);
     for (let k = 0; k < 12; k++) R.add(a, 1, { t: k * 1.25, d: 0.5, p: 48 + [0, 7, 12, 19, 24, 31][k % 6], v: 0.7 }); R.add(a, 2, { t: 0, d: 3.8, p: 20, v: 0.7 }); R.add(a, 2, { t: 4, d: 3.8, p: 32, v: 0.7 }); R.add(a, 2, { t: 8, d: 7.8, p: 45, v: 0.7 });
     for (let k = 0; k < 7; k++) R.add(a, 3, { t: 1 + k * 2, d: 1.4, p: 38 + k * 6, v: 0.6 }); for (let k = 0; k < 8; k++) R.add(a, 4, { t: 0.5 + k * 1.9, d: 0.8, p: 50 + k * 6, v: 0.7 }); c.saveNow(); });

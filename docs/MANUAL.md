@@ -354,6 +354,8 @@ The wall is kept with the game as you left it. Nothing done to it cannot be smoo
 **The composer.** Once the instrument is whole, a field computer stands by their fire in the clearing (and by your own fire at the camp while you are on the mainland, where it can be written on and heard but nobody plays). Lean out of it at their fire with something written and the five play it, live, there and then; `E` on any of them plays it again, and `E` again stops them. Whatever they play is recorded like anything else. `E` leans in to its screen; `Esc` leans out. It arranges music for the five, one track each:
 
 - **Top row:** REC, PLAY, STOP, LOOP, where you are in bars and in time, BPM (drag it), BARS, the length (three minutes at most), MASTER, UNDO, REDO, SAVE, and eight numbered slots.
+- **Under it:** TEMPO, a slider from 40 to 200 beats a minute (the BPM number above can still be dragged or typed).
+- **Under each fader:** four small knobs, PAN (where the track sits from left to right) and LO, MID and HI (its low, middle and top, twelve decibels either way). Drag one up or down; a click puts it back to the middle. On an upright phone there is no room for them and they are not shown.
 - **Each track:** click its name to open it. `A` arms it, `M` mutes, `S` plays it alone, and the slider is its level.
 - **SKINS** opens into six rows of sixteen steps: click a step on, again for an accent, again for off. COPY BAR copies the bar to the next.
 - **The other four** open into a grid of notes: click to set one, drag to move it, drag its end to lengthen it, right-click to take it away.

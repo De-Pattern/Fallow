@@ -100,3 +100,9 @@ else it could have been. Nothing here is waiting on you; change any of it when y
 - **The wire fence** could be played only at its middle panel, with a reach of half a metre. Every panel is now a thing of its own, each a little larger than the last so they differ, and can be bowed; the picket fences the same.
 - **F10 silencing the game**: not reproduced. With a film running, the level on the game's output was measured the same as before (-32 dB before, -33 during), the sound running and not muted. On a busy machine the film's encoding may starve the sound; the film's bit rate is lowered from 14 to 8 Mbit/s. If it still goes quiet, say which browser and whether the sound comes back when the film stops.
 - **Still open**: the five on the mainland bringing the page down; the office stairs (passed today); `play59` and `play44` now and then; `tools/play.mjs` not repaired; "test the audio for everything" not done beyond the above.
+
+## 0.27
+
+- **The five stay on the island** (`FIXES-2.md`; the checklist is `docs/north/CHECKLIST-0.27.md`). The crash on the walk from the dock to the camp is no longer met, since they never make that walk; its cause was not found. `tools/play48.mjs` is now the start-to-finish test of this.
+- **They are the Salt Linen bodies.**
+- **The computer stands at the camp fire while you are on the mainland**, where it can be written on and heard without the band. Say if it should not sound there at all.

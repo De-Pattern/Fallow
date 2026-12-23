@@ -41,3 +41,7 @@ Everything here is yours to overrule. Nothing was heard: every level and tone wa
 - **The frost beetle with its nine movements** is in. A crowd is still mostly one shape many times over (they are two or three centimetres long), but the ten nearest you (six on low) are the made beetle: walking, scuttling at the speed its clips were made for, curling when you stamp near, uncurling, clicking now and then with a small tick of ice at 0.18 s into the click. Its reverse and turning clips are not used. They now move at the speeds given with the model (1.5 and 3.3 cm a second, faster when fleeing), far slower than before.
 - **Sliding on a phone** is a bar across the screen; a finger on it is the hand. You asked for the left hand to hold a button while the right slides: I made the bar hold on by itself instead, so the left thumb is free to walk. Say if you want the held button back.
 - **Not settled, left as they were**: the case of instruments does not open, the tent cannot be entered, the Fathom's roll was not seen, no report on the creatures' joints.
+
+## 0.27
+
+Everything asked after the first playthrough, and what was and was not done, is in `CHECKLIST-0.27.md` beside this file. The calls made for you there: the glaciers and the split spire are grown in code, not modelled; tapes 1 and 8 keep their old look and the others have more contrast; the Congregation is silent only when faced from within 16 m (or while you record); the slide bar and the held-finger scrape hold on by themselves; the pan and band knobs are not shown on an upright phone.
