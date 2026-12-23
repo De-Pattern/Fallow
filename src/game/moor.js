@@ -10,7 +10,7 @@ import { groundH } from '../world/land.js';
 import { scene } from '../world/gfx.js';
 import { objs } from '../world/things.js';
 import { deer } from './beings.js';
-import { hares, moths, antler, heron } from './fauna.js';
+import { layHare, hares, moths, antler, heron } from './fauna.js';
 import { P, rel, touched, G } from './state.js';
 import { hide } from './hides.js';
 import { layer, spring } from './alive.js';
@@ -24,7 +24,7 @@ function body(host, id, scale, old) {
 }
 function arrive(id) {
   if (id === 'dark_buck') { deer.forEach((d, i) => { if (d.made) return; const M = d.made = body(d.g, id, BUCK, d.g.children.slice()), cl = CLIPS['made_' + id] || []; M.acts = {}; for (const n of ['walk', 'run', 'graze', 'idle']) { const c = cl.find(c => c.name === n); if (!c) continue; const a = M.acts[n] = M.mx.clipAction(c); a.play(); a.setEffectiveWeight(n === 'idle' ? 1 : 0); a.time = (i * 1.37) % c.duration; } M.act = M.acts.walk || null; M.w = { walk: 0, run: 0, graze: 0, idle: 1 }; M.al = M.bone('Antler_L'); M.ar = M.bone('Antler_R'); M.ly = layer(M.m, ['Neck', 'Head', 'Pinna-1', 'Pinna1', 'Tail', 'Spine']); M.sy = spring(16, 0.9); M.sp2 = spring(16, 0.9); M.e = [0, 0]; M.eT = [0, 0]; }); MO.buck = deer.length; }
-  else if (id === 'brown_rabbit') { for (const h of hares) if (!h.made) { h.g.scale.setScalar(1); h.made = body(h.b, id, RABBIT, h.b.children.slice()); h.made.ears = [h.made.bone('Ear-1'), h.made.bone('Ear1')].filter(Boolean).map(b => [b, b.quaternion.clone()]); } MO.rabbit = hares.length; }
+  else if (id === 'brown_rabbit') { layHare(); for (const h of hares) if (!h.made) { h.g.scale.setScalar(1); h.made = body(h.b, id, RABBIT, h.b.children.slice()); h.made.ears = [h.made.bone('Ear-1'), h.made.bone('Ear1')].filter(Boolean).map(b => [b, b.quaternion.clone()]); } MO.rabbit = hares.length; }
   else if (id === 'moth_cluster') { if (MO.moths) return; const dirs = [[1, 0.9, 0.3], [-0.7, 0.6, 0.8], [0.1, 1, -0.9]]; MO.moths = dirs.map((d, i) => { const m = skinClone(MODELS.made_moth_cluster), g = new THREE.Group(), cl = CLIPS.made_moth_cluster, mx = new THREE.AnimationMixer(m), act = cl && cl[0] ? mx.clipAction(cl[0]) : null; if (act) { act.play(); act.time = i * 2.1; }
       // they are lit by whatever they have come to, and they give a little of it back, as the pale specks did
       m.traverse(c => { if (c.isMesh) { c.frustumCulled = false; c.castShadow = false; const q = c.material = c.material.clone(); q.side = THREE.DoubleSide; q.emissive = new THREE.Color(0xd9d2bc); q.emissiveMap = q.map; q.emissiveIntensity = 0.5; q.roughness = 1; q.metalness = 0; MO.mothMats.push(q); } }); g.add(m); g.rotation.y = i * 2.2; g.visible = false; scene.add(g); return { g, mx, d: new THREE.Vector3(...d).normalize(), s: [1.15, 0.95, 1.3][i] }; }); }
