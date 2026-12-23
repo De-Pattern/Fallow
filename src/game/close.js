@@ -55,10 +55,13 @@ function aim(S, o) { const el = renderer.domElement, as = el.clientWidth / Math.
   S.dist = d; put(d * (1 + (1 - k) * 2.2)); S.focus.set(o.fx === undefined ? cx : o.fx, o.fy === undefined ? cy0 : o.fy, 0); return d; }
 // day or night at camp: the lamp is what lights it at night, and by day the sky helps
 function light(S, t) { const n = clamp(G.night === undefined ? 0.5 : G.night, 0, 1), fl = 1 + 0.018 * Math.sin(t * 7.1) * Math.sin(t * 3.7) + 0.012 * Math.sin(t * 13.3); S.hemi.intensity = (0.62 - 0.4 * n) * S.amb; S.rim.intensity = (1.3 - 0.95 * n) * S.amb; S.key.intensity = (2.6 + 0.9 * n) * fl * (S.o.power || 1) * S.amb; S.sc.environmentIntensity = (0.75 - 0.15 * n) * S.amb; }
+// leaned all the way in, the country behind is a dim blur: it is drawn one frame in four and its blur kept between, so that the machine under the hands has the card to itself
+const HOLD = { on: false, k: 0, at: -9, n: 0 }; function holds() { const t = performance.now() / 1000; let on = FINE && !!C && HOLD.k > 0.995 && t - HOLD.at < 1.2 && !G.filming; if (on) { renderer.getDrawingBufferSize(_s); if (_s.x !== C.w || _s.y !== C.h) on = false; } if (!on || (HOLD.n = (HOLD.n + 1) & 3) === 0) on = false; HOLD.k = 0; HOLD.on = on; return on; }
 function drawStage(S, k, o) { o = o || {}; const t = performance.now() / 1000; light(S, t); const ac = renderer.autoClear, tg = renderer.getRenderTarget(), cc = _cc.copy(renderer.getClearColor(_cc)), ca = renderer.getClearAlpha(); renderer.shadowMap.needsUpdate = true;
   if (!FINE) { if (S.dim) S.dim.material.opacity = 0.9 * k; renderer.setRenderTarget(null); renderer.autoClear = false; renderer.clearDepth(); renderer.render(S.sc, S.cam); renderer.autoClear = ac; renderer.setRenderTarget(tg); return; }
-  if (!C) make(); fit(); const U = C.out.uniforms, B = C.blur.uniforms; renderer.setRenderTarget(null); renderer.copyFramebufferToTexture(C.fb); renderer.autoClear = false;
-  B.thr.value = 0; B.gl.value = 1; B.tD.value = C.fb; B.px.value.set(3.2 / C.w, 0); draw(C.blur, C.b1); B.gl.value = 0; B.tD.value = C.b1.texture; B.px.value.set(0, 4.5 / C.h); draw(C.blur, C.b2); B.tD.value = C.b2.texture; B.px.value.set(9 / C.w, 0); draw(C.blur, C.b1); B.tD.value = C.b1.texture; B.px.value.set(0, 9 / C.h); draw(C.blur, C.b2);
+  if (!C) make(); fit(); HOLD.k = k; HOLD.at = t; const U = C.out.uniforms, B = C.blur.uniforms; renderer.autoClear = false;
+  if (!HOLD.on) { renderer.setRenderTarget(null); renderer.copyFramebufferToTexture(C.fb);
+  B.thr.value = 0; B.gl.value = 1; B.tD.value = C.fb; B.px.value.set(3.2 / C.w, 0); draw(C.blur, C.b1); B.gl.value = 0; B.tD.value = C.b1.texture; B.px.value.set(0, 4.5 / C.h); draw(C.blur, C.b2); B.tD.value = C.b2.texture; B.px.value.set(9 / C.w, 0); draw(C.blur, C.b1); B.tD.value = C.b1.texture; B.px.value.set(0, 9 / C.h); draw(C.blur, C.b2); }
   renderer.setRenderTarget(C.rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(S.sc, S.cam);
   B.thr.value = 0.85; B.tD.value = C.rt.texture; B.px.value.set(3 / C.w, 0); draw(C.blur, C.g1); B.thr.value = 0; B.tD.value = C.g1.texture; B.px.value.set(0, 4 / C.h); draw(C.blur, C.g2); B.tD.value = C.g2.texture; B.px.value.set(9 / C.w, 0); draw(C.blur, C.g1); B.tD.value = C.g1.texture; B.px.value.set(0, 9 / C.h); draw(C.blur, C.g2);
   U.nf.value.set(S.cam.near, S.cam.far); U.k.value = k; _p.copy(S.focus).applyMatrix4(S.cam.matrixWorldInverse); U.focus.value = Math.max(0.01, -_p.z); U.dof.value = S.dof; U.dim.value = o.dim === undefined ? 0.4 : o.dim; U.time.value = t % 100; U.bloom.value = o.bloom === undefined ? 0.55 : o.bloom; U.expo.value = o.expo || 1; draw(C.out, null);
@@ -66,4 +69,4 @@ function drawStage(S, k, o) { o = o || {}; const t = performance.now() / 1000; l
 const _cc = new THREE.Color();
 // a stage's programs made before it is first wanted, a part at a time by the card's own driver, so that leaning in does not stop the picture
 function warm(S) { if (S.warmed) return; S.warmed = 1; try { const old = renderer.getRenderTarget(); if (FINE) { if (!C) make(); fit(); renderer.setRenderTarget(C.rt); } renderer.compileAsync(S.sc, S.cam).catch(() => {}); renderer.setRenderTarget(old); } catch (e) { /* made when it is seen, then */ } }
-export { stage, aim, drawStage, warm, room, FINE };
+export { stage, aim, drawStage, holds, warm, room, FINE };
