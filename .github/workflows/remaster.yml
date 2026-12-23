@@ -1,0 +1,43 @@
+# The remaster's files, kept apart from the official build: a tag remaster-<number> makes them and puts them on the pre-release of that name.
+# An iPhone app needs a Mac, and GitHub gives a job up after fifteen minutes if it has none free of the kind asked for (that is what "failed" the official build's runs: they never started).
+# So every kind is asked at once, and the first that comes makes the app; the others see it is made and stop.
+name: remaster
+on:
+  push:
+    tags: ['remaster-*']
+  workflow_dispatch: {}
+permissions:
+  contents: write
+defaults:
+  run:
+    shell: bash -eo pipefail {0}
+jobs:
+  iphone:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-14, macos-26, macos-15-intel, macos-latest]
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    timeout-minutes: 60
+    env: { GH_TOKEN: '${{ github.token }}', TAG: '${{ github.ref_name }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Is it made already
+        id: made
+        run: |
+          if gh release view "$TAG" --json assets -q '.assets[].name' 2>/dev/null | grep -q 'ios-unsigned.ipa'; then echo "yes=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@v4
+        if: steps.made.outputs.yes != '1'
+        with: { node-version: 22, cache: npm }
+      - if: steps.made.outputs.yes != '1'
+        run: npm ci
+      - if: steps.made.outputs.yes != '1'
+        run: npm run build
+      - if: steps.made.outputs.yes != '1'
+        run: mkdir -p build; bash ios/build.sh 2>&1 | tee build/ios-build.txt
+      - name: Put with the others
+        if: steps.made.outputs.yes != '1'
+        run: |
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "Fallow, the remaster ($TAG)" --notes "In the making." || true
+          cp build/ios/Fallow-*-ios-unsigned.ipa Fallow-remaster-ios-unsigned.ipa; gh release upload "$TAG" Fallow-remaster-ios-unsigned.ipa --clobber
