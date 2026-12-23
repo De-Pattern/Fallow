@@ -5,12 +5,12 @@ import * as THREE from 'three';
 import { clone as skinClone } from 'three/addons/utils/SkeletonUtils.js';
 import { clamp } from '../core/util.js';
 import { post, A } from '../core/audio.js';
-import { MODELS, CLIPS, lateModels } from '../world/assets.js';
+import { MODELS, CLIPS, lateModels, askModel } from '../world/assets.js';
 import { groundH } from '../world/land.js';
 import { scene } from '../world/gfx.js';
 import { objs } from '../world/things.js';
 import { deer } from './beings.js';
-import { hares, moths, antler } from './fauna.js';
+import { hares, moths, antler, heron } from './fauna.js';
 import { P, rel, touched } from './state.js';
 
 const MO = { moths: null, mothMats: [], buck: 0, rabbit: 0, washer: null, sheets: 0, rattle: 0 }, BUCK = 0.8, RABBIT = 1.05, WALK = 1.05 * BUCK, RUN = 6 * BUCK;
@@ -39,7 +39,13 @@ MO.deer = deer; MO.hares = hares; lateModels(arrive);
 const _q = new THREE.Quaternion(), _e = new THREE.Euler();
 // a bone turned by _e on top of what its clip has it doing; when the clip is at rest nothing rewrites the bone, so it is put back first
 function lean(M, b, b0) { _q.setFromEuler(_e); if (!M.act || M.act.getEffectiveWeight() < 0.01) b.quaternion.copy(b0); b.quaternion.multiply(_q); }
-function updateMoor(dt, t) {
+// the made heron (the audit's models, 23 December 2026). It is fetched when the walker first comes near the pond. Standing, it is held on the first frame of its
+// clip: it does not sway, or shift its weight, or blink, as before. When it goes up it lifts once and then flies. The drawn wings are no longer shown.
+function heronArrive() { const src = MODELS.made_heron; if (!src || MO.heron) return; const h = heron, m = skinClone(src); lit(m); m.scale.setScalar(1.25); m.rotation.y = -Math.PI / 2; for (const c of h.g.children.slice()) { if (h.w.includes(c)) c.material.visible = false; else c.visible = false; } h.g.add(m);
+  const mx = new THREE.AnimationMixer(m), cl = CLIPS.made_heron || [], AC = {}; for (const n of ['stand', 'lift', 'fly']) { const c = cl.find(q => q.name === n); if (c) { AC[n] = mx.clipAction(c); AC[n].play(); AC[n].setEffectiveWeight(n === 'stand' ? 1 : 0); } } if (AC.lift) { AC.lift.setLoop(THREE.LoopOnce, 1); AC.lift.clampWhenFinished = true; } MO.heron = { m, mx, A: AC, was: -1 }; }
+function heronFrame(dt) { const H = MO.heron; if (!H) { if (!MO.heronAsked && Math.hypot(P.x - heron.x, P.z - heron.z) < 220) { MO.heronAsked = 1; askModel('heron').then(heronArrive).catch(() => {}); } return; } const f = heron.fly, AC = H.A, w = (n, v) => { if (AC[n]) AC[n].setEffectiveWeight(v); };
+  if (f < 0) { w('stand', 1); w('lift', 0); w('fly', 0); if (AC.stand) AC.stand.time = 0; H.mx.update(0); } else { if (H.was < 0 && AC.lift) AC.lift.reset().play(); const k = clamp(f / 0.9, 0, 1); w('stand', 0); w('lift', AC.fly ? 1 - k : 1); w('fly', k); H.mx.update(dt); } H.was = f; }
+function updateMoor(dt, t) { heronFrame(dt);
   for (const d of deer) { const M = d.made; if (!M) continue; M.m.visible = Math.hypot(d.x - P.x, d.z - P.z) < 170; if (!M.m.visible) continue;
     // four clips, each given its share by what the animal is doing: the walk and the gallop each at the pace the ground is going by under it, so the feet stay where they are put;
     // the head goes down to the grass only when it has stopped to eat, and otherwise it stands and breathes

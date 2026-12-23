@@ -134,7 +134,7 @@ Build: passes, no class static blocks left in the output. `npm test` and the nin
 
 On 23 December 2026 the owner had 44 models made from the audit's briefs and then chose from them. **Sixteen are to go into the game. The other twenty-eight are not to be used, and nothing else in the game is to be replaced with any of them.** That is the owner's instruction, in his words: "do not include anything else, do not replace any other current objects."
 
-The sixteen source files are in this repository on `audit/on-0.29`, each with the maker's preview picture beside it, and nowhere else. The other twenty-eight were left in the owner's zip and are not here, so they cannot be picked up by mistake.
+The sixteen source files are in this repository on `audit/on-0.29`, in `assets/in/`, each with the maker's preview picture beside it. The other twenty-eight are kept too, so that they are not lost, but apart: in `assets/unused-dec23/`, outside `assets/in/` so that `tools/made.mjs` and the manifest never see them, under a notice that says what this says. **Keeping them is not leave to use them.** If the owner later asks for one by name (the rail wagon, should it look wrong beside the new tunnel mouth, is the likeliest), it is there.
 
 | # | File on the branch | Replaces | As measured (w × h × d, triangles) | Note |
 |---|---|---|---|---|
