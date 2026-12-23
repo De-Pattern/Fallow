@@ -53,7 +53,7 @@ const warm = { n: 0, done: 0 };
 // One thing in the world going wrong must not stop the picture for good with nothing said: the frame is tried, what went wrong is said once, and the picture is still drawn.
 const FR = { bad: 0, lost: 0 };
 function frame(now) { requestAnimationFrame(frame); if (FR.lost) return; try { frame0(now); FR.run = 0; } catch (e) { FR.bad++; FR.run = (FR.run || 0) + 1; if (FR.bad === 1 || FR.bad % 600 === 0) { console.error('frame', e); try { say('Something in the game stopped (' + String(e && e.message || e).slice(0, 70) + '). It is kept; Esc has the file.', 8); } catch (x) { /* no words */ } } try { render(scene, camera, shaft); } catch (x) { /* nothing to draw with */ } } }
-window.__fallowUp = 1; window.addEventListener('unhandledrejection', e => console.warn('unanswered', e && e.reason));
+window.__fallowUp = 1; window.fallowKeep = () => (G.started ? save() : Promise.resolve(false)); window.addEventListener('unhandledrejection', e => console.warn('unanswered', e && e.reason));
 // The picture's memory taken away (a phone putting the game behind another, a driver starting again): the game is kept, and the page is made again when it is given back.
 renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); FR.lost = 1; try { say('The picture was taken away by the machine. Waiting for it.', 30); } catch (x) { /* none */ } });
 renderer.domElement.addEventListener('webglcontextrestored', () => { const go = () => location.reload(); if (G.started) save().then(go, go); else go(); });

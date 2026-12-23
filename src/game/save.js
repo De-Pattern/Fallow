@@ -97,6 +97,6 @@ function unpack(ab) { if (!ab || ab.byteLength < 8) return null; const n = new U
 async function exportGame() { await idle(); if (G.started) await save(); await idle(); const ks = (await allKeys()).filter(k => !isSlot(k)); if (!ks.includes('state')) return null; const es = []; for (const k of ks) es.push([k, await get(k)]); return pack(es); }
 async function importGame(file) { const es = unpack(await file.arrayBuffer()); if (!es || !es.some(e => e[0] === 'state')) return false; await idle(); busy = true; try { for (const k of await allKeys()) if (!isSlot(k)) await del(k); for (const [k, v] of es) await put(k, v); return true; } catch (e) { console.warn('the file could not be put in', e); busy = false; return false; } }
 // every twenty seconds, and when the page is put away
-function autosave() { setInterval(() => { if (G.started && !document.hidden) save(); }, 20000); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); }); }
+function autosave() { setInterval(() => { if (G.started && !document.hidden) save(); }, 20000); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); }); addEventListener('pagehide', () => { save(); }); }
 
 export { loadFailed, MORE, save, load, peek, wipe, autosave, snapshot, slots, saveSlot, loadSlot, exportGame, importGame, pack, unpack };

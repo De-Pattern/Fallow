@@ -229,7 +229,7 @@
     feed(id, x, n) { const b = this.bus.get(id); if (!b) return false; const d = b.in; for (let i = 0; i < n; i++) d[i] += x[i]; return true; }
     msg(m) { const id = m.id === undefined ? m.kind : m.id; let o = this.v.get(id);
       switch (m.op) {
-        case 'on': { if (o && m.kind && o.kind !== m.kind) { this.v.delete(id); o = null; } if (!o) { const K = KINDS[m.kind]; if (!K) return; o = { id, kind: m.kind, v: new K(this, m), s: this.rec(id), g: 0, gT: 1, die: 0, mv: 1, pos: [0, 0, 0], rf: 5, pw: 1.6, lv: 0, bus: null }; this.v.set(id, o); if (m.g !== undefined && (m.sharp || SHARP[m.kind])) o.g = m.g; } o.die = 0; this.put(o, m); if (o.v.set) o.v.set(m.p || {}); if (m.hit && o.v.hit) o.v.hit(m.hit); break; }
+        case 'on': { if (o && m.kind && o.kind !== m.kind) { this.v.delete(id); o = null; } if (!o) { const K = KINDS[m.kind]; if (!K) return; if (this.v.size >= 32) this.v.delete(this.v.keys().next().value);   /* never more than thirty-two at once: the oldest gives way (there was no limit, and each costs one to three hundredths of a processor) */ o = { id, kind: m.kind, v: new K(this, m), s: this.rec(id), g: 0, gT: 1, die: 0, mv: 1, pos: [0, 0, 0], rf: 5, pw: 1.6, lv: 0, bus: null }; this.v.set(id, o); if (m.g !== undefined && (m.sharp || SHARP[m.kind])) o.g = m.g; } o.die = 0; this.put(o, m); if (o.v.set) o.v.set(m.p || {}); if (m.hit && o.v.hit) o.v.hit(m.hit); break; }
         case 'set': if (o) { this.put(o, m); if (m.p && o.v.set) o.v.set(m.p); } break;
         case 'hit': if (o && o.v.hit) o.v.hit(m.p || {}); break;
         case 'off': if (o) { if (o.v.off) o.v.off(); else { o.rel = Math.max(0.005, m.t === undefined ? 0.15 : m.t); o.die = 1; } } break;

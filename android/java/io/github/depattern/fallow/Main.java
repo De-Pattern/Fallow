@@ -46,6 +46,7 @@ public class Main extends Activity {
     WebView web;
     ValueCallback<Uri[]> picked;
     int fell = 0;
+    long fellAt = 0;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -75,6 +76,7 @@ public class Main extends Activity {
             // the picture's process has died, nearly always for want of memory: begin again, lighter
             @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
                 Log.e("Fallow", "renderer gone, crashed " + d.didCrash()); setContentView(new View(Main.this)); v.destroy(); web = null;
+                long nowMs = android.os.SystemClock.elapsedRealtime(); if (nowMs - fellAt > 180000) fell = 0; fellAt = nowMs;   // three times within three minutes is a phone that cannot hold it; three times in an afternoon is only the system taking memory back from an app put away
                 if (++fell > 2) { Toast.makeText(Main.this, "Fallow ran out of memory on this phone.", Toast.LENGTH_LONG).show(); finish(); return true; }
                 Toast.makeText(Main.this, "It ran out of memory. Starting again, lighter.", Toast.LENGTH_LONG).show(); open("?q=low"); return true;
             }
