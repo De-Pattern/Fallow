@@ -46,13 +46,15 @@ function defOf(o, k, s) {
   if (k === 'pipe') return [20, Object.assign(d, { mat: 'air', size: size * 1.1, bk: 0, tune: sharp })];
   return [20, Object.assign(d, { mat: 'airc', size: size * 0.9, bk: 0, tune: sharp * (1 + fill * 1.6) })];
 }
+// a key held while something is being blown says what note it is (keys.js asks G.sustain before it strikes anything)
+{ const chain = G.sustain, chainOff = G.sustainOff; G.sustain = (semi, vel) => { if (G.noKeyPitch || !BR.o) return chain ? chain(semi, vel) : false; if (semi !== undefined) BR.keyR = Math.pow(2, semi / 12); return true; }; G.sustainOff = semi => { if (chainOff) chainOff(semi); BR.keyR = semi === null || semi === undefined ? 1 : Math.pow(2, semi / 12); }; }
 function stop() { if (!BR.o) return; post({ type: 'sus', key: BR.key, d: { mat: 'air' }, kind: BR.kind || 20, amt: 0 }); BR.o = null; BR.endT = performance.now(); BR.cur = 0; }
 // every frame: o is what is being blown at, or null
 function blow(o, dt) {
   if (o !== BR.o) { stop(); if (!o) return; BR.o = o; BR.key = o.id + 'w'; BR.t = 0; BR.gain = rr(0.84, 1.16); BR.det = Math.pow(2, rr(-9, 9) / 1200); BR.tng = performance.now() - BR.endT < 380 ? 1 : 0; BR.cls = kindOf(o)[0]; BR.walk = 0; BR.lung = rr(6, 9); BR.n++; A.hark(o.name); }
   if (!o) return; BR.t += dt; BR.walk += (rr(-1, 1) - BR.walk) * Math.min(1, dt * 1.6); const want = keys.ShiftLeft ? 1 : BR.s, len = BR.lung / (0.45 + want), out = BR.t < len ? 1 : Math.max(0, 1 - (BR.t - len) / 1.6);
   const s = clamp(want * BR.gain * (1 + 0.14 * BR.walk) * out, 0, 1); BR.cur = s; const [kind, d, amt] = defOf(o, BR.cls, s); BR.kind = kind; d.tng = BR.tng; BR.last = [BR.cls, kind, +s.toFixed(3), d.bk];
-  if (s < 0.02) { post({ type: 'sus', key: BR.key, d: { mat: 'air' }, kind, amt: 0 }); return; } post({ type: 'sus', key: BR.key, d, kind, amt: amt === undefined ? 1 : amt }); touch(BR.key, o);
+  if (s < 0.02) { post({ type: 'sus', key: BR.key, d: { mat: 'air' }, kind, amt: 0 }); return; } post({ type: 'sus', key: BR.key, d: BR.keyR && BR.keyR !== 1 ? Object.assign({}, d, { tune: (d.tune || 1) * BR.keyR }) : d, kind, amt: amt === undefined ? 1 : amt }); touch(BR.key, o);
 }
 // the wheel, while blowing at a thing in the world
 addEventListener('wheel', e => { if (!BR.o || G.panel) return; BR.s = clamp(BR.s - Math.sign(e.deltaY) * 0.08, 0.12, 1); e.stopImmediatePropagation(); }, { capture: true, passive: true });
