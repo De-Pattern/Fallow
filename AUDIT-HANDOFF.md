@@ -22,7 +22,7 @@ Said by the owner on 23 December 2026, after reading the audit:
 - **If anything is badly wrong after the update, go back to 0.29**: the store's old files for players, `island` for the work.
 - **Afterwards, work goes on from whichever branch the owner chooses.** Do not merge the new branch into `island`, or delete either, until the owner says which one carries on.
 - **The variation commits (`66bc9ae`, `e3e1fd1`) wait for the owner's ear** even on the new branch: port them last, or leave them out of the first update. `post({ type: 'vary', v: 1, t: 0, o: 0 })` is the old behaviour exactly.
-- The model briefs (`MODELS-TO-MAKE.md`) are **not wanted**: the owner finds the picture fine as it is. Nothing is to be commissioned from them.
+- **Models:** sixteen chosen ones go in and nothing else; the tunnel and the culvert are buried; the deer pen is left as it is; sources are kept in a repository. All of it is in the last section, and it is as binding as the rest of this list.
 
 ## The short of it
 
@@ -130,6 +130,56 @@ Build: passes, no class static blocks left in the output. `npm test` and the nin
 - **The save changes against a real failing load, a real full store, a real lock screen.** They were read and built, and the play tests that keep and reload pass; the failure paths themselves were not provoked.
 - **Feel:** walking, the mouse, the pad. No driven test can say.
 
-## Models
+## Models: sixteen, and only these sixteen
 
-Not wanted. Nothing that was asked for is missing on disk (all 386 files are there, no labelled box should show), and the owner finds the picture fine as it is. A shelf of briefs for what is still drawn in code is in `docs/audit/MODELS-TO-MAKE.md` on the audit branch, should one thing ever be wanted; nothing is to be commissioned from it.
+On 23 December 2026 the owner had 44 models made from the audit's briefs and then chose from them. **Sixteen are to go into the game. The other twenty-eight are not to be used, and nothing else in the game is to be replaced with any of them.** That is the owner's instruction, in his words: "do not include anything else, do not replace any other current objects."
+
+The sixteen source files are in this repository on `audit/on-0.29`, each with the maker's preview picture beside it, and nowhere else. The other twenty-eight were left in the owner's zip and are not here, so they cannot be picked up by mistake.
+
+| # | File on the branch | Replaces | As measured (w × h × d, triangles) | Note |
+|---|---|---|---|---|
+| 1 | `assets/in/warehouse/warehouse.glb` | the warehouse's code walls (`src/world/sites.js`) | 26.4 × 9.6 × 16.7 m, 52,371; `body`, `roof`, `door` | Its lowest point is 1.47 m **below** its origin: look for what hangs under the floor before placing |
+| 2 | `assets/in/manor/manor.glb` | the house (`sites.js`) | 16.4 × 11.6 × 13.7 m, 53,554; `body`, `roof` | |
+| 3 | `assets/in/lab/lab.glb` | the lab (`sites.js`) | 11.4 × 3.1 × 8.5 m, 13,120; `body`, `roof`, `door`, `plant_door` | The annex stands outside the 9 × 7 m plan the game uses |
+| 4 | `assets/in/church/church.glb` | the church (`src/world/places.js`) | 18.1 × 14.2 × 22.3 m with its stones, 89,791; `body`, `roof`, `stone_1` to `stone_12` | The game's nave is 10 × 18 m: measure `body` alone. 9.8 MB before compression |
+| 5 | `assets/in/water_tower/water_tower.glb` | the water tower (`places.js`) | 5.7 × 18.0 × 6.2 m, 17,896; `leg_1` to `leg_4`, `body`, `hatch`, `ladder` | The maker added a braced mast above the tank to reach 18 m; the game's tank tops out at 12 m. Check the tank's height against the ladder climb and "the tank from below" |
+| 6 | `assets/in/greenhouse/greenhouse.glb` | the greenhouse frame (`places.js`) | 6.8 × 3.7 × 14.4 m, 15,968; `body`, `roof`, `pipe` | No glass in it, on purpose: the game keeps hanging its own panes. `pipe` is the heating pipe that is played |
+| 7 | `assets/in/substation/substation.glb` | the substation yard (`places.js`) | 12.5 × 5.2 × 13.6 m, 24,476; ten parts | The game already has a made transformer and busbar there: use this file's, and take the old ones out of that yard only |
+| 8 | `assets/in/mast_base/mast_base.glb` | the mast and its hut (`places.js`) | 9.2 × 38.1 × 7.9 m, 12,344; `mast`, `hut`, `roof`, `door`, `anchor_1` to `anchor_3` | The game still strings the guy wires |
+| 9 | `assets/in/underpass/underpass.glb` | the underpass (`places.js`) | 8.0 × 5.0 × 16.3 m, 16,908; `body`, `grating`, `roof` | |
+| 10 | `assets/in/tunnel_mouth/tunnel_mouth.glb` | the tunnel (`places.js`) | 11.1 × 7.2 × 24.3 m, 10,568; `roof`, `body` | **Needs land over it. See below** |
+| 11 | `assets/in/culvert/culvert.glb` | the culvert (`places.js`) | 5.0 × 2.8 × 13.8 m, 8,720; `roof`, `body`, `grating` | **Needs land over it. See below** |
+| 12 | `assets/in/boat_shed/boat_shed.glb` | the boat shed (`places.js`) | 4.6 × 2.6 × 3.6 m, 3,202; `post_1` to `post_6`, `body`, `roof` | |
+| 13 | `assets/in/birch_shake/birch_shake.glb` | the five shaken birches (`src/game/third.js`) | 3.6 × 6.2 × 3.2 m, 14,958; `trunk`, `leaf` | The tree is bare; `leaf` is one leaf, its origin at the stalk, for the game's own falling copies |
+| 14 | `assets/in/heron/heron.glb` | the heron's code body (`src/game/fauna.js`, `creature.js`) | 0.48 × 0.95 × 1.26 m, 5,216; 21 bones; clips `stand stalk strike lift fly` | `strike` and `lift` are once-only. The maker says to check the feet against the game's walking speed |
+| 15 | `assets/in/island/office_machines/office_machines_dec23.glb` | **the photocopier only** | 1.0 × 1.1 × 0.7 m, 3,572; `photocopier`, `lid` | A part, not the set: see below |
+| 16 | `assets/in/island/mall_set/mall_set_dec23.glb` | **five things only**: `mannequin`, `payphones` (with `handset_1` to `handset_3`), `planter_low`, `planter_tree`, `kiddie_ride` | 32,434 between them | A part, not the set: see below |
+
+### The tunnel and the culvert must be buried
+
+Both files are the whole thing as it would be dug out of the ground: a mouth, and behind it the bare outside of the tube lying in the open (look at `tunnel_mouth.jpg` and `culvert.jpg` beside the files). **In the game only the mouths may show. The middle is under land.**
+
+- **The tunnel:** one brick portal with its wing walls, then 22 m of brick barrel seen from outside. The ground (`src/world/land.js`) is to rise behind the portal and cover the barrel completely, to at least the top of the portal's parapet, so that from outside it is a hillside or a cutting with a hole in it. The ground must not come through into the inside, which is walked. The file has **one** portal and an open far end: the far end needs to come out of the ground too, either as a second copy of the portal turned round or as whatever stands there now. Do not leave a bare tube end showing.
+- **The culvert:** a headwall with wing walls at each end and 11 m of bare concrete pipe between them. It runs under a field track: the ground is to be raised between the two headwalls, to their tops, as the track's bank, so that only the two mouths and their walls are seen. The pipe is walked through, so the ground must stay out of the inside here too.
+- If raising the ground there disturbs something that already works (the path, the rails, the rill), say so before doing it rather than leaving a tube in the open.
+
+### The deer pen is left exactly as it is
+
+A gate for it was made and considered. The owner's decision, 23 December 2026: "leave the fence and gate as they are now." **Change nothing at the pen**: its stakes, bars and gate stay the code shapes they are. The gate's file is not in this repository.
+
+### The two island files are parts, not sets
+
+`office_machines_dec23.glb` holds only the photocopier and its lid. `mall_set_dec23.glb` holds only the five things named above. They carry `_dec23` in their names so that they cannot overwrite the full sets' own source files. **Take those nodes out of them and put them in place of the nodes of the same name in the sets already in the game; every other machine and every other mall thing stays exactly as it is.** The set pieces are spaced out for looking at, so each node needs its own place taken from the old one. The first mannequin was kept before because the second came with a head; this one is to be looked at before it replaces it.
+
+### For all of them
+
+- These are untested in the game: the maker says so (procedural models, thin two-sided walls in places, nothing checked for collision or frame time). The game keeps supplying walls for walking and for the ear, sound, rain on the roofs and every interaction. **Each replaces the look of one thing and nothing about how that thing behaves, sounds or is reached.**
+- Size, compress and list each as the others were (`tools/made.mjs`, `assets/manifest.json`, a line in `assets/CREDITS.md`; the maker's suggested credit is "Fallow mainland and island source models, procedural geometry and materials, December 2026").
+- These are a change to the picture, so they belong on the new branch with the rest, after the sound fixes, and a place at a time with a photograph of each before and after. If one looks worse than what it replaces, leave the old one and say so.
+- Kept games must still load: none of these may change an object's name, place or identity (`sid` is made from name and place, and the sound of a thing follows it).
+
+### Source models are to be kept in a repository
+
+The owner, the same day: the sources should be kept, "otherwise we lose them". Today they are not. `.gitignore` leaves out `assets/in/**/*.glb`, and the real folder holds **259 source models, 882 MB, on this one machine and nowhere else**; only the compressed copies in `public/scan/models/` are in git. The sixteen above are now kept here through sixteen exceptions to that rule.
+
+For the main chat to do, and to tell the owner how it did it: put all of `assets/in/` under version control. It is too big to add plainly to the game's repository (which is public, and 882 MB on top of its 300 MB would pass what GitHub advises for one repository), so either Git LFS in that repository, or a private repository of its own for sources (`De-Pattern/Fallow-sources`). Check the generator's terms before anything goes into the public one. Until it is done, a copy of the folder on another disk.

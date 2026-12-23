@@ -9,6 +9,7 @@ A musique concrète game that runs in the browser: a wet, grey, post-collapse co
 - Commit as De-Pattern.
 - Each build that goes to the store has a number (`docs/VERSIONS.md`): raise `version` in `package.json` and `app/package.json` and add a line there before packing. A pushed tag `v<number>` makes the GitHub release with the Windows zip (`.github/workflows/release.yml`).
 - Test runs must never hold the mouse: a hidden test browser that takes the pointer confines the real cursor to a box at the top left of the screen. Everything in `tools/` opens the game through `tools/lib.mjs`, which adds `?nograb=1` and closes its browser however the run ends; the game also refuses the pointer whenever it is being driven (`navigator.webdriver`). Keep it that way, and open any one-off script through `lib.mjs` too.
+- Since 24 December 2026 work is on the branch `after-audit` (the audit's fixes, `docs/audit/HANDOFF.md`); `island` stays at 0.29 as the way back. Do not merge one into the other or delete either until the owner says which carries on. The audit's variation (`vary` t and o) is 0 by default until the owner has heard it.
 - `docs/PLAN.md` is the job and `docs/PROGRESS.md` is its checklist. Never end a turn while a box there is empty: start the next one. If you are resumed with "continue", read PROGRESS.md and carry on from the first empty box.
 
 ## Layout
