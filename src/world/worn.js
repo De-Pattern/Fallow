@@ -25,7 +25,12 @@ const v4 = () => new THREE.Vector4(), WU = { wnT: { value: tx(BL, SZ) }, wnD: { 
 // the same blotches for code that has to put a thing where the material will be torn: u and v in the picture's own turns
 const blotch = (u, v, ch) => { const x = ((u % 1) + 1) % 1 * SZ - 0.5, y = ((v % 1) + 1) % 1 * SZ - 0.5, i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, at = (a, b) => BL[(((b + SZ) % SZ) * SZ + (a + SZ) % SZ) * 4 + ch] / 255; return (at(i, j) * (1 - f) + at(i + 1, j) * f) * (1 - g) + (at(i, j + 1) * (1 - f) + at(i + 1, j + 1) * f) * g; };
 
-const PARS = `uniform sampler2D wnT, wnD; uniform vec4 wnP, wnQ, wnA, wnB, wnDv; uniform float wnMir; varying vec4 vWE; float wnR = 0., wnL = 1., wnI = 0., wnMi = 0.; vec3 wnG = vec3(0., 1., 0.), wnS = vec3(0.); vec4 wnTa = vec4(.5);
+const PARS = `
+#ifndef WNT
+#define WNT
+ uniform sampler2D wnT;
+#endif
+ uniform sampler2D wnD; uniform vec4 wnP, wnQ, wnA, wnB, wnDv; uniform float wnMir; varying vec4 vWE; float wnR = 0., wnL = 1., wnI = 0., wnMi = 0.; vec3 wnG = vec3(0., 1., 0.), wnS = vec3(0.); vec4 wnTa = vec4(.5);
   #if WNW
   uniform vec4 wnW[WNW], wnN[WNW];
   float wnPass(vec3 a, vec3 b){ if (wnDv.w < .5) return 1.; float s = (wnDv.x - a.x) / (b.x - a.x); if (s <= 0. || s >= 1.) return 1.; vec3 q = mix(a, b, s); return smoothstep(.35, -.15, abs(q.z - wnDv.y) - wnDv.z) * smoothstep(.2, -.2, q.y - wnB.x - wnDv.w); }
@@ -78,7 +83,7 @@ function clad(m, o) { const un = { clW: { value: o.wall.map }, clWn: { value: o.
 
 // o: grime, wear (edges), dust, stain, nrm (fine relief), brk (the scan laid over itself so that it repeats less; only for pictures without a direction), mir (a level floor's polish, 0..1), room: 0 where a place does its own light
 let ids = 0; const SEEN = new WeakSet(), LITES = new WeakMap();
-function worn(m, o) { if (!m || !m.isMeshStandardMaterial || SEEN.has(m)) return m; SEEN.add(m); o = Object.assign({ grime: 0.7, wear: 0.6, dust: 0.4, stain: 0.35, nrm: 0.6, brk: 0, mir: 0, room: 1 }, o || {}); { const l = LITES.get(m); if (l) { LITES.delete(m); if (m.onBeforeCompile === l.mine) { m.onBeforeCompile = l.prev; m.customProgramCacheKey = l.ck; } } } const un = { wnP: { value: new THREE.Vector4(o.grime, o.wear, o.dust, 0) }, wnQ: { value: new THREE.Vector4(o.stain, (ids++ * 0.379) % 1, LOW ? 0 : o.nrm, o.brk) }, wnMir: { value: Q.ssr ? o.mir : 0 } }, prev = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : ''; m.userData.worn = un;
+function worn(m, o) { if (!m || !m.isMeshStandardMaterial || SEEN.has(m)) return m; SEEN.add(m); o = Object.assign({ grime: 0.7, wear: 0.6, dust: 0.4, stain: 0.35, nrm: 0.6, brk: 0, mir: 0, room: 1 }, o || {}); { const l = LITES.get(m); if (l) { LITES.delete(m); if (m.onBeforeCompile === l.mine) { m.onBeforeCompile = l.prev; m.customProgramCacheKey = l.ck; } else l.off = 1; } } const un = { wnP: { value: new THREE.Vector4(o.grime, o.wear, o.dust, 0) }, wnQ: { value: new THREE.Vector4(o.stain, (ids++ * 0.379) % 1, LOW ? 0 : o.nrm, o.brk) }, wnMir: { value: Q.ssr ? o.mir : 0 } }, prev = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : ''; m.userData.worn = un;
   m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r); if (!m.fog || m.flatShading) return; Object.assign(sh.uniforms, WU, un); const nw = o.room ? NW : 0;
     sh.vertexShader = 'attribute vec4 aE; varying vec4 vWE;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWE = aE;');
     let pars = PARS, col = COL; if (!nw && !LOW) { pars = pars.replace('#if WNW', '#if 0'); col = col.replace('#if WNW', '#if 1'); }
@@ -89,8 +94,8 @@ function worn(m, o) { if (!m || !m.isMeshStandardMaterial || SEEN.has(m)) return
 
 // the room's light and nothing else, for whatever may stand in a room (made models, small things in plain colours): out of doors it does nothing
 const LITE = '{ vec3 p = vFogW; wnG = normalize(cross(dFdx(p), dFdy(p))); if (dot(wnG, cameraPosition - p) < 0.) wnG = -wnG; float h = p.y - wnB.x; vec2 e2 = min(p.xz - wnA.xy, wnA.zw - p.xz); wnI = step(-.3, min(e2.x, e2.y)) * step(-.3, h) * step(h, wnB.y + .3); }\n';
-function lite(m) { if (!NW || !m || !m.isMeshStandardMaterial || SEEN.has(m) || LITES.has(m) || m.fog === false) return m; const prev = m.onBeforeCompile, ck = m.customProgramCacheKey, key = m.customProgramCacheKey(); const mine = m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r); if (!m.fog || sh.fragmentShader.includes('wnPass')) return; for (const k of ['wnA', 'wnB', 'wnDv', 'wnW', 'wnN']) sh.uniforms[k] = WU[k]; const cut = PARS.replace('uniform sampler2D wnT, wnD; uniform vec4 wnP, wnQ, wnA', 'uniform vec4 wnA').replace('uniform float wnMir; varying vec4 vWE;', '');
-    sh.fragmentShader = `#define WNW ${NW}\n` + sh.fragmentShader.replace('#include <fog_pars_fragment>', '#include <fog_pars_fragment>\n' + cut).replace('#include <lights_fragment_maps>', LITE + LIT); }; m.customProgramCacheKey = () => m.onBeforeCompile !== mine ? m.onBeforeCompile.toString() : key + '|lite'; LITES.set(m, { prev, ck, mine }); return m; }
+function lite(m) { if (!NW || !m || !m.isMeshStandardMaterial || SEEN.has(m) || LITES.has(m) || m.fog === false) return m; const prev = m.onBeforeCompile, ck = m.customProgramCacheKey, key = m.customProgramCacheKey(); const rec = { prev, ck, mine: null, off: 0 }, mine = m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r); if (!m.fog || rec.off || sh.fragmentShader.includes('wnPass')) return; for (const k of ['wnA', 'wnB', 'wnDv', 'wnW', 'wnN']) sh.uniforms[k] = WU[k]; const cut = PARS.replace('uniform sampler2D wnD; uniform vec4 wnP, wnQ, wnA', 'uniform vec4 wnA').replace('uniform float wnMir; varying vec4 vWE;', '');
+    sh.fragmentShader = `#define WNW ${NW}\n` + sh.fragmentShader.replace('#include <fog_pars_fragment>', '#include <fog_pars_fragment>\n' + cut).replace('#include <lights_fragment_maps>', LITE + LIT); }; m.customProgramCacheKey = () => m.onBeforeCompile !== mine ? m.onBeforeCompile.toString() : key + '|lite'; rec.mine = mine; LITES.set(m, rec); return m; }
 
 // ---------- rooms. r: { box: [x0, z0, x1, z1], y, h, wins: [[x, y, z, nx, ny, nz, half width, half height]] (n points into the room), div: [x, z middle of its doorway, half its width, its height] (one wall across), amb, gain }
 const ROOMS = []; let cur = null;

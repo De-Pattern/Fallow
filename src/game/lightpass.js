@@ -8,7 +8,7 @@ import { U } from '../world/uniforms.js';
 import { NOISE, RINGS, HGLSL, HU } from '../world/ground.js';
 
 const M4 = () => ({ value: new THREE.Matrix4() });
-const LU = { iVP: M4(), VP: M4(), cVP: M4(), pVP: M4(), eye: { value: new THREE.Vector3() }, fogC: { value: new THREE.Color() }, frame: { value: 0 }, mist: { value: 0 }, fireP: { value: new THREE.Vector3(0, -1e4, 0) }, fireI: { value: 0 }, gt: U.time, rainAmt: { value: 0.5 }, windAmt: { value: 0.3 }, /* the rain and the wind where the eye is: none of either on a floor under a roof (main.js) */ reset: { value: 1 }, reflect: { value: 1 },
+const LU = { iVP: M4(), VP: M4(), cVP: M4(), pVP: M4(), eye: { value: new THREE.Vector3() }, fogC: { value: new THREE.Color() }, refC: { value: new THREE.Color() }, /* what a mirror has been given already by the sky (outdoors the fog's colour, under a roof little) */ frame: { value: 0 }, mist: { value: 0 }, fireP: { value: new THREE.Vector3(0, -1e4, 0) }, fireI: { value: 0 }, gt: U.time, rainAmt: { value: 0.5 }, windAmt: { value: 0.3 }, /* the rain and the wind where the eye is: none of either on a floor under a roof (main.js) */ reset: { value: 1 }, reflect: { value: 1 },
   // the lamps nearest the eye (src/island/lamps.js fills these: place and reach; colour; whether it shines down only, how much of one colour it is, how much of it the air shows) and how thick the air is with water
   lampP: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -999, 0, 0)) }, lampC: { value: Array.from({ length: 8 }, () => new THREE.Vector3()) }, lampD: { value: Array.from({ length: 8 }, () => new THREE.Vector3()) }, lampK: { value: 0 } };
 const WP = 'uniform mat4 iVP, VP, cVP, pVP; uniform vec3 eye, fogC; uniform float frame, gt, rainAmt, windAmt; vec3 wp(vec2 u, float d){ vec4 p = iVP * vec4(u * 2. - 1., d * 2. - 1., 1.); return p.xyz / p.w; } float ign(vec2 p){ return fract(52.9829189 * fract(dot(p + 5.588238 * mod(frame, 64.), vec2(.06711056, .00583715)))); }';
@@ -40,7 +40,7 @@ const MIST = `uniform sampler2D tZ; uniform float mist, fireI, lampK; uniform ve
       S += lampC[i] * lampD[i].z * acc / 6. * (tb - ta) / D * lampK * exp(-max(b, 0.) * .012); }
     gl_FragColor = vec4(min(S, vec3(6.)), T); }`;
 
-const LIGHT = `uniform sampler2D tD, tZ, tAO, tM; uniform float aoAmt, mistOn, reflect; ${WP} ${NOISE} ${RINGS}
+const LIGHT = `uniform sampler2D tD, tZ, tAO, tM; uniform float aoAmt, mistOn, reflect; uniform vec3 refC; ${WP} ${NOISE} ${RINGS}
   vec3 at(vec2 u){ return min(texture2D(tD, u).rgb, vec3(16.)); }
   void main(){ vec4 c0 = texture2D(tD, v); vec3 col = min(c0.rgb, vec3(24.)); float d = texture2D(tZ, v).r, z = lin(d); vec2 e = 2. / res;
     // the half-size dark and mist brought up to full size by neighbours that are as far off as this
@@ -53,7 +53,7 @@ const LIGHT = `uniform sampler2D tD, tZ, tAO, tM; uniform float aoAmt, mistOn, r
         for (int i = 0; i < SR; i++) { float tt = t * (1. + .1 * j); vec4 q = VP * vec4(P + R * tt, 1.); if (q.w < .05) break; vec2 u = q.xy / q.w * .5 + .5; if (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1.) break; float sz = lin(texture2D(tZ, u).r), df = q.w - sz;
           if (df > 0. && df < .35 + tt * .22 && sz < 400.) { float a = t0, b = tt; for (int r = 0; r < 5; r++) { float m = (a + b) * .5; vec4 qq = VP * vec4(P + R * m, 1.); vec2 uu = qq.xy / qq.w * .5 + .5; if (qq.w > lin(texture2D(tZ, uu).r)) { b = m; hu = uu; } else a = m; } hit = 1.; break; }
           t0 = tt; t *= SG; }
-        if (hit > 0.) { vec2 ed = smoothstep(vec2(0.), vec2(.09), hu) * smoothstep(vec2(0.), vec2(.09), 1. - hu); float conf = ed.x * ed.y; vec3 hc = at(hu); vec3 add = F * mir * conf * (hc - fogC) * .94; col = max(col + add * reflect, col * .3); } } }
+        if (hit > 0.) { vec2 ed = smoothstep(vec2(0.), vec2(.09), hu) * smoothstep(vec2(0.), vec2(.09), 1. - hu); float conf = ed.x * ed.y; vec3 hc = at(hu); vec3 add = F * mir * conf * (hc - refC) * .94; col = max(col + add * reflect, col * .3); } } }
     #endif
     if (mistOn > .5) col = col * mm.a + mm.rgb;
     gl_FragColor = vec4(col, 1. - c0.a); }`.replace(/reflect_\(I, N\)/g, 'I - 2. * dot(N, I) * N').replace(/\breflect\b/g, 'mirAmt');
