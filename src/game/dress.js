@@ -21,11 +21,11 @@ function swap(o, id) { const src = MODELS[key(id)], a = o.mesh; if (!src || !a |
   let best = 0, be = 1e9; PERM.forEach((p, i) => { let e = i ? 0.25 : 0; for (let k = 0; k < 3; k++) e += Math.abs(Math.log(cd[k] / (u * md[p[k]]))); if (e < be) { be = e; best = i; } }); const p = PERM[best];
   const g = new THREE.Group(), m = src.clone(true); m.traverse(c => { c.userData.made = 1; if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } }); m.rotation.set(p[3], p[4], p[5]); g.add(m); g.userData.made = 1;
   // each way fitted to the shape, but never pulled more than half again out of its own proportions
-  const sc = [0, 1, 2].map(k => { const want = cd[k] / md[p[k]]; return Math.min(u * 1.5, Math.max(u / 1.5, want)); }); g.scale.set(sc[0], sc[1], sc[2]); g.updateMatrixWorld(true); const fb = new THREE.Box3().setFromObject(g), fc = fb.getCenter(new THREE.Vector3());
+  const sc = [0, 1, 2].map(k => { const want = cd[k] / md[p[k]]; return id === 'vine' ? u : Math.min(u * 1.5, Math.max(u / 1.5, want)); }); g.scale.set(sc[0], sc[1], sc[2]); g.updateMatrixWorld(true); const fb = new THREE.Box3().setFromObject(g), fc = fb.getCenter(new THREE.Vector3());
   g.position.set(cc.x - fc.x, HANG.test(o.name) ? cb.max.y - fb.max.y : cb.min.y - fb.min.y, cc.z - fc.z);
   a.traverse(c => { if (c.isMesh && !c.userData.made) { c.userData.mat0 = c.material; c.material = HID; c.castShadow = false; } }); a.add(g); a.userData.dressed = id; if (id === 'lamp_standard' && PLACE.subLamp) { const L = PLACE.subLamp, w = a.getWorldPosition(new THREE.Vector3()), bx = new THREE.Box3().setFromObject(g), ex = [bx.max.x - w.x, w.x - bx.min.x, bx.max.z - w.z, w.z - bx.min.z], k = ex.indexOf(Math.max(...ex)), r = ex[k] - 0.17; L.bulb.scale.setScalar(0.45); L.bulb.position.set(w.x + (k === 0 ? r : k === 1 ? -r : 0), bx.max.y - 0.49, w.z + (k === 2 ? r : k === 3 ? -r : 0)); }   // its bulb goes into the cage the made lamp has for it
   D.done++; D.by[id] = (D.by[id] || 0) + 1; return true; }
 function tryObj(o) { if (!o || !o.name || !o.mesh || NOT.has(o.name) || o.trunk) return; const id = idOf(o.name); if (MODELS[key(id)]) swap(o, id); }
-function arrived(id) { for (const o of objs) if (o.name && idOf(o.name) === id) tryObj(o); }
+function arrived(id) { if (id === 'vine') for (const v of PLACE.vines || []) swap({ name: 'vine', mesh: v }, id); for (const o of objs) if (o.name && idOf(o.name) === id) tryObj(o); }
 function startDress() { for (const o of objs) tryObj(o); lateModels(arrived); onAdd.push(o => setTimeout(() => tryObj(o), 0)); }
 export { D as DRESS, startDress, swap, LATE };

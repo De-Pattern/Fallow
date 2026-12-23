@@ -65,4 +65,7 @@ function updateMoor(dt, t) { heronFrame(dt);
       // the loose door knocks on its frame for as long as the drum is going
       W.tick -= dt; if (W.tick < 0 && A.ready && W.run > 0) { W.tick = 0.05 + 0.13 * Math.random(); MO.rattle++; const r = rel(W.o.pos); post({ type: 'strike', key: W.o.id + 'h' + (MO.rattle % 3), d: { mat: 'metal', size: 0.22 + 0.1 * Math.random(), ring: 0.25, body: 'drum', bsize: 1.1, bmix: 0.35, p: r.p, retune: 1 }, vel: (0.12 + 0.3 * Math.random()) * W.w, hard: 0.85 }); } } }
 }
+// the drawn shapes are not shown while the made bodies are on their way; only if one never comes are they brought back
+{ const wait = []; for (const d of deer) if (!d.made) for (const c of d.g.children) if (c.visible) { c.visible = false; wait.push([() => d.made, c]); } for (const h of hares) if (!h.made) for (const c of h.b.children) if (c.visible) { c.visible = false; wait.push([() => h.made, c]); } for (const o of SHEETS) if (!o.sheetM && o.mesh && o.mesh.visible) { o.mesh.visible = false; wait.push([() => o.sheetM || !objs.includes(o), o.mesh]); }
+  setTimeout(() => { for (const [got, c] of wait) if (!got()) c.visible = true; }, 45000); }
 export { MO as MOOR, SHEETS, updateMoor, BUCK, RABBIT, WALK, RUN };

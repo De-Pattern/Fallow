@@ -30,6 +30,7 @@ const MIST = `uniform sampler2D tZ; uniform float mist, fireI; uniform vec3 fire
     for (int i = 0; i < MS; i++) { float f = (float(i) + j) / float(MS), t = L * f * f, st = t - prev; prev = t; vec3 q = eye + dir * t; vec2 w = q.xz; float g = H(w).r, hh = q.y - g;
       vec2 dr = vec2(gt * .11, gt * .045) * (.4 + windAmt); float n = gn(w * .085 + dr * .35) * .62 + gn(w * .27 - dr * .6 + q.y * .5) * .38; float bank = smoothstep(.36, .72, n);
       float low = exp(-max(hh, 0.) * 1.05) * step(-3., hh); float den = mist * (low * bank * .075 * smoothstep(1.5, 14., t) + .0014);
+      if (rainAmt > .12 && mist > .05) { vec2 cw = w * .021 + vec2(gt * .055, gt * .021) * (1. + windAmt * 2.); float cu = gn(cw) * .7 + gn(cw * 2.7 + 5.) * .3; den += rainAmt * rainAmt * .016 * smoothstep(.5, .78, cu) * smoothstep(14., 42., t); }   // rain does not fall evenly: curtains of it cross the country, seen from a way off
       vec3 fd = fireP - q; float glow = fireI / (1. + dot(fd, fd) * 1.9); vec3 li = fogC * (.93 + .2 * bank) * den + vec3(1., .43, .15) * glow * (.028 + den * .9);
       float tr = exp(-den * st); S += li * st * T; T *= tr; }
     gl_FragColor = vec4(min(S, vec3(6.)), T); }`;

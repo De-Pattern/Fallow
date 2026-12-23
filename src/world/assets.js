@@ -39,7 +39,9 @@ for (const id in MAN.models) jobs.push(track(lim(() => gl.loadAsync(`${BASE}mode
 // models made for the game outside it (tools/made.mjs): the same loader, under made_<name>
 const CLIPS = {}; for (const id of (MAN.made || []).concat(MAN.whole || [])) jobs.push(track(lim(() => gl.loadAsync(`${BASE}models/made_${id}.glb`)), 'made ' + id).then(g => { if (g) { MODELS['made_' + id] = tame(g, id); if (g.animations && g.animations.length) CLIPS['made_' + id] = g.animations; } }));
 // the plain things of the fourth list are many and are not needed to begin: they come in a few at a time once the game is up, and whoever asked is told as each arrives
-const LATE = { list: (MAN.props || []).slice(), got: 0, fns: [], on: 0 };
+// what lives, and what is seen first, comes before the rest
+const FIRST = ['dark_buck', 'brown_rabbit', 'plastic_sheet_01', 'plastic_sheet_02', 'plastic_sheet_03', 'vine', 'washing_machine', 'kettle', 'stone', 'boulder', 'long_bone', 'tyre', 'moth_cluster'];
+const LATE = { list: (l => FIRST.filter(k => l.includes(k)).concat(l.filter(k => !FIRST.includes(k))))(MAN.props || []), got: 0, fns: [], on: 0 };
 function lateModels(fn) { LATE.fns.push(fn); for (const id of MAN.props || []) if (MODELS['made_' + id]) fn(id); if (LATE.on) return; LATE.on = 1; const next = () => { const id = LATE.list.shift(); if (!id) return; gl.loadAsync(BASE + 'models/made_' + id + '.glb').then(g => { MODELS['made_' + id] = tame(g, id); if (g.animations && g.animations.length) CLIPS['made_' + id] = g.animations; LATE.got++; for (const f of LATE.fns) { try { f(id); } catch (e) { console.warn('made ' + id, e); } } }, () => { LATE.got++; }).then(() => setTimeout(next, 30)); }; for (let i = 0; i < 3; i++) next(); }
 // the island's models (listed under "isle" in the manifest) are never fetched until something asks for them by name; so may any other made model be asked for early. Resolves to the model, or to null if there is no such file listed
 const ASKED = new Map(), isIsle = id => (MAN.isle || []).includes(id), listed = id => ['isle', 'props', 'made', 'whole', 'site'].some(k => (MAN[k] || []).includes(id));

@@ -4,7 +4,7 @@ import { sstep, rr, clamp } from '../core/util.js';
 import { scene, hemi, sun } from '../world/gfx.js';
 import { updateSky, skyInfo, skyU } from '../world/sky.js';
 import { U } from '../world/uniforms.js';
-import { precipU, rainM, snowM, splashM, dripM } from '../world/precip.js';
+import { precipU, leafM, rainM, snowM, splashM, dripM } from '../world/precip.js';
 import { postEvent } from './hands.js';
 import { G, eye, tmp } from './state.js';
 const wx = { rain: 0.55, wind: 0.3, cold: 0, cloud: 0.85, fog: 0.5 }, wt = Object.assign({}, wx);
@@ -22,7 +22,7 @@ function weather(dt) { G.wxT -= dt; if (G.wxT < 0) { G.wxT = rr(240, 460); const
   hemi.intensity = G.flash * 5; light.sun = sI; light.el = el; light.shafts = el > 0 ? day * thru * (0.35 + 0.65 * wx.fog) * (0.5 + 0.5 * dusk) : 0;
   // fog lies in the low ground: near = how thick, far = how fast it thins with height
   scene.fog.color.copy(skyInfo.fog).multiplyScalar(1 + G.flash * 2); G.inside = (G.inside || 0) + ((G.indoor ? 1 : 0) - (G.inside || 0)) * Math.min(1, dt * 3); scene.fog.near = (0.0035 + wx.fog * wx.fog * 0.03 + wx.rain * 0.006 + snow * 0.008) * (1 - 0.7 * G.inside); scene.fog.far = 0.035 + wx.fog * 0.06; if (G.dark) { scene.fog.near *= G.dark.fog; scene.fog.color.multiply(G.dark.tint); }
-  rainM.visible = rain > 0.03 && !G.indoor; snowM.visible = snow > 0.03 && !G.indoor; splashM.visible = rain > 0.05 && !G.indoor; if (dripM.mesh) dripM.mesh.visible = U.wet.value > 0.12; precipU.rain.value = rain; precipU.snow.value = snow; precipU.light.value.copy(skyInfo.fog).multiplyScalar(1.6).addScalar(0.02 + G.flash);
+  rainM.visible = rain > 0.03 && !G.indoor; snowM.visible = snow > 0.03 && !G.indoor; splashM.visible = rain > 0.05 && !G.indoor; leafM.visible = !G.indoor && !G.north && !G.below && !G.under && snow < 0.3; if (dripM.mesh) dripM.mesh.visible = U.wet.value > 0.12; precipU.rain.value = rain; precipU.snow.value = snow; precipU.light.value.copy(skyInfo.fog).multiplyScalar(1.6).addScalar(0.02 + G.flash);
   lamp.intensity = night * 34 * (1 - 0.94 * (G.recLook || 0)) * (1 - 0.45 * (G.recRaise || 0)) * (1 - 0.985 * (G.watchK || 0));   // the lamp is turned aside from the recorder when it is lifted to be read, and from the watch
   // the ground wets quickly and dries slowly; snow settles while it falls and goes when it stops
   U.wet.value += ((rain > 0.05 ? 0.45 + rain * 0.55 : 0) - U.wet.value) * Math.min(1, dt * (rain > U.wet.value ? 0.1 : 0.012)); U.rain.value = rain; U.snow.value = clamp(U.snow.value + dt * (snow > 0.05 ? snow * 0.03 : -0.008 - rain * 0.03), 0, 1); U.time.value += dt; U.wind.value = wx.wind; U.cam.value.copy(eye);
