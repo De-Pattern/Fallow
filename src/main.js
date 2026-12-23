@@ -10,7 +10,7 @@ import { renderer, scene, camera, sun, MAT3 } from './world/gfx.js';
 import { FAR, farFrame, WARM, warmFrame } from './world/far.js'; import { updateFits, FITS } from './world/fit.js'; WARM.off = Q.name === 'low';
 import * as northPlace from './north/place.js'; import './north/play.js'; import * as northLife from './north/life.js'; import './north/tapes.js';
 import { footprint } from './world/ground.js';
-import { flora } from './world/flora.js';
+import { flora, floraFrame, FLORAF } from './world/flora.js';
 import { lateModels, assetsFailed, GROUND, SHRUNK, LOADLOG, LOADED, PROPMISS } from './world/assets.js';
 import { buildDrips } from './world/precip.js';
 import { U } from './world/uniforms.js';
@@ -26,6 +26,7 @@ import { solderVoice, sendBox, finishBox } from './game/circuit.js';
 import { openPanel, closePanel, drawPanel } from './game/panels.js';
 import { cv, io } from './game/input.js'; import { updatePad } from './game/pad.js'; import { TOUCH, updateTouch } from './game/touch.js'; import { photoCam, photoAfter } from './game/photo.js'; import * as film from './game/film.js'; import { startFirst, updateFirst } from './game/first.js'; import * as first from './game/first.js'; import * as settings from './game/settings.js';
 import { pu, render, rt as mainRT } from './game/postfx.js';
+import { LU } from './game/postfx.js'
 import { SPEED, G, P, keys, fwd, right, eye, tmp, bag, carried, insts, touched, say, rel, TOOLS } from './game/state.js';
 import { floorAt, R as REC, updateRecorder, recPrompt, recLine, micLevel, press as recPress, fileById, keyXY as recXY } from './game/recorder.js';
 import { F as FIELD, DR, RV, WEBS, MY, LOOPS, LP, ROOT, updateField, fieldPrompt, lookGround, addStroke, setRunner, strandAt, pluckWeb, hang, mycNode, mycLink, mycTap, addPeg, addHead, takeKit, rillW, settleAt, fieldKey, webHit } from './game/field.js';
@@ -96,7 +97,8 @@ function frame0(now) { const raw = now - last, dt = Math.max(0, Math.min(0.05, r
   for (const s of CAMP.slots) s.flame.visible = !!s.inst;
   // picture
   pu.dofAmt.value += ((G.panel === 'rec' || G.panel === 'watch' ? 0.35 : G.panel === 'deck' ? 0.22 : G.panel === 'table' ? 0.12 : G.panel === 'sleep' ? 0 : G.panel ? 0.9 : 0) - pu.dofAmt.value) * Math.min(1, dt * 6); pu.focus.value = G.panel === 'watch' ? (G.watchZ || 0.088) : G.panel === 'rec' ? 0.16 : G.panel === 'deck' ? 0.42 : G.panel === 'table' ? 1.1 : 0.6; shaft.amt = light.shafts * 0.2; shaft.col.copy(sun.color);
-  updateFirst(dt); photoCam(camera, dt); farFrame(); updateFits(P.x, P.z); warmFrame(dt, G.started); if (Q.name !== 'high') { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = (perf.n & 1) === 0; } render(scene, camera, shaft); forest.drawPanel(); box.drawBox(); radio.drawRadio(); composer.drawComposer(); photoAfter(cv); film.filmAfter(cv);
+  { const inside = !!(zn && zn.indoor) || G.below || G.under || G.inWoods; LU.mist.value += ((inside || G.north ? 0 : clamp(0.25 + wx.fog * 0.75 + w.rain * 0.12, 0, 1.1) * (G.onIsle ? 0.6 : 1)) - LU.mist.value) * Math.min(1, dt * 2); LU.fireP.value.set(CAMP.x, CAMP.y + 0.45, CAMP.z); LU.fireI.value = Math.hypot(P.x - CAMP.x, P.z - CAMP.z) < 90 ? CAMP.light.intensity * 0.05 : 0; }
+  updateFirst(dt); photoCam(camera, dt); farFrame(); updateFits(P.x, P.z); warmFrame(dt, G.started); if (Q.name !== 'high') { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = (perf.n & 1) === 0; } floraFrame(camera); render(scene, camera, shaft); forest.drawPanel(); box.drawBox(); radio.drawRadio(); composer.drawComposer(); photoAfter(cv); film.filmAfter(cv);
   // the way in is offered only once the sky's light has arrived and every material has been made for it: that one long frame happens behind the title
   if (!warm.done && scene.environment && ++warm.n > 3) { warm.done = 1; $('go').style.display = ''; setTimeout(settledQ, 25000); $('load').textContent = ''; } else if (!warm.done) $('load').textContent = 'loaded ' + String(LOADED.n).padStart(3) + ' / ' + String(LOADED.n).padStart(3) + '   wait: making the light  ' + String(Math.round((performance.now() - LOADED.at) / 1000)).padStart(2) + ' s';
   // words

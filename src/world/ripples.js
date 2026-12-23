@@ -28,6 +28,8 @@ function wavy(mat, o) { o = o || {}; const prev = mat.onBeforeCompile, key = mat
   mat.onBeforeCompile = (sh, r) => { if (prev) prev.call(mat, sh, r); Object.assign(sh.uniforms, WU, { gt: U.time, rainAmt: U.rain, windAmt: U.wind }, o.u || {});
     sh.vertexShader = 'varying vec3 vWp;\n' + (o.vpars || '') + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xyz;' + (o.vert || ''));
     sh.fragmentShader = `varying vec3 vWp; uniform float gt,rainAmt,windAmt; ${o.noise} ${o.rings} ${WAVES} ${o.pars || ''}\n` + sh.fragmentShader.replace('#include <normal_fragment_maps>', `{ vec2 p=vWp.xz; vec2 s=vec2(0.); ${o.slope || ''} vec3 wv=waves(p); gWv+=wv; s+=wv.xy; normal=normalize((viewMatrix*vec4(normalize(vec3(s.x,1.,s.y)),0.)).xyz); }`).replace('#include <opaque_fragment>', LIT); };
+  // open water says how much of a mirror it is by what it leaves in the picture's alpha (lightpass.js): its colour is laid on as before, its alpha takes away
+  if (mat.transparent) { mat.blending = THREE.CustomBlending; mat.blendSrc = THREE.SrcAlphaFactor; mat.blendDst = THREE.OneMinusSrcAlphaFactor; mat.blendSrcAlpha = THREE.ZeroFactor; mat.blendDstAlpha = THREE.OneMinusSrcAlphaFactor; }
   mat.customProgramCacheKey = () => key + '|wavy' + (o.name || ''); return mat; }
 
 // z: how big (about 0.2 a falling drop, 1 a hand), a: how hard, wait: seconds before it starts

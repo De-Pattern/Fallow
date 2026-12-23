@@ -46,7 +46,7 @@ const terrain = (() => { const g = new THREE.PlaneGeometry(TW, TW, TS, TS); g.ro
         gRough=mix(mix(N.b,N.b*.5,wet*por),.035,gPud); gAo=mix(N.a,1.,gPud);
         diffuseColor.rgb=col*mix(1.,gAo,.7); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gRough;')
-      .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);'); };
+      .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);').replace('#include <opaque_fragment>', '#include <opaque_fragment>\n gl_FragColor.a=1.-gPud*.98;'); };
   const m = mesh(g, mat, 0, 0, 0, scene, false); m.receiveShadow = true; return m; })();
 // water standing in the open: wind ripples, rain rings, and whatever touches it
 const BREEZE = 's+=rings(p,gt,rainAmt*.6); float a=.02+windAmt*.07; s+=vec2(gn(p*3.+vec2(gt*.5,gt*.2))-gn(p*3.+vec2(gt*.5,gt*.2)+vec2(.15,0.)),gn(p*3.+vec2(gt*.5,gt*.2))-gn(p*3.+vec2(gt*.5,gt*.2)+vec2(0.,.15)))*a*6.; s+=vec2(gn(p*9.-gt*.7)-.5,gn(p*9.+gt*.6+4.)-.5)*a;';
