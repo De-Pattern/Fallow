@@ -42,6 +42,7 @@ If the sound is ever too much: the small mark under the clock, or the `0` key, s
 | `Shift` | run. Twice and hold: a long stride for crossing country |
 | `C`, `Space` | crouch, jump |
 | `Esc` | the menu (and lets go of the pointer). In the menu, `P` goes straight to playing by keys |
+| arrows, `Enter` | on a page of buttons (the menu, settings, the bag) go from one to the next and press it; on a slider left and right move it. On a gamepad the cross goes, the first button presses, the second closes |
 | `H` | the full list of keys |
 | `0` | sound off / on (also the mark under the clock) |
 | `F1` | settings: move any key, gamepad, picture quality |
@@ -59,6 +60,7 @@ If the sound is ever too much: the small mark under the clock, or the `0` key, s
 | `1` | bare hands; pressed again, turns the hand over: as it comes, fingertip, knuckle, palm, fingernail |
 | hold `B` | blow: across a bottle, down a bone, into a barrel, on a sheet, along a wire. The wheel while blowing is softer and harder, `Shift` is hard |
 | `F` | take it; tear from it; fill a vessel |
+| `I` | pick up a loose thing and carry it; again lets it go, a click throws it |
 | `Q`, `U` | roll or shake it; crumple or crush it |
 | `G` | leave it to the weather: rain strikes it, wind bows it |
 | `E` | use it; sit at it; lean in to it |
