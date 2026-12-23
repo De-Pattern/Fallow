@@ -199,3 +199,6 @@ made_office_screen_figure.glb: made for the game.
 made_island_litter.glb: made for the game.  
 made_fire_ring_island.glb: made for the game.  
 made_field_computer.glb: made for the game.
+
+
+made_warehouse.glb, made_manor.glb, made_lab.glb, made_church.glb, made_water_tower.glb, made_greenhouse.glb, made_substation.glb, made_mast_base.glb, made_underpass.glb, made_tunnel_mouth.glb, made_culvert.glb, made_boat_shed.glb, made_heron.glb, and the photocopier, mannequin, payphones and two planters now in made_office_machines.glb and made_mall_set.glb: Fallow mainland and island source models, procedural geometry and materials, December 2026. Made for the game.
