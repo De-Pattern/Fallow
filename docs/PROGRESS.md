@@ -1126,3 +1126,4 @@ The job is `docs/island/PROPOSAL.md`; each part was built from a spec in `docs/i
 - [x] Job 2: the five stay on the island; the computer at their fire; kept games put right
 - [x] Tested on a phone and on desktop; one checklist for the owner
 - [x] Asked afterwards: the five as Salt Linen; pan, three bands and a tempo slider in the arranger
+- [x] Released as 0.27 (23 December 2026): web, Windows, Android, iPhone, the store
