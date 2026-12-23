@@ -165,7 +165,7 @@ const _c = new THREE.Color(), _c2 = new THREE.Color(), _d = new V3(), _e = new T
 function air(dt) { if (!G.started) return; if (NP.logFrame) NP.logFrame(dt); way(dt); const here = inNorth(P); if (here && !NP.in) arrive(); else if (!here && NP.in) leave();
   if (!here) { if (NP.murk > 0.004) { scene.fog.near *= 1 + NP.murk * 40; scene.fog.color.lerp(_c.setRGB(0.012, 0.022, 0.026), NP.murk); } return; }
   NP.t += dt; const t = NP.t, B = 0.86 + 0.1 * Math.sin(t * 0.013) + 0.06 * Math.sin(t * 0.031 + 1) + (NP.lurch || 0) * 0.1, vio = 0.5 + 0.5 * Math.sin(t * 0.0071 + 2 + (NP.yaw || 0) * 1.3); NP.B = B; NP.vio = vio;
-  Object.assign(wt, { cold: 1, rain: 0.34, wind: 0.12, fog: 0.5, cloud: 0.9 }); G.wxT = 300; G.onIsle = true; G.isleQuiet = 0.2; G.flash = 0;
+  Object.assign(wt, { cold: 1, rain: 0.34, wind: 0.12, fog: 0.5, cloud: 0.9 }); G.wxT = 300; G.onIsle = true; G.isleQuiet = NP.windCut ? 0 : 0.2; if (NP.windCut) wx.wind = 0; G.flash = 0;
   sky.visible = false; if (NP.env) { if (scene.environment !== NP.env) { KEPT.env = scene.environment; scene.environment = NP.env; } scene.environmentIntensity = 0.85 * B; }
   if (NP.map && HU.hT.value !== NP.map) { KEPT.map = HU.hT.value; KEPT.mapAt = HU.hAt.value.clone(); HU.hT.value = NP.map; HU.hAt.value.set(N.x, N.z, 600); }
   // the light is the sky's: grey-green with a little violet, turning as it turns
