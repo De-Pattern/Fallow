@@ -15,7 +15,7 @@ const near = (x, f, wide, sr = SR) => { let bf = f, d = f * wide; for (let k = 0
 
 // ---------- 1. The old engine is as it was: what main's engine renders, to the bit, with no deep engine there and with one that is never spoken to
 const OLD = {
-  strikes: () => (b, q) => { if (b % 40 === 2) q.strike('k' + b % 7, { mat: ['metal', 'glass', 'plank', 'bell', 'drum'][b % 5], size: 1, sid: 5 + b % 3, p: [b % 5 - 2, 1, -2] }, 0.8, 0.7); },
+  strikes: () => (b, q) => { if (!q.plainSet) { q.plainSet = 1; q.msg({ type: 'vary', v: 1, t: 0, o: 0 }); }   /* the wider touch and the things' own knock (the audit of 23 December) set to nothing: then it is main's, to the bit */ if (b % 40 === 2) q.strike('k' + b % 7, { mat: ['metal', 'glass', 'plank', 'bell', 'drum'][b % 5], size: 1, sid: 5 + b % 3, p: [b % 5 - 2, 1, -2] }, 0.8, 0.7); },
   weather: e => { Object.assign(e.env, { rain: 0.8, wind: 0.7, fire: 0.6, water: 0.5 }); },
   bowed: e => { e.sustain('w', { mat: 'wire', size: 1, p: [1, 1, -1], bp: 0.5, bv: 0.6 }, 17, 1); e.sustain('p', { mat: 'pipe', size: 1, p: [-1, 1, -1] }, 20, 0.8); },
   forest: e => { e.msg({ type: 'patch', op: 'add', id: 'x', kind: 'cut', pos: [0, 1, -2], ear: 0.8 }); e.msg({ type: 'pipe', key: 'o', kind: 'organ', hz: 110, p: [1, 1, -3] }); },
