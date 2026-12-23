@@ -6,3 +6,4 @@ export const objs = [], colliders = [], walls = [], zones = [], addObj = o => { 
 export const HOOKS = { mouse: [], key: [], move: [], wheel: [] }, io = {};
 export const R = { files, sel: 0, last: 1, held: true, gain: 20 }, fileById = id => files.find(f => f.id === id), floorAt = () => 0, zoneAt = nop, recToggle = nop, recording = () => false, keepOffer = nop;
 export const now = () => performance.now() / 1000, at = nop, LEAD = 0.1, sendAux = nop, sd = o => Object.assign({}, o.d), touch = nop, postEvent = nop, powerOn = nop, save = nop, MORE = [], F = { RILL: null }, wx = { wind: 0.2 };
+export const LIVE = { state: 'off' }, configured = () => false, liveOn = nop, liveOff = nop, liveTune = nop, tuning = () => false;
