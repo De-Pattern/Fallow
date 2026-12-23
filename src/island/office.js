@@ -13,6 +13,7 @@ import { groundH } from '../world/land.js';
 import { G, P, say } from '../game/state.js';
 import { post, A } from '../core/audio.js';
 import { light, wx } from '../game/weather.js';
+import { WU } from '../world/worn.js';
 import { part, model, node, rest, emit, keep } from './index.js';
 import * as L from './layout.js';
 
@@ -66,11 +67,16 @@ const tileT = () => cv(512, 512, (g, w, h) => { const R = L.rng(81), T = w / 4; 
 
 // ---------- light. Three numbers on every point: the tubes' light, the failing tube's, the daylight's. They are multiplied in the material by the tubes' colour, how lit the failing tube is
 // this moment, and the colour of the day, so that only three numbers change as the game goes
-const UL = { uTube: { value: new THREE.Color(0.66, 0.76, 0.86) }, uFlick: { value: 1 }, uDay: { value: new THREE.Color(0.5, 0.54, 0.58) }, uFog: { value: 1 } };
+const UL = { uY0: { value: 0 }, wnT: WU.wnT, wnD: WU.wnD, uTube: { value: new THREE.Color(0.66, 0.76, 0.86) }, uFlick: { value: 1 }, uDay: { value: new THREE.Color(0.5, 0.54, 0.58) }, uFog: { value: 1 } };
 function litMat(map, o) { o = o || {}; const m = new THREE.MeshBasicMaterial({ map: map || null, vertexColors: true, transparent: !!o.tr, opacity: o.op || 1, depthWrite: !o.tr, side: o.side || THREE.FrontSide, color: o.color || 0xffffff });
-  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, UL); sh.vertexShader = 'attribute vec3 lit; varying vec3 vLit;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLit = lit;');
+  // the same age as everywhere (worn.js), for a material that has its light laid in it: dirt at the foot of the walls and under the ceiling, brown blooms, scratches that catch the tubes, and hard floors that hold the picture
+  const AGE = low || o.tr ? '' : `{ vec3 p = vFogW, n = normalize(cross(dFdx(p), dFdy(p))); if (dot(n, cameraPosition - p) < 0.) n = -n; vec3 an = abs(n); vec2 u = an.y > .7 ? p.xz : an.x > an.z ? p.zy : p.xy; vec4 a = texture2D(wnT, u * .137), b = texture2D(wnT, u * .71 + .31), d = texture2D(wnD, u * 1.7); float h = mod(p.y - uY0 + .02, 3.6), up = step(.7, n.y), wl = step(an.y, .7), nr = smoothstep(9., 2., length(cameraPosition - p));
+      float g = wl * (exp(-h * 4.) * (.4 + a.r) + .3 * exp(-abs(2.7 - h) * 5.) * b.b) + smoothstep(.55, .95, a.r * .65 + b.b * .4) * .45; diffuseColor.rgb *= mix(vec3(1.), vec3(.42, .37, .3), clamp(g * AGEK, 0., 1.)); float bn = a.r * .75 + b.b * .25; diffuseColor.rgb *= mix(vec3(1.), vec3(.62, .5, .35), AGEK * (1. - up * .7) * (smoothstep(.028, 0., abs(bn - .66)) * .7 + smoothstep(.66, .74, bn) * .4));
+      vec3 V = normalize(cameraPosition - p), sn = normalize(n + vec3(d.x - .5, 0., d.y - .5) * .5); float gl = pow(1. - max(dot(V, sn), 0.), 4.) * AGEG + (d.b * .25 + (d.a - .5) * .16) * nr * AGEK; diffuseColor.rgb = diffuseColor.rgb * (1. + gl * .6) + gl * .05 * vec3(.8, .95, 1.); agM = AGEG * up * (1. - .6 * smoothstep(.4, .8, a.r)) * (1. - g); }`.replace(/AGEK/g, (o.age === undefined ? 0.8 : o.age).toFixed(2)).replace(/AGEG/g, (o.gloss || 0).toFixed(2));
+  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, UL); if (AGE) { sh.fragmentShader = 'uniform sampler2D wnT, wnD; uniform float uY0; float agM = 0.;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + AGE); if (o.gloss && Q.ssr) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n gl_FragColor.a = 1. - clamp(agM, 0., .95);'); }
+    sh.vertexShader = 'attribute vec3 lit; varying vec3 vLit;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLit = lit;');
     sh.fragmentShader = 'uniform vec3 uTube, uDay; uniform float uFlick, uFog; varying vec3 vLit;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= vLit.x * uTube + vLit.y * uFlick * uTube + vLit.z * uDay;').replace('#include <fog_fragment>', THREE.ShaderChunk.fog_fragment.replace(/fogNear/g, '(fogNear * uFog)')); };
-  m.customProgramCacheKey = () => 'office-lit' + (o.tr ? 't' : '') + (map ? 'm' : ''); return m; }
+  m.customProgramCacheKey = () => 'office-lit' + (o.tr ? 't' : '') + (map ? 'm' : '') + (o.age === undefined ? '' : 'a' + o.age) + (o.gloss ? 'g' + o.gloss : ''); return m; }
 
 // ---------- shapes gathered into one per floor and material. A bucket keeps points, their colour and texture place, their facing (for the light only), and what is to be forced on them
 // Keys: f0..f2 the floors' rooms, h0..h2 the stair halls by floor, lift the car. Moving parts are ranges inside a bucket, moved by writing their points again
@@ -249,6 +255,13 @@ function grime(b) { for (let i = 0; i < b.nv; i++) { const k = i * 3, x = b.p[k]
     if (ly < 0.32) { const d = 0.8 + 0.2 * ly / 0.32; r *= d; g *= d; bl *= d * 0.98; } const cx = Math.floor(x / 0.9 + z * 0.37), w = hsh(cx, s * 3 + side); if (w > 0.82 && ly > 1.1 && ly < 3.4) { const f = Math.min(1, (ly - 1.1) / 1.3) * (0.5 + 0.5 * hsh(cx + 1, s)) * (1 - Math.abs((x / 0.9 + z * 0.37) - cx - 0.5) * 1.6); if (f > 0) { r *= 1 - 0.12 * f; g *= 1 - 0.17 * f; bl *= 1 - 0.27 * f; } }
     b.c[k] *= r; b.c[k + 1] *= g; b.c[k + 2] *= bl; } }
 function tint(b, r, fn) { for (let i = 0; i < r.count; i++) { const k = (r.start + i) * 3, c = fn(b.p[k], b.p[k + 2]); b.c[k] *= c[0]; b.c[k + 1] *= c[1]; b.c[k + 2] *= c[2]; } }
+// what was let fall and never picked up: sheets by the hundred where a cabinet was emptied, files, a cable pulled down out of each hole in the ceiling, plaster under a stain, dry leaves in the lobby
+function leftOver(s) { const R = L.rng(9100 + s), b = bucket('f' + s, 'trim'), y = s * FH + 0.012, M = new M4(), q = new THREE.Quaternion(), e = new THREE.Euler(), put = (x, yy, z, w, h, d, yaw, tl, col) => { q.setFromEuler(e.set((R() - 0.5) * tl, yaw, (R() - 0.5) * tl)); M.compose(new V3(x, yy, z), q, new V3(1, 1, 1)); boxG(b, -w / 2, 0, -d / 2, w / 2, h, d / 2, 1, { M: M.clone(), col, skip: 'b' }); };
+  const heaps = [[-10.5, -5.2, 1.3, 20], [-5.5, 4.6, 1.5, 26], [5.2, -3.4, 1.1, 14], [9.2, 5, 1.2, 18], [2.5, 0, 2.6, 9], [-8, 0, 2.8, 8], [0.8, 5.4, 1.1, 12]]; for (const [hx, hz, r, n] of heaps) for (let i = 0; i < (low ? n / 3 : n); i++) { const a = R() * 6.283, d = Math.sqrt(R()) * r, x = hx + Math.cos(a) * d, z = Math.abs(hz) < 0.1 ? (R() - 0.5) * 1.5 : hz + Math.sin(a) * d, k = 0.62 + 0.3 * R(); if (Math.abs(x) > 11.8 || Math.abs(z) > 7.6 || (x > -3 && x < 3 && z > 0.95 && z < 3.6)) continue; put(x, y + i * 0.0007, z, 0.21, 0.0008, 0.297, R() * 6.283, 0.05, R() < 0.85 ? [k, k * 0.97, k * 0.9] : [k * 0.75, k * 0.62, k * 0.4]); }
+  for (let i = 0; i < 7; i++) put(-11 + R() * 22, y, (R() < 0.5 ? -1 : 1) * (2 + R() * 5), 0.24, 0.03 + R() * 0.05, 0.31, R() * 6, 0.02, [0.36 + R() * 0.2, 0.33, 0.24]);
+  for (const f of FALLEN) if (f.s === s) for (let i = 0; i < (low ? 8 : 34); i++) { const a = R() * 6.283, d = Math.sqrt(R()) * 0.75; put(f.x + Math.cos(a) * d, y, f.z + Math.sin(a) * d, 0.02 + R() * 0.12, 0.006 + R() * 0.016, 0.02 + R() * 0.09, R() * 6, 0.2, [0.7, 0.68, 0.62]); }
+  for (const f of FALLEN) if (f.s === s) { let x = f.x + 0.1, yy = s * FH + (roomAt(s, f.x, f.z).kind === 'corr' ? CEC : CER) + 0.3, z = f.z; const l = 0.7 + R() * 0.8; for (let i = 0; i < 7; i++) { const nx = x + (R() - 0.5) * 0.06, nz = z + (R() - 0.5) * 0.06, ny = yy - l / 7; boxG(b, Math.min(x, nx) - 0.005, ny, Math.min(z, nz) - 0.005, Math.max(x, nx) + 0.005, yy, Math.max(z, nz) + 0.005, 1, { col: [0.12, 0.12, 0.13] }); x = nx; yy = ny; z = nz; } }
+  if (!s) for (let i = 0; i < (low ? 20 : 80); i++) { const x = (R() - 0.5) * 5, z = -7.7 + R() * R() * 5; put(x, y, z, 0.05 + R() * 0.05, 0.006, 0.04 + R() * 0.04, R() * 6, 0.5, [0.34 + R() * 0.12, 0.2 + R() * 0.08, 0.1]); } }
 const DOORS = [], FALLEN = [], HOLES = [], STAINS = [[], [], []];
 
 // ---------- the fittings, the bridges past the corridors' ends, rails at the stair holes, the front step and canopy's landing
@@ -418,7 +431,7 @@ function sliceShell(m) { const v = [new V3(), new V3(), new V3()], inv = new M4(
       if (q2.length !== 2) continue; const mx = (q2[0][0] + q2[1][0]) / 2, mz = (q2[0][1] + q2[1][1]) / 2, ax = Math.abs(mx); if (ax > FLX[0] - 0.06 && ax < FLX[1] + 0.06 && mz < FZ[0] + 0.06 && mz > FZ[1] - 0.06) continue; gline(s, q2[0][0], q2[0][1], q2[1][0], q2[1][1]); } } }); }
 part({ name: 'office', at: B.at, r: 40,
   async build(g) { reset(); const R = L.rng(4404), r = B.rect; OF.y0 = Math.max(groundH(B.at[0], B.at[1]), groundH(r[0], r[1]), groundH(r[2], r[1]), groundH(r[0], r[3]), groundH(r[2], r[3])) + 0.03;
-    const root = new THREE.Group(); root.position.set(B.at[0], OF.y0, B.at[1]); root.rotation.y = B.face; g.add(root); S.root = root; root.updateMatrixWorld(true);
+    UL.uY0.value = OF.y0; const root = new THREE.Group(); root.position.set(B.at[0], OF.y0, B.at[1]); root.rotation.y = B.face; g.add(root); S.root = root; root.updateMatrixWorld(true);
     { const ft = new THREE.Mesh(new THREE.BoxGeometry(30.0, 1.6, 16.2).translate(0, -0.81, 0), new THREE.MeshStandardMaterial({ color: 0x6b6b64, roughness: 0.95 })); ft.receiveShadow = true; root.add(ft); frontShapes(root, OF.y0); }
     await Promise.all(['office_shell', 'office_set', 'office_machines', 'office_screen_figure'].map(askModel)); await rest();
     const sh = model('office_shell', [30.2, 11.06, 18.3], { wx: 1 }); S.shell = sh; root.add(sh); await sh.ready; sh.updateMatrixWorld(true);
@@ -427,12 +440,12 @@ part({ name: 'office', at: B.at, r: 40,
     // fallen tiles and stains, the same every time
     for (const [s, x, z] of [[0, 4.1, -0.02], [0, -7.6, 4.8], [1, -3.4, -0.02], [1, 6.4, -4.4], [1, -9.9, 5.6], [2, 7.9, -0.02], [2, -5.6, 3.9]]) { const rm = roomAt(s, x, z), c = ceilRects(rm).find(q => x >= q[0] && x <= q[2] && z >= q[1] && z <= q[3]) || ceilRects(rm)[0], tx = c[0] + 0.3 + 0.6 * Math.round((x - c[0] - 0.3) / 0.6), tz = c[1] + 0.3 + 0.6 * Math.round((z - c[1] - 0.3) / 0.6); FALLEN.push({ s, x: tx, z: tz, dx: (R() - 0.5) * 0.5, dz: (R() - 0.5) * (rm.kind === 'corr' ? 0.2 : 0.6), yaw: R() * PI }); }
     for (let s = 0; s < 3; s++) for (let i = 0; i < 7; i++) STAINS[s].push([(R() - 0.5) * 22, (R() - 0.5) * 14, 0.3 + R() * 0.7]); STAINS.forEach(l => l.splice(0, l.length - 7));
-    fittings(R); joins(); for (let s = 0; s < 3; s++) { floorShapes(s, R); await rest(); furnish(s, R); await rest(); } stairShapes(); fitShapes(); liftShapes(); callShapes();
+    fittings(R); joins(); for (let s = 0; s < 3; s++) { floorShapes(s, R); await rest(); furnish(s, R); leftOver(s); await rest(); } stairShapes(); fitShapes(); liftShapes(); callShapes();
     CAR.g = new THREE.Group(); CAR.g.name = 'office lift'; root.add(CAR.g);
     // the grid of where the walker may not go
     for (const [s, x0, z0, x1, z1] of BLOCK) grect(s, x0, z0, x1, z1); for (const [s, ax, az, bx, bz] of BLOCKL) gline(s, ax, az, bx, bz); for (let s = 0; s < 3; s++) { gline(s, -2.9, CO, -2.9, 3.42); gline(s, 2.9, CO, 2.9, 3.42); }
     { const a = rectW(-15.6, -10.2, 15.6, 8.3); Object.assign(ZONE, { x0: a[0], z0: a[1], x1: a[2], z1: a[3] }); zones.push(ZONE); } for (const w of soundWalls()) walls.push(w); buildingThings();
-    MATS = { putty: litMat(puttyT()), carpet: litMat(carpetT()), ceil: litMat(ceilT()), conc: litMat(concT()), tile: litMat(tileT()), trim: litMat(null), 'm-base': litMat(SRC.base), 'm-wood': litMat(SRC.wood || SRC.base), 'm-metal': litMat(SRC.metal || SRC.base), 'm-cloth': litMat(SRC.cloth || SRC.base), lens: litMat(null), trof: litMat(null, { side: THREE.BackSide }), glass: litMat(SRC.base, { tr: 1, op: 0.32 }), scr: litMat(null, { color: 0x1c2321 }) };
+    MATS = { putty: litMat(puttyT(), { gloss: 0.18 }), carpet: litMat(carpetT(), { age: 0.7 }), ceil: litMat(ceilT(), { age: 0.9 }), conc: litMat(concT(), { age: 1, gloss: 0.12 }), tile: litMat(tileT(), { age: 0.8, gloss: 0.75 }), trim: litMat(null, { age: 0.5, gloss: 0.2 }), 'm-base': litMat(SRC.base), 'm-wood': litMat(SRC.wood || SRC.base), 'm-metal': litMat(SRC.metal || SRC.base), 'm-cloth': litMat(SRC.cloth || SRC.base), lens: litMat(null, { age: 0 }), trof: litMat(null, { side: THREE.BackSide, age: 0.6 }), glass: litMat(SRC.base, { tr: 1, op: 0.32 }), scr: litMat(null, { color: 0x1c2321, age: 0 }) };
     for (const b of BK.values()) if (b.mat === 'putty') grime(b);
     for (const b of BK.values()) { await finish(b, b.key === 'lift' ? CAR.g : root); } screenMesh(SCREENS.list, root); for (const st of STAND) root.add(st);
     for (const st of THINGS) if (st.kind === 'phone' && !THINGS.some(t => t.blink && t.s === st.s)) st.blink = st.T.parts.button_3 && st.T.parts.button_3.ranges[0];

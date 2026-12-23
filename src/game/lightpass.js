@@ -8,7 +8,9 @@ import { U } from '../world/uniforms.js';
 import { NOISE, RINGS, HGLSL, HU } from '../world/ground.js';
 
 const M4 = () => ({ value: new THREE.Matrix4() });
-const LU = { iVP: M4(), VP: M4(), cVP: M4(), pVP: M4(), eye: { value: new THREE.Vector3() }, fogC: { value: new THREE.Color() }, frame: { value: 0 }, mist: { value: 0 }, fireP: { value: new THREE.Vector3(0, -1e4, 0) }, fireI: { value: 0 }, gt: U.time, rainAmt: U.rain, windAmt: U.wind, reset: { value: 1 }, reflect: { value: 1 } };
+const LU = { iVP: M4(), VP: M4(), cVP: M4(), pVP: M4(), eye: { value: new THREE.Vector3() }, fogC: { value: new THREE.Color() }, frame: { value: 0 }, mist: { value: 0 }, fireP: { value: new THREE.Vector3(0, -1e4, 0) }, fireI: { value: 0 }, gt: U.time, rainAmt: { value: 0.5 }, windAmt: { value: 0.3 }, /* the rain and the wind where the eye is: none of either on a floor under a roof (main.js) */ reset: { value: 1 }, reflect: { value: 1 },
+  // the lamps nearest the eye (src/island/lamps.js fills these: place and reach; colour; whether it shines down only, how much of one colour it is, how much of it the air shows) and how thick the air is with water
+  lampP: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -999, 0, 0)) }, lampC: { value: Array.from({ length: 8 }, () => new THREE.Vector3()) }, lampD: { value: Array.from({ length: 8 }, () => new THREE.Vector3()) }, lampK: { value: 0 } };
 const WP = 'uniform mat4 iVP, VP, cVP, pVP; uniform vec3 eye, fogC; uniform float frame, gt, rainAmt, windAmt; vec3 wp(vec2 u, float d){ vec4 p = iVP * vec4(u * 2. - 1., d * 2. - 1., 1.); return p.xyz / p.w; } float ign(vec2 p){ return fract(52.9829189 * fract(dot(p + 5.588238 * mod(frame, 64.), vec2(.06711056, .00583715)))); }';
 
 const AO = `uniform sampler2D tZ; ${WP}
@@ -24,14 +26,18 @@ const AO = `uniform sampler2D tZ; ${WP}
         occ += hz * (2. - hz) ; wsum += 1.; } }
     float ao = clamp(1. - occ / wsum * 1.12, 0., 1.); gl_FragColor = vec4(vec3(ao), 1.); }`;
 
-const MIST = `uniform sampler2D tZ; uniform float mist, fireI; uniform vec3 fireP; ${WP} ${NOISE} ${HGLSL}
-  void main(){ float d = texture2D(tZ, v).r, z = lin(d); vec3 P = wp(v, min(d, .99999)), dir = P - eye; float L = length(dir); dir /= max(L, 1e-3); L = min(L, 75.);
+const MIST = `uniform sampler2D tZ; uniform float mist, fireI, lampK; uniform vec3 fireP, lampC[8], lampD[8]; uniform vec4 lampP[8]; ${WP} ${NOISE} ${HGLSL}
+  void main(){ float d = texture2D(tZ, v).r, z = lin(d); vec3 P = wp(v, min(d, .99999)), dir = P - eye; float L = length(dir); dir /= max(L, 1e-3); float LF = min(L, 110.); L = min(L, 75.);
     float T = 1., prev = 0.; vec3 S = vec3(0.); float j = ign(gl_FragCoord.xy);
     for (int i = 0; i < MS; i++) { float f = (float(i) + j) / float(MS), t = L * f * f, st = t - prev; prev = t; vec3 q = eye + dir * t; vec2 w = q.xz; float g = H(w).r, hh = q.y - g;
       vec2 dr = vec2(gt * .11, gt * .045) * (.4 + windAmt); float n = gn(w * .085 + dr * .35) * .62 + gn(w * .27 - dr * .6 + q.y * .5) * .38; float bank = smoothstep(.36, .72, n);
       float low = exp(-max(hh, 0.) * 1.05) * step(-3., hh); float den = mist * (low * bank * .075 * smoothstep(1.5, 14., t) + .0014);
       vec3 fd = fireP - q; float glow = fireI / (1. + dot(fd, fd) * 1.9); vec3 li = fogC * (.93 + .2 * bank) * den + vec3(1., .43, .15) * glow * (.028 + den * .9);
       float tr = exp(-den * st); S += li * st * T; T *= tr; }
+    // lamps in wet air: each lights the drops round it, the more the nearer, and below its hood more than above; sampled evenly by the angle it is seen under, so the light close in is not missed
+    if (lampK > .0001) for (int i = 0; i < 6; i++) { if (lampP[i].w <= 0. || lampD[i].z <= 0.) continue; vec3 c = lampP[i].xyz - eye; float b = dot(c, dir), D = sqrt(max(dot(c, c) - b * b, .0025)); if (D > 16.) continue; float ta = atan(-b / D), tb = atan((LF - b) / D), acc = 0.; if (tb <= ta) continue;
+      for (int s = 0; s < 6; s++) { float u = mix(ta, tb, (float(s) + j) / 6.), t = b + D * tan(u); vec3 dl = lampP[i].xyz - (eye + dir * t); float ll = length(dl), up = dl.y / max(ll, .01); acc += (mix(1., smoothstep(.12, .62, up) * (.4 + .6 * up), lampD[i].x) + .3 * exp(-ll * 1.7)) * exp(-ll * .13); }
+      S += lampC[i] * lampD[i].z * acc / 6. * (tb - ta) / D * lampK * exp(-max(b, 0.) * .012); }
     gl_FragColor = vec4(min(S, vec3(6.)), T); }`;
 
 const LIGHT = `uniform sampler2D tD, tZ, tAO, tM; uniform float aoAmt, mistOn, reflect; ${WP} ${NOISE} ${RINGS}

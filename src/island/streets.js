@@ -13,6 +13,7 @@ import { wx } from '../game/weather.js';
 import { part, model, node, flock, rest } from './index.js';
 import * as L from './layout.js';
 import * as lamps from './lamps.js';
+import { Lamp, bowls } from '../world/sodium.js';
 import { streetMaples, streetLight } from './forest2.js';
 import { SEAM } from './index.js';
 
@@ -61,14 +62,15 @@ part({ name: 'streets', at: L.C, r: 270, async build(g) { mats(); LAMPS.length =
     for (const b of [L.SCHOOL, L.OFFICE, L.MALL]) { if (L.TAKEN.has(b.name)) continue; const sz = L.SIZE[b.kind]; stand(g, b, sz, b === L.MALL ? 11 : b === L.OFFICE ? 11 : 5.1); const [x, z] = front(b, sz[1] / 2 + 0.1, 4); addObj({ name: b === L.SCHOOL ? 'the school\'s wall' : b === L.OFFICE ? 'the office\'s wall' : 'the mall\'s wall', mat: b === L.SCHOOL ? 'brick' : 'concrete', size: 4, pos: new V3(x, b.y + 1.5, z), r: 3, verbs: 'sr', far: 3.4, isle: b === L.SCHOOL ? 'brick' : 'concrete panel' }); await rest(); }
     // poles and wires
     const wires = [], PL = [[], []]; let prev = null; for (const p of L.POLES) { const [x, z] = p.at, y = groundH(x, z) - 0.2; PL[p.lamp ? 0 : 1].push({ x, y, z, yaw: p.face, lean: (R() - 0.5) * 0.05 }); addObj({ name: 'a wooden pole', mat: 'wood', size: 3.4, pos: new V3(x, y + 1.4, z), r: 0.35, verbs: 'sr', far: 2.6, isle: 'utility pole' }); colliders.push({ x, z, r: 0.22 });
-      if (p.lamp) { const hx = x - Math.sin(p.face) * 2, hz = z - Math.cos(p.face) * 2; LAMPS.push({ x: hx, y: y + 7.45, z: hz, gy: groundH(hx, hz), n: LAMPS.length, dead: LAMPS.length === 5, flick: LAMPS.length % 6 === 2, k: 0, ph: R() * 9 }); }
+      if (p.lamp) { const hx = x - Math.sin(p.face) * 2, hz = z - Math.cos(p.face) * 2; LAMPS.push({ x: hx, y: y + 7.45, z: hz, gy: groundH(hx, hz), n: LAMPS.length, dead: LAMPS.length === 5, flick: LAMPS.length % 6 === 2, k: 0, yaw: p.face, ph: R() * 9 }); const q = LAMPS[LAMPS.length - 1]; q.lamp = new Lamp({ ph: q.ph, kind: q.dead ? 'dead' : q.flick ? 'flutter' : q.n === 3 || q.n === 12 ? 'cycling' : 'good' }); }
       if (prev && prev.street === p.street) for (const o of [-1.1, 1.1]) { const ax = prev.at[0], az = prev.at[1], ay = groundH(ax, az) + 8.45, by = y + 8.65, side = Math.abs(Math.sin(p.face)) > 0.5 ? [0, o] : [o, 0], N = 10; for (let k = 0; k < N; k++) for (const t of [k / N, (k + 1) / N]) wires.push(ax + (x - ax) * t + side[0], ay + (by - ay) * t - 1.3 * 4 * t * (1 - t), az + (z - az) * t + side[1]); } prev = p; }
     g.add(flock('streetlight_sodium', PL[0], { wx: 1, size: [2.7, 9, 2.7] }), flock('streetlight_sodium', PL[1], { wx: 1, omit: /lamp_head/, size: [2.7, 9, 2.7] }));
     { const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3)); const wl = new THREE.LineSegments(wg, M.wire); wl.matrixAutoUpdate = false; g.add(wl); } await rest();
     // the lamps' light: the lens itself bright (no ball of light round it: the owner had that taken off), a cone of lit air under it, a pool on the ground
     const coneG = new THREE.CylinderGeometry(0.2, 5.2, 1, 20, 1, true).translate(0, -0.5, 0), poolG = new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), poolM = new THREE.MeshBasicMaterial({ map: M.pool, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
+    LAMPS.bowls = bowls(LAMPS.map(q => [q.x, q.y + 0.13, q.z, q.yaw]), g);
     for (const q of LAMPS) { q.sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: M.glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); q.sprite.position.set(q.x, q.y - 0.1, q.z); q.sprite.scale.setScalar(0.85); g.add(q.sprite); q.cone = new THREE.Mesh(coneG, M.cone.clone()); q.cone.position.set(q.x, q.y - 0.2, q.z); q.cone.scale.set(1, q.y - q.gy - 0.2, 1); g.add(q.cone); q.pool = new THREE.Mesh(poolG, poolM.clone()); q.pool.position.set(q.x, q.gy + 0.2, q.z); q.pool.scale.setScalar(8.5); g.add(q.pool);
-      q.src = lamps.add({ x: q.x, y: q.y - 0.3, z: q.z, k: 0, c: 0xff8a30, r: 24 }); addObj({ name: 'a streetlight', mat: 'metal', size: 0.8, pos: new V3(q.x, q.y, q.z), r: 0.5, verbs: 's', far: 1, isle: 'sodium lamp' }); }
+      q.src = lamps.add({ x: q.x, y: q.y - 0.3, z: q.z, k: 0, c: 0xff8a30, r: 30, down: 1, mono: 0.72, air: 1, gain: 1.5 }); addObj({ name: 'a streetlight', mat: 'metal', size: 0.8, pos: new V3(q.x, q.y, q.z), r: 0.5, verbs: 's', far: 1, isle: 'sodium lamp' }); }
     // no real lights: one more light in the world means every material in it is made again, which stops the game for half a minute. The glow, the cone and the pool are the lamp's light
     LIGHTS.length = 0;
     // what is left in the yards and at the corners
@@ -93,8 +95,9 @@ part({ name: 'streets', at: L.C, r: 270, async build(g) { mats(); LAMPS.length =
   wake() { this.off = kindHook(L.kindAt); }, sleep() { if (this.off) this.off(); this.off = null; for (const q of LAMPS) if (q.src) q.src.k = 0; },
   // lit at dusk, through the night, and by day when the fog is thick. One lamp is dead and a few falter
   frame(dt, t) { const tod = G.tod, night = tod > 0.745 || tod < 0.235, dusk = Math.max(0, Math.min(1, tod > 0.5 ? (tod - 0.7) / 0.05 : (0.26 - tod) / 0.03)), on = Math.max(night ? 1 : dusk, wx.fog > 0.55 ? Math.min(1, (wx.fog - 0.55) * 5) : 0), fogK = 0.55 + 0.9 * wx.fog; let near = [];
-    for (const q of LAMPS) { let k = q.dead ? 0 : on; if (q.flick && k > 0) { const s = Math.sin(t * 13 + q.ph) * Math.sin(t * 3.1 + q.ph * 2); k *= s > 0.62 ? 0.25 : 1; } q.k += (k - q.k) * Math.min(1, dt * 6); const d = Math.hypot(P.x - q.x, P.z - q.z), far = Math.max(0.15, Math.min(1, 1.5 - d / 240)), v = q.k > 0.01; q.sprite.visible = q.cone.visible = q.pool.visible = v; if (!v) continue;
-      q.sprite.material.opacity = q.k * far; q.sprite.scale.setScalar(0.85); q.cone.material.uniforms.k.value = q.k * 0.085 * fogK * far; q.pool.material.opacity = q.k * 0.13 * (1 + 0.5 * U.wet.value) * far; q.src.k = q.k; if (d < 60) near.push([d, q]); }
+    for (const q of LAMPS) { q.k = q.lamp.step(dt, t, on); LAMPS.bowls.set(q.n, q.lamp); const d = Math.hypot(P.x - q.x, P.z - q.z), far = Math.max(0.15, Math.min(1, 1.5 - d / 240)), v = q.k > 0.01, vol = Q.taa && d < 80; q.sprite.visible = v; q.cone.visible = v && !vol; q.pool.visible = v && d > 60; q.src.col.copy(q.lamp.col); q.src.k = q.k; if (!v) continue;
+      // near, the lit air and the ground are worked out (lightpass.js, lamps.js); far off, a cone and a pool of light stand for them. The bright spot spreads as the fog thickens
+      q.sprite.material.color.copy(q.lamp.col).multiplyScalar(1.1); q.sprite.material.opacity = q.k * far * 0.8; q.sprite.scale.setScalar(0.62 + 0.9 * wx.fog * wx.fog + Math.min(1.4, d * 0.006)); q.cone.material.uniforms.k.value = q.k * 0.085 * fogK * far; q.pool.material.opacity = q.k * 0.13 * (1 + 0.5 * U.wet.value) * far; }
     near.sort((a, b) => a[0] - b[0]); LIGHTS.forEach((l, i) => { const e = near[i]; if (!e) { l.intensity = 0; return; } l.position.set(e[1].x, e[1].y - 0.5, e[1].z); l.intensity = 34 * e[1].k; }); } });
 
 // ---------- the island's own map of how high the ground is and what may grow on it, read by the grass and the rain while the walker is over here
