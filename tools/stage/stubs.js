@@ -1,0 +1,9 @@
+// What stands in for the rest of the game while one machine is looked at by itself (tools/stage.mjs): nothing sounds, nothing is kept, and a few takes are on the recorder.
+const nop = () => {}, wave = (n, k) => Float32Array.from({ length: n }, (_, i) => { const t = i / n; let v = 0; for (let q = 0; q <= k; q++) { const a = q / (k + 1.2); if (t > a) v += Math.exp(-(t - a) * (9 + q * 5)) * (0.4 + 0.6 * Math.abs(Math.sin(i * (1.7 + k)))); } return Math.min(1, v); });
+export const files = [['d1-kettle', 1.7], ['d1-oil drum', 2.4], ['d2-heating pipe', 5.2], ['d2-jar, bowed', 8.1], ['d3-owl', 3.3], ['d3-gravel', 6.4]].map((q, i) => ({ id: i + 1, name: q[0], len: q[1] }));
+export const A = { ready: true, viz: { files: files.map(f => [f.id, f.len]), bxp: [], deck: [1, 0, 21, 60, 21.4, 0, 0, 0, 1, 1, 0, 0.12, 0.2, 0.05, 0.28, 0, 0, 0, 0, 0.2, 0.16, 0], radio: 0.3, gust: 0.3, dm: [1, 5] } }, post = nop, ask = m => m.type === 'peaks' ? Promise.resolve({ mx: wave(m.n, (m.id * 2) % 5) }) : new Promise(nop), engineClass = nop, getWave = nop;
+export const objs = [], colliders = [], walls = [], zones = [], addObj = o => { o.pos = o.pos || (o.mesh ? o.mesh.position : null); objs.push(o); return o; }, removeObj = nop, part = (n, m, s, r, x) => Object.assign({ name: n, mat: m, size: s, role: r }, x);
+export const HOOKS = { mouse: [], key: [], move: [], wheel: [] }, io = {};
+export const R = { files, sel: 0, last: 1, held: true, gain: 20 }, fileById = id => files.find(f => f.id === id), floorAt = () => 0, zoneAt = nop, recToggle = nop, recording = () => false, keepOffer = nop;
+export const now = () => performance.now() / 1000, at = nop, LEAD = 0.1, sendAux = nop, sd = o => Object.assign({}, o.d), touch = nop, postEvent = nop, powerOn = nop, save = nop, MORE = [], F = { RILL: null }, wx = { wind: 0.2 };
+export const LIVE = { state: 'off' }, configured = () => false, liveOn = nop, liveOff = nop, liveTune = nop, tuning = () => false;
