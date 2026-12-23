@@ -1127,3 +1127,4 @@ The job is `docs/island/PROPOSAL.md`; each part was built from a spec in `docs/i
 - [x] Tested on a phone and on desktop; one checklist for the owner
 - [x] Asked afterwards: the five as Salt Linen; pan, three bands and a tempo slider in the arranger
 - [x] Released as 0.27 (23 December 2026): web, Windows, Android, iPhone, the store
+- [x] 0.28: the scattering tree and the braided tree (two kinds of module, each with a tree on a fifth ring; in `npm test`); the arranger's CLEAR, its three bands taken off the screen, the five performing only when asked after SAVE; the Congregation's reach; the version in the page itself

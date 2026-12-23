@@ -22,7 +22,7 @@ try {
   await E(() => fallow.lyrist.rise({ name: 'ash', size: 0.6, mat: 'wood' })); await wait(6000); const ly0 = await E('fallow.lyrist.LYRIST.n');
   // ---------- E: they play
   await E(() => { fallow.recPress('rec'); }); ok(await until(pg, 'fallow.viz.rec >= 0', 3000), 'the recorder is taking');
-  await standBy(1); let f = await field(); ok(/\[E\] have them play/.test(f), 'looked at, one of them offers: ' + f);
+  await standBy(1); let f = await field(); ok(/\[E\] have them perform/.test(f), 'looked at, one of them offers: ' + f);
   // what is sampled each frame in the page: the engine's time, every hand, the horn's and the harp's keys, and which deep voices sound
   await E(() => { const W = window.__s = { h: [], v: [], on: 1 }, F = fallow.five.FIVE, V = fallow.THREE.Vector3, ck = fallow.fiveplay.clock; const fr = () => { if (!W.on) return; const t = fallow.fiveplay.FIVEPLAY.tn || ck(), row = [t]; for (const p of F.pl) for (const n of ['Hand_L', 'Hand_R']) { const b = p.B && p.B[n]; row.push(b ? b.getWorldPosition(new V()).toArray() : null); } row.push([3, 4].map(i => { const P = F.pl[i].parts || {}, o = {}; for (const k in P) o[k] = P[k].position.y; return o; })); W.h.push(row); requestAnimationFrame(fr); }; requestAnimationFrame(fr);
     const vp = async () => { while (W.on) { const t = ck(), d = await fallow.deep.ask('x'); W.v.push([t, d.voices.map(q => String(q[0])), ck()]); await new Promise(r => setTimeout(r, 25)); } }; vp(); });
