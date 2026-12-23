@@ -14,11 +14,12 @@ For the owner, and for the main chat that will port what it chooses. Nothing her
 
 Said by the owner on 23 December 2026, after reading the audit:
 
-- **Major changes, and every change to the sound, go on a new branch in the game's own repository** (`De-Pattern/Fallow`), cut from `island` as it stands at 0.27. Suggested name: `after-audit`. `island` itself is left exactly where it is, as the way back.
-- **It may be released from that branch as an update.** Before it is, make sure 0.27 can be had again whole: the tag `v0.27` on GitHub with its release files, and the 0.27 Windows, Android and iPhone files kept on the store beside the new ones, marked old and new, as was done for 0.22 and 0.23.
-- **If anything is badly wrong after the update, go back to 0.27**: the store's old files for players, `island` for the work.
+- **The game has moved on since this audit began.** The audit was made against 0.27 (`f6a01b2`). While it ran, 0.28 and 0.29 were released from `island` (`c4ff568`). So "the version to go back to" below is **0.29**, the newest that is out, and the audit's commits are ported onto 0.29, not 0.27. 0.28 added about 80 lines to `src/engine.js` (the two new trees), so expect the cherry-picks to need fitting by hand on those long lines; the dock fault is still in 0.29 (`src/main.js:72` still sends `zn.size` of a zone that has none).
+- **Major changes, and every change to the sound, go on a new branch in the game's own repository** (`De-Pattern/Fallow`), cut from `island` as it stands at 0.29. Suggested name: `after-audit`. `island` itself is left exactly where it is, as the way back.
+- **It may be released from that branch as an update.** Before it is, make sure 0.29 can be had again whole: the tag `v0.29` on GitHub with its release files, and the 0.29 Windows, Android and iPhone files kept on the store beside the new ones, marked old and new, as was done for 0.22 and 0.23.
+- **If anything is badly wrong after the update, go back to 0.29**: the store's old files for players, `island` for the work.
 - **Afterwards, work goes on from whichever branch the owner chooses.** Do not merge the new branch into `island`, or delete either, until the owner says which one carries on.
-- **The variation commits (`66bc9ae`, `e3e1fd1`) wait for the owner's ear** even on the new branch: port them last, or leave them out of the first update. `post({ type: 'vary', v: 1, t: 0, o: 0 })` is 0.27's behaviour exactly.
+- **The variation commits (`66bc9ae`, `e3e1fd1`) wait for the owner's ear** even on the new branch: port them last, or leave them out of the first update. `post({ type: 'vary', v: 1, t: 0, o: 0 })` is the old behaviour exactly.
 - The model briefs (`MODELS-TO-MAKE.md`) are **not wanted**: the owner finds the picture fine as it is. Nothing is to be commissioned from them.
 
 ## The short of it
