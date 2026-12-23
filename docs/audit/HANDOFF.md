@@ -10,6 +10,17 @@ For the owner, and for the main chat that will port what it chooses. Nothing her
 - **Nothing was released.** No version number raised, no store file replaced, nothing pushed to `De-Pattern/Fallow`.
 - **Working notes** with every finding and its line number: `docs/audit/WORKLIST.md`.
 
+## The owner's rule for porting (read this first)
+
+Said by the owner on 23 December 2026, after reading the audit:
+
+- **Major changes, and every change to the sound, go on a new branch in the game's own repository** (`De-Pattern/Fallow`), cut from `island` as it stands at 0.27. Suggested name: `after-audit`. `island` itself is left exactly where it is, as the way back.
+- **It may be released from that branch as an update.** Before it is, make sure 0.27 can be had again whole: the tag `v0.27` on GitHub with its release files, and the 0.27 Windows, Android and iPhone files kept on the store beside the new ones, marked old and new, as was done for 0.22 and 0.23.
+- **If anything is badly wrong after the update, go back to 0.27**: the store's old files for players, `island` for the work.
+- **Afterwards, work goes on from whichever branch the owner chooses.** Do not merge the new branch into `island`, or delete either, until the owner says which one carries on.
+- **The variation commits (`66bc9ae`, `e3e1fd1`) wait for the owner's ear** even on the new branch: port them last, or leave them out of the first update. `post({ type: 'vary', v: 1, t: 0, o: 0 })` is 0.27's behaviour exactly.
+- The model briefs (`MODELS-TO-MAKE.md`) are **not wanted**: the owner finds the picture fine as it is. Nothing is to be commissioned from them.
+
 ## The short of it
 
 The game is in better shape than its size suggests: it builds, all ten node test files pass, the picture has no page errors on a tour of twelve places, and the sound engine is cheap on a desktop (14% of its time in two minutes of real play, 27% at worst). But three things were badly wrong in 0.27, one of them in every copy that is out:
@@ -70,7 +81,7 @@ Nine commits, each on its own subject. Everything passes the node tests; `tools/
 | `d45c130` | **The dock.** Zones without air use the open air's; the engine refuses a missing number and says so; `heal` reports where; `fallow.zones` shown to tests | **Yes, with the first** |
 | `6b394ac` | `tools/audit-tris.mjs`, `tools/audit-world.mjs` | Tools only |
 
-**To port:** cherry-pick in the order above onto `island` (`git fetch https://github.com/De-Pattern/Fallow-audit audit/stability-0.27`). They touch `src/engine.js` on long lines, so do it before other engine work, not after. Then `npm test`, the nine `tools/test-*.mjs`, `node tools/stress.mjs`, `node tools/play-dock.mjs`. The manual needs one line for F3 (it now shows the engine's load and ledger). A release should follow soon for the dock alone.
+**To port:** on the new branch (see the owner's rule at the top), cherry-pick in the order above (`git fetch https://github.com/De-Pattern/Fallow-audit audit/stability-0.27`). They touch `src/engine.js` on long lines, so do it before other engine work, not after. Then `npm test`, the nine `tools/test-*.mjs`, `node tools/stress.mjs`, `node tools/play-dock.mjs`. The manual needs one line for F3 (it now shows the engine's load and ledger). A release should follow soon for the dock alone.
 
 ## Variation between blows and between things
 
@@ -118,44 +129,4 @@ Build: passes, no class static blocks left in the output. `npm test` and the nin
 
 ## Models
 
-Nothing that was asked for is missing on disk: all 386 files are there and no labelled box should show. What is still drawn from boxes, cylinders and lofted skins falls into three groups. Briefs marked "exists" are already written in `docs/ASSET-BRIEFS.md` and only need sending; paste its **Shared look** and **Shared delivery** first, then the brief. New ones are written out below in the same form.
-
-### To send (your list)
-
-- [ ] 1. **The handheld recorder** (new, below). In the left hand the whole game; about 22 boxes now.
-- [ ] 2. **The four-track** (new, below). Sat at for long stretches; about 33 boxes.
-- [ ] 3. **The buildings**, brief 17 (exists): `warehouse`, `manor`, `lab`, `church`, `water_tower`, `greenhouse`, `mast_base`, `substation`, `tunnel_mouth`, `underpass`, `rail_wagon`. The biggest change to the mainland's picture.
-- [ ] 4. **The house in the woods**, brief 16 (exists): `woods_house`.
-- [ ] 5. **The heron**, brief 8 (exists): `heron`, clips `stand stalk strike lift fly`.
-- [ ] 6. **The crow**, brief 9 (exists): `crow`, clips `perch hop peck caw fly`.
-- [ ] 7. **Water life**, brief 14 (exists): `jellyfish`, `lanternfish`, `fish`.
-- [ ] 8. **Worked things**, brief 18 (exists, these four never came): `patch_tree`, `cairn`, `pen_hurdle`, `pen_gate`.
-- [ ] 9. **A birch to be shaken** (new, below).
-- [ ] 10. **Landfill things** (new, below): `shopping_trolley`, `mattress_springs`.
-- [ ] 11. **The boat shed and the culvert** (new, below).
-- [ ] 12. **Island remakes** already listed in `docs/island/models-in.md`: `suburb_plants` (hedge and shrub came as green boulders, and street trees are left out because of it), `tree_buttress_a/b/c`, `hanging_set` (lianas too short), `bird_canopy`, the photocopier, the mannequin.
-
-No model needed, code only (for the main chat): the three feral dogs can use `made_dog`, and the dark walker and the figure in the woods house can use `made_figure`; both files are already in the game.
-
-### New briefs
-
-**`recorder.glb`** · held, seen very close
-> A handheld stereo field recorder from about 2010, well used. A matte black plastic body 7 cm wide, 16 cm tall, 2.4 cm thick, corners worn grey, a strip of cloth tape across the back with nothing written on it. At the top, two small condenser microphone capsules in bare metal cages, crossed at ninety degrees. On the front: a small monochrome LCD screen under scratched clear plastic (leave the screen itself a flat dark grey rectangle: the game draws on it); below it a round transport pad of five rubber keys (a centre key and four round it); a red record key with a ring that can light; a small red lamp. On the right edge a ribbed thumb wheel for input level; on the left edge a headphone socket and a slide switch. A wrist-strap eyelet at the bottom. The wrong detail: one microphone cage has a single fine root grown through its mesh. 12,000 triangles.
-> Separate named meshes, each with its origin on its own axis: `capsule_L`, `capsule_R`, `gain_wheel`, `key_centre`, `key_up`, `key_down`, `key_left`, `key_right`, `key_rec`, `lamp`, `screen`. Origin of the whole where the left hand grips, low on the back.
-
-**`four_track.glb`** · sat at, seen from 40 cm
-> A cassette four-track recorder from the late 1980s, grey-beige plastic gone yellow, 46 cm wide, 30 cm deep, 6 cm tall at the front rising to 9 cm at the back. On the right, a cassette well under a hinged smoked-plastic lid, with a cassette in it. On the left, four identical channel strips, each from the top: a round trim knob, two small tone knobs, a pan knob, a send knob, and a 6 cm fader in a slot. Then two master faders. Along the front right, a row of six chunky piano-style transport keys. Across the back, four small VU meters with needles behind clear windows (leave the meter faces plain cream: the game draws the scales) and one red lamp per channel. A three-digit mechanical tape counter with a reset button. Worn where fingers go; dust in the slots; one knob cap missing, showing the split brass shaft. The wrong detail: the cassette's tape is very slightly too pale, almost skin-coloured. 30,000 triangles.
-> Separate named meshes with origins on their axes: `lid` (origin on its hinge), `cassette`, `reel_L`, `reel_R`, `fader_1`…`fader_4`, `fader_master_L`, `fader_master_R`, `trim_1`…`trim_4`, `eq_hi_1`…`eq_hi_4`, `eq_lo_1`…`eq_lo_4`, `pan_1`…`pan_4`, `send_1`…`send_4`, `key_1`…`key_6`, `needle_1`…`needle_4`, `needle_L`, `needle_R` (origin at each needle's pivot), `lamp_1`…`lamp_4`, `counter`. Origin of the whole at the centre of the base.
-
-**`birch_shake.glb`** · five stand together; the player shakes them and the leaves fall as notes
-> A young silver birch, 6 m tall, trunk 12 cm through at the base, white bark peeling in papery curls with black lenticels, a slight lean. A light, open crown of thin drooping twigs. Deliver the tree **without leaves** as one mesh `trunk`, and one single birch leaf, 5 cm, yellowing, with a nibbled edge, as a separate mesh `leaf` with its origin at the stalk (the game hangs several hundred copies and lets them fall). The wrong detail: one curl of bark low on the trunk has peeled in a perfect spiral. 15,000 triangles for the trunk, 12 for the leaf.
-
-**`shopping_trolley.glb`** and **`mattress_springs.glb`** · on the landfill, struck and scraped
-> `shopping_trolley.glb`: a supermarket wire trolley lying on its side, half sunk in mud, 0.9 × 0.6 × 0.5 m lying. Zinc-plated wire gone dull and rust-spotted, the child seat flap hanging open, one castor missing, a strand of bindweed through the basket. Real wire thickness, modelled, not a texture on a box. 12,000 triangles. One mesh.
-> `mattress_springs.glb`: the bare spring unit of a burnt double mattress, 0.9 × 0.7 m of it showing above the ground, 14 cm deep: rows of hourglass coil springs laced together with fine helical wire, a bent border rod, all rusted, a few scraps of scorched ticking still caught. Real coils, modelled. 15,000 triangles. One mesh.
-
-**`boat_shed.glb`** and **`culvert.glb`**
-> `boat_shed.glb`: a small tarred-plank boat shed standing on six timber posts at the water's edge, 4.4 × 3.4 m, 2 m to the eaves, a low-pitched corrugated-iron roof as its own mesh `roof`, a wide open front toward the water, a plank floor with gaps, an iron ring in one post, green algae to the tide line. Half the tar has weathered off. 20,000 triangles. Say where the opening is: the long side toward −Z.
-> `culvert.glb`: a round concrete drainage culvert under a field track, the pipe 1.75 m inside, 11 m long, open at both ends, with a short concrete headwall and wing walls at each mouth, a trickle stain along the bottom, moss on the upper lip, a rusted grating fallen from one end as a separate mesh `grating`. The pipe is hollow and walked through: model the inside. 15,000 triangles.
-
-Each file goes to `assets/in/<name>/<name>.glb`, and gets a line in `assets/CREDITS.md`. The recorder, the four-track and the buildings are wired by hand; small things that have a mesh are picked up by `src/game/dress.js` by name.
+Not wanted. Nothing that was asked for is missing on disk (all 386 files are there, no labelled box should show), and the owner finds the picture fine as it is. A shelf of briefs for what is still drawn in code is in `docs/audit/MODELS-TO-MAKE.md` on the audit branch, should one thing ever be wanted; nothing is to be commissioned from it.
