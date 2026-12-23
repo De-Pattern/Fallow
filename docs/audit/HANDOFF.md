@@ -5,8 +5,8 @@ For the owner, and for the main chat that will port what it chooses. Nothing her
 ## Where everything is
 
 - **Repository:** https://github.com/De-Pattern/Fallow-audit (private). A copy of `island` at `f6a01b2` (0.27), nothing else changed.
-- **Branch with the work:** `audit/stability-0.27`: https://github.com/De-Pattern/Fallow-audit/tree/audit/stability-0.27 . Compare with what shipped: https://github.com/De-Pattern/Fallow-audit/compare/island...audit/stability-0.27
-- **On this machine:** `C:\Users\sicze\Documents\Fallow-audit`. The real repository (`Documents\Fallow`) was not touched, except for a copy of this file left at its top, untracked.
+- **Branch to take:** `audit/on-0.29` (the work replayed onto 0.29): https://github.com/De-Pattern/Fallow-audit/tree/audit/on-0.29 . The same work on 0.27, as it was made: `audit/stability-0.27`: https://github.com/De-Pattern/Fallow-audit/tree/audit/stability-0.27 . Compare with what shipped: https://github.com/De-Pattern/Fallow-audit/compare/island...audit/stability-0.27
+- **On this machine:** `Documents\Fallow-audit`, beside the real repository, which the audit did not change (a copy of this file is at its top).
 - **Nothing was released.** No version number raised, no store file replaced, nothing pushed to `De-Pattern/Fallow`.
 - **Working notes** with every finding and its line number: `docs/audit/WORKLIST.md`.
 
@@ -14,7 +14,9 @@ For the owner, and for the main chat that will port what it chooses. Nothing her
 
 Said by the owner on 23 December 2026, after reading the audit:
 
-- **The game has moved on since this audit began.** The audit was made against 0.27 (`f6a01b2`). While it ran, 0.28 and 0.29 were released from `island` (`c4ff568`). So "the version to go back to" below is **0.29**, the newest that is out, and the audit's commits are ported onto 0.29, not 0.27. 0.28 added about 80 lines to `src/engine.js` (the two new trees), so expect the cherry-picks to need fitting by hand on those long lines; the dock fault is still in 0.29 (`src/main.js:72` still sends `zn.size` of a zone that has none).
+- **The game has moved on since this audit began, and that is accounted for.** The audit was made against 0.27 (`f6a01b2`). While it ran, 0.28 and 0.29 were released from `island` (`c4ff568`): two new trees in `src/engine.js`, the version stamp in `vite.config.js`, `index.html` and `src/main.js`, and work in the composer, the forest, the boat and the north. None of it touched what the audit fixed: **the dock fault is still in 0.29** (`src/main.js:72`). So "the version to go back to" below is **0.29**.
+- **The port onto 0.29 is already made.** Branch **`audit/on-0.29`** in the audit repository is `island` at `c4ff568` with every audit commit replayed on top. Only two files needed fitting by hand (`vite.config.js`: 0.29's version stamp kept, the target changed; `index.html`: 0.29's page kept, the start-failure script added). On it: the build passes, `npm test` and the nine `tools/test-*.mjs` pass (0.28's new tree tests included), `tools/stress.mjs` passes, and `play-dock`, `play63` (0.28's own) and `play9` (a phone) pass in the built game. `audit/stability-0.27` is the same work on 0.27, kept for reference.
+- **So the new branch can be made in one step:** `git fetch https://github.com/De-Pattern/Fallow-audit audit/on-0.29:after-audit`. To leave the variation out of the first update, revert `66bc9ae` and `e3e1fd1`'s replays there (or send `vary` with `t: 0, o: 0` at start, which is the old behaviour exactly).
 - **Major changes, and every change to the sound, go on a new branch in the game's own repository** (`De-Pattern/Fallow`), cut from `island` as it stands at 0.29. Suggested name: `after-audit`. `island` itself is left exactly where it is, as the way back.
 - **It may be released from that branch as an update.** Before it is, make sure 0.29 can be had again whole: the tag `v0.29` on GitHub with its release files, and the 0.29 Windows, Android and iPhone files kept on the store beside the new ones, marked old and new, as was done for 0.22 and 0.23.
 - **If anything is badly wrong after the update, go back to 0.29**: the store's old files for players, `island` for the work.
