@@ -32,9 +32,9 @@ const terrain = (() => { const g = new THREE.PlaneGeometry(TW, TW, TS, TS); g.ro
     sh.fragmentShader = `varying vec3 vWp; varying vec3 vNw; uniform sampler2DArray gAlb,gNrm; uniform sampler2D splat; uniform float wet,gt,snowAmt,rainAmt; float gPud=0.,gRough=1.,gAo=1.; vec3 gN=vec3(0.,1.,0.);
       ${NOISE} ${RINGS}
       ` + sh.fragmentShader.replace('#include <map_fragment>', `{
-        vec2 uv=vWp.xz*.37, dx=dFdx(uv), dy=dFdy(uv); vec4 sp=texture2D(splat,vWp.xz/${TW.toFixed(1)}+.5); float gd=length(vWp-cameraPosition);
+        vec3 aN=abs(vNw); vec2 uv=(aN.y>.52?vWp.xz:aN.x>aN.z?vWp.zy:vWp.xy)*.37, dx=dFdx(vWp.xz*.37), dy=dFdy(vWp.xz*.37); if(aN.y<=.6){ dx=max(abs(dFdx(vWp.x))+abs(dFdx(vWp.y))+abs(dFdx(vWp.z)),1e-5)*vec2(.2,0.); dy=max(abs(dFdy(vWp.x))+abs(dFdy(vWp.y))+abs(dFdy(vWp.z)),1e-5)*vec2(0.,.2); } vec4 sp=texture2D(splat,vWp.xz/${TW.toFixed(1)}+.5); float gd=length(vWp-cameraPosition);
 #ifdef PLX
- if(gd<15.){ vec3 V=normalize(cameraPosition-vWp); float ly=sp.b>.5?4.:sp.r>.5?0.:sp.g>.5?2.:3.; vec2 st=V.xz/max(V.y,.32)*.042*(1.-smoothstep(9.,15.,gd)); vec2 q=uv+st*.5; float z=0.; for(int i=0;i<PLX;i++){ float hh=textureGrad(gAlb,vec3(q,ly),dx,dy).a; float t=1.-(float(i)+.5)/float(PLX); if(hh>t){ z=1.; break; } q-=st/float(PLX); } uv=q; }
+ if(gd<15.&&aN.y>.6){ vec3 V=normalize(cameraPosition-vWp); float ly=sp.b>.5?4.:sp.r>.5?0.:sp.g>.5?2.:3.; vec2 st=V.xz/max(V.y,.32)*.042*(1.-smoothstep(9.,15.,gd)); vec2 q=uv+st*.5; float z=0.; for(int i=0;i<PLX;i++){ float hh=textureGrad(gAlb,vec3(q,ly),dx,dy).a; float t=1.-(float(i)+.5)/float(PLX); if(hh>t){ z=1.; break; } q-=st/float(PLX); } uv=q; }
 #endif
         float big=gf(vWp.xz*.035), mid=gf(vWp.xz*.31+11.);
         float w[6]; w[0]=sp.r; w[4]=sp.b*(1.-sp.r); w[2]=sp.g*(1.-sp.r)*(1.-sp.b); w[1]=clamp(sp.r*(1.-sp.r)*3.+smoothstep(.55,.75,mid)*.5*(1.-sp.b),0.,1.)*(1.-w[0]); w[3]=max(0.,1.-w[0]-w[1]-w[2]-w[4])+.02;
