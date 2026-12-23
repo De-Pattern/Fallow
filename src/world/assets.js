@@ -63,7 +63,7 @@ const LOADED = { n: total, at: typeof performance !== 'undefined' ? performance.
 const mats = new Map();
 function pbr(id, o) { o = o || {}; const key = id + JSON.stringify(o); if (mats.has(key)) return mats.get(key); const t = TEXS[id] || FLAT, rep = o.rep || 1, cl = x => { if (rep === 1 && !o.rot) return x; const c = x.clone(); c.repeat.set(rep, rep); if (o.rot) c.rotation = o.rot; c.needsUpdate = true; return c; };
   const m = new THREE.MeshStandardMaterial({ map: cl(t.map), normalMap: cl(t.nor), roughnessMap: cl(t.arm), metalnessMap: cl(t.arm), aoMap: cl(t.arm), roughness: o.rough === undefined ? 1 : o.rough, metalness: o.metal === undefined ? 1 : o.metal, color: o.color === undefined ? 0xffffff : o.color, side: o.side || THREE.FrontSide });
-  if (o.nscale) m.normalScale.set(o.nscale, o.nscale); if (o.env !== undefined) m.envMapIntensity = o.env; if (o.wx) wxPatch(m); mats.set(key, share(m)); return m; }
+  if (o.nscale) m.normalScale.set(o.nscale, o.nscale); if (o.env !== undefined) m.envMapIntensity = o.env; if (o.wx) wxPatch(m); m.userData.scan = id; mats.set(key, share(m)); return m; }
 // a scanned object, cloned so it can be placed more than once. Returns a Group; meshes cast and take shadow. wx: it stands in the weather.
 const wxm = new Map(), wxOf = m => { if (!wxm.has(m)) wxm.set(m, share(wxPatch(m.clone()))); return wxm.get(m); };
 function model(id, o) { o = o || {}; const src = MODELS[id]; let g; if (src) { g = src.clone(true); } else { g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), new THREE.MeshStandardMaterial({ color: 0x777777 }))); }

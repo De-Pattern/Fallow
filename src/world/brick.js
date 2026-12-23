@@ -24,10 +24,10 @@ const PARS = `
   float sp = smoothstep(.80, .90, r3 * .55 + B.r * .55) * see; c = mix(c, vec3(.31, .165, .11), sp * .7);
   vec3 mo = mix(vec3(.225, .205, .172), vec3(.13, .118, .10), A.r) * (.85 + .3 * G.a); vec3 s = mix(mo, c, br); float lip = (1. - smoothstep(.0, .011, sz.y - f.y - .002)) * see; s *= 1. - .42 * lip * (1. - br * .6);
   // limewash: whole under the eaves once, now islands of it, thin at the edge, brick showing through as relief
-  float lw = A.r * .62 + B.r * .26 + G.a * .12 + clamp((h - 3.) * .012, -.03, .05), li = smoothstep(.585, .605 + px * .6, lw), thin = smoothstep(.55, .72, lw); vec3 lc = mix(vec3(.30, .295, .27), vec3(.235, .235, .21), B.b); lc *= mix(.80, 1., br); s = mix(s, lc, li * bkO.z * mix(.45, .88, thin) * (.6 + .4 * br)); s *= 1. - .3 * smoothstep(.03, .0, abs(lw - .585)) * see;
+  float lw = A.r * .62 + B.r * .26 + G.a * .12 + clamp((h - 3.) * .012, -.03, .05), li = smoothstep(.605, .625 + px * .6, lw), thin = smoothstep(.57, .74, lw); vec3 lc = mix(vec3(.30, .295, .27), vec3(.235, .235, .21), B.b); lc *= mix(.80, 1., br); s = mix(s, lc, li * bkO.z * mix(.45, .88, thin) * (.6 + .4 * br)); s *= 1. - .3 * smoothstep(.03, .0, abs(lw - .605)) * see;
   // wet from the ground, green on it and in the joints; soot and streaks from above
-  float rise = (1. - smoothstep(.1, 1.5, h + (A.b - .5) * 1.6)), up = smoothstep(.45, .8, texture2D(wnT, vec2(u.x * .27, u.y * .035)).a); s *= mix(1., .55, rise * .8); s *= 1. - .34 * up * smoothstep(.5, 3.5, h);
-  float ms = clamp(rise * 1.15 + up * .12 - .25 + (B.r - .5) * .9 + (1. - br) * .28, 0., 1.) * smoothstep(3., .2, h); s = mix(s, mix(vec3(.055, .072, .028), vec3(.10, .115, .045), G.a), ms * .8);
+  float rise = (1. - smoothstep(.1, 1.5, h + (A.b - .5) * 1.6)), up = smoothstep(.45, .8, texture2D(wnT, vec2(u.x * .27, u.y * .035)).a); s *= mix(1., .55, rise * .8); s *= 1. - .2 * up * smoothstep(.35, .7, A.b) * smoothstep(.5, 3.5, h);
+  float ms = clamp(rise * 1.15 + up * .05 - .25 + (B.r - .5) * .9 + (1. - br) * .28, 0., 1.) * smoothstep(3., .2, h); s = mix(s, mix(vec3(.055, .072, .028), vec3(.10, .115, .045), G.a), ms * .8);
   s = mix(s, s * vec3(.34, .33, .34) + .006, bkO.y * clamp(.45 + h * .14 + (A.r - .5), 0., 1.));
   if (lie) s = mix(s, vec3(.12, .115, .10), .6);
   diffuseColor.rgb = s;
