@@ -209,3 +209,5 @@ made_warehouse.glb, made_manor.glb, made_lab.glb, made_church.glb, made_water_to
 - `recorder.glb`: made for the game (`tools/blender/recorder.py`).
 - `bough_spruce_*`, `spray_*`: grown and rendered for the game (`tools/blender/boughs.py`).
 - Physics: Rapier (`@dimforge/rapier3d-compat`, Apache License 2.0).
+
+New flesh for the living (23 December, scan/grown): figure.glb, mirror.glb, gleaner.glb, rabbit.glb, cow_chestnut.glb, cow_umber.glb, heron.glb, owl.glb. Sculpted for the game in code (`tools/blender/sculpt.py`, `creatures.py`, `folk.py`, run in Blender) and put on the skeletons and clips of the made models of the same names above (`tools/beings-reskin.mjs`), whose own bodies are no longer shipped; the models as they came are in the sources repository. dog_feral.glb, crow.glb, lanternfish.glb: sculpted and jointed here in the same way, from nothing else. The jellyfish, the shoals of the dream, the flock, the smoke and every coat of hair, feather, scale and skin are drawn in code. Made for the game.

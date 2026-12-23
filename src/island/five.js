@@ -14,6 +14,7 @@ import { scene } from '../world/gfx.js';
 import { G, P, say } from '../game/state.js';
 import { HOOKS } from '../game/input.js';
 import { OLIVER } from '../game/dog.js';
+import { surface } from '../game/hides.js';
 import { part, model, node, keep, on, emit } from './index.js';
 import { BOAT, DOCK, DECK, seats } from './boat.js';
 import { ring, spots as forestSpots, shade, FOREST } from './forest2.js';
@@ -46,7 +47,7 @@ const barred = (x, z) => { if (depth(x, z) > 0.3 && yAt(x, z) !== DECK) return t
 // ---------- their light: in the forest the forest's own (its sky by depth, its green lamps, its darker fog); anywhere else the lamps', where there are lamps. The two cannot be had on one
 // material at once, so each surface has both and wears the one for where it is. Both a little darker than the models came: they are kept in half-light
 const inWood = (x, z) => Math.hypot(x - FOREST.x, z - FOREST.z) < FOREST.r + 4;
-function dress(root, k) { root.traverse(c => { if (!c.isMesh || c.userData.two) return; const src = [].concat(c.material), mk = f => { const l = src.map(q => { const n = q.clone(); if (n.color) n.color.multiplyScalar(k); if (n.roughness !== undefined) n.roughness = Math.min(1, n.roughness + 0.08); return f(n); }); return l.length === 1 ? l[0] : l; }; c.userData.two = [mk(n => shade(n)), mk(n => lit(n))]; }); }
+function dress(root, k) { root.traverse(c => { if (!c.isMesh || c.userData.two) return; const src = [].concat(c.material), mk = f => { const l = src.map(q => { const n = q.clone(); if (n.color) n.color.multiplyScalar(k); if (n.roughness !== undefined) n.roughness = Math.min(1, n.roughness + 0.08); return f(surface(n, c, 'player_')); }); return l.length === 1 ? l[0] : l; }; c.userData.two = [mk(n => shade(n)), mk(n => lit(n))]; }); }
 function wear(root, wood) { root.traverse(c => { const t = c.userData.two; if (t) c.material = t[wood ? 0 : 1]; }); }
 // ---------- one figure
 const mk = i => ({ i, x: 0, y: 0, z: 0, yaw: 0, mode: 'sit', seat: null, path: null, then: null, v: 0, s: 0, ct: 0, clip: 'sit_idle', w: {}, act: {}, mx: null, g: null, inst: null, rig: null, obj: null, col: null, look: 0, lift: 0, low: 0, ik: [null, null], fix: [null, null], hk: [0, 0], board: 0, bdelay: 0, sitK: 0 });

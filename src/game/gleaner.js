@@ -13,13 +13,14 @@ import { U } from '../world/uniforms.js';
 import { A, post } from '../core/audio.js';
 import { G, P, eye } from './state.js';
 import { lens } from './postfx.js';
+import { hide } from './hides.js';
 
 const V3 = THREE.Vector3, GX = 46, GZ = -100, GY = groundH(GX, GZ), LEN = 10.83, FOV = camera.fov, SIDE = Math.atan2(-Math.cos(16 * Math.PI / 180), Math.sin(16 * Math.PI / 180));
 const sm = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const S = { ok: false, gone: false, on: false, t: 0, see: 0, yaw: 0, err: 0, d: 1e9, cam: 0, jmax: 0, chews: 0, drops: 0, rubs: 0, x: GX, z: GZ, y: GY, far: 22, near: 8 };
 const src = MODELS.made_the_gleaner, clips = CLIPS.made_the_gleaner || [], grp = new THREE.Group(), man = new THREE.Group(); grp.position.set(GX, GY - 0.02, GZ); scene.add(grp); grp.add(man);
 let mixer = null, feed = null, stare = null, jaw = null, jaw0 = null, hands = [], spills = [], head = null;
-if (src && clips.length >= 2) { S.ok = true; man.add(src); src.traverse(c => { if (c.isMesh) { c.frustumCulled = false; c.castShadow = true; c.receiveShadow = true; } });
+if (src && clips.length >= 2) { S.ok = true; man.add(src); hide(src, 'gleaner'); src.traverse(c => { if (c.isMesh) { c.frustumCulled = false; c.castShadow = true; c.receiveShadow = true; } });
   mixer = new THREE.AnimationMixer(src); const act = n => mixer.clipAction(clips.find(c => c.name === n)); feed = act('feed'); stare = act('noticed'); stare.setLoop(THREE.LoopOnce, 1); stare.clampWhenFinished = true; feed.play();
   jaw = src.getObjectByName('Mandible'); head = src.getObjectByName('Occiput'); hands = ['Hand-1', 'Hand1'].map(n => src.getObjectByName(n)).filter(Boolean); for (let k = 0; k < 6; k++) { const b = src.getObjectByName('Spill' + k); if (b) spills.push({ b, hi: 0, done: 0 }); } if (jaw) jaw0 = jaw.quaternion.clone(); }
 // the pumpkin he is at: the collapsed one, once it has come in. It is his whether he is there or not

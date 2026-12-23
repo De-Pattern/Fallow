@@ -10,6 +10,10 @@ import { G, P, fwd, say, rel } from './state.js';
 import { sd, blowDef, touch } from './hands.js';
 import { HOOKS } from './input.js';
 import { humanModel, shadowMat, figures, longBone } from './creature.js';
+import { MODELS, CLIPS } from '../world/assets.js';
+import { hide } from './hides.js';
+import { layer } from './alive.js';
+import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 
 const WX = -150, WZ = -40, WY = groundH(WX, WZ), V3 = THREE.Vector3, R = (() => { let s = 1313; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; })(), RR = (a, b) => a + (b - a) * R();
 const plank = new THREE.MeshStandardMaterial({ color: 0x2a2520, roughness: 0.95 }), plank2 = new THREE.MeshStandardMaterial({ color: 0x3a342c, roughness: 0.95 }), black = new THREE.MeshBasicMaterial({ color: 0x010101, side: THREE.BackSide }), glassM = new THREE.MeshStandardMaterial({ color: 0x55665e, roughness: 0.1, transparent: true, opacity: 0.55 });
@@ -55,7 +59,7 @@ const doorIn = addObj({ name: 'the door you came in by', mat: 'wood', size: 1.6,
 const WIRES = []; { mesh(box(1.5, 1.3, 0.05), MAT3.steel, 0, 0.95, -CL - 5.5, inn).rotation.x = -0.12; for (let i = 0; i < 9; i++) { const L = 1.15 - i * 0.09, m = mesh(cyl(0.0022, 0.0022, L, 4), new THREE.MeshStandardMaterial({ color: 0x9a8f78, roughness: 0.35, metalness: 0.8 }), -0.6 + i * 0.15, 0.35 + L / 2, -CL - 5.42, inn, false); m.rotation.x = -0.12;
     const o = addObj({ name: 'a wire of the harp', mat: 'cable', size: 0.5 + L, mesh: m, r: 0.12, verbs: 'psb', far: 2.4, world: 1, d: { ring: 0.9 } }); o.id = 'wwire' + i; WIRES.push(o); } }
 // someone at the end of the passage
-const fig = new THREE.Group(), figIn = new THREE.Group(); figIn.rotation.y = -Math.PI / 2; fig.add(figIn); const FJ = humanModel(figIn, shadowMat(), { tall: 1.14, lean: 0.03, arm: 0.04, head: [0.3, 0] }); figures.push(FJ); fig.position.set(0, 0, -CL + 1.2); inn.add(fig); fig.traverse(o => { o.castShadow = false; });
+const fig = new THREE.Group(), figIn = new THREE.Group(); figIn.rotation.y = -Math.PI / 2; fig.add(figIn); let FM = null; if (MODELS.made_figure_mirror) { figIn.rotation.y = 0; const m = skClone(MODELS.made_figure_mirror); m.scale.setScalar(0.88); figIn.add(m); hide(m, 'figure_mirror'); const own = new Map(); m.traverse(c => { if (!c.isMesh) return; c.frustumCulled = false; if (!own.has(c.material)) { const o = c.material, k = o.clone(); k.onBeforeCompile = o.onBeforeCompile; k.customProgramCacheKey = o.customProgramCacheKey; k.color.setScalar(0.5); own.set(o, k); } c.material = own.get(c.material); }); const mx = new THREE.AnimationMixer(m), st = (CLIPS.made_figure_mirror || []).find(c => c.name === 'stand'); if (st) mx.clipAction(st).play(); FM = { mx, ly: layer(m, ['Head', 'Neck', 'Chest']), q: new THREE.Quaternion() }; } else figures.push(humanModel(figIn, shadowMat(), { tall: 1.14, lean: 0.03, arm: 0.04, head: [0.3, 0] })); fig.position.set(0, 0, -CL + 1.2); inn.add(fig); fig.traverse(o => { o.castShadow = false; });
 zones.push({ x0: IX - 3.6, z0: IZ - CL - 6, x1: IX + 5.6, z1: IZ + 0.6, indoor: 1, need: 'inWoods', y: IY + 0.03, ground: 'wood', size: 0.5, damp: 0.42, wet: 0.42, h: IH, name: 'the house in the woods' });
 still(out); still(inn, [fig], [figIn]);
 const H = { told: 0, inT: 0, far: 0, behind: 0, knock: 30, knocks: 0, lx: 0, lz: -0.5, sent: 0, seen: 0 };
@@ -70,6 +74,7 @@ function updateWoods(dt, t) {
   inn.visible = !!G.inWoods; if (!G.inWoods) { if (G.dark && G.dark.woods) { G.dark.woods = 0; G.dark.fog = 1; G.dark.tint.setRGB(1, 1, 1); } return; }
   let x = P.x - IX, z = P.z - IZ; if (!inside(x, z)) { if (inside(x, H.lz)) z = H.lz; else if (inside(H.lx, z)) x = H.lx; else { x = H.lx; z = H.lz; } P.x = IX + x; P.z = IZ + z; } H.lx = x; H.lz = z; H.far = Math.max(H.far, -z);
   G.dark = G.dark || { fog: 1, tint: new THREE.Color(1, 1, 1) }; G.dark.woods = 1; G.dark.fog = 2.3; G.dark.tint.setRGB(0.1, 0.092, 0.08);
+  if (FM && fig.visible) { FM.ly.begin(); FM.mx.update(dt * 0.6); FM.ly.after(); fig.updateWorldMatrix(true, true); FM.q.setFromAxisAngle(new V3(0, 1, 0), fig.rotation.y + Math.PI); FM.ly.turn('Neck', 0.1 * Math.sin(t * 0.11), -0.2, 0.12, FM.q); FM.ly.turn('Head', 0.12 * Math.sin(t * 0.13), -0.3, 0.2 + 0.1 * Math.sin(t * 0.09), FM.q); FM.ly.swell('Chest', 0.006 * Math.sin(t * 1.2)); }
   // whoever it is: at the far end while you come on, gone when you are near, and then at the door behind you once you have looked away
   const df = Math.hypot(x - fig.position.x, z - fig.position.z), facing = (fig.position.x - x) * fwd.x + (fig.position.z - z) * fwd.z > 0; if (!H.behind && df < 8) { fig.visible = false; H.behind = 1; H.wait = 1.5; }
   else if (H.behind === 1 && !fig.visible) { H.wait -= dt; if (H.wait < 0 && fwd.z < -0.3 && -z > 9) { fig.position.set(0, 0, -0.9); fig.rotation.y = Math.PI; fig.visible = true; H.behind = 2; } }

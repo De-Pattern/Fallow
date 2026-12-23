@@ -16,6 +16,7 @@ import { part, model, rest } from '../island/index.js';
 import * as lamps from '../island/lamps.js';
 import { NP, PLAN, snowAt } from './place.js';
 import { sq, trailX, areaAt } from './plancore.js';
+import { hide } from '../game/hides.js';
 
 const V3 = THREE.Vector3, N = NORTH, LOW = Q.name === 'low', TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[(Math.random() * a.length) | 0], LF = { f: null, pj: null, keep: [], cong: null, pen: [], bear: null, birds: [], run: [], beetles: [], calls: 0, made: false, lastSound: 0, lastPos: null };
 NP.life = LF;
@@ -24,7 +25,7 @@ const dTo = (x, z) => Math.hypot(x - P.x, z - P.z), turnTo = (a, b, k) => { let 
 // ---------- a made creature that moves: its clips blended one into the next, and its feet kept from sliding (how far a foot travels in a walk is measured once from the
 // clip itself, and the clip is then run at the speed the body really goes)
 function actor(g, id, o) { o = o || {}; const m = model('ant_' + id, o.box || [1, 1, 1], {}); g.add(m); const a = { id, m, mx: null, acts: {}, cur: null, name: null, want: o.clip || null, gait: {}, fwd: 0, ready: 0, x: 0, z: 0, yaw: 0, sc: o.s || 1 }; if (o.s) m.scale.setScalar(o.s);
-  a.done = m.ready.then(ok => { if (!ok) return a; m.traverse(c => { if (c.isMesh) { c.frustumCulled = false; c.castShadow = !o.noShadow; c.receiveShadow = true; } }); lamps.litAll(m); a.mx = new THREE.AnimationMixer(m); for (const c of m.clips) a.acts[c.name] = a.mx.clipAction(c);
+  a.done = m.ready.then(ok => { if (!ok) return a; m.traverse(c => { if (c.isMesh) { c.frustumCulled = false; c.castShadow = !o.noShadow; c.receiveShadow = true; } }); lamps.litAll(m); if (id !== 'under_ice') hide(m, 'ant_' + id, { own: 1 }); a.mx = new THREE.AnimationMixer(m); for (const c of m.clips) a.acts[c.name] = a.mx.clipAction(c);
     // which way it faces: from the middle of it to its head; how fast its feet go: the swing of the furthest joint of each leg
     const bones = []; m.traverse(c => { if (c.isBone) bones.push(c); }); const head = bones.find(b => /^(head|skull|head_joint)$/.test(b.name)), root = bones[0], feet = bones.filter(b => /^(leg|paw)/.test(b.name) && /(_2|_4|[-+]2)$/.test(b.name)), inv = new THREE.Matrix4(), p = new V3(), q = new V3();
     m.updateMatrixWorld(true); inv.copy(m.matrixWorld).invert(); if (head && root) { head.getWorldPosition(p).applyMatrix4(inv); root.getWorldPosition(q).applyMatrix4(inv); if (Math.hypot(p.x - q.x, p.z - q.z) > 0.02) a.fwd = Math.atan2(p.x - q.x, p.z - q.z); } if (o.fwd !== undefined) a.fwd = o.fwd;

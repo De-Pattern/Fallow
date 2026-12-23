@@ -1,0 +1,6 @@
+// The tree of a made model: every node with where it stands, and what each clip moves.   node tools/beings-tree.mjs <glb> [clips]
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { MeshoptDecoder } from 'meshoptimizer'; import { getBounds } from '@gltf-transform/functions';
+await MeshoptDecoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }), d = await io.read(process.argv[2]), f = v => v.map(x => +x.toFixed(3)).join(',');
+const go = (n, k) => { const b = n.getMesh() ? getBounds(n) : null; console.log(' '.repeat(k * 2) + (n.getName() || '-') + '  @' + f(n.getWorldTranslation()) + (b ? '  [' + f(b.min) + ' .. ' + f(b.max) + ']' : '')); for (const c of n.listChildren()) go(c, k + 1); };
+for (const s of d.getRoot().listScenes()) for (const n of s.listChildren()) go(n, 0);
+if (process.argv[3]) for (const a of d.getRoot().listAnimations()) { const m = {}; for (const c of a.listChannels()) { const n = c.getTargetNode().getName() || '-'; (m[n] = m[n] || []).push(c.getTargetPath()[0]); } console.log(a.getName(), Object.entries(m).map(([k, v]) => k + ':' + v.join('')).join(' ')); }

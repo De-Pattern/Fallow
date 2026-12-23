@@ -19,6 +19,7 @@ import { LAMPS as SODIUM } from './streets.js';
 import { FO, FOREST, depth as fdepth, shade } from './forest2.js';
 import { MALL, MX, MZ, BY } from './mall.js';
 import * as lamps from './lamps.js';
+import { surface } from '../game/hides.js';
 
 const V3 = THREE.Vector3, LOW = Q.name === 'low', rr = (a, b) => a + (b - a) * Math.random(), ease = x => x - Math.sin(6.2832 * x) / 6.2832, UP = new V3(0, 1, 0), _v = new V3(), _w = new V3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _s = new V3(), _x = new V3();
 const half = n => LOW ? Math.max(1, Math.round(n / 2)) : n, ang = a => Math.atan2(Math.sin(a), Math.cos(a)), yawTo = (dx, dz) => Math.atan2(-dx, -dz), hd = (a, x, z) => Math.hypot(a.x - x, a.z - z);
@@ -47,7 +48,7 @@ const rig = m => ({ m, mx: null, a: {}, cur: null, name: '', t: 0, dur: 0 }), ti
 // the forest's light for what stands in it, and a dimmer copy for what stands in the mall: each model's materials copied once for that place, when the model is in
 const WOODM = new Map(), INM = new Map();
 // a copy of a skinned model keeps the bounds it was first measured at, wherever it goes after, and would be left out of the picture as it moves: these few are never left out (each is drawn only near)
-const recolour = (m, map, f) => { const go = () => m.traverse(c => { if (!c.isMesh) return; c.frustumCulled = false; const one = q => { let k = map.get(q); if (!k) { k = f(q); map.set(q, k); } return k; }; c.material = Array.isArray(c.material) ? c.material.map(one) : one(c.material); c.castShadow = false; }); go(); if (m.ready) m.ready.then(go); return m; };
+const recolour = (m, map, f) => { const go = () => m.traverse(c => { if (!c.isMesh) return; c.frustumCulled = false; const one = q => { let k = map.get(q); if (!k) { k = surface(f(q), c, m.model); map.set(q, k); } return k; }; c.material = Array.isArray(c.material) ? c.material.map(one) : one(c.material); c.castShadow = false; }); go(); if (m.ready) m.ready.then(go); return m; };
 const LITM = new Map(), lampLit = m => recolour(m, LITM, q => lamps.lit(q.clone())), inWood = m => recolour(m, WOODM, q => { const k = q.clone(); k.roughness = Math.max(k.roughness || 0, 0.62); k.envMapIntensity = 0.35; if (k.transparent && !/frog/.test(m.model || '')) { k.opacity = Math.max(k.opacity, 0.9); k.depthWrite = true; } return shade(k, { name: 'beast' }); }), indoors = m => recolour(m, INM, q => { const k = q.clone(); if (k.color) k.color.multiplyScalar(0.55); k.envMapIntensity = 0.3; return k; });
 // what the breath would offer for an animal: brushing a coat or the feathers, never "blow on it". Until breath.js has a word for these, they are not offered the breath at all
 const verbsOf = (name, mat) => { const w = kindOf({ name, mat })[1]; return /coat|feather/.test(w) ? 'sw' : 's'; };
