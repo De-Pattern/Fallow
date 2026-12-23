@@ -51,7 +51,7 @@ function step(dx, dy) { const L = [...$('panel').querySelectorAll('button, .row[
 addEventListener('keydown', e => { if (!G.panel || $('panel').style.display !== 'block' || SET.wait || document.body.classList.contains('benching') || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return; const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.code]; if (d) { step(...d); e.preventDefault(); } });
 G.panelStep = step; G.panelPress = () => { const a = document.activeElement; if (a && $('panel').contains(a)) a.click(); };
 // a close view has the glass to itself: the walker's lines go, and what is said stands at the foot
-setInterval(() => { const on = !!G.started && ['box', 'tree', 'radio', 'deck', 'table', 'bench'].includes(G.panel), c = document.body.classList; if (c.contains('close') !== on) c.toggle('close', on); c.toggle('held', G.panel === 'rec' || G.panel === 'watch'); c.toggle('deskd', on && (G.panel === 'deck' || G.panel === 'table')); }, 100);
+setInterval(() => { const on = !!G.started && ['box', 'tree', 'radio', 'deck', 'table', 'bench'].includes(G.panel), c = document.body.classList; if (c.contains('close') !== on) c.toggle('close', on); c.toggle('paged', $('panel').style.display === 'block'); c.toggle('held', G.panel === 'rec' || G.panel === 'watch'); c.toggle('deskd', on && (G.panel === 'deck' || G.panel === 'table')); }, 100);
 const tapeState = {}; SPECTRAL.dropped = id => { if (tapeState[id]) tapeState[id].cloud.on = 0; };
 
 export { el, slider, openPanel, closePanel, drawPanel, tapeState };
