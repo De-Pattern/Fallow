@@ -104,6 +104,10 @@ More adventurous, not built, for you to choose from: a second excitation a few m
 13. **The tests are not green on this machine at baseline.** `play`, `play7`, `play8`, `play36`, `play62` each fail one to seven checks on untouched 0.27 exactly as on the branch (timing of walking speed, the recorder's offer, the phones). `npm run lint` has four real errors (`FL` not defined in `tools/play59g.mjs`). Worth an hour: a suite that is always a little red hides the day it goes really red.
 14. Smaller, all in `WORKLIST.md`: the `at` queue drops silently past 2048; a room with no place piles up its input; flake's table offsets are zeroed by the patch guard; `ios.yml` publishes an `.ipa` whose simulator start failed; `isInspectable = true` in the shipped iPhone app.
 
+## The last pass, on the branch as pushed
+
+Build: passes, no class static blocks left in the output. `npm test` and the nine `tools/test-*.mjs`: all pass. `tools/stress.mjs` (four sample rates, five block sizes, 6,630 nonsense messages, a poisoned engine, twenty minutes of a busy session with the heap flat at 1.7 MB, cost): passes. Driven in the built game: `play-dock`, `play9` and `play38` (an emulated phone), `play60` (under the north water), `play40` (sea and boat), `play48` (the five, start to finish), `play32` (the trees), `play33` (the sixth list): all pass. A tour of twelve places: no page errors and an empty engine ledger. `play`, `play7`, `play8`, `play36`, `play62` fail as they do on untouched 0.27 (item 13 above). Frame times at camp and on the moor are the same on the branch as on 0.27, within the noise of the measurement.
+
 ## What was not checked
 
 - **By ear: nothing.** Levels, spectra and timings only.
