@@ -324,7 +324,9 @@ Paths lead from the camp to a warehouse, a manor, a lab hut (the soldering bench
 
 **Going under.** Walk through the very middle of the pool at the bottom of the quarry (the pit with the tall stones round it), or of the pond, and for twenty-six seconds you sink: the surface going away above you, long splinters of coloured light coming down through the water, and fish from a mile down coming out of the dark and past you. You can look about; you cannot walk. Then you are standing in the water again. Once a day at each.
 
-### Across the water
+### Across the water: the Quiet
+
+The island is called the Quiet.
 
 The country now ends in a shore, and past it is sea on every side. South of the mast a path runs down to a wooden dock, and a boat lies at it.
 
@@ -370,7 +372,9 @@ The wall is kept with the game as you left it. Nothing done to it cannot be smoo
 
 **The picture on the island** is a little softer and warmer than at home, as if it had been taped. F1 has a setting to turn that off.
 
-### Under the north water
+### Under the north water: the Pale
+
+The place under the ice is called the Pale.
 
 **How the place lies (since 0.27).** Glaciers stand across it like walls, each with a gap on the marked way and one more to a side, so it is six areas one after another going north: the landing (the pool and its green lamp), the camp (the igloo), the gong field (the ice gong), the split spire (two leaning shards of ice), the ring (nine hooded ones round a bowl, humming), and the end. Through each gap the next is seen. Everything that was far off the way has been drawn in toward it.
 
