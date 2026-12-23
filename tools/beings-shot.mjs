@@ -1,3 +1,4 @@
+/* global near, MIR, AIM */
 // Portraits of the living things, one after another, from the same angles each time, so that before and after can be laid side by side.
 //   node tools/beings-shot.mjs <out folder> [--only=dog,hare] [--q=medium] [--w=640 --h=480]   (FALLOW_DIST: another build to look at)
 import fs from 'node:fs'; import path from 'node:path'; import { open, enter, until } from './lib.mjs';

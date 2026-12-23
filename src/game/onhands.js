@@ -5,7 +5,7 @@
 // hold() hangs a thing there), pen (an iron, a brush), type (the fingers over keys), flat (the palm laid down)
 import * as THREE from 'three';
 import { clamp } from '../core/util.js';
-import { makeHand } from './handrig.js';
+import { makeHand } from './handrig.js'; import { felt, eased } from './tactile.js';
 
 const V3 = THREE.Vector3, Qn = THREE.Quaternion, X = new V3(1, 0, 0), Y = new V3(0, 1, 0), Z = new V3(0, 0, 1), _a = new V3(), _b = new V3(), _w = new V3(), _e = new V3(), _c = new V3(), _d = new V3(), _t = new V3(), _q = new Qn(), _r = new Qn();
 // each kind: the shape of the hand (from, to, how much), how far the fingers tip down into it (up: how far the hand is raised before a machine that stands), how it is turned inward and rolled, and where it touches: f the first finger's end, p between thumb and finger, m the middle fingers' ends, h the wrist
@@ -32,9 +32,9 @@ function onHands(scene, o) { const hands = [makeHand(1), makeHand(-1)]; if (!han
   const each = (which, f) => { for (const q of H) if (!which || (which === 'r') === (q.side > 0)) f(q); };
   const O = { W, H, idle: 0,
     // which: 'r', 'l', or null for whichever is nearer. m: a (how far a knob is turned, -1 to 1), r (how big what is held is, metres), press (1 while held down), hit (one quick blow), stay (how long it lingers), lock (stays until let go), yaw
-    touch(which, kind, x, y, z, m) { m = m || {}; local(x, y, z || 0, _a); let i = which === 'r' ? 0 : which === 'l' ? 1 : -1; if (i < 0) { const d = H.map(q => Math.abs(_a.x - q.rest.x) - (q.on ? 0.02 : 0)); i = d[0] <= d[1] ? 0 : 1; const mine = H.findIndex(q => q.lock && q.kind === kind && q.goal.distanceTo(_a) < 0.04); if (mine >= 0) i = mine; else if (H[i].lock) i = 1 - i; } const q = H[i]; q.goal.copy(_a); q.kind = kind; q.on = 1; q.t = 0; q.a = m.a || 0; q.open = m.r ? clamp((m.r - 0.008) / 0.034, 0, 1) : 0; q.press = m.press || 0; q.stay = m.stay === undefined ? 0.55 : m.stay; q.lock = !!m.lock; q.yaw = m.yaw; if (m.hit) q.tap = 1; O.idle = 0; return i ? 'l' : 'r'; },
+    touch(which, kind, x, y, z, m) { m = m || {}; if (o.tac) felt(o.tac, kind, x, y, m, o.s); local(x, y, z || 0, _a); let i = which === 'r' ? 0 : which === 'l' ? 1 : -1; if (i < 0) { const d = H.map(q => Math.abs(_a.x - q.rest.x) - (q.on ? 0.02 : 0)); i = d[0] <= d[1] ? 0 : 1; const mine = H.findIndex(q => q.lock && q.kind === kind && q.goal.distanceTo(_a) < 0.04); if (mine >= 0) i = mine; else if (H[i].lock) i = 1 - i; } const q = H[i]; q.goal.copy(_a); q.kind = kind; q.on = 1; q.t = 0; q.a = m.a || 0; q.open = m.r ? clamp((m.r - 0.008) / 0.034, 0, 1) : 0; q.press = m.press || 0; q.stay = m.stay === undefined ? 0.55 : m.stay; q.lock = !!m.lock; q.yaw = m.yaw; if (m.hit) q.tap = 1; O.idle = 0; return i ? 'l' : 'r'; },
     // let go: the hand lingers, then goes back; or goes back at once
-    off(which) { each(which, q => { q.press = 0; q.lock = false; q.t = 0; }); }, home(which) { each(which, q => { q.on = 0; q.press = 0; q.lock = false; }); },
+    off(which) { if (o.tac) eased(); each(which, q => { q.press = 0; q.lock = false; q.t = 0; }); }, home(which) { each(which, q => { q.on = 0; q.press = 0; q.lock = false; }); },
     // something in the hand: hung where thumb and finger meet, in metres, its -z the way the fingers point
     hold(which, obj) { const q = H[which === 'l' ? 1 : 0]; if (q.held === obj) return; if (q.held) W.remove(q.held); q.held = obj || null; if (obj) W.add(obj); },
     busy: () => H.some(q => q.on), show(b) { W.visible = b; },

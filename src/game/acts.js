@@ -46,7 +46,7 @@ function actPrompt(o) { const v = o.verbs, a = []; if (o.use) a.push('[E] ' + o.
 
 // ---------- E at the new places
 const organ = { p: 0 }, creak = (o, amt, sec) => { post({ type: 'sus', key: o.id + 'q', d: sd(o), kind: 8, amt }); setTimeout(() => stopSus(o.id + 'q', 8), sec * 1000); touch(o.id + 'q', o); };
-function useObj(o) { if (typeof o.use === 'function') return o.use(o); A.hark(o.name); const r = rel(o.pos);
+function useObj(o) { if (o && typeof o.use === 'function' && G.tacUsed) G.tacUsed(o); if (typeof o.use === 'function') return o.use(o); A.hark(o.name); const r = rel(o.pos);
   if (o.use === 'towerUp') { const [cx, cz] = PLACE.tank; G.aloft = true; P.x = cx; P.z = cz + 1.2; P.y = -50; P.yaw = 0; burst(o, 7, 1.6, 'pipe', 1.2, 0.5); say('Up the ladder and in through the hatch. Your own breath comes back off the steel.  The ladder is behind you: [E] climbs out.', 7); }
   else if (o.use === 'towerDown') { const [cx, cz, R] = PLACE.tank; G.aloft = false; P.x = cx; P.z = cz + R + 1.2; P.y = -50; burst(o, 7, 1.6, 'pipe', 1.2, 0.5); say('Down again.'); }
   else if (o.use === 'bellows') { organ.p = Math.min(1, organ.p + 0.4); organ.o = o; creak(o, 0.35, 0.5); postEvent('pour', r, { f: 140 }); if (organ.p < 0.45) say('The bellows take a breath. Pump again.'); else say('Wind in the chest. Three pipes whose keys have stuck begin to speak.'); }

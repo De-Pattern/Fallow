@@ -108,7 +108,7 @@ function drawScreen() {
 
 // ---------- what the keys do
 const near = () => R.held || (R.at && Math.hypot(R.at.x - eye.x, R.at.y - eye.y, R.at.z - eye.z) < 2.8);
-const click = () => post({ type: 'strike', key: 'rkey', d: { mat: 'bone', size: 0.07, ring: 0.12, p: [R.mic[0], R.mic[1], R.mic[2]] }, vel: 0.12, hard: 0.95 });
+const click = () => post({ type: 'strike', key: 'rkey', d: { mat: 'bone', size: 0.07, ring: 0.12, p: [R.mic[0], R.mic[1], R.mic[2]] }, vel: 0.05, hard: 0.95 }), press1 = k => { if (!G.tac) return; const p = [R.mic[0], R.mic[1], R.mic[2]]; G.tac(k === 'rec' ? 'latch' : 'down', 'plastic', { at: p, vel: k === 'rec' ? 0.4 : 0.6, o: 'rec' + k }); setTimeout(() => G.tac('up', 'plastic', { at: p, vel: 0.45, o: 'rec' + k }), 90); };
 function select(i) { if (!R.files.length) { R.sel = -1; return; } R.sel = (i + R.files.length) % R.files.length; R.tin = R.tout = R.head = 0; R.wave = null; R.waveKey = ''; }
 function stopPlay() { post({ type: 'tapePlay', i: 4, on: 0 }); }
 // always listening: when a sound you made or met has rung out, the screen offers to keep it. J keeps it, trimmed to the sound; left alone, it goes.
@@ -144,7 +144,7 @@ function menuDo(item) { const f = cur(); if (!f) return;
   else if (item === 'TRIM') { if (R.tout - R.tin < 0.05 || (R.tin === 0 && R.tout >= f.len)) return say('Set an in and an out first.'); stopPlay(); post({ type: 'fileTrim', id: f.id, a: R.tin, b: R.tout }); f.marks = f.marks.filter(m => m >= R.tin && m <= R.tout).map(m => +(m - R.tin).toFixed(2)); say('Trimmed ' + f.name + ' to ' + fmtT(R.tout - R.tin) + '.'); R.tin = R.tout = R.head = 0; }
   else if (item === 'AIM') { R.screen = 'aim'; f.turn = f.turn || 0; f.tilt = f.tilt || 0; } else if (item === 'WRITE PAIR') { if (A.viz.left !== undefined && A.viz.left < f.len) return say('The card is too full for that.'); const nf = newFile(f.name.slice(0, 10) + '-P', 2); post({ type: 'fileAim', id: f.id, to: nf.id, turn: rad(f.turn), tilt: rad(f.tilt) }); say('Written as a pair, aimed ' + sdeg(f.turn || 0) + ': ' + nf.name + '.'); }
   else if (item === 'MARK') mark(); else if (item === 'RENAME') { R.screen = 'name'; R.name = f.name.toUpperCase().slice(0, 12); R.nc = Math.min(11, R.name.length); } else if (item === 'DELETE') R.screen = 'del'; else if (item === 'BACK') R.screen = 'list'; }
-function press(k) { wake(); tapCase(); click(); const f = cur(), n = R.files.length; const km = keyMeshes.find(m => m.userData.key === k); if (km) km.userData.down = 0.09;
+function press(k) { wake(); tapCase(); click(); press1(k); const f = cur(), n = R.files.length; const km = keyMeshes.find(m => m.userData.key === k); if (km) km.userData.down = 0.09;
   if (k === 'rec') return recToggle(); if (k === 'stop') return recording() ? recToggle() : stopPlay(); if (k === 'play') return playToggle(); if (k === 'mark') return mark();
   if (R.screen === 'del') { if (k === 'enter' && f) { delFile(f); R.screen = 'list'; } else R.screen = 'file'; return; }
   if (R.screen === 'name') { if (k === 'menu') R.screen = 'file'; else if (k === 'enter') { const nm = R.name.trim(); if (nm && f) f.name = nm; R.screen = 'file'; } else if (k === 'left') R.nc = Math.max(0, R.nc - 1); else if (k === 'right') R.nc = Math.min(11, R.nc + 1); else { const s = R.name.padEnd(12).split(''), i = CH.indexOf(s[R.nc]); s[R.nc] = CH[(Math.max(0, i) + (k === 'up' ? 1 : CH.length - 1)) % CH.length]; R.name = s.join('').trimEnd(); } return; }
