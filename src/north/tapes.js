@@ -14,6 +14,7 @@ import { clamp, lerp } from '../core/util.js';
 import { G, P, say } from '../game/state.js';
 import { now, at as atT } from '../game/stones.js';
 import { HOOKS } from '../game/input.js';
+import { sq } from './plancore.js';
 import { part, model, rest, keep } from '../island/index.js';
 import * as lamps from '../island/lamps.js';
 import { NP, PLAN } from './place.js';
@@ -63,17 +64,17 @@ const CLIPS = [null,
 TP.clips = CLIPS;
 
 // ---------- the set. Its screen is drawn by one small program: the picture bled, torn along the bottom, tracking, dropping out, rolling; snow when there is no picture
-const SU = { map: { value: null }, cnt: { value: null }, t: { value: 0 }, snow: { value: 1 }, roll: { value: 0 }, brk: { value: 0 }, lit: { value: 1 }, flip: { value: new THREE.Vector2(0, 0) } };
-const SCREEN = `uniform sampler2D map, cnt; uniform float t, snow, roll, brk, lit; uniform vec2 flip; varying vec2 vUv;
+const SU = { map: { value: null }, cnt: { value: null }, t: { value: 0 }, snow: { value: 1 }, roll: { value: 0 }, brk: { value: 0 }, lit: { value: 1 }, con: { value: 1 }, flip: { value: new THREE.Vector2(0, 0) } };
+const SCREEN = `uniform sampler2D map, cnt; uniform float t, snow, roll, brk, lit, con; uniform vec2 flip; varying vec2 vUv;
 float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 void main(){ vec2 uv=mix(vUv,1.-vUv,flip); vec2 c=uv-.5; uv=.5+c*(1.+.14*dot(c,c)); float T=floor(t*13.), y=fract(uv.y+roll), line=floor(y*240.);
   float tear=step(y,.085)*(h(vec2(line,T))-.5)*.3, wob=(h(vec2(line*.37,T))-.5)*.004*(1.+7.*brk), bar=smoothstep(.03,0.,abs(fract(y+t*.09)-.5)-.455);
   vec2 q=vec2(uv.x+wob+tear+bar*.035*sin(t*31.+line),y); vec3 col; col.g=texture2D(map,q).g; col.r=texture2D(map,q+vec2(.014,0.)).r; col.b=texture2D(map,q-vec2(.011,.004)).b;
-  float lum=dot(col,vec3(.3,.59,.11)); col=mix(vec3(lum),col,.62)*.84+.075; col+=bar*.12;
+  float lum=dot(col,vec3(.3,.59,.11)); col=mix(vec3(lum),col,.62); col=clamp((col-.5)*con+.5-.06*(con-1.),0.,1.)*.84+.075; col+=bar*.12;
   float dp=step(.997-brk*.03,h(vec2(line,T+3.)))*step(.35,h(vec2(floor(uv.x*20.),line+T))); col+=dp*.55;
   float sn=h(floor(uv*vec2(160.,120.))+T*7.+floor(t*29.)); col=mix(col,vec3(sn*.9),clamp(snow+brk*.4,0.,1.));
   vec2 ku=(uv-vec2(.05,.80))/vec2(.3,.13); if(ku.x>0.&&ku.x<1.&&ku.y>0.&&ku.y<1.){ float k=texture2D(cnt,ku).r; col=mix(col,vec3(.88),k*(1.-snow)*.85); }
-  col*=.86+.14*sin(y*240.*3.14159); col*=1.-.85*dot(c,c); if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) col=vec3(0.); gl_FragColor=vec4(col*lit,1.); }`;
+  { float lw=fwidth(uv.y*240.); col*=mix(1.,.86+.14*sin(y*240.*3.14159),clamp(1.5-lw*2.2,0.,1.)); } col*=1.-.85*dot(c,c); if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) col=vec3(0.); gl_FragColor=vec4(col*lit,1.); }`;
 const CV = { c: null, x: null, tex: null, k: null, kx: null, ktex: null, rt: null };
 function mkScreen() { if (CV.c) return; CV.c = document.createElement('canvas'); CV.c.width = W; CV.c.height = H; CV.x = CV.c.getContext('2d'); CV.tex = new THREE.CanvasTexture(CV.c); CV.tex.minFilter = CV.tex.magFilter = THREE.LinearFilter; CV.tex.generateMipmaps = false; CV.tex.colorSpace = THREE.SRGBColorSpace; CV.k = document.createElement('canvas'); CV.k.width = 96; CV.k.height = 32; CV.kx = CV.k.getContext('2d'); CV.ktex = new THREE.CanvasTexture(CV.k); CV.ktex.minFilter = CV.ktex.magFilter = THREE.NearestFilter; CV.ktex.generateMipmaps = false;
   CV.rt = new THREE.WebGLRenderTarget(W, H, { depthBuffer: true, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); SU.map.value = CV.tex; SU.cnt.value = CV.ktex; }
@@ -112,7 +113,7 @@ async function set(g) { mkScreen(); const [cx, cz] = PLAN.tv, y0 = groundH(cx, c
   addObj({ name: 'its stand', mat: 'wood', size: 0.8, pos: new V3(x, y + 0.3, z), r: 0.4, verbs: 'sr', far: 2.6 }); }
 // the tapes lying about. Each has its mark on its label
 const WHERE = [null, [38, 149], [-84, 94], [-66, -146], [-33, -106], [22, 14], [62, 164], [6, -166], [45.6, 141.9], [8, 206], [96, 74]];
-async function tapes(g) { TP.tapes.length = 0; for (let n = 1; n <= 10; n++) { const [ox, oz] = WHERE[n], x = N.x + ox + (n === 8 ? 0 : rnd(-0.4, 0.4)), z = N.z + oz + rnd(-0.4, 0.4), m = await putM(g, 'vhs_tape', x, z, { yaw: rnd(0, TAU), sink: -0.012 }), lb = find(m, 'label'); if (n % 3 === 1) await putM(g, 'tape_sleeve', x + rnd(0.18, 0.3), z + rnd(-0.2, 0.2), { yaw: rnd(0, TAU), sink: -0.008 });
+async function tapes(g) { TP.tapes.length = 0; for (let n = 1; n <= 10; n++) { const [ox, oz] = sq(WHERE[n][0], WHERE[n][1]), x = N.x + ox + (n === 8 ? 0 : rnd(-0.4, 0.4)), z = N.z + oz + rnd(-0.4, 0.4), m = await putM(g, 'vhs_tape', x, z, { yaw: rnd(0, TAU), sink: -0.02 }), lb = find(m, 'label'); m.scale.setScalar(1.45); m.updateMatrixWorld(true); if (n % 3 === 1) await putM(g, 'tape_sleeve', x + rnd(0.18, 0.3), z + rnd(-0.2, 0.2), { yaw: rnd(0, TAU), sink: -0.008 });
     if (lb) { const c = document.createElement('canvas'); c.width = 64; c.height = 32; const cx = c.getContext('2d'); cx.fillStyle = '#b8b2a2'; cx.fillRect(0, 0, 64, 32); count(cx, n, 8, 6, 4.4, '#2a2622'); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; lb.traverse(q => { if (q.isMesh) q.material = new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }); }); }
     const T = { n, m, x, z, o: null }; TP.tapes.push(T); if (TP.have.has(n) || TP.in === n) { m.visible = false; continue; } if (n === 10 && !TP.t10) { m.visible = false; continue; } offer(T); if (!(n % 3)) await rest(); } }
 function offer(T) { T.m.visible = true; const o = addObj({ name: 'a tape', mat: 'hplastic', size: 0.25, pos: new V3(T.x, groundH(T.x, T.z) + 0.05, T.z), r: 0.22, verbs: 's', far: 2.6, d: { mat: 'hplastic', size: 0.25 } }); T.o = o; o.use = () => take(T); o.field = () => ['[E] take the tape', '[LMB] strike']; }
@@ -124,7 +125,7 @@ function mech(t0, back) { const p = TP.sp, k = (t, key, mat, size, vel, hard) =>
   const n = 5 + (Math.random() * 4 | 0); for (let i = 0; i < n; i++) { k(t, 'vc' + (i % 3), Math.random() < 0.35 ? 'iron' : 'hplastic', rnd(0.25, 0.7), rnd(0.25, 0.5), rnd(0.6, 0.9)); t += rnd(0.07, 0.2); }
   atT(t0 + t, { type: 'deep', op: 'on', kind: 'fm', id: 'vmot', hz: back ? 190 : 96, vel: 0.6, pos: p, rf: 4.5, g: 0.035, dur: 0.9, bend: [back ? -9 : 11, 0.8], p: { algo: 0, level1: 118, level2: 64, level3: 22, level4: 0, ratio1: 1, ratio2: 3, ratio3: 7.03, feedbk: 22, atk: 26, dec: 60, sus: 110, rel: 30, cut: 62 } }); t += rnd(0.7, 0.95);
   k(t, 'vth', 'laminate', 1.1, 0.6, 0.45); k(t + 0.03, 'vc1', 'iron', 0.8, 0.35, 0.8); if (back) { t += rnd(0.2, 0.3); coldAt(t0 + t, 'on', { kind: 'crust', id: 'vfl', pos: p, rf: 4, g: 0.2, p: { amt: 0.4, vel: 0.5, kind: 1, size: 0.4 } }); k(t + 0.1, 'vc0', 'hplastic', 0.5, 0.4, 0.6); } return t + 0.05; }
-function insert(n) { if (TP.st !== 'empty' || !TP.sp) return; TP.have.delete(n); TP.in = n; TP.st = 'loading'; TP.ins++; TP.t = 0; const t0 = now() + 0.03; TP.wait = mech(t0, false); TP.flapT = 0.5; coldAt(t0 + TP.wait, 'bus', { id: 'tv', burst: 1 }); G.playedAt = performance.now(); logEvent('tape', TP.o, 0.5, 0, null); }
+function insert(n) { if (TP.st !== 'empty' || !TP.sp) return; TP.have.delete(n); TP.in = n; SU.con.value = n === 1 || n === 8 ? 1 : 1.7; TP.st = 'loading'; TP.ins++; TP.t = 0; const t0 = now() + 0.03; TP.wait = mech(t0, false); TP.flapT = 0.5; coldAt(t0 + TP.wait, 'bus', { id: 'tv', burst: 1 }); G.playedAt = performance.now(); logEvent('tape', TP.o, 0.5, 0, null); }
 function eject() { if (TP.st === 'empty') return; stopClip(); const t0 = now() + 0.03; mech(t0, true); TP.have.add(TP.in); TP.last = TP.in; TP.in = 0; TP.st = 'empty'; TP.ejs++; TP.flapT = 0.5; TP.sched = 0; }
 function stopClip() { for (const id of ['tc1', 'tc2', 'tc4', 'tc5', 'tc6', 'tc6b', 'tc8', 'tph', 'tps', 'tpw']) coldOff(id, 0.03); }
 
@@ -149,7 +150,7 @@ function frame(dt, t) { if (!TP.made || !TP.sp) return; const d = Math.hypot(TP.
   if (TP.st === 'play') { const C = CLIPS[TP.in]; if (TP.in === 10 && !TP.win) { TP.win = bestWindow(C.len) || [LOG.t - C.len - 2, LOG.t - 2]; TP.ghostAt = null; }
     if (TP.t >= C.len) { TP.t -= C.len; TP.loops++; TP.frame = -1; SU.roll.value = 0.35 + 0.3 * Math.random(); post({ type: 'cold', op: 'bus', id: 'tv', burst: 0.6 }); }   // the loop: a bad edit
     // its sound, set going a little ahead of each pass
-    const loopStart = now() - TP.t; if (TP.sched <= TP.loops && AUD.ready) { const t0 = TP.sched === TP.loops ? loopStart : loopStart + C.len; if (TP.sched === TP.loops ? TP.t < 0.25 : C.len - TP.t < 0.25) { if (C.sound) { post({ type: 'cold', op: 'bus', id: 'tv', p: { lp: 3900 } }); C.sound(Math.max(t0, now() + 0.02)); } else if (C.live === 'walk') liveSound(9, Math.max(t0, now() + 0.02), 0, C.len); else if (TP.win) liveSound(10, Math.max(t0, now() + 0.02), TP.win[0], TP.win[1]); TP.sched = (TP.sched === TP.loops ? TP.loops : TP.loops + 1) + 1; } }
+    const loopStart = now() - TP.t; if (TP.sched <= TP.loops && AUD.ready) { const t0 = TP.sched === TP.loops ? loopStart : loopStart + C.len; if (TP.sched === TP.loops ? TP.t < 0.25 : C.len - TP.t < 0.25) { if (C.sound) { post({ type: 'cold', op: 'bus', id: 'tv', p: { lp: 3900 } }); C.sound(Math.max(t0, now() + 0.02)); } else { const ts = Math.max(t0, now() + 0.02); coldAt(ts, 'on', tv({ kind: 'hum', id: 'tcom', g: 0.85, p: { notes: C.live === 'walk' ? [34.6, 51.9, 55] : [32.7, 46.2, 49, 98.9], gate: 1, lp: C.live === 'walk' ? 170 : 230, vowel: 0, drift: 3.5 } })); coldAt(ts + C.len * 0.55, 'on', tv({ kind: 'groan', id: 'tcog', g: 0.7, p: { f0: 47, f1: 31, dur: C.len * 0.42, wet: 0.5 } })); coldAt(ts + C.len - 0.12, 'off', { id: 'tcom', t: 0.1 }); if (C.live === 'walk') liveSound(9, ts, 0, C.len); else if (TP.win) liveSound(10, ts, TP.win[0], TP.win[1]); } TP.sched = (TP.sched === TP.loops ? TP.loops : TP.loops + 1) + 1; } }
     const f = Math.floor(TP.t * FPS), u = TP.t / C.len; snow = clamp(0.9 - (TP.loops * C.len + TP.t) * 1.6, 0, 1) + (TP.t < 0.18 && TP.loops ? 0.7 : 0); SU.roll.value *= Math.exp(-dt * 5); TP.sw = (TP.sw || 0) + (Math.random() - 0.5) * dt * 1.2; TP.sw = clamp(TP.sw, -0.3, 1) * (1 - dt * 0.2); brk = Math.max(0, TP.sw - 0.45) * 1.6;
     if (f !== TP.frame && d < 22) { TP.frame = f; if (C.draw) { C.draw(CV.x, u, f + TP.loops * 97); noise(CV.x, 0.12); CV.tex.needsUpdate = true; SU.map.value = CV.tex; }
       else { let pose, look = null; if (C.live === 'walk') { const S = walkPath(), a = S[0][0]; pose = poseAt(S, a + u * (S[S.length - 1][0] - a)); } else { pose = poseAt(LOG.s, lerp(TP.win[0], TP.win[1], u));
