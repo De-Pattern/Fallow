@@ -10,6 +10,7 @@ import { MODELS, CLIPS } from '../world/assets.js';
 import { A, post } from '../core/audio.js';
 import { G, P, eye, say } from './state.js';
 import { pu } from './postfx.js';
+import { hide as cover } from './hides.js';
 
 const V3 = THREE.Vector3, LEN = 26, IN = 0.6, OUT = LEN - 0.6, BLOOM = pu.bloomAmt.value, sm = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 const QX = SITES.quarry[0] - 2.5, QZ = SITES.quarry[1] + 2, SPOTS = [{ id: 'quarry', x: QX, z: QZ, r: 0.9, name: 'the quarry pool' }, { id: 'pond', x: SITES.pond[0], z: SITES.pond[1], r: 1.3, name: 'the pond' }];
@@ -35,7 +36,7 @@ const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Buf
 const fish = [], glow = new THREE.PointLight(0x3fd8c8, 0, 14, 1.6); scene.add(glow);   // one light, always in the scene: a light that comes and goes makes every material in the country be built again
 const _lc = new THREE.Color(), _l2 = new THREE.Color(); const KINDS = [['fish_blackdevil', 3.1, 0x66ffe6], ['fish_viperfish', 2.6, 0x7fb4ff], ['fish_gulper', 2.9, 0xff8a70]];
 for (let n = 0; n < 6; n++) { const [id, sc, lc] = KINDS[n % 3], src0 = MODELS['made_' + id]; if (!src0) continue; const src = n < 3 ? src0 : src0.clone(true), g = new THREE.Group(), lights = []; src.scale.setScalar(sc * (n < 3 ? 1 : 0.7)); g.add(src); g.visible = false; rig.add(g);
-  src.traverse(m => { if (!m.isMesh) return; m.frustumCulled = false; m.castShadow = false; const fix = mt => { const c = mt.clone(); c.fog = false; if (c.name === 'photophores') lights.push([c, c.emissiveIntensity || 1]); return c; }; m.material = Array.isArray(m.material) ? m.material.map(fix) : fix(m.material); });
+  src.traverse(m => { if (!m.isMesh) return; m.frustumCulled = false; m.castShadow = false; const fix = mt => { const c = mt.clone(); c.fog = false; if (c.name === 'photophores') lights.push([c, c.emissiveIntensity || 1]); return c; }; m.material = Array.isArray(m.material) ? m.material.map(fix) : fix(m.material); }); cover(src, id, { own: 1 });
   const mx = new THREE.AnimationMixer(src), clip = (CLIPS['made_' + id] || []).find(c => c.name === 'swim'); if (clip) { const a = mx.clipAction(clip); a.play(); mx.setTime(n * 1.3); }
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: lc, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); halo.scale.setScalar(sc * (n < 3 ? 1.5 : 1.05)); halo.position.set(0, 0.05 * sc, 0.12 * sc); g.add(halo);
   fish.push({ g, mx, lights, lc, halo, t0: 0, from: new V3(), to: new V3(), sp: 1, ph: n * 1.7, p: new V3() }); }

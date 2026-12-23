@@ -14,6 +14,7 @@ import { now, at, LEAD } from './stones.js';
 import { pbr, MODELS, CLIPS } from '../world/assets.js';
 import { light } from './weather.js';
 import { HOOKS } from './input.js';
+import { hide } from './hides.js';
 import { loft, eye as mkEye, humanModel, figures } from './creature.js';
 
 const _wd = new THREE.Vector3(), V3 = THREE.Vector3, M = { told: 0, met: 0, taught: 0, hits: [], drums: 0, wadeT: 0, rip: 0, pulses: 0 };
@@ -95,7 +96,7 @@ const CALL = [1, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0], ANSWER = [0, 0, 0, 0, 0, 0, 0
 // The made drummers, where they are there: waist-deep, each with a two-second clip of four strokes (right, left, right, left, half a second apart). The clip is not left to run:
 // each stroke is played so that its palm meets the water at the moment that drummer's next blow falls in the pattern, so they play what is heard, at whatever tempo it has gone to.
 const WD = [1, 2, 3, 4].map(i => MODELS['made_water_drummer_0' + i]), NEWD = WD.every(Boolean), DSC = 0.78;
-function madeDrummer(p, i, a, x, z) { const g = new THREE.Group(), m = WD[i]; m.scale.setScalar(DSC); m.traverse(c => { if (c.isMesh) { c.castShadow = true; c.frustumCulled = false; } }); g.add(m); g.position.set(x, MERE.y, z); g.rotation.y = Math.atan2(MERE.x - x, MERE.z - z); scene.add(g); const mx = new THREE.AnimationMixer(m), clip = (CLIPS['made_water_drummer_0' + (i + 1)] || []).find(c => c.name === 'water_drum'); if (clip) mx.clipAction(clip).play(); const s0 = 0.075 + 0.125 * i; mx.setTime(s0 + 0.25);
+function madeDrummer(p, i, a, x, z) { const g = new THREE.Group(), m = WD[i]; m.scale.setScalar(DSC); m.traverse(c => { if (c.isMesh) { c.castShadow = true; c.frustumCulled = false; } }); g.add(m); hide(m, 'water_drummer'); g.position.set(x, MERE.y, z); g.rotation.y = Math.atan2(MERE.x - x, MERE.z - z); scene.add(g); const mx = new THREE.AnimationMixer(m), clip = (CLIPS['made_water_drummer_0' + (i + 1)] || []).find(c => c.name === 'water_drum'); if (clip) mx.clipAction(clip).play(); const s0 = 0.075 + 0.125 * i; mx.setTime(s0 + 0.25);
   return { g, J: null, mx, s0, k: 0, tau: s0 + 0.25, go: 0, con: [m.getObjectByName('R_contact'), m.getObjectByName('L_contact')], x, z, y0: MERE.y, part: Object.assign({}, p, { pat: p.pat.slice() }), hit: -9, side: 0, down: 0, pos: new V3(x, MERE.y, z) }; }
 const _cp = new THREE.Vector3(), DA = 2.2, DR0 = MERE.r * 0.46, DRUM = PARTS.map((p, i) => { const a = DA + (i - 1.5) * 0.24, x = MERE.x + Math.cos(a) * DR0, z = MERE.z + Math.sin(a) * DR0; if (NEWD) return madeDrummer(p, i, a, x, z); const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner); const J = humanModel(inner, skinMat, { tall: 0.6 + (i % 2) * 0.05, lean: 0.16, arm: 0.5, head: [0.08 * (i - 1.5), 0] }); figures.push(J);
   // what is not a person about them: the head is too big for the body, the eyes are a fish's, and there is a frill at the throat

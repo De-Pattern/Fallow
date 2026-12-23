@@ -15,6 +15,7 @@ import { HOOKS } from './input.js';
 import { postEvent } from './hands.js';
 import { R, fileById } from './recorder.js';
 import { pu } from './postfx.js';
+import { hide } from './hides.js';
 
 const V3 = THREE.Vector3, LEN = 36, [cx, cz, , y0] = SITES.church, FY = y0 + 0.08, PX = cx, PZ = cz - 5.6, TOP = FY + 0.94, BLOOM = pu.bloomAmt.value;
 const D = { ok: false, lit: false, day: 0, has: false, on: false, t: 0, ig: 0, done: 0, fid: -1, name: '', sent: 0, struck: false, flame: false, still: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, haze: 0, last: null };
@@ -33,9 +34,9 @@ if (lf) { lf.traverse(m => { if (m.isMesh) m.frustumCulled = false; }); lf.visib
 const lay = () => { if (!lt) return; lt.visible = !D.has; lt.position.set(PX + 0.14, TOP + 0.014, PZ + 0.09); lt.rotation.set(0, 0.7, Math.PI / 2); }; lay();
 const JIT = { value: 0 };
 // ---------- the three. Each in a wrapper of its own whose +Z is the way it goes; each can be thinned to nothing by a screen of dots, so that it never cuts off against the eye
-for (const [k, id] of ['angel_vesper', 'angel_vigil', 'angel_requiem'].entries()) { const src = MODELS['made_' + id]; if (!src) continue; const g = new THREE.Group(), op = { value: 0 }, mats = []; g.add(src); g.visible = false; scene.add(g);
-  src.traverse(m => { if (!m.isMesh) return; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; m.material = m.material.clone(); const mt = m.material; mats.push(mt); mt.userData.em0 = mt.emissiveIntensity; if (!(mt.emissive.r + mt.emissive.g + mt.emissive.b > 0.01)) { mt.emissive = mt.color.clone(); mt.emissiveIntensity = 0; mt.userData.lift = 1; }
-    mt.onBeforeCompile = sh => { sh.uniforms.uOp = op; sh.uniforms.uJit = JIT; sh.fragmentShader = 'uniform float uOp; uniform float uJit;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n { vec3 p3 = fract(vec3((floor(gl_FragCoord.xy) + mod(uJit, 61.)).xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); float dn = fract((p3.x + p3.y) * p3.z); if (dn >= uOp * smoothstep(.12, 1.7, gl_FragCoord.z / gl_FragCoord.w)) discard; }'); }; mt.customProgramCacheKey = () => 'angel' + k; });
+for (const [k, id] of ['angel_vesper', 'angel_vigil', 'angel_requiem'].entries()) { const src = MODELS['made_' + id]; if (!src) continue; const g = new THREE.Group(), op = { value: 0 }, mats = [];  g.add(src); g.visible = false; scene.add(g); src.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.userData = {}; } }); hide(src, id, { own: 1 });
+  src.traverse(m => { if (!m.isMesh) return; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; const mt = m.material; mats.push(mt); mt.userData.em0 = mt.emissiveIntensity; if (!(mt.emissive.r + mt.emissive.g + mt.emissive.b > 0.01)) { mt.emissive = mt.color.clone(); mt.emissiveIntensity = 0; mt.userData.lift = 1; }
+    const was = mt.onBeforeCompile, wk = mt.customProgramCacheKey(); mt.onBeforeCompile = (sh, r) => { was.call(mt, sh, r); sh.uniforms.uOp = op; sh.uniforms.uJit = JIT; sh.fragmentShader = 'uniform float uOp; uniform float uJit;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n { vec3 p3 = fract(vec3((floor(gl_FragCoord.xy) + mod(uJit, 61.)).xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); float dn = fract((p3.x + p3.y) * p3.z); if (dn >= uOp * smoothstep(.12, 1.7, gl_FragCoord.z / gl_FragCoord.w)) discard; }'); }; mt.customProgramCacheKey = () => wk + 'angel' + k; });
   const mx = new THREE.AnimationMixer(src); for (const c of CLIPS['made_' + id] || []) mx.clipAction(c).play(); angels.push({ g, op, mats, mx, p: new V3(), ins: 0 }); }
 // the frame the path is given in, set down in the church: its +Z is toward the organ, which is the world's -Z; so it is the world turned half round about the eye
 const toWorld = (v, out) => out.set(anchor.x - v[0], anchor.y + v[1], anchor.z - v[2]), _t = new V3();

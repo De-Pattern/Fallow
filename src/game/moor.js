@@ -11,17 +11,19 @@ import { scene } from '../world/gfx.js';
 import { objs } from '../world/things.js';
 import { deer } from './beings.js';
 import { hares, moths, antler, heron } from './fauna.js';
-import { P, rel, touched } from './state.js';
+import { P, rel, touched, G } from './state.js';
+import { hide } from './hides.js';
+import { layer, spring } from './alive.js';
 
 const MO = { moths: null, mothMats: [], buck: 0, rabbit: 0, washer: null, sheets: 0, rattle: 0 }, BUCK = 0.8, RABBIT = 1.05, WALK = 1.05 * BUCK, RUN = 6 * BUCK;
 const lit = m => m.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; } });
 // an animal's own copy of a made body with its clip; the drawn one is put out of sight
 function body(host, id, scale, old) {
-  const m = skinClone(MODELS['made_' + id]), cl = CLIPS['made_' + id]; lit(m); m.scale.setScalar(scale); m.rotation.y = Math.PI / 2; for (const c of old) c.visible = false; host.add(m);
+  const m = skinClone(MODELS['made_' + id]), cl = CLIPS['made_' + id]; lit(m); m.scale.setScalar(scale); m.rotation.y = Math.PI / 2; for (const c of old) c.visible = false; host.add(m); hide(m, id);
   const mx = new THREE.AnimationMixer(m), act = cl && cl[0] ? mx.clipAction(cl[0]) : null; if (act) { act.play(); act.setEffectiveWeight(0); } const bone = n => m.getObjectByName(n) || null; return { m, mx, act, bone };
 }
 function arrive(id) {
-  if (id === 'dark_buck') { deer.forEach((d, i) => { if (d.made) return; const M = d.made = body(d.g, id, BUCK, d.g.children.slice()), cl = CLIPS['made_' + id] || []; M.acts = {}; for (const n of ['walk', 'run', 'graze', 'idle']) { const c = cl.find(c => c.name === n); if (!c) continue; const a = M.acts[n] = M.mx.clipAction(c); a.play(); a.setEffectiveWeight(n === 'idle' ? 1 : 0); a.time = (i * 1.37) % c.duration; } M.act = M.acts.walk || null; M.w = { walk: 0, run: 0, graze: 0, idle: 1 }; M.al = M.bone('Antler_L'); M.ar = M.bone('Antler_R'); }); MO.buck = deer.length; }
+  if (id === 'dark_buck') { deer.forEach((d, i) => { if (d.made) return; const M = d.made = body(d.g, id, BUCK, d.g.children.slice()), cl = CLIPS['made_' + id] || []; M.acts = {}; for (const n of ['walk', 'run', 'graze', 'idle']) { const c = cl.find(c => c.name === n); if (!c) continue; const a = M.acts[n] = M.mx.clipAction(c); a.play(); a.setEffectiveWeight(n === 'idle' ? 1 : 0); a.time = (i * 1.37) % c.duration; } M.act = M.acts.walk || null; M.w = { walk: 0, run: 0, graze: 0, idle: 1 }; M.al = M.bone('Antler_L'); M.ar = M.bone('Antler_R'); M.ly = layer(M.m, ['Neck', 'Head', 'Pinna-1', 'Pinna1', 'Tail', 'Spine']); M.sy = spring(16, 0.9); M.sp2 = spring(16, 0.9); M.e = [0, 0]; M.eT = [0, 0]; }); MO.buck = deer.length; }
   else if (id === 'brown_rabbit') { for (const h of hares) if (!h.made) { h.g.scale.setScalar(1); h.made = body(h.b, id, RABBIT, h.b.children.slice()); h.made.ears = [h.made.bone('Ear-1'), h.made.bone('Ear1')].filter(Boolean).map(b => [b, b.quaternion.clone()]); } MO.rabbit = hares.length; }
   else if (id === 'moth_cluster') { if (MO.moths) return; const dirs = [[1, 0.9, 0.3], [-0.7, 0.6, 0.8], [0.1, 1, -0.9]]; MO.moths = dirs.map((d, i) => { const m = skinClone(MODELS.made_moth_cluster), g = new THREE.Group(), cl = CLIPS.made_moth_cluster, mx = new THREE.AnimationMixer(m), act = cl && cl[0] ? mx.clipAction(cl[0]) : null; if (act) { act.play(); act.time = i * 2.1; }
       // they are lit by whatever they have come to, and they give a little of it back, as the pale specks did
@@ -41,10 +43,17 @@ const _q = new THREE.Quaternion(), _e = new THREE.Euler();
 function lean(M, b, b0) { _q.setFromEuler(_e); if (!M.act || M.act.getEffectiveWeight() < 0.01) b.quaternion.copy(b0); b.quaternion.multiply(_q); }
 // the made heron (the audit's models, 23 December 2026). It is fetched when the walker first comes near the pond. Standing, it is held on the first frame of its
 // clip: it does not sway, or shift its weight, or blink, as before. When it goes up it lifts once and then flies. The drawn wings are no longer shown.
-function heronArrive() { const src = MODELS.made_heron; if (!src || MO.heron) return; const h = heron, m = skinClone(src); lit(m); m.scale.setScalar(1.25); m.rotation.y = -Math.PI / 2; for (const c of h.g.children.slice()) { if (h.w.includes(c)) c.material.visible = false; else c.visible = false; } h.g.add(m);
+function heronArrive() { const src = MODELS.made_heron; if (!src || MO.heron) return; const h = heron, m = skinClone(src); lit(m); m.scale.setScalar(1.25); m.rotation.y = -Math.PI / 2; for (const c of h.g.children.slice()) { if (h.w.includes(c)) c.material.visible = false; else c.visible = false; } h.g.add(m); hide(m, 'heron');
   const mx = new THREE.AnimationMixer(m), cl = CLIPS.made_heron || [], AC = {}; for (const n of ['stand', 'lift', 'fly']) { const c = cl.find(q => q.name === n); if (c) { AC[n] = mx.clipAction(c); AC[n].play(); AC[n].setEffectiveWeight(n === 'stand' ? 1 : 0); } } if (AC.lift) { AC.lift.setLoop(THREE.LoopOnce, 1); AC.lift.clampWhenFinished = true; } MO.heron = { m, mx, A: AC, was: -1 }; }
 function heronFrame(dt) { const H = MO.heron; if (!H) { if (!MO.heronAsked && Math.hypot(P.x - heron.x, P.z - heron.z) < 220) { MO.heronAsked = 1; askModel('heron').then(heronArrive).catch(() => {}); } return; } const f = heron.fly, AC = H.A, w = (n, v) => { if (AC[n]) AC[n].setEffectiveWeight(v); };
   if (f < 0) { w('stand', 1); w('lift', 0); w('fly', 0); if (AC.stand) AC.stand.time = 0; H.mx.update(0); } else { if (H.was < 0 && AC.lift) AC.lift.reset().play(); const k = clamp(f / 0.9, 0, 1); w('stand', 0); w('lift', AC.fly ? 1 - k : 1); w('fly', k); H.mx.update(dt); } H.was = f; }
+// laid over the buck's clips: its neck and head come round to whoever it has seen and stay on them; the two ears each listen where they like, both to the front when it is minding you, and one
+// always a little late; the tail flicks; the breath is seen in its flanks, quick after a run
+const _f = new THREE.Quaternion(), _hd = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
+function aliveBuck(d, M, dt, t) { const pd = Math.hypot(d.x - P.x, d.z - P.z); if (pd > 60) return; const L = M.ly, i = d.ph0 === undefined ? (d.ph0 = Math.random() * 9) : d.ph0; _f.setFromAxisAngle(_up, d.yaw - Math.PI / 2); const mind = d.state === 1 || (pd < 30 && d.state === 0 && d.sp < 0.2) ? 1 : 0; let y = 0, p = 0; if (mind) { const h = L.B.Head; if (h) h.b.getWorldPosition(_hd); const rel = Math.atan2(-(P.x - _hd.x), -(P.z - _hd.z)) - (d.yaw - Math.PI / 2); y = Math.atan2(Math.sin(rel), Math.cos(rel)); y = Math.abs(y) > 2 ? 0 : clamp(y, -1.3, 1.3); p = clamp(Math.atan2(P.y + 1.6 - _hd.y, pd), -0.3, 0.3); } else if (d.state === 0) y = 0.35 * Math.sin(t * 0.23 + i) * (Math.sin(t * 0.071 + i) > 0 ? 1 : 0);
+  y = M.sy.to(y, dt); p = M.sp2.to(p, dt); L.turn('Neck', y * 0.45, p * 0.3, 0, _f); L.turn('Head', y * 0.55, p * 0.7, mind ? 0.07 * Math.sin(t * 0.19 + i) : 0, _f);
+  for (const k of [0, 1]) { if (t > (M.eT[k] || 0)) { M.eT[k] = t + 0.5 + 3.2 * Math.random(); M.e[2 + k] = mind ? (Math.random() < 0.75 ? 0 : 0.5 * Math.random()) : 1.3 * Math.random() - 0.25; } M.e[k] += (M.e[2 + k] - M.e[k] || 0) * Math.min(1, dt * 9); L.turn(k ? 'Pinna1' : 'Pinna-1', (k ? -1 : 1) * M.e[k], 0, 0, _f); }
+  const fl = Math.max(0, Math.sin(t * 0.61 + i * 3) - 0.9) * 10; L.turn('Tail', 0.5 * fl * Math.sin(t * 17), 0.35 * fl, 0, _f); M.puff = Math.max((M.puff || 0) - dt * 0.05, clamp(d.sp / 5, 0, 1)); L.swell('Spine', 0.004 * (1 + M.puff) * Math.sin(t * (1.6 + 5 * M.puff) + i)); }
 function updateMoor(dt, t) { heronFrame(dt);
   for (const d of deer) { const M = d.made; if (!M) continue; M.m.visible = Math.hypot(d.x - P.x, d.z - P.z) < 170; if (!M.m.visible) continue;
     // four clips, each given its share by what the animal is doing: the walk and the gallop each at the pace the ground is going by under it, so the feet stay where they are put;
@@ -52,7 +61,7 @@ function updateMoor(dt, t) { heronFrame(dt);
     if (M.acts) { const A4 = M.acts, w = M.w, mv = clamp(d.sp / 0.3, 0, 1), rq = clamp((d.sp - 1.5) / 1.7, 0, 1), rn = rq * rq * (3 - 2 * rq), k = Math.min(1, dt * 6), kg = Math.min(1, dt * 1.8), gz = d.state === 3 ? 1 - mv : 0;
       w.run += (mv * rn - w.run) * k; w.walk += (mv * (1 - rn) - w.walk) * k; w.graze += (gz - w.graze) * kg; w.idle = Math.max(0, 1 - w.run - w.walk - w.graze);
       for (const n in A4) A4[n].setEffectiveWeight(w[n]); if (A4.walk) A4.walk.timeScale = clamp(d.sp / WALK, 0.3, 2.6); if (A4.run) A4.run.timeScale = clamp(d.sp / RUN, 0.45, 1.6); }
-    M.mx.update(dt);
+    if (M.ly) M.ly.begin(); M.mx.update(dt); if (M.ly) { M.ly.after(); aliveBuck(d, M, dt, t); }
     // it stands to the slope it is on, so that its feet meet the ground before and behind
     { const e = 0.6, c = Math.cos(d.yaw), s = -Math.sin(d.yaw), sl = clamp(Math.atan2(groundH(d.x + c * e, d.z + s * e) - groundH(d.x - c * e, d.z - s * e), 2 * e), -0.4, 0.4); M.sl = (M.sl || 0) + (sl - (M.sl || 0)) * Math.min(1, dt * 5); d.g.rotation.z = M.sl; }
     // the antlers: the left has gone on growing faster than the right, quickly at first and then ever more slowly (the game's own count of it, which is kept with the game)

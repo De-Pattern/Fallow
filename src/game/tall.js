@@ -16,13 +16,14 @@ import { G, P, eye } from './state.js';
 import { walker } from './beings.js';
 import { R as REC, fileById } from './recorder.js';
 import { VOICE } from './voice.js';
+import { hide } from './hides.js';
 
 const V3 = THREE.Vector3, KINDS = ['call', 'footfall', 'knock', 'sung back', 'tape', 'breath'], T = { st: 0, t: 40, n: 0, last: -1, body: 0, x: 0, z: 0, y: 0, op: 0, log: [], cur: null, near: 0, minD: 20, tries: 0, lostT: 0 };
 const idr = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 // the two bodies. The drawn one is beings.js's; the made one is the rig with its breathing loop and its one slow turn of the head.
 const OLD = walker.g, oldMats = new Set(); OLD.traverse(c => { if (c.isMesh && c.material) oldMats.add(c.material); }); for (const m of oldMats) { m.transparent = true; }
 let NEW = null, mixer = null, turn = null; const newMats = [];
-if (MODELS.made_figure) { NEW = new THREE.Group(); const m = skClone(MODELS.made_figure); m.traverse(c => { if (c.isMesh) { c.castShadow = false; c.frustumCulled = false; c.material = c.material.clone(); c.material.transparent = true; c.material.depthWrite = true; c.material.alphaTest = 0.02; newMats.push([c.material, c.material.opacity === undefined ? 1 : c.material.opacity]); } }); NEW.add(m); NEW.visible = false; scene.add(NEW); mixer = new THREE.AnimationMixer(m); const cl = CLIPS.made_figure || [], st = cl.find(c => c.name === 'stand'), tu = cl.find(c => c.name === 'turn'); if (st) mixer.clipAction(st).play(); if (tu) { turn = mixer.clipAction(tu); turn.setLoop(THREE.LoopOnce, 1); turn.clampWhenFinished = true; } }
+if (MODELS.made_figure) { NEW = new THREE.Group(); const m = skClone(MODELS.made_figure); hide(m, 'figure'); m.traverse(c => { if (c.isMesh) { c.castShadow = false; c.frustumCulled = false; c.material = c.material.clone(); c.material.transparent = true; c.material.depthWrite = true; c.material.alphaTest = 0.02; newMats.push([c.material, c.material.opacity === undefined ? 1 : c.material.opacity]); } }); NEW.add(m); NEW.visible = false; scene.add(NEW); mixer = new THREE.AnimationMixer(m); const cl = CLIPS.made_figure || [], st = cl.find(c => c.name === 'stand'), tu = cl.find(c => c.name === 'turn'); if (st) mixer.clipAction(st).play(); if (tu) { turn = mixer.clipAction(tu); turn.setLoop(THREE.LoopOnce, 1); turn.clampWhenFinished = true; } }
 const HEAD = () => T.body && NEW ? 2.3 : 2.4, body = () => T.body && NEW ? NEW : OLD;
 function opacity(o) { T.op = o; for (const m of oldMats) m.opacity = o; for (const [m, o0] of newMats) m.opacity = o0 * o; }
 // is the head on screen, off the middle, and is there nothing between it and the eye: ground, a wall, a trunk
