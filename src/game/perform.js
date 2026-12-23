@@ -14,7 +14,7 @@ const LOOK = 0.16, T = { on: false, t0: 0, sent: 0, arr: null, loop: false, bpm:
 // the five in an arc in front of whoever is listening at a screen: skins in the middle, the lyre and the bow either side, the reed and the harp at the ends
 const ARC = [0, -0.5, 0.5, -1, 1];
 function arc() { const x = P.x, z = P.z, y = P.y + 1.3, yaw = P.yaw; ARC.forEach((a, i) => { const d = 3.2, ang = yaw - a * 0.6; CS.place(i, [x - Math.sin(ang) * d, y, z - Math.cos(ang) * d]); }); CS.rooms([x - Math.sin(yaw) * 3.4, y + 0.4, z - Math.cos(yaw) * 3.4]); }
-function levels() { const a = T.arr; if (!a) return; CS.gain(null, a.master / 0.8); a.tracks.forEach((t, i) => CS.gain(i, t.vol / 0.8)); }
+function levels(a0) { const a = a0 || T.arr; if (!a) return; CS.gain(null, a.master / 0.8); CS.right(Math.cos(P.yaw), -Math.sin(P.yaw), P.x, P.z); a.tracks.forEach((t, i) => { CS.gain(i, t.vol / 0.8); CS.tone(i, t.pan, t.lo, t.mid, t.hi); }); }
 // begin at a beat. loop: go round for ever; who: 'composer' or 'fire'; done: called when an arrangement that does not loop has been played through
 function start(arr, beat, loop, who, done) { if (!A.ready) return false; if (T.on) CS.all(); T.arr = arr; T.bpm = arr.bpm; T.loop = !!loop; T.t0 = now() + 0.14 - beat * 60 / arr.bpm; T.sent = beat; T.on = true; T.who = who || 'composer'; T.done = done || null; T.end = null; T.sentN = 0; T.log.length = 0; CS.tempo(arr.bpm); levels(); return true; }
 function halt() { if (!T.on) return; T.on = false; CS.all(); }
@@ -28,8 +28,8 @@ function pump() { if (!T.on) return; const a = T.arr; if (a.bpm !== T.bpm) { con
 // ---------- the composer
 comp.on('play', e => { arc(); start(e.arr, e.beat, e.loop, 'composer', () => comp.stop()); });
 comp.on('stop', () => { if (T.who === 'composer') halt(); });
-comp.on('audition', e => { if (!A.ready) return; if (!T.on) arc(); const i = e.track, p = e.p !== undefined ? e.p : e.row; if (i === undefined || p === undefined) return; CS.note(i, p, e.v || 0.8, 0.45, now() + 0.02); });
-comp.on('note', e => { if (!A.ready) return; if (!T.on) arc(); if (e.on) CS.note(e.track, e.p, e.v); else CS.off(e.track, e.p); });
+comp.on('audition', e => { if (!A.ready) return; if (!T.on) arc(); const i = e.track, p = e.p !== undefined ? e.p : e.row; if (i === undefined || p === undefined) return; if (!T.on) levels(comp.arrangement()); CS.note(i, p, e.v || 0.8, 0.45, now() + 0.02); });
+comp.on('note', e => { if (!A.ready) return; if (!T.on) { arc(); levels(comp.arrangement()); } if (e.on) CS.note(e.track, e.p, e.v); else CS.off(e.track, e.p); });
 // the keyboard, while the composer is leaned in to: a key is a note on the armed track (the six lowest keys of each octave are the six skins), heard at once and written if it is recording
 const armed = () => comp.arrangement().tracks.findIndex(t => t.arm), pitchOf = (i, semi) => i === 0 ? ((semi % 6) + 6) % 6 : Math.max(RANGE[i][0], Math.min(RANGE[i][1], Math.round((RANGE[i][0] + RANGE[i][1]) / 2 / 12) * 12 + semi));
 G.keyNote = (semi, vel) => { const i = armed(); if (i < 0) { say('Arm a track first: the A on its strip.'); return false; } const p = pitchOf(i, semi); if (!comp.noteOn(p, vel)) { /* not recording: noteOn has still told the listeners, so it is heard */ } return true; };

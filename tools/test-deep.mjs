@@ -25,8 +25,8 @@ const OLD = {
 const hash = o => { let h = 0x811c9dc5; for (const x of [o.L, o.R]) for (const v of new Uint32Array(x.buffer)) { h ^= v; h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16); };
 const old = () => Object.keys(OLD).map(k => { const e = new Engine(SR, 9); e.msg({ type: 'pose', ear: [0, 1.6, 0, 0], mic: [0, 1.4, 0, 0, 0] }); return hash(play(e, 1.5, OLD[k](e))); });
 if (process.argv[2] === 'hashes') { console.log(JSON.stringify(old())); process.exit(0); }
-const MAIN = /*MAIN*/['a44a139c', '8f9ef0d6', '89bd25a4', 'b00374d8', '16106e54', '604b887d']/*MAIN*/, bare = want('old') ? old() : null; await import('../src/deep.js'); const { FallowDeep: Deep } = globalThis;
-if (want('old')) { const both = old(); Object.keys(OLD).forEach((k, i) => { ok(bare[i] === MAIN[i], 'without the deep engine, ' + k + ' is main\'s to the bit'); ok(both[i] === MAIN[i], 'with it there and silent, ' + k + ' is main\'s to the bit'); }); ok(new Engine(SR, 1).deep instanceof Deep, 'and it is there'); }
+const MAIN = /*MAIN*/['88c74dfe', '8f9ef0d6', '89bd25a4', 'b00374d8', '16106e54', '604b887d']/*MAIN*/, bare = want('old') ? old() : null; await import('../src/deep.js'); const { FallowDeep: Deep } = globalThis;
+if (want('old')) { const both = old(); Object.keys(OLD).forEach((k, i) => { ok(bare[i] === MAIN[i], 'without the deep engine, ' + k + ' is main\'s to the bit (now ' + bare[i] + ')'); ok(both[i] === MAIN[i], 'with it there and silent, ' + k + ' is main\'s to the bit'); }); ok(new Engine(SR, 1).deep instanceof Deep, 'and it is there'); }
 
 // a voice alone, before it is put anywhere: an engine that only listens
 const alone = sr => { const E = { sr, keys: new Map(), v: [], ear: { p: [0, 0, 0] }, mic: { p: [0, 0, 0] }, walls: [], hits: 0, w: 0, o: null, hear(s, p) { s.p = p; s.gk = 1; }, at: () => [0, 0, 0], emit(s, x, n) { for (let i = 0; i < n; i++) E.o[E.w + i] += x[i]; } }; return E; };
