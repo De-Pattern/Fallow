@@ -16,7 +16,7 @@ make() {   # sdk, target, folder, platform as the list wants it, platform in sma
   local APP="$OUT/$3/Fallow.app"; mkdir -p "$APP"
   xcrun --sdk "$1" swiftc -target "$2" -O -parse-as-library ios/Main.swift -o "$APP/Fallow" -framework UIKit -framework WebKit -framework AVFoundation
   cp -R dist "$APP/www"; cp "$OUT"/icons/*.png "$APP/"
-  sed -e "s/@VERSION@/$V/" -e "s/@BUILD@/${GITHUB_RUN_NUMBER:-1}/" -e "s/@PLATFORM@/$4/" -e "s/@platform@/$5/" ios/Info.plist > "$APP/Info.plist"; plutil -lint "$APP/Info.plist"
+  sed -e "s/@VERSION@/$V/" -e "s/@BUILD@/${GITHUB_RUN_NUMBER:-1}/" -e "s/@PLATFORM@/$4/" -e "s/@platform@/$5/" ios/Info.plist > "$APP/Info.plist"; if [ "${EDITION:-}" = remaster ]; then plutil -replace CFBundleIdentifier -string io.github.depattern.fallow.remaster "$APP/Info.plist"; plutil -replace CFBundleDisplayName -string "Fallow remaster" "$APP/Info.plist"; fi; plutil -lint "$APP/Info.plist"
   printf 'APPL????' > "$APP/PkgInfo"
   # the same icon as the phone's own catalogue of pictures, where the home screen looks first; without it the loose files above still serve
   xcrun actool "$OUT/Assets.xcassets" --compile "$APP" --platform "$5" --minimum-deployment-target 15.0 --app-icon AppIcon --target-device iphone --target-device ipad --output-partial-info-plist "$OUT/$3/icons.plist" > "$OUT/$3/actool.txt" 2>&1 || { echo "actool did not make a catalogue:"; tail -5 "$OUT/$3/actool.txt"; }

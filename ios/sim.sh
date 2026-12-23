@@ -4,7 +4,7 @@
 # that the page loads from the bundle and that the game begins, not how fast a phone draws it or what it sounds like.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-OUT=build/ios SH=build/ios/shots ID=io.github.depattern.fallow; mkdir -p "$SH"
+OUT=build/ios SH=build/ios/shots ID=io.github.depattern.fallow; [ "${EDITION:-}" = remaster ] && ID="$ID.remaster"; mkdir -p "$SH"
 DEV="$(xcrun simctl list devices available -j | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const d=JSON.parse(s).devices,all=[];for(const k of Object.keys(d).sort())if(/iOS/.test(k))for(const v of d[k])if(/^iPhone/.test(v.name))all.push([k,v]);const p=all.filter(a=>/iPhone 1[5-9]( Pro)?$/.test(a[1].name)).pop()||all.pop();console.log(p?p[1].udid+' '+p[1].name+' '+p[0].split('.').pop():'')})")"
 echo "simulator: $DEV" | tee "$SH/log.txt"; U="${DEV%% *}"; [ -n "$U" ] || { echo "no simulated iPhone here" | tee -a "$SH/log.txt"; exit 1; }
 xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b > /dev/null 2>&1

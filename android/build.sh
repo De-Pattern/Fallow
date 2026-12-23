@@ -17,8 +17,10 @@ cp -r dist/. "$W/assets/www/"
 cp -r android/res/. "$W/res/"
 node android/icons.mjs "$W/res"
 "$BT/aapt2" compile --dir "$W/res" -o "$W/res.zip"
+# EDITION=remaster: an app of its own, beside the other on the same phone, with its own kept games
+cp android/AndroidManifest.xml "$W/manifest.xml"; REN=(); if [ "${EDITION:-}" = remaster ]; then sed -i 's/android:label="Fallow"/android:label="Fallow remaster"/' "$W/manifest.xml"; REN=(--rename-manifest-package io.github.depattern.fallow.remaster); fi
 DBG=(); [ "$KIND" = debug ] && DBG=(--debug-mode)
-"$BT/aapt2" link -o "$W/base.apk" -I "$JAR" --manifest android/AndroidManifest.xml --java "$W/gen" -A "$W/assets" \
+"$BT/aapt2" link -o "$W/base.apk" -I "$JAR" --manifest "$W/manifest.xml" "${REN[@]}" --java "$W/gen" -A "$W/assets" \
   --min-sdk-version 26 --target-sdk-version 35 --version-code "$CODE" --version-name "${V%.0}" "${DBG[@]}" \
   -0 webp -0 glb -0 hdr -0 png -0 ico "$W/res.zip"
 javac --release 11 -Xlint:-options -cp "$JAR" -d "$W/classes" $(find android/java "$W/gen" -name '*.java')

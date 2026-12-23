@@ -1,18 +1,62 @@
-# The remaster's files, kept apart from the official build: a tag remaster-<number> makes them and puts them on the pre-release of that name.
-# An iPhone app needs a Mac, and GitHub gives a job up after fifteen minutes if it has none free of the kind asked for (that is what "failed" the official build's runs: they never started).
-# So every kind is asked at once, and the first that comes makes the app; the others see it is made and stop.
+# The remaster's files, kept apart from the official build. A tag remaster-<number> makes them all and puts them on the pre-release of that name:
+# the browser version, the Windows program, the iPhone app (unsigned) and the Android app (unsigned: the key is on the owner's machine and nowhere else).
+# The owner's machine then signs the Android app (tools/android-sign.mjs), and a tag remaster-sign-<number>, with android/signed/remaster-<number>.bin in it, puts the signature in,
+# has Google's own tool check it, and swaps the unsigned file for the finished one.
+# An iPhone app needs a Mac, and GitHub gives a job up after fifteen minutes if it has none free of the kind asked for. So every kind is asked at once, and the first that comes makes the app.
 name: remaster
 on:
   push:
     tags: ['remaster-*']
-  workflow_dispatch: {}
 permissions:
   contents: write
+env:
+  EDITION: remaster
+  GH_TOKEN: ${{ github.token }}
+  TAG: ${{ github.ref_name }}
 defaults:
   run:
     shell: bash -eo pipefail {0}
 jobs:
+  page:
+    if: ${{ !startsWith(github.ref_name, 'remaster-sign-') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "Fallow, the remaster (${TAG#remaster-})" --notes-file docs/remaster/RELEASE.md
+  web-android:
+    needs: page
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: (cd dist && zip -qr ../Fallow-remaster-browser.zip .); gh release upload "$TAG" Fallow-remaster-browser.zip --clobber
+      - run: bash android/build.sh; cp build/android/fallow-unsigned.apk Fallow-remaster-android-UNSIGNED.apk; gh release upload "$TAG" Fallow-remaster-android-UNSIGNED.apk --clobber
+      - name: Drive a copy of it on an emulator
+        continue-on-error: true
+        run: |
+          bash android/build.sh debug; bash android/emulator.sh; timeout 2000 node tools/android-test.mjs build/android/fallow-debug.apk
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: android-screens, path: build/android/shots, if-no-files-found: ignore }
+  windows:
+    needs: page
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npm run pack
+      - run: cp release/Fallow-win64.zip Fallow-remaster-windows.zip; gh release upload "$TAG" Fallow-remaster-windows.zip --clobber
   iphone:
+    needs: page
     strategy:
       fail-fast: false
       matrix:
@@ -20,24 +64,34 @@ jobs:
     runs-on: ${{ matrix.os }}
     continue-on-error: true
     timeout-minutes: 60
-    env: { GH_TOKEN: '${{ github.token }}', TAG: '${{ github.ref_name }}' }
     steps:
       - uses: actions/checkout@v4
       - name: Is it made already
         id: made
-        run: |
-          if gh release view "$TAG" --json assets -q '.assets[].name' 2>/dev/null | grep -q 'ios-unsigned.ipa'; then echo "yes=1" >> "$GITHUB_OUTPUT"; fi
+        run: if gh release view "$TAG" --json assets -q '.assets[].name' | grep -q 'iphone'; then echo "yes=1" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-node@v4
         if: steps.made.outputs.yes != '1'
         with: { node-version: 22, cache: npm }
       - if: steps.made.outputs.yes != '1'
-        run: npm ci
+        run: npm ci && npm run build && bash ios/build.sh
       - if: steps.made.outputs.yes != '1'
-        run: npm run build
-      - if: steps.made.outputs.yes != '1'
-        run: mkdir -p build; bash ios/build.sh 2>&1 | tee build/ios-build.txt
-      - name: Put with the others
+        run: cp build/ios/Fallow-*-ios-unsigned.ipa Fallow-remaster-iphone.ipa; gh release upload "$TAG" Fallow-remaster-iphone.ipa --clobber
+      - name: Start it on a simulated iPhone
         if: steps.made.outputs.yes != '1'
-        run: |
-          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "Fallow, the remaster ($TAG)" --notes "In the making." || true
-          cp build/ios/Fallow-*-ios-unsigned.ipa Fallow-remaster-ios-unsigned.ipa; gh release upload "$TAG" Fallow-remaster-ios-unsigned.ipa --clobber
+        continue-on-error: true
+        run: bash ios/sim.sh
+      - if: always() && steps.made.outputs.yes != '1'
+        uses: actions/upload-artifact@v4
+        with: { name: 'iphone-screens-${{ matrix.os }}', path: build/ios/shots, if-no-files-found: ignore }
+  sign:
+    if: startsWith(github.ref_name, 'remaster-sign-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          N="${TAG#remaster-sign-}"; R="remaster-$N"; gh release download "$R" -p Fallow-remaster-android-UNSIGNED.apk
+          node tools/android-sign.mjs put Fallow-remaster-android-UNSIGNED.apk "android/signed/$R.bin" Fallow-remaster-android.apk
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/*.*.? | sort -V | tail -1)"
+          "$BT/apksigner" verify --verbose Fallow-remaster-android.apk; "$BT/zipalign" -c -p 4 Fallow-remaster-android.apk; "$BT/aapt2" dump badging Fallow-remaster-android.apk | head -3
+          gh release upload "$R" Fallow-remaster-android.apk --clobber; gh release delete-asset "$R" Fallow-remaster-android-UNSIGNED.apk --yes
