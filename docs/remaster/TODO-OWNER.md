@@ -10,7 +10,7 @@ Nothing here stopped the work. Each line says what was done in the meantime.
 3. **The remaster is kept apart.** It is version 0.40 on the branch `remaster`, its apps are called "Fallow Remaster" and install beside the official ones, and the page at github.io and the store are untouched. When you have played it, say whether it takes over, runs beside, or gives only some parts back.
 
 ## To judge by ear (none of it has been heard, only measured)
-4. **Footsteps** are made anew, with no notes in them and quieter: `listen/feet.wav` has ten steps on each of fourteen grounds. Too quiet or too loud: the STEPS setting in F1.
+4. **Footsteps** are made anew, with no notes in them and quieter: `listen/feet.wav` has ten steps on each of fourteen grounds. Too quiet or too loud: the "footsteps" slider in the Esc menu.
 5. **The clicks** after your video: `listen/tactile.wav` runs through every gesture on every stuff. The video's own sound is not in the game.
 6. **The space round the head**, the new voices and the wider variation between things. The sounds under the north water were left alone, as you asked, apart from being placed by the new hearing.
 7. **Loudness** moved a little against 0.31: the camp is about 3 dB quieter, scraping 4 dB quieter, bowing 2 dB louder.
