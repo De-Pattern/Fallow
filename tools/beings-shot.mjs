@@ -22,7 +22,7 @@ const F = 'fallow.fauna', S = [
   ['jelly', '(j=>({x:j.g.position.x,y:j.g.position.y-.05,z:j.g.position.z}))(fallow.mere.JEL?fallow.mere.JEL[0]:JELO)', 0.75, [0], 0.45, '0', 'fallow.G.tod=0.5;near(fallow.MERE.x+4,fallow.MERE.z)', 3],
   ['lantern', '(j=>({x:j.pos.x,y:j.pos.y,z:j.pos.z}))(LFO)', 0.7, [0.9], 0.42, '0', '', 1],
   ['mirror', 'MIR.at', 1.5, [0], 0.05, '0', 'mir()', 2.5], ['woods', '(p=>({x:p.x,y:p.y+1.2,z:p.z}))(fallow.woods.woodsFig.getWorldPosition(new fallow.THREE.Vector3()))', 2.4, [3.14, 3.8], 0.2, '0', 'fallow.G.under=false;fallow.woods.goIn()', 2],
-  ['shoal', '({x:fallow.eye.x,y:fallow.eye.y,z:fallow.eye.z})', 0, [0], 0, '0', 'out();deep()', 9], ['angel', '0', 0, [0], 0, '0', 'candle()', 17],
+  ['shoal', '({x:fallow.eye.x,y:fallow.eye.y,z:fallow.eye.z})', 0, [0], 0, '0', 'out();deep()', 9], ['angel', '0', 0, [0], 0, '0', 'setTimeout(candle, 42000)', 60],
 ];
 const HELP = () => { window.near = (x, z) => { const P = fallow.P; P.x = x; P.z = z; P.vy = 0; P.y = fallow.groundH(x, z); }; window.DEER = fallow.moor.MOOR.deer[1]; window.JELO = null; const j = fallow.objs.find(o => o.id === 'jel0'); if (j) window.JELO = { g: { position: j.pos } }; window.LFO = fallow.objs.find(o => o.id === 'lfish0');
   const sp = fallow.creature.spiders && fallow.creature.spiders[0]; window.SPIDER = sp ? sp.position : { x: 0, y: 1, z: 0 };

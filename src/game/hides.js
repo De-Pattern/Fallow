@@ -9,7 +9,7 @@ const BACK = [0, -0.35, -1], eyeWet = { eye: 1 }, FE = (size, o) => Object.assig
 // name: { material name (or mesh name) pattern: how it is } ; fur: [mesh or material pattern, how, how long at each height of the animal (0 its feet, 1 its back)]
 const T = {
   dog_feral: { eye: eyeWet, nose: { nose: 1 }, tooth: null, 'hide|ear': HA(0.006, { rim: 0.4, tone: 0.3 }), fur: [/hide/, { len: 0.02, n: 9, dens: 460, far: 13, tip: 0.28, root: 0.45, thin: 0.62, lie: 0.7, comb: [0, -0.4, 1] }, h => 0.2 + 0.5 * ss(0.3, 0.6, h) + 0.5 * ss(0.68, 0.76, h)] },
-  crow: { eye: eyeWet, horn: SK(0.004, { sss: undefined, gloss: 0.4 }), 'plumage|feather': FE(0.013, { amt: 0.3, rim: 1.3, gloss: 0.25, film: 0.1, tone: 0.25 }) },
+  crow: { eye: eyeWet, horn: SK(0.004, { sss: undefined, gloss: 0.4 }), plumage: FE(0.013, { amt: 0.13, rim: 0.7, gloss: 0.3, film: 0.16, tone: 0.3 }), feather: SK(0.007, { amt: 0.12, sss: undefined, gloss: 0.38, film: 0.16, rim: 0.7 }) },
   lanternfish: { eye: eyeWet, tooth: null, lamp: null, web: { kind: 'scale', size: 0.01, amt: 0, rim: 1, sss: COLD }, skin: SK(0.008, { sss: [0.12, 0.05, 0.045], gloss: 0.5, amt: 0.4, rim: 0.9 }) },
   person: { eye: eyeWet, gown: CL(0.0035, { sss: [0.06, 0.055, 0.045], rim: 0.6, tone: 0.3, wet: 0 }), hair: HA(0.002, { dir: [0, -1, 0], rim: 0.8, tone: 0.5, gloss: 0.4, wet: 0 }), skin: SK(0.011, { sss: [0.05, 0.02, 0.018], amt: 0.4, tone: 0.3, rim: 0.5, wet: 0.3 }) },
   dark_buck: { 'Winter coat': HA(0.007, { dir: BACK }), Cornea: eyeWet, 'Wet nose': { nose: 1 }, Hoof: SK(0.012, { sss: undefined, tone: 0.35 }), fur: [/Winter coat/, { len: 0.021, n: 9, dens: 420, far: 13, tip: 0.3, root: 0.45, thin: 0.7, comb: BACK }, h => 0.16 + 0.84 * ss(0.36, 0.62, h)] },
