@@ -21,8 +21,8 @@ function ray(ox, oy, oz, dx, dz, max) { let best = max; for (const w of walls) {
 const HARD = { stone: 0.42, metal: 0.45, wood: 0.34, gravel: 0.24, earth: 0.2, mud: 0.15, leaves: 0.12, snow: 0.06 };
 // the first reflections at a point: six level directions, the ground, and the ceiling if there is one. Each: [seconds late, how strong, left-right, how dull]
 function tapsAt(x, y, z, yaw) { const out = [], zn = zoneAt(x, z);
-  for (let k = 0; k < 6; k++) { const ra = k * Math.PI / 3 + 0.3, a = yaw + ra, d = ray(x, y, z, -Math.sin(a), -Math.cos(a), 28); if (d < 28) out.push([clamp(2 * d / C, 0.003, 0.16), 0.6 / (1 + d / 3), -Math.sin(ra), zn ? 5500 : 4200]); }
-  out.push([0.003, HARD[zn ? zn.ground : P.ground] || 0.2, 0, 4000]); if (zn) out.push([clamp(2 * ((zn.h || 4) - 1.7) / C, 0.003, 0.16), 0.4, 0, 5000]); return out; }
+  for (let k = 0; k < 6; k++) { const ra = k * Math.PI / 3 + 0.3, a = yaw + ra, d = ray(x, y, z, -Math.sin(a), -Math.cos(a), 28); if (d < 28) out.push([clamp(2 * d / C, 0.003, 0.16), 0.6 / (1 + d / 3), -Math.sin(ra), zn ? 5500 : 4200, Math.cos(ra), 0]); }
+  out.push([0.003, HARD[zn ? zn.ground : P.ground] || 0.2, 0, 4000]); if (zn) out.push([clamp(2 * ((zn.h || 4) - 1.7) / C, 0.003, 0.16), 0.4, 0, 5000, 0, 1]); return out; }   // the last two: how far in front and how far overhead it comes back from
 // ---------- keeping: a room, from where you clapped in it; a thing, from having it in front of you
 const SITE_NAMES = { camp: 'the camp', pond: 'the pond shore', carcass: 'the carcass', growth: 'the growth', stones: 'the stones', ware: 'the warehouse yard', manor: 'the house garden', lab: 'the lab yard' };
 function placeName() { const zn = zoneAt(P.x, P.z); if (zn) return zn.name; for (const k in SITES) { const s = SITES[k]; if (Math.hypot(P.x - s[0], P.z - s[1]) < s[2]) return SITE_NAMES[k] || PLACE_NAMES[k] || k; } return P.ground === 'leaves' ? 'under the trees' : 'open ground'; }

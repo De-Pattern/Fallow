@@ -17,7 +17,7 @@
   // a state-variable filter that stays put whatever it is asked: lp, bp and hp at once
   class Svf { constructor() { this.a = this.b = 0; this.g = 0.1; this.k = 1; this.d = 0.5; this.lp = this.bp = this.hp = 0; } set(f, q, sr) { this.g = Math.tan(Math.PI * clamp(f, 8, sr * 0.45) / sr); this.k = 1 / Math.max(0.3, q); this.d = 1 / (1 + this.g * (this.g + this.k)); return this; }
     run(x) { const g = this.g, hp = (x - (g + this.k) * this.a - this.b) * this.d, bp = g * hp + this.a, lp = g * bp + this.b; this.a = g * hp + bp; this.b = g * bp + lp; this.hp = hp; this.bp = bp; this.lp = lp; return lp; } zero() { this.a = this.b = 0; } }
-  const KINDS = {};
+  const KINDS = {}, REED3 = [1, 1.027, 1.493], REEDG = [1, 0.8, 0.5];
   // a bubble in water: a short note that rises as it goes (the smaller the higher and shorter). Up to n at once
   class Bubbles { constructor(n, sr) { this.n = n; this.sr = sr; this.ph = new Float64Array(n); this.f = new Float64Array(n); this.a = new Float64Array(n); this.k = new Float64Array(n); this.up = new Float64Array(n); this.g = new Float64Array(n).fill(1); this.gs = new Float64Array(n); this.i = 0; }
     // round: the bubble swells into being over a few milliseconds instead of beginning at once, and rises further as it goes: a wet, separate drop of a sound
@@ -88,7 +88,7 @@
           if (Pb > 0.05 && r.uni() < (4 + 11 * flow) / sr) { this.chT = 0.08 + 0.45 * r.uni() * (1 - 0.5 * pr); this.chR = Math.exp(-1 / ((0.03 + 0.1 * r.uni()) * sr)); this.bub.add((170 + 260 * r.uni()) * big, 0.3 + 0.4 * Pb, 0.05 + 0.05 * r.uni()); this.bn++; }
           this.ch += (this.chT - this.ch) * 0.02 * 44100 / sr; this.chT = 1 - (1 - this.chT) * this.chR; const ch = this.ch, ar = sst(0.1, 0.42, Pb);
           if (pr > 0.86) { this.obT -= dt; if (this.obT < 0) { this.obT = 0.07 + 0.2 * r.uni(); this.ob = r.uni() < 0.6 ? (r.uni() < 0.5 ? 1.5 : 2.02) : 1; } } else this.ob = 1;
-          let rd = 0; for (let k = 0; k < 3; k++) { const f = p.f0 * [1, 1.027, 1.493][k] * (0.8 + 0.26 * Pb) * (1 - 0.075 * (1 - ch)) * (k === 2 ? 1 : this.ob) * (1 + 0.004 * wn); this.ph[k] += f / sr; if (this.ph[k] >= 1) { this.ph[k] -= 1; this.cy[k] ^= 1; } const s = 2 * this.ph[k] - 1, sub = ch < 0.55 && this.cy[k] ? 0.45 : 1; rd += Math.tanh(3.2 * s * (0.6 + 0.6 * Pb)) * sub * [1, 0.8, 0.5][k]; }
+          let rd = 0; for (let k = 0; k < 3; k++) { const f = p.f0 * REED3[k] * (0.8 + 0.26 * Pb) * (1 - 0.075 * (1 - ch)) * (k === 2 ? 1 : this.ob) * (1 + 0.004 * wn); this.ph[k] += f / sr; if (this.ph[k] >= 1) { this.ph[k] -= 1; this.cy[k] ^= 1; } const s = 2 * this.ph[k] - 1, sub = ch < 0.55 && this.cy[k] ? 0.45 : 1; rd += Math.tanh(3.2 * s * (0.6 + 0.6 * Pb)) * sub * REEDG[k]; }
           rd *= ar * (0.25 + 0.75 * Pb) * (0.22 + 0.78 * ch) * 0.34; this.wz.run(wn); const wheeze = this.wz.bp * Pb * (1.25 - ar) * (0.3 + 0.7 * ch) * 0.5, b = this.bub.run(), src = rd + wheeze * 0.6; this.F[0].run(src); this.F[1].run(src); this.F[2].run(src);
           y = this.F[0].bp * 1.3 + this.F[1].bp * 1.0 + this.F[2].bp * 0.5 + src * 0.25 + wheeze * 0.5 + b * 0.5; }
         y = Math.tanh(y * 1.4) * 0.7; x[i] = y; const a = y < 0 ? -y : y; if (a > pk) pk = a; }
