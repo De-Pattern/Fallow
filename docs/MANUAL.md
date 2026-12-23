@@ -59,6 +59,7 @@ If the sound is ever too much: the small mark under the clock, or the `0` key, s
 | `1` | bare hands; pressed again, turns the hand over: as it comes, fingertip, knuckle, palm, fingernail |
 | hold `B` | blow: across a bottle, down a bone, into a barrel, on a sheet, along a wire. The wheel while blowing is softer and harder, `Shift` is hard |
 | `F` | take it; tear from it; fill a vessel |
+| `I` | pick up a loose thing and carry it before you; `I` again lets it go, a click throws it. What it hits, it sounds. Loose things are also knocked by a blow and pushed by your feet, and lie where they come to rest |
 | `Q`, `U` | roll or shake it; crumple or crush it |
 | `G` | leave it to the weather: rain strikes it, wind bows it |
 | `E` | use it; sit at it; lean in to it |

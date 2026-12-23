@@ -33,7 +33,13 @@ export { F as FAR, farFrame };
 // door is still shut and nobody is looking), so that by the time a thing is seen its pictures are already where they are needed. Only for what stands within a hundred
 // metres or so, and not at all on the low setting, where memory is short.
 import { renderer } from './gfx.js';
+import { BITS, BSRC } from './assets.js';
 const W = { q: [], seen: new WeakSet(), t: 0, done: 0, k: 0 }, KEYS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap', 'bumpMap'];
 function warmFrame(dt, started) { if (W.off) return; W.t -= dt; if (W.t <= 0) { W.t = 2.5; const cx = camera.position.x, cz = camera.position.z; scene.traverse(o => { if (!o.material || !o.visible || !o.isMesh) return; const e = o.matrixWorld.elements; if (Math.hypot(e[12] - cx, e[14] - cz) > 110) return; for (const m of [].concat(o.material)) for (const k of KEYS) { const t = m[k]; if (t && t.isTexture && !t.isRenderTargetTexture && !t.isVideoTexture && !t.isDepthTexture && !t.isCubeTexture && !W.seen.has(t)) { W.seen.add(t); W.q.push(t); } } }); }
   let n = started ? (++W.k % 2 ? 1 : 0) : 4; while (n-- > 0 && W.q.length) { const t = W.q.pop(), im = t.image; if (!im || (im.complete === false) || !(im.width > 0) || renderer.properties.get(t).__webglTexture) { if (W.q.length) n++; continue; } try { renderer.initTexture(t); W.done++; } catch (e) { /* it goes up when it is drawn */ } } }
-export { W as WARM, warmFrame };
+// A picture is unpacked in ordinary memory (four megabytes for one of 1024) and stays there after the card has its own copy; with nine hundred of them that was two gigabytes held for
+// nothing, and more than a phone will give. Half a minute after the card has one, the unpacked copy is let go. Not where the same picture is used under two different settings, which would ask for it again.
+const LG = { i: 0, t: 0, freed: 0, mb: 0 };
+function letGo(dt, started) { if (!started) return; LG.t += dt; if (LG.t < 0.05) return; LG.t = 0; for (let n = 0; n < 12 && BITS.length; n++) { if (LG.i >= BITS.length) { LG.i = 0; break; } const b = BITS[LG.i], im = b.t.image, now = performance.now(); if (!im || !(im.width > 0)) { BITS.splice(LG.i, 1); continue; } LG.i++; const p = renderer.properties.get(b.t); if (!p.__webglTexture || p.__version !== b.t.version) { b.at = 0; continue; } if (!b.at) { b.at = now; continue; } if (now - b.at < 30000 || BSRC.get(b.t.source).size > 1) continue;
+    const mb = im.width * im.height * 4 / 1048576; if (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap) im.close(); else if (typeof HTMLCanvasElement !== 'undefined' && im instanceof HTMLCanvasElement) im.width = im.height = 0; else { b.at = Infinity; continue; } LG.freed++; LG.mb += mb; BITS.splice(--LG.i, 1); } }
+export { LG as LETGO, letGo, W as WARM, warmFrame };

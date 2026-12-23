@@ -202,3 +202,10 @@ made_field_computer.glb: made for the game.
 
 
 made_warehouse.glb, made_manor.glb, made_lab.glb, made_church.glb, made_water_tower.glb, made_greenhouse.glb, made_substation.glb, made_mast_base.glb, made_underpass.glb, made_tunnel_mouth.glb, made_culvert.glb, made_boat_shed.glb, made_heron.glb, and the photocopier, mannequin, payphones and two planters now in made_office_machines.glb and made_mall_set.glb: Fallow mainland and island source models, procedural geometry and materials, December 2026. Made for the game.
+
+## The remaster (December 2026), `public/scan/grown/`
+
+- `hand_right.glb`: the shape and skin weights of the bare hand from the generic hand of the WebXR Input Profiles (`@webxr-input-profiles/assets` 1.0.20, MIT License, (c) 2019 Amazon); the forearm, skeleton, gloves, nails, sleeve and pictures made for the game (`tools/blender/hands.py`).
+- `recorder.glb`: made for the game (`tools/blender/recorder.py`).
+- `bough_spruce_*`, `spray_*`: grown and rendered for the game (`tools/blender/boughs.py`).
+- Physics: Rapier (`@dimforge/rapier3d-compat`, Apache License 2.0).
