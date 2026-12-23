@@ -1,0 +1,13 @@
+// Takes worked on as spectra (drawn out, blurred, turned into another) are worked out in a thread of their own, by the engine's own arithmetic, so that the sound never waits for them.
+// The take goes to the thread, the new one comes back and is put on the card. If a thread cannot be had, the engine does it itself, a frame at a time, as it always did.
+//   specWork(m, ask, send, url)   m: the 'spec' message.   specNow(): [take being made, how far 0..1, how many are waiting] or null, as the engine says it
+let W = null, bad = false, busy = null, frac = 0; const list = [];
+const CODE = u => 'importScripts(' + JSON.stringify(u) + ');self.onmessage=function(v){var d=v.data,E=self.FallowEngine,e=Object.create(E.prototype);e.sr=d.sr;e.hq=1;e.files=new Map();e.used=0;e.sj=[];e.sdone=0;for(var id in d.files){var b=d.files[id].b;e.files.set(+id,{ch:b.length,b:b,len:b[0].length});}e.specMsg(d.m);var n=0;while(e.sj.length){e.specStep();if(e.sj.length&&++n%40===0)self.postMessage({f:e.sj[0].fr/e.sj[0].frames});}var f=e.sdone?e.files.get(d.m.dst):null;self.postMessage({done:1,b:f?f.b:null},f?f.b.map(function(x){return x.buffer;}):[]);};self.postMessage({up:1});';
+const specNow = () => (busy ? [busy.dst, +Math.min(0.999, frac).toFixed(3), list.length + 1] : null);
+function worker(url) { if (W || bad) return W; try { const b = URL.createObjectURL(new Blob([CODE(new URL(url, location.href).href)], { type: 'text/javascript' })); W = new Worker(b); } catch (e) { bad = true; W = null; } return W; }
+async function next(ask, send, url) { if (busy || !list.length) return; const m = busy = list.shift(); frac = 0; const own = () => { bad = true; if (W) W.terminate(); W = null; busy = null; send(m); for (const q of list.splice(0)) send(q); };
+  const w = worker(url); if (!w) return own(); const d = await ask({ type: 'dump', files: m.with === undefined ? [m.src] : [m.src, m.with] }); if (!d || !d.files || !d.files[m.src]) { busy = null; return next(ask, send, url); }
+  w.onerror = own; w.onmessage = e => { const r = e.data; if (r.up) return; if (!r.done) { frac = r.f; return; } busy = null; if (r.b) send({ type: 'setFile', id: m.dst, b: r.b, spec: 1 }, r.b.map(x => x.buffer)); next(ask, send, url); };
+  const files = {}, tr = []; for (const id in d.files) { files[id] = { b: d.files[id].b }; for (const x of d.files[id].b) if (!tr.includes(x.buffer)) tr.push(x.buffer); } w.postMessage({ sr: d.sr, files, m }, tr); }
+function specWork(m, ask, send, url) { if (bad || typeof Worker === 'undefined') return send(m); if (list.length >= 4) return; list.push(m); next(ask, send, url); }
+export { specWork, specNow };

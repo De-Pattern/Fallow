@@ -3,17 +3,21 @@
 import engineUrl from '../engine.js?url';
 import deepUrl from '../deep.js?url';
 import coldUrl from '../cold.js?url';
+import { Q } from './quality.js';
+import { specWork, specNow } from './specwork.js';
 
 const A = { hark: () => {},
   ac: null, node: null, eng: null, ready: false, mode: 'none',
   viz: { pk: 0, rec: -1, recLen: 0, files: [], left: 720, mic: [0, 0, 0, 0, 0], play: [0, 0, -1], deck: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], spk: [0, 0, 0, 0, 0, 0], aux: ['', 0], bin: 1, step: 0, nv: 0, gust: 0, hits: 0, seq: 0 },
 };
 const queue = [], waveCb = {}, asks = new Map(); let askId = 1;
-const send = (m, transfer) => { if (A.node) A.node.port.postMessage(m, transfer || []); else if (A.eng) onReply(A.eng.msg(m)); };
+const send = (m, transfer) => { if (m && m.type === 'spec' && !m.own) return specWork(m, ask, (q, t) => { if (q.type === 'spec') q.own = 1; send(q, t); }, engineUrl); if (A.node) A.node.port.postMessage(m, transfer || []); else if (A.eng) onReply(A.eng.msg(m)); };
 const post = (m, transfer) => { if (A.ready) send(m, transfer); else queue.push([m, transfer]); };
 // what the engine says went wrong in it (a message it could not read, a block it had to put right) is written to the console once each time it changes
 const illSeen = { n: -1 }, illCheck = v => { const i = v && v.ill; if (i && i[0] + i[1] !== illSeen.n) { if (illSeen.n >= 0 || i[0] + i[1] > 0) console.warn('engine: ' + i[0] + ' dropped, put right ' + i[1] + ' times (' + i[2] + ' numbers): ' + i[3]); illSeen.n = i[0] + i[1]; A.ill = i; } };
-function onReply(d) { if (!d) return; if (d.type === 'viz') { A.viz = d.v; A.vizAt = performance.now(); illCheck(d.v); } else if (d.type === 'ill') { console.error('engine block failed: ' + d.text); } else if (d.type === 'wave') { if (waveCb[d.slot]) waveCb[d.slot](d.w); } else if (d.type === 'reply') { const f = asks.get(d.rid); if (f) { asks.delete(d.rid); f(d.data); } } }
+// a readout is only sent when the last one has been read: a page held up for some seconds does not come back to hundreds of them
+const seen = v => { const s = specNow(); if (s) v.spec = s; A.viz = v; A.vizAt = performance.now(); illCheck(v); };
+function onReply(d) { if (!d) return; if (d.type === 'viz') { seen(d.v); if (A.node) A.node.port.postMessage({ type: 'seen' }); } else if (d.type === 'ill') { console.error('engine block failed: ' + d.text); } else if (d.type === 'wave') { if (waveCb[d.slot]) waveCb[d.slot](d.w); } else if (d.type === 'reply') { const f = asks.get(d.rid); if (f) { asks.delete(d.rid); f(d.data); } } }
 // ask the engine for something and wait for the answer (tape contents, a kept space, a measurement)
 const ask = (m, transfer) => new Promise(res => { const rid = askId++; asks.set(rid, res); post(Object.assign({}, m, { rid }), transfer); });
 const loadScript = url => new Promise((res, rej) => { const s = document.createElement('script'); s.src = url; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
@@ -27,8 +31,9 @@ async function startAudio() {
   A.out = A.ac.createGain(); A.out.gain.value = A.muted ? 0 : 1; A.out.connect(A.ac.destination);
   // the deep engine is there before the engine is made, or the engine goes on without it
   try { try { await A.ac.audioWorklet.addModule(deepUrl); } catch (e) { console.warn('the deep engine did not load', e); } try { await A.ac.audioWorklet.addModule(coldUrl); } catch (e) { console.warn('the cold engine did not load', e); } await A.ac.audioWorklet.addModule(engineUrl); A.node = new AudioWorkletNode(A.ac, 'fallow', { numberOfInputs: 0, outputChannelCount: [2] }); A.node.port.onmessage = e => onReply(e.data); A.node.onprocessorerror = e => console.error('the engine stopped', e); A.node.connect(A.out); A.mode = 'worklet'; }
-  catch (err) { await deepScript(); await loadScript(engineUrl); A.eng = new globalThis.FallowEngine(A.ac.sampleRate); const sp = A.ac.createScriptProcessor(1024, 0, 2); let c = 0; let ms = 0, fr = 0; sp.onaudioprocess = e => { const o = e.outputBuffer, t0 = performance.now(); A.eng.process(o.getChannelData(0), o.getChannelData(1), o.length); ms += performance.now() - t0; fr += o.length; if (fr >= A.ac.sampleRate) { A.eng.setLoad(ms / (fr / A.ac.sampleRate * 1000)); ms = 0; fr = 0; } if (++c % 2 === 0) { A.viz = A.eng.viz(); A.vizAt = performance.now(); illCheck(A.viz); } }; sp.connect(A.out); A.sp = sp; A.mode = 'page'; }
-  A.ready = true; for (const [m, t] of queue.splice(0)) send(m, t);
+  catch (err) { await deepScript(); await loadScript(engineUrl); A.eng = new globalThis.FallowEngine(A.ac.sampleRate); const sp = A.ac.createScriptProcessor(1024, 0, 2); let c = 0; let ms = 0, fr = 0; sp.onaudioprocess = e => { const o = e.outputBuffer, t0 = performance.now(); A.eng.process(o.getChannelData(0), o.getChannelData(1), o.length); ms += performance.now() - t0; fr += o.length; if (fr >= A.ac.sampleRate) { A.eng.setLoad(ms / (fr / A.ac.sampleRate * 1000)); ms = 0; fr = 0; } if (++c % 2 === 0) seen(A.eng.viz()); }; sp.connect(A.out); A.sp = sp; A.mode = 'page'; }
+  // the fine ears and the richer things (engine.js, 'hq'); less of it at once at low quality and on a phone
+  A.ready = true; send({ type: 'hq', on: 1, lite: Q.name === 'low' || Q.phone ? 1 : 0 }); for (const [m, t] of queue.splice(0)) send(m, t);
   wake();
 }
 // A phone that was locked, a call, another app: the sound is stopped for us and nobody starts it again. Any touch or key does, and coming back into view does.
