@@ -11,9 +11,9 @@ import { sky } from '../world/sky.js';
 import { precipU } from '../world/precip.js';
 import { addObj, colliders } from '../world/things.js';
 import { sstep, fbm, clamp, lerp } from '../core/util.js';
-import { G, P, eye } from '../game/state.js';
+import { G, P, eye, say } from '../game/state.js';
 import { wx, wt } from '../game/weather.js';
-import { part, model, rest, setFree, SEAM } from '../island/index.js';
+import { part, model, rest, setFree, SEAM, keep } from '../island/index.js';
 import * as lamps from '../island/lamps.js';
 import { sq, trailX, WALLS, AREAS, areaAt } from './plancore.js';
 import { glaciers, GL } from './glacier.js';
@@ -158,7 +158,8 @@ function way(dt) { const here = inNorth(P), lane = inLane(P), gy = groundH(P.x, 
     else if (here && P.z > N.pool.z - 0.5) { P.x = NLANE.x + (P.x - N.pool.x) * 0.5; { let z = NLANE.z - 26; while (z > NLANE.z - 60 && SEA_Y - groundH(P.x, z) < 2.75) z -= 0.25; P.z = z; } P.y = groundH(P.x, P.z); P.vy = 0; if (Math.cos(P.yaw) > -0.3) P.yaw = Math.PI; LANE.ok = LANE.clk; NP.moved = performance.now(); NP.crossings = (NP.crossings || 0) + 1; leave(); } }
   const m = NP.murk; MURK.style.display = m > 0.004 ? 'block' : 'none'; if (m > 0.004) MURK.style.opacity = (m * m * 0.985).toFixed(3); }
 const KEPT = { wt: null, env: null, envI: 1, map: null, mapAt: null };
-function arrive() { if (NP.in) return; NP.in = true; G.north = true; KEPT.wt = Object.assign({}, wt); Object.assign(wt, { cold: 1, rain: 0.34, wind: 0.12, fog: 0.5, cloud: 0.9 }); Object.assign(wx, wt); for (const f of NP.hooks) if (f.arrive) f.arrive(); }
+keep('north-named', () => NP.named ? 1 : 0, v => { NP.named = v ? 1 : 0; });
+function arrive() { if (NP.in) return; NP.in = true; G.north = true; if (!NP.named) { NP.named = 1; setTimeout(() => { if (NP.in) say('The Pale.', 8); }, 2500); } KEPT.wt = Object.assign({}, wt); Object.assign(wt, { cold: 1, rain: 0.34, wind: 0.12, fog: 0.5, cloud: 0.9 }); Object.assign(wx, wt); for (const f of NP.hooks) if (f.arrive) f.arrive(); }
 function leave() { if (!NP.in) return; NP.in = false; G.north = false; if (KEPT.wt) { Object.assign(wt, KEPT.wt); wt.cold = KEPT.wt.cold; } G.wxT = 20; sky.visible = true; if (KEPT.env && scene.environment === NP.env) scene.environment = KEPT.env; scene.environmentIntensity = 1; if (KEPT.map) { HU.hT.value = KEPT.map; HU.hAt.value.copy(KEPT.mapAt); } G.onIsle = false; G.isleQuiet = 1; hemi.color.set(0xcfd8e0); hemi.groundColor.set(0x30302c); for (const p of PUFF) { p.t = 9; p.s.visible = false; } for (const f of NP.hooks) if (f.leave) f.leave(); }
 
 // ---------- the air of the place, each frame after the weather has had its say: no sun, the sky's light, the haze, the snow held

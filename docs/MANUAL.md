@@ -326,7 +326,7 @@ Paths lead from the camp to a warehouse, a manor, a lab hut (the soldering bench
 
 ### Across the water: the Quiet
 
-The island is called the Quiet.
+The island is called the Quiet: the boat's line of directions names it, and you are told so the first time you step ashore.
 
 The country now ends in a shore, and past it is sea on every side. South of the mast a path runs down to a wooden dock, and a boat lies at it.
 
@@ -374,7 +374,7 @@ The wall is kept with the game as you left it. Nothing done to it cannot be smoo
 
 ### Under the north water: the Pale
 
-The place under the ice is called the Pale.
+The place under the ice is called the Pale: you are told so the first time you come through.
 
 **How the place lies (since 0.27).** Glaciers stand across it like walls, each with a gap on the marked way and one more to a side, so it is six areas one after another going north: the landing (the pool and its green lamp), the camp (the igloo), the gong field (the ice gong), the split spire (two leaning shards of ice), the ring (nine hooded ones round a bowl, humming), and the end. Through each gap the next is seen. Everything that was far off the way has been drawn in toward it.
 
