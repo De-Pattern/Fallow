@@ -44,3 +44,13 @@ function onHands(scene, o) { const hands = [makeHand(1), makeHand(-1)]; if (!han
         h.g.updateMatrixWorld(true); contact(h, K.at, _c).applyMatrix4(inv); q.tip.copy(_c); _d.copy(_c).sub(_w).applyQuaternion(_r.copy(q.q).invert()); q.off.lerp(_d, k(30)); if (q.held) { q.held.position.copy(_c); q.held.quaternion.copy(h.q); } } } };
   for (const q of H) q.q.setFromAxisAngle(Y, KIND.rest.yaw * q.side); for (let i = 0; i < 24; i++) O.update(0.03, i * 0.03); return O; }
 export { onHands, KIND as TOUCH };
+
+// The same hands out in the world, for a thing done where one stands rather than on a machine one has sat down at (a tape put into the television). They come from below the eye, whichever way
+// the walker faces; while they are at it the arm that is usually seen (arm.js) keeps out of the way, by G.handsBusy.
+const RS = [new V3(0.3, -0.62, -0.22), new V3(-0.3, -0.62, -0.22)], EL = [new V3(0.4, -0.66, 0.2), new V3(-0.36, -0.66, 0.2)];
+function worldHands(parent, camera) { let yaw = null, H = null; const O = { on: false, get h() { return H; },
+  touch(which, kind, p, m) { if (!H) { yaw = new THREE.Group(); parent.add(yaw); H = onHands(yaw, { s: 1, flat: false, rest: [[0.3, 0.6, 0.5], [-0.3, 0.6, 0.5]], elbow: [[0.4, 0.5, 0.8], [-0.4, 0.5, 0.8]] }); if (!H) { O.dead = 1; return; } H.show(false); } if (O.dead) return;
+    camera.getWorldDirection(_t); yaw.rotation.y = Math.atan2(-_t.x, -_t.z); parent.worldToLocal(yaw.position.copy(p)); yaw.updateWorldMatrix(true, true); for (const q of H.H) { const i = q.side > 0 ? 0 : 1; q.rest.copy(H.W.worldToLocal(camera.localToWorld(_t.copy(RS[i])))); q.elbow.copy(H.W.worldToLocal(camera.localToWorld(_t.copy(EL[i])))); if (!O.on) { q.p.copy(q.rest); q.v.set(0, 0, 0); } } O.on = true; H.show(true);
+    H.touch(which, kind, 0, 0, 0, m); },
+  off() { if (H) H.off(); }, update(dt, t) { if (!O.on || !H) return; H.update(dt, t); if (!H.busy() && H.H.every(q => q.p.distanceTo(q.rest) < 0.12)) { O.on = false; H.show(false); } } }; return O; }
+export { worldHands };

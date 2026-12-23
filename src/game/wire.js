@@ -5,6 +5,7 @@
 // strong they are. A reel-to-reel plays a take as tape; cabled to a thing, the tape is heard through that thing (a barrel of water, a pipe,
 // a skull); and the tape can be set alight.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rr, clamp } from '../core/util.js';
 import { groundH } from '../world/land.js';
 import { scene, MAT3, mesh, box, cyl, sph, still } from '../world/gfx.js';
@@ -59,10 +60,11 @@ const DRESSED = []; { const put = (id, g, keep) => { const src = MODELS['made_' 
 for (const [i, x, z] of [[0, cx + 2.9, cz - 5.2], [1, cx + 15.3, cz - 10.2]]) { const y = gy(x, z), m = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.03, 6, 16), cableMat); m.rotation.x = Math.PI / 2; m.position.set(x, y + 0.04, z); scene.add(m); if (MODELS.made_cable_coil) { const c = MODELS.made_cable_coil.clone(true); c.rotation.x = -Math.PI / 2; c.position.z = 0.04; m.add(c); m.material = new THREE.MeshBasicMaterial({ visible: false }); } thing('wcoil' + i, { name: 'a coil of cable', mat: 'cable', size: 0.5, mesh: m, r: 0.3, verbs: 's', far: 3, lookDown: 1, coil: 1, take: part('cable', 'cable', 0.5, 'comp'), field: () => ['[F] take it: two more cables'] }); }
 const rillObj = FIELD.RILL && FIELD.RILL.pool ? thing('wrill', { name: 'where the rill falls', mat: 'earth', size: 1, pos: new V3(FIELD.RILL.pool[0], FIELD.RILL.pool[1] + 0.1, FIELD.RILL.pool[2]), r: 0.7, verbs: 's', far: 3, lookDown: 1, src: 'rill' }) : null;
 const fireObj = objs.find(o => o.studio); if (fireObj) fireObj.src = 'fire';
-// ---------- cables
+// ---------- cables. At each end a spring clip: two sprung steel jaws and a rubber boot over the wire
+const CLIP = [mergeGeometries([-1, 1].map(s => new THREE.BoxGeometry(0.011, 0.003, 0.05).rotateX(s * 0.16).translate(0, s * 0.006, -0.012).toNonIndexed()).concat([new THREE.TorusGeometry(0.006, 0.0022, 6, 14).rotateY(Math.PI / 2).translate(0, 0, 0.004).toNonIndexed()])), new THREE.CylinderGeometry(0.0062, 0.0105, 0.045, 12).rotateX(Math.PI / 2).translate(0, 0, 0.032)];
 const byId = id => objs.find(o => o.id === id);
 function cableMesh(a, b) { const d = a.distanceTo(b), n = 14, pts = []; for (let i = 0; i <= n; i++) { const t = i / n, x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t, lie = gy(x, z) + 0.02, hang = a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * Math.min(2.5, 0.3 + d * 0.2); pts.push(new V3(x + 0.06 * Math.sin(t * 17), Math.max(lie, hang), z + 0.06 * Math.cos(t * 13))); } const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.009, 5), cableMat); m.castShadow = false; scene.add(m);
-  for (const p of [a, b]) { const k = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.05, 8), plugMat); k.position.copy(p); m.add(k); k.position.sub(m.position); } return m; }
+  for (const p of [a, b]) { const k = new THREE.Group(), s = new THREE.Mesh(CLIP[0], plugMat), h = new THREE.Mesh(CLIP[1], cableMat); k.add(s, h); k.position.copy(p); k.lookAt(p === a ? pts[1] : pts[n - 1]); m.add(k); } return m; }
 // a cable between a thing and a tree of the patch forest carries sound as well as blows: from the thing, into the tree's first ring; from the tree, onto the thing (a tree that ticks strikes it, one that sounds drives it)
 const CTL = new Set(['func', 'clock', 'dsig', 'logic', 'bits', 'follow']);
 function tapOf(c, on) { const ta = c.a.tree, tb = c.b.tree; if (!!ta === !!tb) return; const T = ta || tb, o = ta ? c.b : c.a; if (!o.d || o.water) return; const key = ta ? o.id + '~p' : o.id, d = Object.assign({}, o.d, { p: [o.pos.x, o.pos.y, o.pos.z] }); W.taps = (W.taps || 0) + (on ? 1 : -1); post(on ? { type: 'patch', op: 'tap', id: T.id, key, d, out: ta ? 1 : 0, o: 0, ctl: ta && CTL.has(T.kind) ? 1 : 0, g: 1 } : { type: 'patch', op: 'untap', id: T.id, key }); }
@@ -104,7 +106,7 @@ let wt = 0, ft = 1, rb = 0; function updateWire(dt, t) { if (!G.started) return;
   // the reel. Its tape is pulled by hand (the right button held on it, and the mouse up for faster or down for slower; let go and it comes back to its own speed).
   // Alight, the take is not lost: it is heard more and more as a cloud of grains of itself, denser, shorter, further scattered in place and pitch, as the fire takes hold.
   const r = W.reel; r.rate = r.rate || 1; if (!W.pull && Math.abs(r.rate - 1) > 0.002) r.rate += (1 - r.rate) * Math.min(1, dt * 1.6); r.burn = clamp(r.burn + (r.fire && r.on ? dt / 6 : -dt / 2.5), 0, 1); const burning = r.burn > 0.002 && r.on;
-  reel.deck.update(dt, t, { on: r.on, rate: r.rate, burn: r.burn, pulling: !!W.pull && r.on, has: r.id >= 0 }); G.handsBusy = reel.deck.busy();
+  reel.deck.update(dt, t, { on: r.on, rate: r.rate, burn: r.burn, pulling: !!W.pull && r.on, has: r.id >= 0 }); { const b = reel.deck.busy(); if (b || W.hb) G.handsBusy = b; W.hb = b; }
   if (r.on) { rb -= dt; if (rb < 0 && (burning || Math.abs((r.sentRate || 1) - r.rate) > 0.004)) { rb = 0.09; playReel(); if (burning && Math.random() < 0.35) postEvent('twig', rel(reel.o.pos), { vel: 0.15 + 0.3 * r.burn }); }
     if (A.ready && (burning || r.cloudOn)) { const q = rel(reel.o.pos), d = Math.hypot(P.x - reel.o.pos.x, P.z - reel.o.pos.z), b = r.burn; r.scan = ((r.scan || 0) + dt * 0.035 * r.rate) % 1; r.cloudOn = burning; post({ type: 'cloud', i: 3, c: { on: burning ? 1 : 0, slot: r.id, dens: 5 + 70 * b * b, dur: 0.24 - 0.19 * b, pos: r.scan, spread: 0.02 + 0.6 * b, pitch: r.rate, pscat: 0.02 + 0.55 * b * b, g: 1.9 * Math.sqrt(b) / (1 + d * d / 30), pan: q.pan || 0, width: 0.25 + 0.65 * b, p: [reel.o.pos.x, reel.o.pos.y, reel.o.pos.z] } }); r.grains = (r.grains || 0) + 1; } }
   reel.flight.intensity = burning && r.burn > 0.1 ? (0.6 + 3.8 * r.burn) * (0.8 + 0.2 * Math.sin(t * 23) + 0.12 * Math.sin(t * 41.3)) : 0;
