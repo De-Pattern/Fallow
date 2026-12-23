@@ -25,7 +25,7 @@ const POSE = {
   knuckle: F([1.12, 1.66, .7], [1.05, 1.72, .72], [1.2, 1.66, .8], [1.26, 1.6, .85], [.52, .7, .5, .7], 0),
   nail: F([.42, .72, .5], [.5, .8, .55], [.62, .86, .55], [.72, .86, .55], [.2, .35, .3, .25], .04),
   cup: F([.34, .42, .26], [.38, .46, .28], [.42, .48, .3], [.46, .48, .3], [.35, .4, .1, .1], -.03),
-  dev: F([.45, 1.1, .3], [.5, 1.13, .33], [.56, 1.13, .33], [.62, 1.07, .3], [.33, 1, .3, .5], .03),
+  dev: F([.241, .684, .683], [.243, .703, .702], [.245, .722, .721], [.247, .742, .741], [-.194, -.206, -.03, .705], -.008),   // solved, not posed: tools/grip.mjs
   bow: F([.62, .95, .5], [.82, 1.0, .52], [.86, .98, .5], [.6, .72, .4], [.5, .72, .62, .72], .03),
 };
 const _a = new V3(), _b = new V3(), _c = new V3(), _q = new Qn(), _q2 = new Qn(), _q3 = new Qn(), _m = new THREE.Matrix4();
@@ -39,7 +39,7 @@ function makeHand(side) { if (!SRC) return null; const g = new THREE.Group(), ro
   mesh.material = skin(mesh.material); mesh.frustumCulled = false; mesh.castShadow = false; mesh.receiveShadow = false; if (side < 0) g.scale.x = -1;
   const Rf = rest.forearm.clone(), RfI = Rf.clone().invert(), Rh = Rf.clone().multiply(rest.hand);
   const cur = new Float32Array(17), vel = new Float32Array(17), tgt = new Float32Array(17); { const p = POSE.rest; p.f.flat().concat(p.t, p.s).forEach((v, i) => { cur[i] = tgt[i] = v; }); }
-  const H = { g, B, mesh, side, pose: 'rest', seed: side > 0 ? 3.1 : 8.7, wrist: new V3(), q: new Qn(), palm: new V3(), tip: new V3(), nudge: new Float32Array(17),
+  const H = { g, B, mesh, side, cur, tgt, pose: 'rest', seed: side > 0 ? 3.1 : 8.7, wrist: new V3(), q: new Qn(), palm: new V3(), tip: new V3(), nudge: new Float32Array(17),
     // mix of two grips: k of b over a
     set(a, b, k) { H.pose = k > 0.5 && b ? b : a; const p = POSE[a] || POSE.rest, r = b ? POSE[b] : null; let i = 0; for (let f = 0; f < 4; f++) for (let j = 0; j < 3; j++, i++) tgt[i] = r ? p.f[f][j] + (r.f[f][j] - p.f[f][j]) * k : p.f[f][j]; for (let j = 0; j < 4; j++, i++) tgt[i] = r ? p.t[j] + (r.t[j] - p.t[j]) * k : p.t[j]; tgt[16] = r ? p.s + (r.s - p.s) * k : p.s; },
     // a knock felt in the fingers

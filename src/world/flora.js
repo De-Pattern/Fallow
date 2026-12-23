@@ -70,6 +70,7 @@ function broadleaf() { const geos = [], leaves = [], H = RR(9, 13);
     o.position.set(x, groundH(x, z), z); o.rotation.set(lean, R() * 7, lean * 0.6); o.scale.setScalar(s); o.updateMatrix(); const M = o.matrix.clone(); per[k].push(M); colliders.push({ x, z, r: 0.32 * s + 0.08 }); flora.trunks.push({ kind: 't', x, z, r: 0.32 * s, k, h }); n++;
     for (const b of K.boughs) bM.push(_m.multiplyMatrices(M, b).clone()); for (const b of K.sprays) sM.push(_m.multiplyMatrices(M, b).clone());
     if (k >= 5 && R() < 0.55) for (const [p, w, yaw] of K.leaves) { if (R() < 0.6) { o.position.copy(p).applyMatrix4(M); o.position.y -= w * s * 0.35; o.rotation.set(RR(-0.3, 0.3), yaw, RR(-0.3, 0.3)); o.scale.set(w * s, w * s * RR(0.7, 1), w * s); o.updateMatrix(); const LM = o.matrix.clone(); LM.kind = k - 5; lM.push(LM); } } }
+  flora.kinds = kinds.map(K => K.geo); /* the shapes themselves, for a wood that stands somewhere else (drowned.js) */
   const bark = [pbr('pine_bark', { wx: 1 }), pbr('bark_willow', { wx: 1 })]; flora.trees = n;
   kinds.forEach((K, k) => { for (let q = 0; q < 4; q++) { const L = per[k].filter(M => (M.elements[12] > 0 ? 1 : 0) + (M.elements[14] > 0 ? 2 : 0) === q); if (!L.length) continue; const m = new THREE.InstancedMesh(K.geo, bark[k < 5 ? 0 : 1], L.length); L.forEach((M, i) => m.setMatrixAt(i, M)); m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); scene.add(m); } });
   // needle and leaf cards

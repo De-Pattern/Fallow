@@ -6,6 +6,7 @@ import { sstep } from '../core/util.js';
 import { GROUND } from './assets.js';
 import { scene, mesh, SM, tex } from './gfx.js';
 import { U } from './uniforms.js';
+import { Q } from '../core/quality.js';
 import { wavy } from './ripples.js';
 
 const TW = 560, TS = 176, SP = 384;
@@ -25,24 +26,28 @@ const NOISE = `float gh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758
 // rings where drops land, as a slope to add to the water's normal
 const RINGS = `vec2 rings(vec2 p, float t, float amt){ vec2 s=vec2(0.); for(int k=0;k<2;k++){ vec2 q=p*(k==0?2.6:4.3)+float(k)*17.3; vec2 c=floor(q); float ph=fract(t*(1.6+float(k)*.5)+gh(c)*5.); vec2 o=fract(q)-.5-(vec2(gh(c+floor(t*1.6+gh(c)*5.)),gh(c*1.7-floor(t*1.6+gh(c)*5.)))-.5)*.6; float r=length(o); float wv=sin(r*52.-ph*20.)*smoothstep(.42,.0,r)*(1.-ph)*smoothstep(0.,.08,r); s+=normalize(o+1e-4)*wv; } return s*amt; }`;
 const terrain = (() => { const g = new THREE.PlaneGeometry(TW, TW, TS, TS); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, groundH(p.getX(i), p.getZ(i))); g.computeVertexNormals();
-  const mat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
+  const mat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }); if (Q.taa) mat.defines = Object.assign(mat.defines || {}, { PLX: Q.name === 'high' ? 10 : 6 });
   mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, { gAlb: { value: GROUND.alb }, gNrm: { value: GROUND.nrm }, splat: { value: splat }, wet: U.wet, gt: U.time, snowAmt: U.snow, rainAmt: U.rain });
     sh.vertexShader = 'varying vec3 vWp; varying vec3 vNw;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xyz; vNw=normalize(mat3(modelMatrix)*normal);');
     sh.fragmentShader = `varying vec3 vWp; varying vec3 vNw; uniform sampler2DArray gAlb,gNrm; uniform sampler2D splat; uniform float wet,gt,snowAmt,rainAmt; float gPud=0.,gRough=1.,gAo=1.; vec3 gN=vec3(0.,1.,0.);
       ${NOISE} ${RINGS}
       ` + sh.fragmentShader.replace('#include <map_fragment>', `{
-        vec2 uv=vWp.xz*.37, dx=dFdx(uv), dy=dFdy(uv); vec4 sp=texture2D(splat,vWp.xz/${TW.toFixed(1)}+.5); float big=gf(vWp.xz*.035), mid=gf(vWp.xz*.31+11.);
+        vec2 uv=vWp.xz*.37, dx=dFdx(uv), dy=dFdy(uv); vec4 sp=texture2D(splat,vWp.xz/${TW.toFixed(1)}+.5); float gd=length(vWp-cameraPosition);
+#ifdef PLX
+ if(gd<15.){ vec3 V=normalize(cameraPosition-vWp); float ly=sp.b>.5?4.:sp.r>.5?0.:sp.g>.5?2.:3.; vec2 st=V.xz/max(V.y,.32)*.042*(1.-smoothstep(9.,15.,gd)); vec2 q=uv+st*.5; float z=0.; for(int i=0;i<PLX;i++){ float hh=textureGrad(gAlb,vec3(q,ly),dx,dy).a; float t=1.-(float(i)+.5)/float(PLX); if(hh>t){ z=1.; break; } q-=st/float(PLX); } uv=q; }
+#endif
+        float big=gf(vWp.xz*.035), mid=gf(vWp.xz*.31+11.);
         float w[6]; w[0]=sp.r; w[4]=sp.b*(1.-sp.r); w[2]=sp.g*(1.-sp.r)*(1.-sp.b); w[1]=clamp(sp.r*(1.-sp.r)*3.+smoothstep(.55,.75,mid)*.5*(1.-sp.b),0.,1.)*(1.-w[0]); w[3]=max(0.,1.-w[0]-w[1]-w[2]-w[4])+.02;
         float up=smoothstep(.75,.95,vNw.y); w[5]=snowAmt*up*smoothstep(.25,.6,mid*.6+big*.5+snowAmt*.5)*2.;
         vec4 a[6]; vec4 n[6]; float mx=0.;
         for(int i=0;i<6;i++){ if(w[i]>.004){ a[i]=textureGrad(gAlb,vec3(uv,float(i)),dx,dy); n[i]=textureGrad(gNrm,vec3(uv,float(i)),dx,dy); w[i]=w[i]+a[i].a*.55*min(1.,w[i]*6.); mx=max(mx,w[i]); } else { a[i]=vec4(0.); n[i]=vec4(.5,.5,1.,1.); w[i]=0.; } }
         vec4 A=vec4(0.), N=vec4(0.); float ws=0.; for(int i=0;i<6;i++){ float b=max(w[i]-mx+.14,0.); A+=a[i]*b; N+=n[i]*b; ws+=b; } A/=ws; N/=ws;
-        vec3 col=A.rgb*(.72+.5*big)*(.85+.3*mid); float por=clamp(1.-sp.b*.5-w[5],.2,1.);
+        vec3 col=A.rgb*(.80+.52*big)*(.88+.32*mid); col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.12); float por=clamp(1.-sp.b*.5-w[5],.2,1.);
         float lowN=gf(vWp.xz*.23+3.)+.12*gn(vWp.xz*1.7); float level=(sp.a*.62+lowN*.5)*smoothstep(.04,.5,wet)+wet*.12;
         gPud=smoothstep(0.,.045,level-A.a*.3-.42)*up*(1.-clamp(w[5]*2.,0.,1.));
         col*=mix(1.,.5,wet*por*(1.-w[5])); col=mix(col,col*.22+vec3(.012,.013,.011),gPud*.92);
         vec2 nx=N.xy*2.-1.; vec2 rp=rings(vWp.xz,gt,rainAmt*.5)+vec2(gn(vWp.xz*5.+gt*.6)-.5,gn(vWp.xz*5.-gt*.5+9.)-.5)*.03;
-        nx=mix(nx*1.25,rp,gPud); gN=normalize(vNw+vec3(nx.x,0.,nx.y));
+        { vec3 dn=texture(gNrm,vec3(vWp.xz*1.9,sp.b>.5?4.:0.)).xyz; nx+=(dn.xy*2.-1.)*.55*(1.-smoothstep(3.,11.,gd)); } nx=mix(nx*1.5,rp,gPud); gN=normalize(vNw+vec3(nx.x,0.,nx.y));
         gRough=mix(mix(N.b,N.b*.5,wet*por),.035,gPud); gAo=mix(N.a,1.,gPud);
         diffuseColor.rgb=col*mix(1.,gAo,.7); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gRough;')

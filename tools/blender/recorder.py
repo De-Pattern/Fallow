@@ -1,4 +1,4 @@
-# The handheld recorder: a waisted case with two crossed capsules between guard arms, a screen under black glass, a row of three keys with a ringed one to record, and a round pad below.
+# The handheld recorder: a waisted case with two crossed capsules, a screen under black glass, a row of three keys with a ringed one to record, and a round pad below.
 # No maker's name is on it. Frame: x right, y toward the capsules, z out of the face; the game's keys are nodes called key_<name>, each with its origin where it is pressed.
 #   python tools/blender/recorder.py <out.glb> [preview.png]
 import bpy, bmesh, math, sys
@@ -56,9 +56,6 @@ for s in (-1, 1):
     for k in range(7):
         a = k / 7 * 6.28319
         for z0, z1 in ((.0117, .0148), (.0159, .0184)): me = bpy.data.meshes.new('p'); b = bmesh.new(); bmesh.ops.create_cube(b, size=1, matrix=M @ Matrix.Rotation(a + (z0 > .013) * .45, 4, 'Z') @ Matrix.Translation((.0084, 0, (z0 + z1) / 2)) @ Matrix.Diagonal((.0012, .0024, z1 - z0, 1))); b.to_mesh(me); b.free(); o = bpy.data.objects.new('p', me); C.objects.link(o); me.materials.append(CHR); add(o)
-    cu = bpy.data.curves.new('g', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = .00165; cu.bevel_resolution = 5; cu.resolution_u = 14; sp = cu.splines.new('BEZIER'); P = [(s * .0318, .0735, .001), (s * .0352, .0905, .001), (s * .0318, .1045, .001), (s * .0225, .1105, .001)]; sp.bezier_points.add(len(P) - 1)
-    for q, p in zip(sp.bezier_points, P): q.co = p; q.handle_left_type = q.handle_right_type = 'AUTO'
-    cu.use_fill_caps = True; o = bpy.data.objects.new('g', cu); C.objects.link(o); bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.convert(target='MESH'); o = bpy.context.object; o.data.materials.append(BAR); bpy.ops.object.shade_smooth(); add(o)
 # ---- the three keys, and the ring of light round the one that records
 yT = -.0118
 for n, x in (('stop', -.0195), ('play', 0)):

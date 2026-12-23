@@ -18,8 +18,9 @@
     "pack": "node tools/pack.mjs"
   },
   "dependencies": {
-    "three": "^0.187.0",
-    "meshoptimizer": "^1.3.0"
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "meshoptimizer": "^1.3.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",

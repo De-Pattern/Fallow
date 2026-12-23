@@ -1,0 +1,18 @@
+// Fire with a body. Not a picture on a sheet: a small block of air walked through by the eye's own rays, in which burning gas climbs, tears into tongues, leans with the wind and goes out.
+// makeFlame({ r, h, wind, dir, t, lit }): a mesh standing on the ground at its own origin, r metres across at the foot and about h high. lit (0..1) is how well it burns.
+import * as THREE from 'three';
+import { Q } from '../core/quality.js';
+const VS = 'varying vec3 vL; varying vec3 vC; void main(){ vL = position; vC = (inverse(modelMatrix) * vec4(cameraPosition, 1.)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
+const FS = `varying vec3 vL, vC; uniform float t, wind, lit, R, H; uniform vec2 dir;
+  float h3(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+  float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+  // how much is burning at a place: a foot broad and blue-dark in its middle, a waist, then tongues that come away
+  float gas(vec3 p, out float hot){ float y = p.y / H; vec2 q = p.xz / R; q -= dir * wind * y * y * 1.5; float sw = n3(vec3(q * 1.1 + 5., p.y * 2.1 / H - t * 1.35)) - .5, sv = n3(vec3(q * 1.1 + 19., p.y * 2.1 / H - t * 1.2)) - .5; q += vec2(sw, sv) * (.35 + 1.5 * y); float r = length(q);
+    float tongue = n3(vec3(q * 2.1, p.y * 3.2 / H - t * 2.5)) * .62 + n3(vec3(q * 4.7, p.y * 7. / H - t * 4.3)) * .38; float prof = mix(1., .52, smoothstep(0., .6, y)) * (1. - smoothstep(.35, 1.05, y + (1. - tongue) * .55));
+    float d = (1. - r / max(prof, .02)) + (tongue - .44) * 1.35 * smoothstep(.02, .4, y); d *= smoothstep(0., .05, y); hot = clamp(d * 1.2 * (1. - y * .75), 0., 1.); return max(d, 0.) * lit; }
+  void main(){ vec3 ro = vC, rd = normalize(vL - vC), bx = vec3(R * 1.7, H, R * 1.7), a = (vec3(-bx.x, 0., -bx.z) - ro) / rd, b = (bx - ro) / rd, lo = min(a, b), hi = max(a, b); float t0 = max(max(lo.x, max(lo.y, lo.z)), 0.), t1 = min(hi.x, min(hi.y, hi.z)); if (t1 <= t0) discard;
+    float st = (t1 - t0) / float(STEPS), s = t0 + st * fract(sin(dot(gl_FragCoord.xy + fract(t) * 61., vec2(12.9898, 78.233))) * 43758.5453); vec3 c = vec3(0.); float al = 0.;
+    for (int i = 0; i < STEPS; i++) { vec3 p = ro + rd * s; float hot, d = gas(p, hot); if (d > .001) { float y = p.y / H, k = d * st / R; vec3 e = mix(vec3(1.1, .13, .012), vec3(1.5, .5, .07), smoothstep(.02, .38, hot)); e = mix(e, vec3(1.7, 1.12, .55), smoothstep(.35, .95, hot)); e = mix(e, vec3(.09, .16, .5), .55 * smoothstep(.12, .0, y) * smoothstep(.8, .2, hot)); c += e * k * 7.5 * (1. - al * .5); al = min(1., al + k * 1.3); } s += st; }
+    gl_FragColor = vec4(c, al * .4); }`;
+function makeFlame(o) { const r = o.r || 0.24, h = o.h || 0.85, g = new THREE.BoxGeometry(r * 3.4, h, r * 3.4).translate(0, h / 2, 0), m = new THREE.Mesh(g, new THREE.ShaderMaterial({ defines: { STEPS: Q.name === 'high' ? 26 : Q.name === 'medium' ? 16 : 9 }, uniforms: { t: o.t, wind: o.wind || { value: 0 }, dir: o.dir || { value: new THREE.Vector2(1, 0) }, lit: o.lit || { value: 1 }, R: { value: r }, H: { value: h } }, vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, fog: false })); m.renderOrder = 4; m.castShadow = false; return m; }
+export { makeFlame };
