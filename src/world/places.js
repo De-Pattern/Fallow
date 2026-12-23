@@ -23,7 +23,7 @@ const coll = (x, z, r) => colliders.push({ x, z, r });
 const pool = (name, x, y, z, r) => { const m = mk(new THREE.CircleGeometry(r, 20), M.water, x, y, z, 0, -Math.PI / 2); m.castShadow = false; addObj({ name, mat: 'earth', size: 1, pos: new THREE.Vector3(x, y, z), r: r * 0.9, water: 1, verbs: 's', far: Math.max(3, r), lookDown: 1 }); return m; };
 // a passage along x under a bank of earth: two walls, a slab, a floor, the bank heaped either side and over
 function passage(name, cx, cz, y, L, W, H, mat, top, zone, fit) { const n0 = scene.children.length; wb(cx - L / 2, cz - W / 2 - 0.5, cx + L / 2, cz - W / 2, y, H, mat); wb(cx - L / 2, cz + W / 2, cx + L / 2, cz + W / 2 + 0.5, y, H, mat); mesh(box(L, 0.5, W + 1), mat, cx, y + H + 0.25, cz); const inner = since(n0); mesh(box(L, 0.08, W), MAT3.concfloor, cx, y + 0.02, cz); if (fit) shell(fit.id, [cx, y, cz], Object.assign({ olds: inner }, fit));
-  { const a = W / 2 + 0.5, T = (fit && fit.T) || H + 1.1, run = (fit && fit.run) || 9; if (fit && fit.noTop) top = null; prism(L - 0.3, [[-a - run, -0.4], [-a - 1.2, T], [a + 1.2, T], [a + run, -0.4], [a - 0.05, -0.4], [a - 0.05, H + 0.45], [-a + 0.05, H + 0.45], [-a + 0.05, -0.4]], MAT3.mossrock, cx, y, cz); if (top) mesh(box(L - 0.3, 0.12, a * 2 + 2.4), top, cx, y + T + 0.06, cz); }
+  { const a = W / 2 + 0.5, T = (fit && fit.T) || H + 1.1, run = (fit && fit.run) || 9; if (fit && fit.noTop) top = null; void run; if (top) mesh(box(L - 0.3, 0.12, a * 2 + 2.4), top, cx, y + T + 0.06, cz); }
   zones.push(Object.assign({ x0: cx - L / 2, z0: cz - W / 2, x1: cx + L / 2, z1: cz + W / 2, indoor: 1, y: y + 0.06, ground: 'stone', h: H, name }, zone)); }
 
 // ---------- 1. the flooded underpass: the longest echo there is, ankle deep

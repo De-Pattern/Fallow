@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Q } from '../core/quality.js';
-import { FLOORS, SITES, groundH, pathDist, forest } from './land.js';
+import { FLOORS, SITES, groundH as landG, overH, pathDist, forest } from './land.js';
+const groundH = (x, z) => { const o = overH(x, z); return o ? Math.max(o.h, landG(x, z)) : landG(x, z); };
 import { scene, renderer, cyl } from './gfx.js';
 import { pbr, parts, wxOf } from './assets.js';
 import { NOISE, HGLSL, hmap, HU } from './ground.js';
