@@ -1107,3 +1107,21 @@ The job is `docs/island/PROPOSAL.md`; each part was built from a spec in `docs/i
 - [x] Released as 0.25 (23 December 2026): web, Windows, Android, iPhone, the store
 - [x] 0.26: nothing thin can be run through; the way to the halves; two cats; a character for every solid thing; fences played
 - [x] Released as 0.26 (23 December 2026): web, Windows, Android, iPhone (third try: GitHub cancelled the first two runs), the store
+
+## After the first real playthrough (23 December 2026): `docs/north/FIXES-1.md` and `docs/island/FIXES-2.md`. Released when all of it is done (the owner lifted the wait the same evening).
+
+- [ ] 1. Why so much was missing: found, and each thing answered for
+- [ ] 2. The Fathom: under the ice, one body, parallax, the roll
+- [ ] 3. The Projector: a head on a neck, the beam, the sky moving with it
+- [ ] 4. The sky: stars, aurora, the birds that peck
+- [ ] 5. The space: glaciers, landmarks, the wind's loudspeakers, more things
+- [ ] 6. The volcanoes: keys set the pitch, bubbles
+- [ ] 7. The urchin and the keys
+- [ ] 8. Scraping everywhere, more variance
+- [ ] 9. The ten tapes
+- [ ] 10. The Congregation, beetles, runners, bear
+- [ ] 11. Breath and shiver
+- [ ] 12. The recorder catches everything heard
+- [ ] 13. Running on a phone
+- [ ] Job 2: the five stay on the island; the computer at their fire; kept games put right
+- [ ] Tested on a phone and on desktop; one checklist for the owner

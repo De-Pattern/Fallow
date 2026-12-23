@@ -15,15 +15,17 @@ import { G, P, eye } from '../game/state.js';
 import { wx, wt } from '../game/weather.js';
 import { part, model, rest, setFree, SEAM } from '../island/index.js';
 import * as lamps from '../island/lamps.js';
+import { sq, trailX, WALLS, AREAS, areaAt } from './plancore.js';
+import { glaciers, GL } from './glacier.js';
 
 const V3 = THREE.Vector3, N = NORTH, LOW = Q.name === 'low', TAU = Math.PI * 2;
 // where things are, from the middle (x east, z south): every other file of the place reads these
-const at = (x, z) => [N.x + x, N.z + z], PLAN = { pool: [N.pool.x, N.pool.z], camp: at(30, 150), tv: at(45, 141), chunks: at(10, 90), ring: at(-30, -110), shrine: at(-64, -150), corridor: at(0, -160), projector: at(0, -231),
-  holes: [['a', -90, 90, 1, 0.3], ['b', 20, 10, 1, 2.1], ['c', -40, -60, 1, 4], ['d', 110, -40, 1, 1.2], ['a', 150, 60, 0.72, 3.3], ['c', 60, 185, 0.8, 5.1], ['b', -150, -30, 1.25, 0.9], ['c', 85, -150, 1.2, 2.6]].map(([k, x, z, s, yaw]) => ({ k, x: N.x + x, z: N.z + z, s, yaw })),
+const at = (x, z) => { const q = sq(x, z); return [N.x + q[0], N.z + q[1]]; }, PLAN = { pool: [N.pool.x, N.pool.z], camp: at(30, 150), tv: at(45, 141), chunks: at(10, 90), ring: at(-30, -110), shrine: at(-64, -150), corridor: at(0, -160), projector: at(0, -231),
+  holes: [['a', -90, 90, 1, 0.3], ['b', 20, 10, 1, 2.1], ['c', -40, -60, 1, 4], ['d', 110, -40, 1, 1.2], ['a', 150, 60, 0.72, 3.3], ['c', 60, 185, 0.8, 5.1], ['b', -150, -30, 1.25, 0.9], ['c', 85, -150, 1.2, 2.6]].map(([k, x, z, s, yaw]) => { const q = sq(x, z); return { k, x: N.x + q[0], z: N.z + q[1], s, yaw }; }),
   lamps: [[-8, 196], [52, 128], [-96, 62], [96, 6], [-22, -62], [14, -128], [-70, -168], [8, -206]].map(([x, z]) => at(x, z)),
   cracks: [[[-190, 60], [-120, 44], [-60, 52], [0, 30], [70, 42], [140, 20], [200, 34]], [[-150, -40], [-90, -22], [-30, -34], [40, -10], [100, -30], [170, -80]], [[-40, 150], [-24, 90], [-44, 40], [-20, -20], [-36, -90], [-10, -150]], [[60, 42], [82, 80], [120, 110]], [[-90, -22], [-120, -70], [-170, -96]]].map(c => c.map(([x, z]) => at(x, z))),
   trails: [[[0, 205], [8, 180], [30, 152], [18, 110], [10, 60], [0, 10], [-20, -60], [-30, -106], [-10, -150], [0, -205]], [[30, 152], [70, 120], [96, 70]], [[10, 60], [-50, 70], [-90, 90]], [[-30, -106], [-64, -150]]].map(c => c.map(([x, z]) => at(x, z))) };
-const NP = { PLAN, in: false, k: 0, murk: 0, t: 0, B: 1, skyQ: new THREE.Quaternion(), made: false, lamps: [], floorU: null, breath: { n: 0, t: 2, hard: 0 }, shiver: { t: 70, k: 0, n: 0 }, moved: 0, hooks: [], say: null };
+const NP = { PLAN, in: false, k: 0, murk: 0, t: 0, B: 1, skyQ: new THREE.Quaternion(), made: false, lamps: [], floorU: null, breath: { n: 0, t: 2, hard: 0, out: 0, shake: 0 }, shiver: { t: 24, k: 0, n: 0, len: 2, bursts: 2 }, moved: 0, hooks: [], say: null };
 G.northP = NP;
 
 // ---------- what the ice is like at a place: how much snow lies on it, how clear it is, how near a crack. The map the floor wears is drawn from these, and feet ask them too
@@ -50,10 +52,15 @@ function floorMat() { const m = new THREE.MeshStandardMaterial({ color: 0xffffff
       ice=mix(ice,vec3(.035,.10,.20),mk.b*mk.b*.75*(1.-sn*.7));
       vec3 snw=vec3(.56,.585,.60)*(.84+.2*g2+.1*g3); snw*=1.-.2*mk.a; snw=mix(snw,vec3(.42,.45,.48),smoothstep(.55,.2,sn+g2*.3)*.5);
       vec3 c=mix(ice,snw,sn);
-      if(fthR.w>.001){ vec2 fu=(p-fthR.xy)/(2.*fthR.z)+.5; fu.y=1.-fu.y; if(fu.x>-.2&&fu.x<1.2&&fu.y>-.2&&fu.y<1.2){ vec3 V=normalize(cameraPosition-vNw); vec2 par=V.xz/max(V.y,.1); float dpm=1.2+fthD*10., lod=1.3+fthD*2.2+sn*.6, body=0., fril=0., soft=0., jit=gh(gl_FragCoord.xy+fract(nT)*7.);
-          for(int k=0;k<7;k++){ vec2 off=-par*(dpm+(float(k)+jit)*1.0); float L=length(off); if(L>18.) off*=18./L; vec2 u2=fu+vec2(off.x,-off.y)/(2.*fthR.z); float in2=step(0.,u2.x)*step(u2.x,1.)*step(0.,u2.y)*step(u2.y,1.); vec4 t=texture2D(fthT,u2,lod)*in2; body+=t.r; fril+=t.g; soft+=texture2D(fthT,u2,lod+2.2).r*in2; } body=clamp(body/7.*1.9,0.,1.); fril=clamp(fril/7.*1.6,0.,1.); soft=clamp(soft/7.*1.9,0.,1.);
-          float see=(.86+.14*cl)*(1.-sn*.3)*(1.-mk.b*.25)*fthR.w, rim=clamp(soft-body,0.,1.)+clamp(body-soft,0.,1.)*.5;
-          c=mix(c,vec3(.008,.013,.018),clamp(body*see*1.7*(1.-.45*fthD),0.,.95)); c+=vec3(.11,.135,.14)*fril*see*(1.-.6*fthD); c+=vec3(.2,.235,.245)*rim*see*(1.-.7*fthD)*.9; } }
+      if(fthR.w>.001){ vec3 V=normalize(cameraPosition-vNw); vec2 par=V.xz/max(V.y,.16); float D=5.+15.*fthD; vec2 off=-par*D; float L=length(off); if(L>44.) off*=44./L;
+        vec2 fu=(p-fthR.xy)/(2.*fthR.z)+.5; fu.y=1.-fu.y; fu+=vec2(off.x,-off.y)/(2.*fthR.z);
+        if(fu.x>-.12&&fu.x<1.12&&fu.y>-.12&&fu.y<1.12){ float rad=(.5+1.7*fthD+.5*(1.-cl)+.7*sn)/(2.*fthR.z), body=0., fril=0., wide=0.;
+          for(int k=0;k<12;k++){ float an=float(k)*2.39996, rr=sqrt((float(k)+.5)/12.); vec2 d=vec2(cos(an),sin(an))*rr; vec4 t=texture2D(fthT,fu+d*rad); body+=t.r; fril+=t.g; wide+=texture2D(fthT,fu+d*rad*3.4,2.).r; }
+          body/=12.; fril/=12.; wide/=12.; float inb=step(0.,fu.x)*step(fu.x,1.)*step(0.,fu.y)*step(fu.y,1.);
+          float m=smoothstep(.14,.46,body+fril*.4)*inb, halo=smoothstep(.02,.45,wide)*inb, see=(.9+.1*cl)*(1.-sn*.45)*(1.-mk.b*.25)*fthR.w*(1.-.45*fthD);
+          vec3 water=vec3(.012,.032,.042); vec2 q=(p+off)*.11; float glint=.5+.5*sin(q.x*1.7+q.y*1.1+nT*.55+3.*sin(q.y*.6-nT*.2));
+          vec3 creature=water*.5+vec3(.02,.05,.055)*glint*(1.-fthD)+vec3(.04,.07,.075)*clamp(m-smoothstep(.4,.8,body),0.,1.)*(1.-.5*fthD);
+          c=mix(c,water,halo*see*.5); c=mix(c,creature,m*see*.94); } }
       diffuseColor.rgb=c; }`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.6,.52,nClear),.96,nSnow);'); };
   m.customProgramCacheKey = () => 'north-floor'; return m; }
 function floor(g) { const W = 600, n = LOW ? 150 : 220, geo = new THREE.PlaneGeometry(W, W, n, n).rotateX(-Math.PI / 2), p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, groundH(N.x + p.getX(i), N.z + p.getZ(i))); geo.computeVertexNormals();
@@ -76,8 +83,8 @@ void main(){ float az=(vUv.x-.5)*6.2831853, y=vUv.y*2.-1., c=sqrt(max(0.,1.-y*y)
   float fold=f3(vec3(d.xz*4.2+vec2(f3(vec3(d.xz*2.,t*.002))*1.5),t*.0052)), rays=n3(vec3(d.xz*22.,t*.0037+seed.y)); rays=.45+.55*rays*rays;
   float cur=exp(-b*b*(b>0.?9.:60.))*smoothstep(.28,.72,fold)*rays;
   float band2=.66+.12*(f3(vec3(d.zx*1.1+5.,t*.0023))-.5)*2., b2=y-band2, cur2=exp(-b2*b2*(b2>0.?14.:70.))*smoothstep(.4,.8,f3(vec3(d.zx*3.3+9.,t*.0044)))*.55;
-  vec3 green=vec3(.31,.40,.345), violet=vec3(.33,.29,.40);
-  vec3 col=base+mix(green,violet,smoothstep(.02,.34,b))*cur*.52+mix(violet,green,.35)*cur2*.42;
+  vec3 green=vec3(.22,.46,.31), violet=vec3(.37,.24,.50);
+  vec3 col=base+mix(green,violet,smoothstep(.02,.34,b))*cur*.6+mix(violet,green,.3)*cur2*.5;
   gl_FragColor=vec4(col,clamp(cur+cur2,0.,1.)); }`;
 const SKY = { rt: [], cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc: new THREE.Scene(), m: null, u: { tA: { value: null }, tB: { value: null }, k: { value: 0 }, starT: { value: null }, hazeC: { value: new THREE.Color(0.3, 0.33, 0.345) }, flick: { value: new THREE.Vector4(0, 1, 0, 0) }, tt: { value: 0 }, bright: { value: 1 } }, at: 0, cur: 0, every: 0.28, pts: null, dead: { i: -1, t: 30, for: 0 } }; NP.sky = SKY;
 function starTex() { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 1024, 512); let s = 91; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -88,8 +95,8 @@ function dome(g) { for (const r of SKY.rt) r.dispose(); const S = LOW ? [192, 96
   const dm = new THREE.ShaderMaterial({ uniforms: SKY.u, side: THREE.BackSide, depthWrite: false, fog: false, vertexShader: 'varying vec3 vD; varying vec3 vW; void main(){ vD=normalize(position); vW=normalize((modelMatrix*vec4(position,0.)).xyz); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: `uniform sampler2D tA,tB,starT; uniform float k,tt,bright; uniform vec3 hazeC; uniform vec4 flick; varying vec3 vD; varying vec3 vW;
       void main(){ vec3 d=normalize(vD); vec2 uv=vec2(atan(d.z,d.x)/6.2831853+.5,d.y*.5+.5); vec4 a=mix(texture2D(tA,uv),texture2D(tB,uv),k); vec3 c=a.rgb;
-        float st=texture2D(starT,vec2(uv.x,1.-acos(clamp(d.y,-1.,1.))/3.14159265)).g; c+=vec3(.5,.52,.55)*st*(1.-.85*a.a)*.55;
-        float fk=smoothstep(.988,.9992,dot(d,flick.xyz))*flick.w; c*=1.+fk*(fract(sin(floor(tt*24.)*91.7)*437.5)-.4)*1.6; c+=vec3(.08,.1,.09)*fk*step(.6,fract(sin(floor(tt*31.)*17.3)*93.1));
+        float st=0.; { vec3 q=d*72., ci=floor(q), f=fract(q)-.5; float r1=fract(sin(dot(ci,vec3(127.1,311.7,74.7)))*43758.5453), r2=fract(r1*91.37), r3=fract(r1*517.3), r4=fract(r1*7919.1); if(r1>.9){ vec3 o=(vec3(r2,r3,r4)-.5)*.6; float dd=length(f-o); float s=smoothstep(.085+.05*r3,.0,dd)*(.25+.75*r2*r2); if(r4>.72) s*=.5+.5*sin(tt*(.12+.3*r3)+r2*40.); if(r3>.975) s*=step(.35,fract(sin(floor(tt*(5.+9.*r2))*12.9898+r4*78.2)*43758.5)); st=s; } } c+=vec3(.62,.66,.72)*st*(1.-.8*a.a)*.75;
+        float fd=dot(d,flick.xyz), fk=smoothstep(.955,.997,fd)*flick.w, fw=smoothstep(.6,.99,fd)*flick.w; float fr=fract(sin(floor(tt*22.)*91.7)*437.5); c*=1.+fk*(fr-.55)*1.9-fw*.22*step(.5,fr); c+=vec3(.1,.13,.11)*fk*step(.62,fract(sin(floor(tt*31.)*17.3)*93.1)); c=mix(c,vec3(.02,.024,.03),fk*step(.8,fract(sin(floor(tt*13.)*7.3)*51.1))*.8);
         c*=bright; float h=smoothstep(.015,.27,normalize(vW).y); gl_FragColor=vec4(mix(hazeC,c,h*h*(3.-2.*h)*.96),1.); }` });
   const R = N.r + 16, sg = new THREE.Group(), m = new THREE.Mesh(new THREE.SphereGeometry(R, 48, 28), dm); m.frustumCulled = false; m.renderOrder = -9; sg.add(m); sg.position.set(N.x, N.y - 8, N.z); g.add(sg); NP.skyG = sg; NP.domeR = R;
   // the few stars that are not painted on: most of them still, some that breathe, and one at a time that goes out for a moment
@@ -98,7 +105,7 @@ function dome(g) { for (const r of SKY.rt) r.dispose(); const S = LOW ? [192, 96
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); pg.setAttribute('ph', new THREE.BufferAttribute(ph, 3));
   SKY.pu = { tt: SKY.u.tt, dead: { value: -1 }, px: { value: 2.1 * Math.min(2, renderer.getPixelRatio()) }, bright: SKY.u.bright };
   SKY.pts = new THREE.Points(pg, new THREE.ShaderMaterial({ uniforms: SKY.pu, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, vertexShader: 'attribute vec3 ph; uniform float tt,dead,px; varying float vA; void main(){ vA=ph.z*(ph.y>0.?.45+.55*(.5+.5*sin(ph.x+tt*ph.y)):.8); if(abs(float(gl_VertexID)-dead)<.5) vA=0.; vec3 w=normalize((modelMatrix*vec4(position,0.)).xyz); vA*=smoothstep(.1,.32,w.y); gl_PointSize=px; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: 'uniform float bright; varying float vA; void main(){ vec2 q=gl_PointCoord-.5; float a=smoothstep(.5,.1,length(q))*vA*.5*bright; gl_FragColor=vec4(vec3(.7,.74,.78)*a,a); }' })); SKY.pts.frustumCulled = false; SKY.pts.renderOrder = -8; sg.add(SKY.pts); drawSky(0); drawSky(SKY.every); }
+    fragmentShader: 'uniform float bright; varying float vA; void main(){ vec2 q=gl_PointCoord-.5; float a=smoothstep(.5,.1,length(q))*vA*.5*bright; gl_FragColor=vec4(vec3(.7,.74,.78)*a,a); }' })); SKY.pts.frustumCulled = false; SKY.pts.renderOrder = -8; SKY.pts.visible = false; sg.add(SKY.pts); drawSky(0); drawSky(SKY.every); }
 function drawSky(t) { const was = renderer.getRenderTarget(), i = SKY.cur ^ 1; SKY.m.uniforms.t.value = t; renderer.setRenderTarget(SKY.rt[i]); renderer.render(SKY.sc, SKY.cam); renderer.setRenderTarget(was); SKY.cur = i; SKY.u.tA.value = SKY.rt[i ^ 1].texture; SKY.u.tB.value = SKY.rt[i].texture; SKY.u.k.value = 0; SKY.at = t; SKY.draws = (SKY.draws || 0) + 1; }
 // a small plain surrounding for the ice to shine with: the sky's own dull colours, made once
 function envOf() { const sc = new THREE.Scene(), geo = new THREE.SphereGeometry(10, 16, 10), col = new Float32Array(geo.attributes.position.count * 3), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 10, a = sstep(-0.1, 0.5, y), b = Math.exp(-(y - 0.45) * (y - 0.45) * 14); col.set([lerp(0.13, 0.035, a) + 0.1 * b, lerp(0.145, 0.045, a) + 0.15 * b, lerp(0.15, 0.06, a) + 0.115 * b], i * 3); }
@@ -112,17 +119,31 @@ function greens(g) { for (const l of NP.lamps) lamps.drop(l.L); NP.lamps.length 
 let _glow = null; function glowTex() { if (_glow) return _glow; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); _glow = new THREE.CanvasTexture(c); return _glow; }
 NP.glowTex = glowTex;
 
-// ---------- the walker's breath: small soft puffs before the face, in time with quiet breathing; bigger after moving or blowing. Never enough to hide anything
-const PUFF = []; let puffM = null;
-function puffs(g) { PUFF.length = 0; for (let i = 0; i < 7; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xc6d2d6, transparent: true, opacity: 0, depthWrite: false, fog: false })); s.visible = false; s.renderOrder = 6; g.add(s); PUFF.push({ s, t: 9, life: 1, v: new V3() }); } puffM = 1; }
-function breathe(dt) { const b = NP.breath; b.hard = Math.max(0, b.hard - dt * 0.12) + (P.speed > 4 ? dt * 0.2 : P.speed > 0.5 ? dt * 0.05 : 0) + (G.blowing ? dt * 0.5 : 0); b.hard = Math.min(1, b.hard); b.t -= dt;
-  if (b.t < 0 && puffM) { b.t = lerp(4.1, 1.7, b.hard) * (0.9 + 0.2 * Math.random()); b.n++; const n = b.hard > 0.5 ? 3 : 2; for (let k = 0; k < n; k++) { const p = PUFF.find(q => q.t >= q.life); if (!p) break; const cp = Math.cos(P.pitch), fx = -Math.sin(P.yaw) * cp, fy = Math.sin(P.pitch), fz = -Math.cos(P.yaw) * cp; p.s.position.set(eye.x + fx * 0.34 + (Math.random() - 0.5) * 0.05, eye.y - 0.13 + fy * 0.34, eye.z + fz * 0.34 + (Math.random() - 0.5) * 0.05); p.v.set(fx * (0.34 + 0.3 * b.hard) + (Math.random() - 0.5) * 0.06, 0.07 + fy * 0.3, fz * (0.34 + 0.3 * b.hard) + (Math.random() - 0.5) * 0.06); p.t = -k * 0.09; p.life = 1.5 + 0.7 * Math.random(); p.k = 0.5 + 0.5 * b.hard; } }
-  for (const p of PUFF) { if (p.t >= p.life) { p.s.visible = false; continue; } p.t += dt; if (p.t < 0) continue; const u = p.t / p.life; p.s.visible = true; p.s.position.addScaledVector(p.v, dt); p.v.multiplyScalar(1 - dt * 1.3); p.v.y += dt * 0.035; p.s.scale.setScalar((0.07 + 0.3 * Math.sqrt(u)) * (0.8 + 0.5 * p.k)); p.s.material.opacity = 0.085 * p.k * Math.sin(Math.min(1, u * 5) * Math.PI / 2) * (1 - u) * (1 - u); } }
-// a shiver, now and then and never by the clock; held back while the recorder runs or something has just been played
-const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-function shiver(dt) { const s = NP.shiver, busy = (G.rec && G.rec.recId >= 0) || performance.now() - (G.playedAt || 0) < 9000 || G.blowing || G.panel || G.photo; if (s.k <= 0) { s.t -= dt; if (s.t < 0) { if (busy) { s.t = 6 + 8 * Math.random(); return; } s.t = 55 + 120 * Math.random() * Math.random() + 30 * Math.random(); s.k = 1; s.n++; s.f = 9 + 4 * Math.random(); for (const f of NP.hooks) if (f.shiver) f.shiver(); } return; }
-  s.k -= dt / 0.85; if (busy) s.k = 0; if (s.k <= 0 || calm) return; const a = Math.sin(s.k * Math.PI) * 0.0022, w = performance.now() / 1000 * s.f * TAU; camera.rotation.z += a * Math.sin(w); camera.rotation.x += a * 0.5 * Math.sin(w * 1.31 + 1); G.trem = Math.sin(s.k * Math.PI) * Math.sin(w * 1.07); }
-
+// ---------- the walker's breath: vapour. An out-breath is a second or so of small wisps let go one after another before the mouth; each is carried forward, slows, rises
+// a little, is turned and pulled sideways by the air, spreads as it thins and is gone. More of it, and further, after running or blowing. Never enough to hide anything
+const PUFF = []; let puffM = null; const WISP = [];
+function wispTex(seed) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); let s = seed; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 16; i++) { const px = 64 + (r() - 0.5) * 62, py = 64 + (r() - 0.5) * 50, rad = 13 + r() * 27, gr = x.createRadialGradient(px, py, 0, px, py, rad); gr.addColorStop(0, 'rgba(255,255,255,' + (0.1 + 0.2 * r()).toFixed(3) + ')'); gr.addColorStop(0.6, 'rgba(255,255,255,0.045)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); }
+  // thinned to nothing at the edge, so that no square shows
+  const g2 = x.createRadialGradient(64, 64, 34, 64, 64, 64); g2.addColorStop(0, 'rgba(0,0,0,0)'); g2.addColorStop(1, 'rgba(0,0,0,1)'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = g2; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); }
+function puffs(g) { PUFF.length = 0; if (!WISP.length) for (const sd of [7, 113, 2029]) WISP.push(wispTex(sd)); const n = LOW ? 22 : 36; for (let i = 0; i < n; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: WISP[i % 3], color: 0xcfdadd, transparent: true, opacity: 0, depthWrite: false, fog: false })); s.visible = false; s.renderOrder = 6; g.add(s); PUFF.push({ s, t: 9, life: 1, v: new V3(), ph: i * 1.7, k: 1, spin: 0 }); } puffM = 1; }
+function emit(hard, quick) { const p = PUFF.find(q => q.t >= q.life); if (!p) return; const cp = Math.cos(P.pitch), fx = -Math.sin(P.yaw) * cp, fy = Math.sin(P.pitch), fz = -Math.cos(P.yaw) * cp, j = () => (Math.random() - 0.5); p.s.position.set(eye.x + fx * 0.3 + j() * 0.03, eye.y - 0.115 + fy * 0.3 + j() * 0.02, eye.z + fz * 0.3 + j() * 0.03); const sp = (0.5 + 0.55 * hard) * (quick ? 0.6 : 1); p.v.set(fx * sp + j() * 0.1, -0.05 + fy * sp * 0.8 + j() * 0.05, fz * sp + j() * 0.1); p.t = 0; p.life = (2 + 1.5 * Math.random()) * (quick ? 0.6 : 1); p.k = (0.55 + 0.6 * hard) * (0.75 + 0.5 * Math.random()); p.spin = j() * 1.2; p.s.material.rotation = Math.random() * 6.28; NP.breath.wisps = (NP.breath.wisps || 0) + 1; }
+function breathe(dt) { const b = NP.breath; b.hard = Math.max(0, b.hard - dt * 0.1) + (P.speed > 4 ? dt * 0.22 : P.speed > 0.5 ? dt * 0.05 : 0) + (G.blowing ? dt * 0.5 : 0); b.hard = Math.min(1, b.hard); b.t -= dt; if (!puffM) return;
+  // one breath: out for a little over a second, wisps let go every 70 ms or so; then in, and nothing
+  if (b.t < 0) { b.t = lerp(4.3, 1.9, b.hard) * (0.9 + 0.2 * Math.random()); b.out = lerp(1.25, 0.7, b.hard); b.n++; b.e = 0; } if (b.out > 0) { b.out -= dt; b.e -= dt; if (b.e < 0) { b.e = 0.065 + 0.03 * Math.random(); emit(b.hard); } } if (b.shake > 0) { b.shake -= dt; b.e2 = (b.e2 || 0) - dt; if (b.e2 < 0) { b.e2 = 0.11; emit(0.5, 1); } }
+  const T = NP.t; for (const p of PUFF) { if (p.t >= p.life) { p.s.visible = false; continue; } p.t += dt; const u = p.t / p.life; p.s.visible = true; p.v.multiplyScalar(Math.exp(-dt * 1.9)); p.v.y += dt * 0.055;
+    // the air turns it: a slow curl, different for each wisp, growing as its own push dies
+    const cu = 0.1 * Math.min(1, p.t * 1.4); p.s.position.x += (p.v.x + cu * Math.sin(T * 0.9 + p.ph + p.s.position.y * 5)) * dt; p.s.position.y += (p.v.y + cu * 0.4 * Math.sin(T * 1.3 + p.ph * 2)) * dt; p.s.position.z += (p.v.z + cu * Math.cos(T * 0.8 + p.ph * 1.3 + p.s.position.y * 5)) * dt;
+    p.s.material.rotation += p.spin * dt * (1 - u); const sc = (0.05 + 0.34 * Math.pow(u, 0.6)) * (0.8 + 0.45 * p.k); p.s.scale.set(sc * 1.25, sc, 1); p.s.material.opacity = 0.23 * p.k * Math.min(1, u * 9) * Math.pow(1 - u, 1.7); } }
+// ---------- a shiver, now and then and never by the clock: a body's, not the camera's. The shoulders come up and the head down a little, the hands and whatever is in them
+// tremble in two or three bursts, and the breath comes out broken. Held back while the recorder runs or something has just been played
+const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, SHV = new Map();
+function shiver(dt) { const s = NP.shiver, busy = (G.rec && G.rec.recId >= 0) || performance.now() - (G.playedAt || 0) < 9000 || G.blowing || G.panel || G.photo; for (const [o, d] of SHV) { o.position.x -= d[0]; o.position.y -= d[1]; o.rotation.z -= d[2]; } SHV.clear(); G.trem = 0;
+  if (s.k <= 0) { s.t -= dt; if (s.t < 0) { if (busy) { s.t = 6 + 8 * Math.random(); return; } s.t = 34 + 50 * Math.random(); s.k = 1; s.n++; s.f = 9.5 + 3 * Math.random(); s.len = 1.9 + 0.8 * Math.random(); s.bursts = 2 + (Math.random() * 2 | 0); NP.breath.shake = s.len * 0.8; for (const f of NP.hooks) if (f.shiver) f.shiver(); } return; }
+  s.k -= dt / s.len; if (busy) s.k = 0; if (s.k <= 0 || calm) return; const u = 1 - s.k, env = Math.sin(u * Math.PI), burst = Math.pow(Math.max(0, Math.sin(u * Math.PI * s.bursts)), 0.7), w = performance.now() / 1000 * s.f * TAU, tr = env * burst * Math.sin(w) * (0.75 + 0.25 * Math.sin(w * 0.37));
+  // the hunch: slow, small, and it lets go slowly
+  camera.position.y -= 0.014 * env; camera.rotation.x -= 0.014 * env; camera.rotation.z += 0.0035 * env * Math.sin(u * 7) + 0.0011 * tr; G.trem = tr;
+  // the hands and what they hold
+  for (const o of camera.children) { if (!o.visible) continue; const d = [0.0032 * tr, 0.0022 * env * burst * Math.sin(w * 1.23 + 1) - 0.004 * env, 0.022 * tr]; o.position.x += d[0]; o.position.y += d[1]; o.rotation.z += d[2]; SHV.set(o, d); } }
 // ---------- going under and coming up. In the lane the walker is let down past the depth that holds them up; as the head goes under, the water darkens; in the dark they are moved
 const MURK = document.createElement('div'); MURK.id = 'murk'; MURK.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;background:#030607;opacity:0;pointer-events:none;z-index:3;display:none'; if (document.body) document.body.appendChild(MURK); else addEventListener('DOMContentLoaded', () => document.body.appendChild(MURK));
 const inLane = p => p.z < NLANE.z - 26 && p.z > NMID && Math.abs(p.x - NLANE.x) < NLANE.w, inNorth = p => p.z < NMID, nearLane = () => P.z < -150 && P.z > NMID && Math.abs(P.x - NLANE.x) < 110;
@@ -163,7 +184,7 @@ NP.flickAt = (dx, dy, dz, k) => { _d.set(dx, dy, dz).normalize().applyQuaternion
 async function heights() { const W = 600, d = new Uint16Array(HT * HT * 4), hf = THREE.DataUtils.toHalfFloat; for (let j = 0; j < HT; j++) { for (let i = 0; i < HT; i++) { const x = N.x + (i / (HT - 1) - 0.5) * W, z = N.z + (j / (HT - 1) - 0.5) * W, k = (j * HT + i) * 4; d[k] = hf(groundH(x, z)); d[k + 1] = hf(0); d[k + 2] = hf(0.15); d[k + 3] = hf(0.1); } if (!(j % 32)) await rest(6); } const tx = new THREE.DataTexture(d, HT, HT, THREE.RGBAFormat, THREE.HalfFloatType); tx.magFilter = tx.minFilter = THREE.LinearFilter; tx.needsUpdate = true; return tx; }
 
 part({ name: 'north', at: [N.x, N.z], r: N.r + 20, near: nearLane,
-  async build(g) { NP.made = false; FU.nMask.value = await mask(); floor(g); await rest(); dome(g); if (!NP.env) NP.env = envOf(); if (!NP.map) NP.map = await heights(); greens(g); puffs(g); NP.group = g; NP.made = true; },
+  async build(g) { NP.made = false; FU.nMask.value = await mask(); floor(g); await rest(); dome(g); if (!NP.env) NP.env = envOf(); if (!NP.map) NP.map = await heights(); greens(g); puffs(g); await rest(); glaciers(g); NP.glacier = GL; NP.group = g; NP.made = true; },
   frame() { /* the air does the work, after the weather: G.airHook */ },
   sleep() { if (NP.in && !inNorth(P)) leave(); } });
 

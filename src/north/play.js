@@ -13,8 +13,9 @@ import { part, model, rest } from '../island/index.js';
 import * as lamps from '../island/lamps.js';
 import { NP, PLAN, snowAt, CRACKS } from './place.js';
 import { glyph, GLY } from './runes.js';
+import { sq } from './plancore.js';
 
-const V3 = THREE.Vector3, N = NORTH, at = (x, z) => [N.x + x, N.z + z], rnd = (a, b) => a + Math.random() * (b - a), PL = { things: [], holes: [], flowers: [], pebbles: [], kelp: null, urchin: null, hits: 0, crusts: 0, chirps: 0, blown: null, pr: 0.45, prS: 0, n: 0 };
+const V3 = THREE.Vector3, N = NORTH, at = (x, z) => { const q = sq(x, z); return [N.x + q[0], N.z + q[1]]; }, rnd = (a, b) => a + Math.random() * (b - a), PL = { things: [], holes: [], flowers: [], pebbles: [], kelp: null, urchin: null, hits: 0, crusts: 0, chirps: 0, blown: null, pr: 0.45, prS: 0, n: 0 };
 NP.play = PL;
 // something has sounded at a place: whoever lives here may care (the Fathom, the Keepers, the Projector, the runners, the log for the tapes)
 const heard = (kind, pos, lv, o) => { for (const f of NP.hooks) if (f.heard) f.heard(kind, pos, lv, o); };
