@@ -1,6 +1,7 @@
 // The places: a warehouse, a house, a lab hut, a carcass, a pond, three stones, and what lies on the forest floor.
 // Buildings are scanned brick, plaster, concrete and rusted iron over simple shells, with holes where the weather gets in,
 // broken glass in the frames, rubble under the holes, stains where water runs, and scanned furniture left where it stood.
+import { layBrick, brickMat } from './brick.js';
 import * as THREE from 'three';
 import { rnd, rr } from '../core/util.js';
 import { SITES, POND_Y, groundH } from './land.js';
@@ -99,7 +100,7 @@ function roof(cx, cz, y, W, Dp, rise, out, inn, pw, gone, floorY) { const run = 
   const olds = since(n0); wallBox(cx - 0.12, cz - Dp, cx + 0.12, cz - 1.2, y, H, M.plaster); wallBox(cx - 0.12, cz + 1.2, cx + 0.12, cz + Dp, y, H, M.plaster); mesh(box(0.24, H - 2.3, 2.4), M.plaster, cx, y + 2.3 + (H - 2.3) / 2, cz); for (const q of scene.children.slice(n0 + olds.length)) q.material = M.plank; manorIn(cx, cz, y, H);
   // a whole ceiling, boards under the eaves all round it, and the slates above with none missing
   const n2 = scene.children.length; mesh(box(W * 2 + 0.94, 0.07, Dp * 2 + 1.5), M.plank, cx, y + H + 0.125, cz);
-  roof(cx, cz, y + H + 0.16, W + 0.45, Dp + 0.45, 2.6, M.slate, M.plank, 1.3, [], y); mesh(box(0.9, H + 4, 0.9), M.brick, cx - 5, y + (H + 4) / 2, cz - 1.5); olds.push(...since(n2)); const FM = shell('manor', [cx, y, cz], { yaw: Math.PI, clad: { worn: { nrm: 1.1, grime: 0.8, stain: 0.5 } }, olds, hollow: [-7.75, -0.6, -5.75, 7.75, 10.4, 5.75] });
+  roof(cx, cz, y + H + 0.16, W + 0.45, Dp + 0.45, 2.6, M.slate, M.plank, 1.3, [], y); mesh(box(0.9, H + 4, 0.9), M.brick, cx - 5, y + (H + 4) / 2, cz - 1.5); olds.push(...since(n2)); const FM = shell('manor', [cx, y, cz], { yaw: Math.PI, prep: g => layBrick(g, y), clad: { make: m => brickMat(m, y), worn: { nrm: 0.8, grime: 0.5, stain: 0.25, dust: 0.2 } }, olds, hollow: [-7.75, -0.6, -5.75, 7.75, 10.4, 5.75] });
   for (const lx of [-4, 4]) { const l = new THREE.PointLight(0xb7b2a2, 2.4, 13, 2); l.position.set(cx + lx, y + 2.2, cz); scene.add(l); } zones.push({ x0: cx - W, z0: cz - Dp, x1: cx + W, z1: cz + Dp, indoor: 1, ground: 'wood', size: 0.5, damp: 0.6, wet: 0.36, h: 4.2, name: 'the house' });
   const pg = new THREE.Group(); pg.position.set(cx - 4.5, y + 0.2, cz - 3.5); scene.add(pg); const pm = pbr('weathered_planks', { env: 0.3, color: 0x3a3028 }); mesh(box(1.6, 0.9, 2.3), pm, 0, 0.55, 0, pg); mesh(box(1.6, 0.5, 0.06), pm, 0, 1.2, -1.12, pg); mesh(box(1.5, 0.06, 0.3), SM({ color: 0xd8d2c0, roughness: 0.4, envMapIntensity: 0.4 }), 0, 0.98, 1.2, pg); coll(cx - 4.5, cz - 3.5, 1.3);
   for (let i = 0; i < 9; i++) { const l = 2 - i * 0.16, m = mesh(cyl(0.006, 0.006, l, 4), MAT3.steel, -0.6 + i * 0.15, 1.03, (2 - l) / 2 - 0.1, pg); m.rotation.x = 1.57; addObj({ name: 'piano string', mat: 'wire', size: l * 0.95, mesh: m, r: 0.12, verbs: 'psb', d: { body: 'wood', bsize: 3, tune: 0.5 } }); }

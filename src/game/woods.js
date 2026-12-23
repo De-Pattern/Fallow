@@ -65,7 +65,7 @@ const RECTS = [[-CW, -CL, CW, 0.2], [CW - 0.1, -9.5, 5.2, -5.5], [-3.2, -CL - 5.
   const mats = { a: pin, b: plank2, f: pin2, g: pin, k: tint, p: paper, q: paper2, back, st0: wallpaper('grey', { y: IY, H: IH, seed: 0.31, peel: 0 }), st1: wallpaper('damask', { y: IY, H: IH, seed: 0.77, peel: 0 }) }; K.done(mats, inn, { noShadow: 1 });
   // the slots themselves, and a sky of no colour over them
   const day = new THREE.MeshBasicMaterial({ color: 0x9aa09c, side: THREE.DoubleSide }); for (const w of wins) mesh(new THREE.PlaneGeometry(w[6] * 2, w[7] * 2).rotateX(Math.PI / 2), day, w[0] - IX, IH + 0.05, w[2] - IZ, inn, false); H0.day = day;
-  room({ name: 'woods', box: [IX - 3.25, IZ - CL - 5.7, IX + 5.25, IZ + 0.25], y: IY, h: IH, wins, amb: 0.42, gain: 95 });
+  room({ name: 'woods', box: [IX - 3.25, IZ - CL - 5.7, IX + 5.25, IZ + 0.25], y: IY, h: IH, wins, amb: 1.3, gain: 300 });
   // what has come in, and what somebody has kept: leaves along the walls, sheets of paper pinned in a row down the passage with nothing on them that can be read, a line of nails with one coat, webs
   const lv = []; for (let i = 0; i < 90; i++) { const z = -Rn() * CL; lv.push([(Rn() < 0.5 ? -1 : 1) * (CW - Rn() * Rn() * 0.5), 0.02, z]); } leaves(lv, inn); const pp = []; for (let i = 0; i < 22; i++) pp.push([rq(-2.8, 2.8), 0.02, -CL - rq(0.4, 5.2), 0.9]); papers(pp, inn);
   const pn = papers(Array.from({ length: 34 }, (_, i) => [0, 0, 0, 1 + i * 0]), inn), o = new THREE.Object3D(); for (let i = 0; i < 34; i++) { o.position.set(-CW + 0.012, 1.45 + rq(-0.14, 0.14), -10.6 - i * 0.44); o.rotation.set(0, 0, 0); o.rotateX(rq(-0.12, 0.12)); o.rotateZ(-Math.PI / 2); o.scale.setScalar(rq(0.55, 0.95)); o.updateMatrix(); pn.setMatrixAt(i, o.matrix); } pn.computeBoundingSphere();
