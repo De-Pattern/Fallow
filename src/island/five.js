@@ -106,7 +106,7 @@ function dockOf() { let best = null, bd = 4; for (const k in DOCK) { const r = D
 function board() { const k = dockOf(); if (!k) return; const r = DOCK[k].r, ex = clamp(BOAT.x, r[0] + 0.3, r[2] - 0.3), ez = clamp(BOAT.z, r[1] + 0.5, r[3] - 0.5); let n = 0;
   for (const p of F.pl) { if (p.mode !== 'line' && p.mode !== 'wait') continue; if (Math.hypot(p.x - ex, p.z - ez) > 45) continue; p.mode = 'board'; p.wait = n++ * 1.3; p.path = [[ex, ez]]; p.sp = 1.15; p.then = () => { p.mode = 'climb'; p.ct = 0; p.cx = p.x; p.cz = p.z; }; } F.dock = k; }
 function ashore(dock) { let n = 0; for (const p of F.pl) { if (p.mode !== 'boat' && p.mode !== 'climb') continue; p.mode = 'boat'; p.leave = 0.4 + n++ * 0.9; } F.outAt = [P.x, P.z]; F.outDock = dock; if (BOAT.at === 'main' || dock === 'main') { F.shy = (G.day || 1) + (G.tod || 0); F.crossed = 1; } TR.p.length = TR.s.length = TR.bad.length = 0; TR.len = 0; crumb(1); }
-on('boat', e => { if (!e) return; if (e.type === 'aboard') board(); else if (e.type === 'ashore') ashore(e.dock); });
+void board; void ashore;   // the five stay on the island (23 December 2026): they never take the boat, follow, or go to the camp
 
 // ---------- the state, from where they all are
 function state() { return F.st; }
@@ -150,10 +150,11 @@ function frame(dt) { F.t += dt; F.dt = dt; if (!F.root) return; const T = F.t;
   // at a fire, with all of them near and the walker by it: they go to their places (not back to the one they have just left until the walker has gone away from it)
   if (L.length === 5 && !G.afloat) for (const k of ['camp', 'isle']) { const f = fire(k), dw = Math.hypot(P.x - f.x, P.z - f.z); if (k === F.leftFrom && dw > 16) F.left = true; if (k === F.leftFrom && !F.left) continue; if (dw < 10 && L.every(p => Math.hypot(p.x - f.x, p.z - f.z) < 26)) { toFire(k); break; } }
   // back at a dock with the walker still in the boat and some of them left on it: they get in now
-  if (G.afloat && BOAT.aboard && !BOAT.rowing && Math.abs(BOAT.v) < 0.3 && F.t > (F.bT || 0) && dockOf() && F.pl.some(p => p.mode === 'line' && Math.hypot(p.x - BOAT.x, p.z - BOAT.z) < 45)) { F.bT = F.t + 2; board(); }
+  // with its instrument whole, the five are a band at their own fire, and there they stay
+  if (F.st === 'whole' && !F.assembling) { F.st = 'seated'; F.fire = 'isle'; F.left = false; F.leftFrom = 'isle'; F.pl.forEach((p, i) => { if (p.mode !== 'sit') sitAt(p, 'isle', placesOf('isle')[i], true); p.fire = 'isle'; }); emit('seated', seatedAt()); }
   for (const p of F.pl) one(p, dt, T); judge(); glances(dt);
   // Oliver, for a day after they come over: he keeps the walker between himself and them
-  if (F.shy !== null && OL.o) { const day = (G.day || 1) + (G.tod || 0); if (day - F.shy < 1) { let x = 0, z = 0; for (const p of F.pl) { x += p.x; z += p.z; } OL.o.shy = { x: x / 5, z: z / 5 }; } else { OL.o.shy = null; F.shy = null; } } }
+  if (F.shy !== null) { F.shy = null; if (OL.o) OL.o.shy = null; } }
 const OL = { o: OLIVER };
 
 function one(p, dt, T) { p.ct += dt; if (p.wait > 0) { p.wait -= dt; if (p.mode !== 'rise' && p.mode !== 'out') { place(p, dt, T); return; } }
@@ -209,11 +210,11 @@ function wayTo() { if (F.st !== 'asked' || G.afloat) return null; let tx, tz, wh
 G.compassMark = () => { const w = wayTo(); return w ? w.b : null; };
 G.wayHint = () => { const w = wayTo(); if (!w || w.d < 6) return ''; return w.what + ' ' + WAYN[Math.round(w.b / 45) % 8] + ', ' + String(Math.round(w.d / 5) * 5).padStart(3, '\u2007') + ' m'; };
 function fieldOf(p) { const st = F.st; if (F.hook && F.hook.field) { const r = F.hook.field(p); if (r) return r; } if (st === 'waiting') return ['[E] stand before them']; if (st === 'asked') return p.i === 4 && F.got[0] && F.got[1] ? ['[E] give them', asks()] : [asks()];
-  if (st === 'whole') return ['[E] ask them to come']; if (st === 'seated' && p.mode === 'sit') return ['[E] ask them to come']; return []; }
+  if (st === 'whole' || st === 'seated') return ['they play what is written on the computer by their fire']; return []; }
 function use(p) { const st = F.st; if (F.hook && F.hook.use && F.hook.use(p)) return true; if (F.t < F.nextUse) return true; F.nextUse = F.t + 0.6;
   if (st === 'waiting') { const h = F.pl[4]; h.ct = 0; setClip(h, 'ask'); h.clip = 'ask'; F.st = 'asked'; emit('five', { type: 'asked' }); return true; }
   if (st === 'asked') { if (p.i !== 4 || !(F.got[0] && F.got[1])) return true; const h = F.pl[4]; setClip(h, 'assemble'); h.ct = 0; F.st = 'whole'; F.assembling = 1; holdHalves(h); return true; }
-  if (st === 'whole' || st === 'seated') { rise(); F.st = 'following'; F.crossed = F.fire === 'camp' ? 1 : F.crossed; return true; } return false; }
+  if (st === 'whole' || st === 'seated') return true; return false; }
 // the two halves in its hands while it puts them together; the whole instrument in its lap after
 function holdHalves(h) { const a = model(HALF[0].model, HALF[0].size), b = model(HALF[1].model, HALF[1].size), grp = new THREE.Group(); grp.add(a, b); a.position.set(-0.12, 0.62, -0.4); a.rotation.set(-0.5, 0.4, 0); b.position.set(0.16, 0.6, -0.36); b.rotation.set(-0.4, -0.5, 0); for (const q of [a, b]) q.ready.then(() => { dress(q, 0.85); wear(q, true); }); if (h.g) h.g.add(grp); F.hold = grp; F.holdT = 0; }
 function assembleFrame(dt) { if (!F.assembling) return; F.holdT = (F.holdT || 0) + dt; const k = sm(F.holdT / 3); if (F.hold && F.hold.children.length === 2) { const [a, b] = F.hold.children; a.position.set(-0.12 + 0.12 * k, 0.62 - 0.33 * k, -0.4 - 0.12 * k); a.rotation.set(-0.5 * (1 - k), 0.4 * (1 - k), 0); b.position.set(0.16 - 0.16 * k, 0.6 - 0.3 * k, -0.36 - 0.06 * k); b.rotation.set(-0.4 * (1 - k), -0.5 * (1 - k), 0); }
@@ -228,7 +229,8 @@ function restore(s) { if (!s || !ORDER.includes(s.st)) return; F.st = s.st; F.go
   for (const h of F.halves) { if (F.taken.includes(h.n)) { if (h.o) removeObj(h.o); if (h.m) h.m.visible = false; } } if (F.whole && F.built) harpWhole();
   const pl = s.pl || []; F.pl.forEach((p, i) => { const q = pl[i] || ['sit', 0, 0, 0, F.fire], mode = q[0]; p.path = null; p.wait = 0; p.v = 0; p.perf = false; p.lift = 0; p.fix = [null, null];
     if (ORDER.indexOf(F.st) < 3) return sitAt(p, 'isle', placesOf('isle')[i], true); if (F.st === 'seated' || mode === 'sit' || mode === 'down' || mode === 'go') { const k = mode === 'sit' || mode === 'down' ? q[4] || F.fire : F.fire; return sitAt(p, k, placesOf(k)[i], true); }
-    if (mode === 'boat' || mode === 'climb' || (mode === 'board' && G.afloat)) { p.mode = 'boat'; setClip(p, 'boat_sit'); return; } p.mode = 'line'; p.x = q[1]; p.z = q[2]; p.yaw = q[3]; setClip(p, 'stand_idle'); }); retrail(); }
+    if (mode === 'boat' || mode === 'climb' || (mode === 'board' && G.afloat)) { p.mode = 'boat'; setClip(p, 'boat_sit'); return; } p.mode = 'line'; p.x = q[1]; p.z = q[2]; p.yaw = q[3]; setClip(p, 'stand_idle'); }); retrail();
+  if (ORDER.indexOf(F.st) >= 3 || F.fire !== 'isle') { if (ORDER.indexOf(F.st) >= 3) { F.home = (F.home || 0) + 1; F.st = 'seated'; } F.fire = 'isle'; F.crossed = 0; F.shy = null; F.left = false; F.leftFrom = 'isle'; F.halt = false; F.pl.forEach((p, i) => { sitAt(p, 'isle', placesOf('isle')[i], true); p.fire = 'isle'; p.path = null; p.then = null; p.leave = null; }); } }
 keep('five', plain, restore);
 
 // ---------- made once: a group in the scene (the five go wherever the walker leads them, so they are no one place's part), and a part whose frame runs them

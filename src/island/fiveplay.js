@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { A, engineClass } from '../core/audio.js';
 import { wavBytes, download } from '../core/wav.js';
 import { groundH } from '../world/land.js';
-import { G } from '../game/state.js';
+import { G, P } from '../game/state.js';
 import { HOOKS } from '../game/input.js';
 import { now } from '../game/stones.js';
 import { LYRIST } from '../game/lyrist.js';
@@ -24,7 +24,10 @@ const LEAD = 0.12, LIFT = 1.5, APART = 0.5, LOWER = 2, RING = 1.6, WRIST = [0, 0
 const S = { placed: null, pf: null, file: null };
 
 // ---------- the field computer: 2.2 m from the fire they sit at, in the gap kept for the walker, its screen turned away from the fire
-function placeComputer() { if (F.st !== 'seated' || S.placed === F.fire) return; const f = fireOf(F.fire), a = COMPA[F.fire], x = f.x + Math.sin(a) * 2.2, z = f.z + Math.cos(a) * 2.2; comp.place([x, groundH(x, z), z], a); S.placed = F.fire; S.at = [x, z]; }
+function placeComputer() { if (F.st !== 'seated') return; const k = P.z < 340 ? 'camp' : P.z > 560 ? 'isle' : (S.placed || 'isle'); if (S.placed === k) return; const f = fireOf(k), a = COMPA[k], x = f.x + Math.sin(a) * 2.2, z = f.z + Math.cos(a) * 2.2; comp.place([x, groundH(x, z), z], a); S.placed = k; S.at = [x, z]; }
+// leaned out of at their fire with something written on it: it is kept, and they play it, there and then
+comp.on('close', () => { if (F.st !== 'seated' || S.placed !== 'isle' || S.pf || !A.ready) return; const f = fireOf('isle'); if (Math.hypot(P.x - f.x, P.z - f.z) > 14) return; const a = comp.arrangement(); if (!a || !hasNotes(a)) return; comp.saveNow(); setTimeout(() => { if (!S.pf && F.st === 'seated') { begin(); S.autos = (S.autos || 0) + 1; } }, 700); });
+const hasNotes = a => (a.tracks || []).some(T => T.rows ? T.rows.some(r => r.steps.some(v => v)) : (T.notes || []).length > 0);
 
 // ---------- where on each instrument a note is played: [which hand (0 left, 1 right), the place in the player's own space]
 const pp = (p, name, off) => { const g = p.parts && p.parts[name]; if (!g || !g.parent) return null; const v = off ? new V3(...off) : new V3(); g.parent.updateWorldMatrix(true, false); v.applyMatrix4(g.parent.matrixWorld); return p.g.worldToLocal(v); };
@@ -93,9 +96,9 @@ function post() { const pf = S.pf; if (!pf) return; const p = F.pl[3], H = p.B &
 // ---------- what they offer, and E (and Q, to lead them on from a fire when E is taken by the music)
 const saved = () => !!comp.saved();
 hookOn({ pre, frame: post,
-  field: p => { if (S.pf) return ['[E] stop them']; if (F.st === 'seated' && p.mode === 'sit' && saved()) return ['[E] have them play', '[Q] ask them to come']; return null; },
+  field: p => { if (S.pf) return ['[E] stop them']; if (F.st === 'seated' && p.mode === 'sit' && saved()) return ['[E] have them play']; return null; },
   use: p => { if (S.pf) { stop(); return true; } if (F.st === 'seated' && p.mode === 'sit' && saved()) { begin(); return true; } return false; } });
-HOOKS.key.unshift(e => { if (e.code !== 'KeyQ' || !G.started || G.panel) return false; const t = G.target; if (!t || !t.five || F.st !== 'seated' || S.pf || !saved()) return false; rise(); F.st = 'following'; return true; });
+HOOKS.key.unshift(e => { if (e.code !== 'KeyQ' || !G.started || G.panel) return false; const t = G.target; void t; return false; });
 
 // ---------- the file at the bedroll: the arrangement as the composer plays it (the five in an arc in front, as perform.js places them at the screen), from a second engine, offline
 function plan() { const arr = comp.saved(); if (!arr) return null; const sec = Math.min(192, 0.1 + R.seconds(arr) + 8); return { arr, sec }; }
