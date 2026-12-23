@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node tools/test.js",
+    "test": "node tools/test.js && node tools/tactile.mjs && node tools/feet.mjs",
     "test:play": "node tools/play.mjs && node tools/play7.mjs && node tools/play36.mjs && node tools/play37.mjs && node tools/play38.mjs && node tools/play8.mjs && node tools/play9.mjs && node tools/play10.mjs && node tools/play11.mjs && node tools/play12.mjs && node tools/play13.mjs && node tools/play17.mjs && node tools/play18.mjs && node tools/play19.mjs && node tools/play20.mjs && node tools/play21.mjs && node tools/play22.mjs && node tools/play23.mjs && node tools/play24.mjs && node tools/play25.mjs && node tools/play26.mjs && node tools/play27.mjs && node tools/play28.mjs && node tools/play29.mjs && node tools/play30.mjs && node tools/play31.mjs && node tools/play32.mjs && node tools/play33.mjs && node tools/play34.mjs && node tools/play35.mjs && node tools/play15.mjs && node tools/play16.mjs",
     "shots": "node tools/shot.mjs",
     "lint": "eslint src tools",
