@@ -2,7 +2,7 @@
 // Audio is only written when it has changed (the engine counts a generation per take and for the cassette in the machine).
 import { A, post, ask } from '../core/audio.js';
 import { objs, gone, removeObj } from '../world/things.js';
-import { G, P, bag, carried, insts } from './state.js';
+import { G, P, bag, carried, insts, say } from './state.js';
 import { tablePlain, restoreTable } from './table.js';
 import { faunaPlain, restoreFauna } from './fauna.js';
 import { benchPlain, restoreBench } from './bench.js';
@@ -22,7 +22,7 @@ import { whereName } from './menu.js';
 const DB = 'fallow', STORE = 'kv', VERSION = 5;
 let dbp = null; const savedGen = {};
 const open = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => r.result.createObjectStore(STORE); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
-const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction(STORE, mode), out = fn(t.objectStore(STORE)); t.oncomplete = () => res(out && out.result); t.onerror = () => rej(t.error); }); };
+const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction(STORE, mode), out = fn(t.objectStore(STORE)); t.oncomplete = () => res(out && out.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('the store gave up (full?)')); }); };   // a store that is full gives up without an error: unanswered, that left every later save waiting for ever
 const put = (k, v) => tx('readwrite', s => s.put(v, k)), get = k => tx('readonly', s => s.get(k)), del = k => tx('readwrite', s => s.delete(k)), clearAll = () => tx('readwrite', s => s.clear());
 
 // what the world was before anyone touched it, so only differences are stored
@@ -41,25 +41,30 @@ function snapshot() { sync();
     ghosts: ghosts.map(g => ({ inst: g.inst.id, dens: g.dens, irr: g.irr, wander: g.wander })), tapeState: JSON.parse(JSON.stringify(tapeState)) };
 }
 
-let busy = false;
+// Takes are only ever taken out of the store on the engine's word, and the engine has nothing to say until it has been given them back.
+// loadBad: a kept game was there and could not be read, so nothing is written over it. hadTakes, restoredAt: the takes went to the engine, and when it said it had them.
+let busy = false, loadBad = false, hadTakes = false, restoredAt = 0;
+const engineKnows = () => !hadTakes || (restoredAt > 0 && A.vizAt > restoredAt);
 async function save() {
-  if (busy || !G.started) return false; busy = true;
+  if (busy || !G.started || loadBad) return false; busy = true;
   try {
     const st = snapshot();
     const old = await get('state');
-    if (A.ready && A.viz.files) { const files = [], gen = {}; for (const f of A.viz.files) { gen[f[0]] = f[3]; if (savedGen['f' + f[0]] !== f[3] && A.viz.rec !== f[0]) files.push(f[0]); }
+    if (A.ready && A.viz.files && engineKnows()) { const files = [], gen = {}; for (const f of A.viz.files) { gen[f[0]] = f[3]; if (savedGen['f' + f[0]] !== f[3] && A.viz.rec !== f[0]) files.push(f[0]); }
       const d = await ask({ type: 'dump', files }); st.sr = d.sr; st.fileIds = A.viz.files.map(f => f[0]).filter(id => id !== A.viz.rec);
       for (const id of files) if (d.files[id]) { await put('file' + id, d.files[id]); savedGen['f' + id] = gen[id]; } const tapes = await deckTapes(); for (const id in tapes) await put('cass' + id, tapes[id]); const lt = await fieldTapes(); for (const id in lt) await put('oloop' + id, lt[id]);
       // a take deleted on the recorder is deleted from the store too
-      if (old && old.fileIds) for (const id of old.fileIds) if (!st.fileIds.includes(id)) { await del('file' + id); delete savedGen['f' + id]; } }
+      if (old && old.v === VERSION && old.fileIds) for (const id of old.fileIds) if (!st.fileIds.includes(id)) { await del('file' + id); delete savedGen['f' + id]; } }
     else if (old) { st.sr = old.sr; st.fileIds = old.fileIds; }
-    await put('state', st); save.last = Date.now(); return true;
-  } catch (e) { console.warn('save failed', e); return false; } finally { busy = false; }
+    await put('state', st); save.last = Date.now(); save.failed = 0; if (!save.asked) { save.asked = 1; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* none */ } } return true;
+  } catch (e) { console.warn('save failed', e); save.failed = (save.failed || 0) + 1; if (save.failed === 2 || save.failed % 30 === 0) say('The game could not be kept (' + String(e && e.message || e).slice(0, 60) + '). Esc, then the file, takes it away whole.', 9); return false; } finally { busy = false; }
 }
 const peek = async () => { try { const s = await get('state'); return s && s.v === VERSION ? s : null; } catch (e) { return null; } };
 
 // bring a saved game back. The world has just been built fresh; this takes out what was taken and puts back what was made.
-async function load() {
+async function load() { let there = null; try { there = await get('state'); } catch (e) { /* none */ } try { return await load0(); } catch (e) { if (there && there.v === VERSION) loadBad = true; throw e; } }
+const loadFailed = () => loadBad;
+async function load0() {
   const s = await peek(); if (!s) return false; sync();
   Object.assign(P, s.P); P.y = -50; Object.assign(G, s.g); restoreRec(s.rec); restoreSpace(s.space); Object.assign(wx, s.wx); Object.assign(wt, s.wt);
   bag.length = 0; for (const p of s.bag) bag.push(p);
@@ -75,23 +80,23 @@ async function load() {
   for (const g of s.ghosts) { const I = byId[g.inst]; if (I && I.slot) ghostFor(I, I.slot.x + Math.cos(I.slot.a) * 0.9, I.slot.z + Math.sin(I.slot.a) * 0.9, { dens: g.dens, irr: g.irr, wander: g.wander, arrived: 1 }); }
   const data = { sr: s.sr, files: {} }, tr = [], tapes = {}; if (s.deck) for (const c of s.deck.cassettes) { const t = await get('cass' + c.id); if (t && t.b) tapes[c.id] = t; } restoreDeck(s.deck, tapes); { const lt = {}; if (s.field) for (let i = 1; i <= s.field.loops.length; i++) { const t = await get('oloop' + i); if (t && t.b) lt[i] = t; } restoreField(s.field, lt); }
   for (const id of s.fileIds || []) { const f = await get('file' + id); if (f && f.b && f.b[0] && f.b[0].length) { data.files[id] = f; for (const x of f.b) tr.push(x.buffer); } }
-  post({ type: 'restore', data }, tr); post({ type: 'mimic', slot: G.mimic }); refreshEngineInsts(); sendSeq(); sendGhosts(); sendBox();
+  hadTakes = Object.keys(data.files).length > 0; restoredAt = 0; ask({ type: 'restore', data }, tr).then(() => { restoredAt = performance.now(); }); post({ type: 'mimic', slot: G.mimic }); refreshEngineInsts(); sendSeq(); sendGhosts(); sendBox();
   return true;
 }
 // kept games: copies of everything under a prefix ("s1:", "s2:", "s3:"). Beginning again clears the game in play and leaves them.
 const allKeys = () => tx('readonly', s => s.getAllKeys()), isSlot = k => /^s\d:/.test(String(k)), idle = async () => { for (let i = 0; i < 200 && busy; i++) await new Promise(r => setTimeout(r, 50)); };
-async function wipe() { await idle(); for (const k of await allKeys()) if (!isSlot(k)) await del(k); for (const k in savedGen) delete savedGen[k]; }
+async function wipe() { await idle(); for (const k of await allKeys()) if (!isSlot(k)) await del(k); for (const k in savedGen) delete savedGen[k]; loadBad = false; hadTakes = false; }
 async function saveSlot(n) { await idle(); if (G.started && !(await save())) return false; await idle(); busy = true; try { const pre = 's' + n + ':', ks = await allKeys(); if (!ks.includes('state')) return false; for (const k of ks) if (String(k).startsWith(pre)) await del(k); for (const k of ks) if (!isSlot(k)) await put(pre + k, await get(k)); return true; } catch (e) { console.warn('keep failed', e); return false; } finally { busy = false; } }
 async function loadSlot(n) { await idle(); busy = true; try { const pre = 's' + n + ':', ks = await allKeys(); if (!ks.includes(pre + 'state')) { busy = false; return false; } for (const k of ks) if (!isSlot(k)) await del(k); for (const k of ks) if (String(k).startsWith(pre)) await put(String(k).slice(pre.length), await get(k)); loadSlot.done = true; return true; } catch (e) { console.warn('going back failed', e); busy = false; return false; } }
 const slots = async () => { const out = []; for (const k of ['state', 's1:state', 's2:state', 's3:state']) { let s = null; try { s = await get(k); } catch (e) {} out.push(s && s.v === VERSION ? { g: s.g, P: s.P, when: s.when, where: s.where, rec: { files: (s.fileIds || []) } } : null); } return out; };
 // a game as one file: a length, a JSON head, then every buffer end to end
 function pack(entries) { const bufs = []; let off = 0; const enc = v => { if (ArrayBuffer.isView(v) || v instanceof ArrayBuffer) { const b = v instanceof ArrayBuffer ? new Uint8Array(v) : new Uint8Array(v.buffer, v.byteOffset, v.byteLength), e = { __ta: v.constructor.name, off, n: b.byteLength }; bufs.push(b); off += b.byteLength; return e; } if (Array.isArray(v)) return v.map(enc); if (v && typeof v === 'object') { const o = {}; for (const k in v) o[k] = enc(v[k]); return o; } return v; };
   const head = new TextEncoder().encode(JSON.stringify({ fallow: 1, v: VERSION, entries: entries.map(([k, v]) => [k, enc(v)]) })); return new Blob([new Uint32Array([head.length]), head, ...bufs]); }
-function unpack(ab) { const n = new Uint32Array(ab.slice(0, 4))[0]; if (!n || n > ab.byteLength - 4) return null; let h; try { h = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 4, n))); } catch (e) { return null; } if (!h || h.fallow !== 1 || h.v !== VERSION) return null; const base0 = 4 + n, T = { Float32Array, Float64Array, Int16Array, Int32Array, Uint8Array, Uint16Array, Uint32Array, Int8Array };
+function unpack(ab) { if (!ab || ab.byteLength < 8) return null; const n = new Uint32Array(ab.slice(0, 4))[0]; if (!n || n > ab.byteLength - 4) return null; let h; try { h = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 4, n))); } catch (e) { return null; } if (!h || h.fallow !== 1 || h.v !== VERSION) return null; const base0 = 4 + n, T = { Float32Array, Float64Array, Int16Array, Int32Array, Uint8Array, Uint16Array, Uint32Array, Int8Array };
   const dec = v => { if (Array.isArray(v)) return v.map(dec); if (v && typeof v === 'object') { if (v.__ta) { const b = ab.slice(base0 + v.off, base0 + v.off + v.n); return v.__ta === 'ArrayBuffer' ? b : new (T[v.__ta] || Uint8Array)(b); } const o = {}; for (const k in v) o[k] = dec(v[k]); return o; } return v; }; return h.entries.map(([k, v]) => [k, dec(v)]); }
 async function exportGame() { await idle(); if (G.started) await save(); await idle(); const ks = (await allKeys()).filter(k => !isSlot(k)); if (!ks.includes('state')) return null; const es = []; for (const k of ks) es.push([k, await get(k)]); return pack(es); }
-async function importGame(file) { const es = unpack(await file.arrayBuffer()); if (!es || !es.some(e => e[0] === 'state')) return false; await idle(); busy = true; for (const k of await allKeys()) if (!isSlot(k)) await del(k); for (const [k, v] of es) await put(k, v); return true; }
+async function importGame(file) { const es = unpack(await file.arrayBuffer()); if (!es || !es.some(e => e[0] === 'state')) return false; await idle(); busy = true; try { for (const k of await allKeys()) if (!isSlot(k)) await del(k); for (const [k, v] of es) await put(k, v); return true; } catch (e) { console.warn('the file could not be put in', e); busy = false; return false; } }
 // every twenty seconds, and when the page is put away
 function autosave() { setInterval(() => { if (G.started && !document.hidden) save(); }, 20000); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); }); }
 
-export { MORE, save, load, peek, wipe, autosave, snapshot, slots, saveSlot, loadSlot, exportGame, importGame, pack, unpack };
+export { loadFailed, MORE, save, load, peek, wipe, autosave, snapshot, slots, saveSlot, loadSlot, exportGame, importGame, pack, unpack };

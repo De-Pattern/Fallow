@@ -38,7 +38,9 @@ addEventListener('keyup', e => { const a = actionOf(e.code); keys[e.code] = 0; i
 // and it is let go the moment the window loses focus or is hidden.
 G.nograb = /[?&]nograb\b/.test(location.search) || !!navigator.webdriver; if (G.nograb) G.locked = true;   // without the pointer held, the mouse still looks, as it would if it were: a held button must not become "drag to look"
 const letGo = () => { if (document.pointerLockElement) { G.unlockOk = performance.now(); try { document.exitPointerLock(); } catch (e) { /* nothing held */ } } };
-addEventListener('blur', letGo); addEventListener('pagehide', letGo); document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
+// and with it everything that was held: the release of a key or a button goes to whatever took the focus, and without this he walks on, or the scrape goes on, until that key is pressed again
+const dropHeld = () => { for (const k in keys) if (keys[k]) { keys[k] = 0; up(k); } G.lope = false; G.blowing = false; G.drag = false; if (G.rmb) { G.rmb = false; } if (G.started && !G.panel) { try { fieldUp(); } catch (e) { /* nothing drawn */ } } };
+addEventListener('blur', () => { letGo(); dropHeld(); }); addEventListener('pagehide', letGo); document.addEventListener('visibilitychange', () => { if (document.hidden) { letGo(); dropHeld(); } });
 const cv = renderer.domElement; cv.addEventListener('click', () => { if (G.started && !G.panel && !G.locked && !G.nograb && document.hasFocus() && cv.requestPointerLock) { try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} } });
 document.addEventListener('pointerlockchange', () => { G.locked = G.nograb || document.pointerLockElement === cv; });
 addEventListener('mousemove', e => { if (G.panel) return; for (const h of HOOKS.move) if (h(e)) return; if (G.locked || G.drag) { const mx = e.movementX || 0, my = e.movementY || 0, t = G.photo || P; if (mx) G.mdx = mx; const k = 0.0022 * SET.sens * (G.photo ? G.photo.fov / 60 : 1); t.yaw -= mx * k; t.pitch = clamp(t.pitch - my * k * (SET.invY ? -1 : 1), -1.45, 1.45); if (!G.photo) G.mouseSp += Math.hypot(mx, my); } });

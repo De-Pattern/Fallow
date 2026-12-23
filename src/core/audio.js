@@ -11,21 +11,30 @@ const A = { hark: () => {},
 const queue = [], waveCb = {}, asks = new Map(); let askId = 1;
 const send = (m, transfer) => { if (A.node) A.node.port.postMessage(m, transfer || []); else if (A.eng) onReply(A.eng.msg(m)); };
 const post = (m, transfer) => { if (A.ready) send(m, transfer); else queue.push([m, transfer]); };
-function onReply(d) { if (!d) return; if (d.type === 'viz') { A.viz = d.v; A.vizAt = performance.now(); } else if (d.type === 'wave') { if (waveCb[d.slot]) waveCb[d.slot](d.w); } else if (d.type === 'reply') { const f = asks.get(d.rid); if (f) { asks.delete(d.rid); f(d.data); } } }
+// what the engine says went wrong in it (a message it could not read, a block it had to put right) is written to the console once each time it changes
+const illSeen = { n: -1 }, illCheck = v => { const i = v && v.ill; if (i && i[0] + i[1] !== illSeen.n) { if (illSeen.n >= 0 || i[0] + i[1] > 0) console.warn('engine: ' + i[0] + ' dropped, put right ' + i[1] + ' times (' + i[2] + ' numbers): ' + i[3]); illSeen.n = i[0] + i[1]; A.ill = i; } };
+function onReply(d) { if (!d) return; if (d.type === 'viz') { A.viz = d.v; A.vizAt = performance.now(); illCheck(d.v); } else if (d.type === 'ill') { console.error('engine block failed: ' + d.text); } else if (d.type === 'wave') { if (waveCb[d.slot]) waveCb[d.slot](d.w); } else if (d.type === 'reply') { const f = asks.get(d.rid); if (f) { asks.delete(d.rid); f(d.data); } } }
 // ask the engine for something and wait for the answer (tape contents, a kept space, a measurement)
 const ask = (m, transfer) => new Promise(res => { const rid = askId++; asks.set(rid, res); post(Object.assign({}, m, { rid }), transfer); });
 const loadScript = url => new Promise((res, rej) => { const s = document.createElement('script'); s.src = url; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
 const deepScript = async () => { if (!globalThis.FallowDeep) try { await loadScript(deepUrl); } catch (e) { console.warn('the deep engine did not load', e); } if (!globalThis.FallowCold) try { await loadScript(coldUrl); } catch (e) { console.warn('the cold engine did not load', e); } };
 async function startAudio() {
   if (A.ac) return; A.ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+  // Asked for while the touch that started it still counts, not after the three files have come. On an iPhone in a browser the game is media, so the silent switch does not mute it.
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* none */ } wake();
+  A.ac.onstatechange = () => { if (!A.away && !document.hidden) wake(); };
   // everything goes out through one gain, so that it can be shut off at a touch and tapped for a file
   A.out = A.ac.createGain(); A.out.gain.value = A.muted ? 0 : 1; A.out.connect(A.ac.destination);
   // the deep engine is there before the engine is made, or the engine goes on without it
-  try { try { await A.ac.audioWorklet.addModule(deepUrl); } catch (e) { console.warn('the deep engine did not load', e); } try { await A.ac.audioWorklet.addModule(coldUrl); } catch (e) { console.warn('the cold engine did not load', e); } await A.ac.audioWorklet.addModule(engineUrl); A.node = new AudioWorkletNode(A.ac, 'fallow', { numberOfInputs: 0, outputChannelCount: [2] }); A.node.port.onmessage = e => onReply(e.data); A.node.connect(A.out); A.mode = 'worklet'; }
-  catch (err) { await deepScript(); await loadScript(engineUrl); A.eng = new globalThis.FallowEngine(A.ac.sampleRate); const sp = A.ac.createScriptProcessor(1024, 0, 2); let c = 0; sp.onaudioprocess = e => { const o = e.outputBuffer; A.eng.process(o.getChannelData(0), o.getChannelData(1), o.length); if (++c % 2 === 0) { A.viz = A.eng.viz(); A.vizAt = performance.now(); } }; sp.connect(A.out); A.sp = sp; A.mode = 'page'; }
+  try { try { await A.ac.audioWorklet.addModule(deepUrl); } catch (e) { console.warn('the deep engine did not load', e); } try { await A.ac.audioWorklet.addModule(coldUrl); } catch (e) { console.warn('the cold engine did not load', e); } await A.ac.audioWorklet.addModule(engineUrl); A.node = new AudioWorkletNode(A.ac, 'fallow', { numberOfInputs: 0, outputChannelCount: [2] }); A.node.port.onmessage = e => onReply(e.data); A.node.onprocessorerror = e => console.error('the engine stopped', e); A.node.connect(A.out); A.mode = 'worklet'; }
+  catch (err) { await deepScript(); await loadScript(engineUrl); A.eng = new globalThis.FallowEngine(A.ac.sampleRate); const sp = A.ac.createScriptProcessor(1024, 0, 2); let c = 0; sp.onaudioprocess = e => { const o = e.outputBuffer; A.eng.process(o.getChannelData(0), o.getChannelData(1), o.length); if (++c % 2 === 0) { A.viz = A.eng.viz(); A.vizAt = performance.now(); illCheck(A.viz); } }; sp.connect(A.out); A.sp = sp; A.mode = 'page'; }
   A.ready = true; for (const [m, t] of queue.splice(0)) send(m, t);
-  if (A.ac.state !== 'running') A.ac.resume();
+  wake();
 }
+// A phone that was locked, a call, another app: the sound is stopped for us and nobody starts it again. Any touch or key does, and coming back into view does.
+// A.away is the apps' own word that they have put the sound to sleep on purpose (core/native.js).
+function wake() { const c = A.ac; if (!c || A.away || c.state === 'running' || c.state === 'closed') return; try { const r = c.resume(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* none */ } }
+if (typeof window !== 'undefined') { for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, wake, { capture: true, passive: true }); document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); }); window.addEventListener('pageshow', wake); }
 const getWave = (slot, cb, n) => { waveCb[slot] = cb; post({ type: 'wave', slot, n }); };
 
 const setMute = on => { A.muted = !!on; if (A.out) A.out.gain.setTargetAtTime(A.muted ? 0 : 1, A.ac.currentTime, 0.015); };

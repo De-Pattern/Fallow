@@ -13,7 +13,7 @@ if (N) {
   HTMLAnchorElement.prototype.click = function () { if (this.download && /^(blob|data):/.test(this.href)) keep(this.href, this.download); else click.call(this); };
   // G is given to us by main, so that nothing here has to load the game
   window.fallowBack = () => { const G = NAT.G; if (!G || !G.started || G.panel === 'menu') return 'out'; const f = t => window.dispatchEvent(new KeyboardEvent(t, { code: 'Escape', key: 'Escape', bubbles: true })); f('keydown'); f('keyup'); return 'in'; };
-  window.fallowAway = away => { if (away) { if (NAT.save && NAT.G && NAT.G.started) NAT.save(); if (A.ac) A.ac.suspend(); } else if (A.ac) A.ac.resume(); };
+  window.fallowAway = away => { if (away) { if (NAT.save && NAT.G && NAT.G.started) NAT.save(); A.away = 1; if (A.ac) A.ac.suspend(); } else { A.away = 0; if (A.ac) A.ac.resume(); } };
 }
 const I = !N && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.fallow || null; let iosId = 0;
 async function keepIOS(url, name) {
@@ -23,6 +23,6 @@ async function keepIOS(url, name) {
 if (I) {
   NAT.on = true; NAT.ios = true; document.documentElement.classList.add('ios'); const click = HTMLAnchorElement.prototype.click;
   HTMLAnchorElement.prototype.click = function () { if (this.download && /^(blob|data):/.test(this.href)) keepIOS(this.href, this.download); else click.call(this); };
-  window.fallowAway = away => { if (away) { if (NAT.save && NAT.G && NAT.G.started) NAT.save(); if (A.ac) A.ac.suspend(); } else if (A.ac) A.ac.resume(); };
+  window.fallowAway = away => { if (away) { if (NAT.save && NAT.G && NAT.G.started) NAT.save(); A.away = 1; if (A.ac) A.ac.suspend(); } else { A.away = 0; if (A.ac) A.ac.resume(); } };
 }
 export { NAT as NATIVE, keep };
