@@ -1,0 +1,5 @@
+// Contact sheets without a browser: node tools/contact.mjs <out.jpg> <cols> [--w=1800] [--q=80] <img>...   A name like before.jpg|after.jpg is not needed: give the pictures in order.
+import sharp from 'sharp'; import path from 'node:path';
+const a = process.argv.slice(2), F = Object.fromEntries(a.filter(x => x.startsWith('--')).map(x => x.slice(2).split('='))), [out, cols, ...im] = a.filter(x => !x.startsWith('--')), W = +(F.w || 1800), n = +cols, cw = Math.floor(W / n), ch = Math.round(cw * 9 / 16), rows = Math.ceil(im.length / n), th = 20;
+const L = []; for (let i = 0; i < im.length; i++) { const x = (i % n) * cw, y = Math.floor(i / n) * (ch + th); L.push({ input: await sharp(im[i]).resize(cw, ch, { fit: 'cover' }).toBuffer(), left: x, top: y }, { input: Buffer.from(`<svg width="${cw}" height="${th}"><text x="6" y="15" font-family="monospace" font-size="13" fill="#ccc">${path.basename(im[i], '.jpg')}</text></svg>`), left: x, top: y + ch }); }
+await sharp({ create: { width: cw * n, height: rows * (ch + th), channels: 3, background: '#111' } }).composite(L).jpeg({ quality: +(F.q || 80) }).toFile(out);

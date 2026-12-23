@@ -10,12 +10,12 @@ const mk = (type, depth, samples) => { const t = new THREE.WebGLRenderTarget(4, 
 const rt = mk(HF, 1, Q.msaa), rtH = mk(), rtAO = mk(THREE.UnsignedByteType), rtSh = mk(), NB = Q.bloom, dn = [], up = []; for (let i = 0; i < NB; i++) { dn.push(mk()); up.push(mk()); }
 const NEW = !!Q.taa, rtL = NEW ? mk() : null, rtM = NEW ? mk() : null, rtT = NEW ? [mk(), mk()] : null; let ti = 0;
 const pscene = new THREE.Scene(), pcam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; pscene.add(quad);
-// pre: what is done just before the world is drawn each time (the tape's strength and the island's fog, src/island/grade.js); n: passes drawn; comp: for a test, the last pass drawn with another material
-const hook = { pre: null, n: 0, comp: null };
+// pre: what is done just before the world is drawn each time (the tape's strength and the island's fog, src/island/grade.js); vol: drawn instead of the mist while the eye is in a room whose own air is lit (src/game/shafts.js); n: passes drawn; comp: for a test, the last pass drawn with another material
+const hook = { vol: null, pre: null, n: 0, comp: null };
 const VS = 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 const COMMON = `varying vec2 v; uniform vec2 res, nf, proj; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
   float lin(float d){ float z = d * 2. - 1.; return 2. * nf.x * nf.y / (nf.y + nf.x - z * (nf.y - nf.x)); }`;
-const shared = { res: { value: new THREE.Vector2(1, 1) }, nf: { value: new THREE.Vector2(0.06, 900) }, proj: { value: new THREE.Vector2(1, 1) } };
+hook.tz = rt.depthTexture; const shared = { res: { value: new THREE.Vector2(1, 1) }, nf: { value: new THREE.Vector2(0.06, 900) }, proj: { value: new THREE.Vector2(1, 1) } };
 const pass = (fs, un) => new THREE.ShaderMaterial({ uniforms: Object.assign(un, shared), depthTest: false, depthWrite: false, vertexShader: VS, fragmentShader: COMMON + fs });
 const draw = (mat, target) => { hook.n++; quad.material = mat; renderer.setRenderTarget(target); renderer.render(pscene, pcam); };
 
@@ -108,8 +108,8 @@ function render(scene, cam, sh) { if (!premake(scene, cam)) return; if (!warm) {
     LU.pVP.value.copy(LU.cVP.value); LU.cVP.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); LU.eye.value.setFromMatrixPosition(cam.matrixWorld);
     pe[8] += j[0] * 2 / W; pe[9] += j[1] * 2 / H; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); LU.VP.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); LU.iVP.value.copy(LU.VP.value).invert();
     renderer.setRenderTarget(rt); renderer.render(scene, cam); pe[8] = p8; pe[9] = p9; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
-    if (scene.fog) LU.fogC.value.copy(scene.fog.color); LL.mistOn.value = LU.mist.value > 0.004 || LU.fireI.value > 0.01 ? 1 : 0;
-    draw(gtaoM, rtAO); if (LL.mistOn.value) draw(mistM, rtM); draw(lightM, rtL); taaM.uniforms.tP.value = rtT[ti].texture; ti = 1 - ti; draw(taaM, rtT[ti]); LU.reset.value = 0; SEEN.tD.value = rtT[ti].texture; }
+    if (scene.fog) LU.fogC.value.copy(scene.fog.color); LL.mistOn.value = LU.mist.value > 0.004 || LU.fireI.value > 0.01 || LU.lampK.value > 0.0001 || hook.vol ? 1 : 0;
+    draw(gtaoM, rtAO); if (LL.mistOn.value) draw(hook.vol || mistM, rtM); draw(lightM, rtL); taaM.uniforms.tP.value = rtT[ti].texture; ti = 1 - ti; draw(taaM, rtT[ti]); LU.reset.value = 0; SEEN.tD.value = rtT[ti].texture; }
   let on = 0; if (Q.shafts && sh && sh.amt > 0.01) { _s.copy(sh.dir).multiplyScalar(500).add(cam.position).project(cam); const front = _s.z < 1 && sh.dir.dot(cam.getWorldDirection(new THREE.Vector3())) > 0.05; if (front && Math.abs(_s.x) < 1.6 && Math.abs(_s.y) < 1.6) { shaftM.uniforms.sunUV.value.set(_s.x * 0.5 + 0.5, _s.y * 0.5 + 0.5); shaftM.uniforms.amt.value = sh.amt * (1 - Math.max(0, Math.max(Math.abs(_s.x), Math.abs(_s.y)) - 1) / 0.6); shaftM.uniforms.col.value.copy(sh.col); draw(shaftM, rtSh); on = 1; } } pu.shOn.value = on;
   if (Q.dof && pu.dofAmt.value > 0.001) draw(halfM, rtH);
   draw(brightM, dn[0]); for (let i = 1; i < NB; i++) { downM.uniforms.tD.value = dn[i - 1].texture; downM.uniforms.px.value.set(1 / dn[i - 1].width, 1 / dn[i - 1].height); draw(downM, dn[i]); }

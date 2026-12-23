@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { rnd, rr } from '../core/util.js';
 import { Q } from '../core/quality.js';
 import { pbr } from './assets.js';
+import { worn, lite } from './worn.js';
 
 // ---------- fog that lies in the low ground. three's linear Fog is borrowed to carry two numbers: near = density, far = how fast it thins with height.
 THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n varying float vFogDepth; varying vec3 vFogW;\n#endif';
@@ -25,7 +26,7 @@ sun.castShadow = true; sun.shadow.mapSize.set(Q.shadow, Q.shadow); { const sc = 
 // ---------- textures drawn in code (kept for small things the scans do not cover)
 function tex(w, h, draw, rx, ry) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx || 1, ry || 1); t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace; return t; }
 const speck = (g, w, h, n, cols, s) => { for (let i = 0; i < n; i++) { g.fillStyle = cols[(rnd() * cols.length) | 0]; g.globalAlpha = rr(0.05, 0.4); const r = rr(1, s); g.fillRect(rnd() * w, rnd() * h, r * rr(0.5, 3), r); } g.globalAlpha = 1; };
-const SM = o => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.85, metalness: 0 }, o));
+const SM = o => lite(new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.85, metalness: 0 }, o)));
 const D = THREE.DoubleSide;
 const MAT3 = {
   wood: pbr('weathered_planks'), floorwood: pbr('old_wood_floor'), bark: pbr('bark_willow'), pinebark: pbr('pine_bark'), rust: pbr('corrugated_iron_02', { side: D }), rustflat: pbr('rusty_metal_02', { side: D }), greenrust: pbr('green_metal_rust', { side: D }),
@@ -36,12 +37,15 @@ const MAT3 = {
   cloth: SM({ color: 0x4d5148, roughness: 1, side: D }), pcb: SM({ color: 0x1f3b2c, roughness: 0.5 }), ember: new THREE.MeshBasicMaterial({ color: 0xff8a3c }),
 };
 MAT3.ember.color.multiplyScalar(3); // embers are brighter than white: they bloom
+// what the country has done to each of them (worn.js). brk: the picture laid over itself, only where it has no direction
+for (const [k, o] of Object.entries({ wood: { stain: 0.3, wear: 0.9 }, floorwood: { dust: 0.6, mir: 0.25 }, rust: { stain: 0.7, wear: 0.4 }, rustflat: { brk: 0.6, stain: 0.6, wear: 0.8 }, greenrust: { brk: 0.4, stain: 0.6, wear: 1 }, conc: { brk: 0.6, stain: 0.7, grime: 0.9 }, concfloor: { brk: 0.7, stain: 0.2, grime: 0.45, dust: 0.7, mir: 0.45, nrm: 0.8 }, dirtyconc: { brk: 0.6, stain: 0.6 }, plaster: { brk: 0.5, stain: 0.8 }, brick: { brk: 0.35, stain: 0.5, grime: 0.9 }, slate: { dust: 0.2, stain: 0.3 } })) worn(MAT3[k], o);
 MAT3.metal = MAT3.rust; MAT3.pipe = MAT3.steel; MAT3.tine = MAT3.steel; MAT3.wire = MAT3.steel; MAT3.drum = MAT3.rustflat; MAT3.chain = MAT3.steel; MAT3.antler = MAT3.bone; MAT3.tendon = MAT3.sinew; MAT3.air = MAT3.bone; MAT3.earth = MAT3.stone;
 const T = {}; // old canvas textures, made on demand by whoever still wants one
 const mesh = (geo, mat, x, y, z, parent, sh) => { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); m.castShadow = sh !== false; m.receiveShadow = true; (parent || scene).add(m); return m; };
 // geometry helpers give texture coordinates in metres (one tile of a scanned surface is TILE metres), so walls of any size tile properly
 const TILE = 2;
-function box(w, h, d) { const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) { const i = f * 4 + k; uv.setXY(i, uv.getX(i) * dims[f][0] / TILE, uv.getY(i) * dims[f][1] / TILE); } return g; }
+// aE: where on its face a point is and how large the face is, in metres, for what is worn at the edges (worn.js)
+function box(w, h, d) { const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, aE = new Float32Array(96), dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) { const i = f * 4 + k; aE[i * 4] = uv.getX(i) * dims[f][0]; aE[i * 4 + 1] = uv.getY(i) * dims[f][1]; aE[i * 4 + 2] = dims[f][0]; aE[i * 4 + 3] = dims[f][1]; uv.setXY(i, uv.getX(i) * dims[f][0] / TILE, uv.getY(i) * dims[f][1] / TILE); } g.setAttribute('aE', new THREE.BufferAttribute(aE, 4)); return g; }
 function cyl(r0, r1, h, s, hs, open) { const g = new THREE.CylinderGeometry(r0, r1, h, s || 10, hs || 1, !!open), uv = g.attributes.uv, c = Math.max(r0, r1) * 6.283 / TILE, v = h / TILE, side = ((s || 10) + 1) * ((hs || 1) + 1); for (let i = 0; i < side; i++) uv.setXY(i, uv.getX(i) * Math.max(c, 0.2), uv.getY(i) * Math.max(v, 0.2)); return g; }
 const sph = (r, a, b) => new THREE.SphereGeometry(r, a || 12, b || 8);
 // put a scanned object in the scene: sits on y, turned by ry

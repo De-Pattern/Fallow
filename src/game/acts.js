@@ -82,7 +82,7 @@ function updateActs(dt, t) { dpx = P.x - lpx; dpz = P.z - lpz; lpx = P.x; lpz = 
   // the power: a few minutes of it, some nights, a little after dark
   if (ptod >= 0 && ptod < 0.84 && G.tod >= 0.84 && (nights++ === 0 || Math.random() < 0.7)) powerOn(); ptod = G.tod;
   if (G.power > 0) { G.power -= dt; G.powerLeft = G.power; if (G.power <= 0) { G.power = 0; G.powerLeft = 0; if (near(PLACE.sub, 60)) { postEvent('relay', { p: PLACE.sw }); say('The hum stops. The power is gone again.'); } } }
-  const L = PLACE.subLamp, on = G.power > 0 ? 1 : 0; L.L.intensity += (on * 60 * (0.9 + 0.1 * Math.sin(t * 100)) - L.L.intensity) * Math.min(1, dt * 6); L.bulb.material.color.setScalar(0.16 + on * 2.6);
+  const L = PLACE.subLamp, on = G.power > 0 ? 1 : 0; const q = L.na; if (q.kind === 'dead') q.kind = 'good'; q.first = false; const k = q.step(dt, t, on); L.L.intensity = 60 * k * (0.9 + 0.1 * Math.sin(t * 100)); L.L.color.copy(q.col); L.bowl.set(0, q); L.src.k = k; L.src.col.copy(q.col);
   if (on) { sparkT -= dt; if (sparkT < 0) { sparkT = rr(3, 14); if (near(PLACE.tf, 70)) { postEvent('spark', { p: PLACE.tf }); if (near(PLACE.tf, 25)) G.flash = Math.max(G.flash, 0.12); } } }
   const V0 = PLACE.veil; V0.m.material.opacity = 0.12 + 0.07 * Math.sin(t * 0.7) + 0.05 * Math.sin(t * 2.3); V0.gl.intensity = 1.8 + 0.8 * Math.sin(t * 0.9);
   // the tunnel answers: what you made in there comes back from the far end, an octave down, some of it backwards
