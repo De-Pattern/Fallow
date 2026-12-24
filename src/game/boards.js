@@ -8,6 +8,7 @@ import { clamp } from '../core/util.js';
 import { scene, MAT3, mesh, box } from '../world/gfx.js';
 import { MODELS, lateModels } from '../world/assets.js';
 import { objs, addObj, removeObj, part } from '../world/things.js';
+import { lay as layOn, boardMat } from '../world/scrap.js'; import { plate } from '../world/bits.js';
 import { SITES, groundH } from '../world/land.js';
 import { A, post } from '../core/audio.js';
 import { G, bag, say } from './state.js';
@@ -63,9 +64,9 @@ const BD = { stock: Object.assign({}, FULL), prog: { drum: null, drone: null }, 
 const [LX, LZ, , LY] = SITES.lab, TOP = LY + 1.035, world = { drawer: null, k: 0, drum: null, drone: null, steps: [], lamp: null };
 // the desk's own top right drawer is x -1.257 to -0.661, y 0.746 to 0.928, front at z -2.179 (measured on the model as it stands): the parts drawer takes its place
 const SLOT = { x: -0.959, y: 0.748, zf: -2.179, w: 0.596, h: 0.182 }, DSC = new V3(SLOT.w / 0.385, SLOT.h / 0.102, 1.6), drawerAt = new V3(LX + SLOT.x, LY + SLOT.y, LZ + SLOT.zf - 0.193 * 1.6), SPOT = { drum: new V3(LX - 2.42, TOP, LZ - 2.52), drone: new V3(LX - 2.1, TOP, LZ - 2.5) };
-function chipObj(kind, x, y, z, yaw) { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = yaw; mesh(box(0.2, 0.02, 0.14), MAT3.pcb, 0, 0, 0, g); const body = mesh(box(0.1, 0.03, 0.045), MAT3.dark, 0, 0.025, 0, g); scene.add(g); const R = RECIPE[kind];
+function chipObj(kind, x, y, z, yaw) { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = yaw; mesh(plate(0.24, 0.18, kind === 'drum' ? 3 : 8), boardMat(), 0, 0.012, 0, g); const body = mesh(box(0.1, 0.03, 0.045), MAT3.dark, 0, 0.025, 0, g); scene.add(g); const R = RECIPE[kind];
   const o = addObj({ name: 'scrap of board with a ' + R.chipName, mat: 'plastic', size: 0.2, mesh: g, pos: new V3(x, y + 0.04, z), r: 0.32, verbs: 's', lookDown: 1, take: part(R.chipName, 'comp', 0.1, 'comp', { chip: kind }), vanish: 1 }); return { o, g, body }; }
-const HEAP = [LX + 12, LZ - 2], CH = { drum: (() => { const a = 5.1, r = 2.9, x = HEAP[0] + Math.cos(a) * r, z = HEAP[1] + Math.sin(a) * r; return chipObj('drum', x, groundH(x, z) + 0.5 * (1 - r / 6) + 0.2, z, 0.7); })(), drone: (() => { const R = SITES.rail; return chipObj('drone', R[0] + 6 - 1.4, R[3] + 1.1 + 0.11, R[1] + 0.55, -0.4); })() };
+const HEAP = [LX + 12, LZ - 2], CH = { drum: (() => { const a = 5.1, r = 2.9, x = HEAP[0] + Math.cos(a) * r, z = HEAP[1] + Math.sin(a) * r; const c = chipObj('drum', x, groundH(x, z), z, 0.7); layOn(c.g, x, z, 0.02); c.o.pos.copy(c.g.position).y += 0.04; return c; })(), drone: (() => { const R = SITES.rail; return chipObj('drone', R[0] + 6 - 1.4, R[3] + 1.1 + 0.11, R[1] + 0.55, -0.4); })() };
 function arrive(id) { const m = MODELS['made_' + id]; if (!m) return;
   if (id === 'ic_drum' || id === 'ic_drone') { const c = CH[id === 'ic_drum' ? 'drum' : 'drone'], q = m.clone(true); q.scale.setScalar(5.5); q.position.y = 0.03; c.body.visible = false; c.g.add(q); }
   if (id === 'bench_drawer' && !world.drawer) { const d = m.clone(true); d.position.copy(drawerAt); d.scale.copy(DSC); { const bench = objs.find(o => o.bench), bb = new THREE.Box3(), c0 = new V3(); if (bench && bench.mesh) { bench.mesh.updateMatrixWorld(true); bench.mesh.traverse(c => { if (!c.isMesh) return; bb.setFromObject(c).getCenter(c0); if (Math.abs(c0.x - (LX + SLOT.x)) < 0.06 && Math.abs(c0.y - (LY + SLOT.y + SLOT.h / 2)) < 0.05 && bb.max.x - bb.min.x < 0.7) { c.visible = false; world.hid = c; } }); } mesh(box(SLOT.w - 0.02, SLOT.h - 0.01, 0.8), MAT3.dark, LX + SLOT.x, LY + SLOT.y + SLOT.h / 2, LZ + SLOT.zf - 0.45); } d.traverse(c => { if (c.isMesh) c.castShadow = false; }); scene.add(d); world.drawer = d; world.z0 = drawerAt.z; stockShow(); }

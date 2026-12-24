@@ -1,10 +1,10 @@
 // The ground: six scanned layers (mud, mud with leaves, wet leaves, forest floor, gravel, snow) blended by a splat map and by the
 // height in each scan, so stones and leaf edges stand up through the mud. Water stands in the low parts when it has rained, and dries.
 import * as THREE from 'three';
-import { MERE, FLOORS, SITES, POND_Y, groundH, groundMix, forest, overH } from './land.js';
+import { MERE, FLOORS, SITES, POND_Y, groundH, groundMix, forest, overH, waterAt } from './land.js';
 import { sstep } from '../core/util.js';
 import { GROUND } from './assets.js';
-import { scene, mesh, SM, tex } from './gfx.js';
+import { scene, mesh, SM, tex, sun } from './gfx.js';
 import { U } from './uniforms.js';
 import { Q } from '../core/quality.js';
 import { wavy } from './ripples.js';
@@ -63,12 +63,23 @@ const water = (() => { const mat = new THREE.MeshStandardMaterial({ color: 0x0b0
   still(mat);
   mesh(new THREE.CircleGeometry(MERE.r * 1.3, 56).rotateX(-Math.PI / 2), mat, MERE.x, MERE.y, MERE.z, scene, false); return mesh(new THREE.CircleGeometry(SITES.pond[2] * 1.25, 48).rotateX(-Math.PI / 2), mat, SITES.pond[0], POND_Y, SITES.pond[1], scene, false); })();
 
-// ---------- footprints: pressed into mud and snow, wet and dark, fading as they fill
-const FN = 180, foot = (() => { const t = tex(64, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(w / 2, h * 0.3, w * 0.36, h * 0.25, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(w / 2, h * 0.78, w * 0.27, h * 0.16, 0, 0, 7); g.fill(); g.fillRect(w * 0.2, h * 0.3, w * 0.56, h * 0.45); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 3; for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(w * 0.1, h * (0.1 + i * 0.1)); g.lineTo(w * 0.9, h * (0.13 + i * 0.1)); g.stroke(); } });
-  t.colorSpace = THREE.NoColorSpace; const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.115, 0.29).rotateX(-Math.PI / 2), SM({ color: 0xffffff, alphaMap: t, transparent: true, opacity: 0.7, roughness: 0.12, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), FN);
-  m.count = FN; m.frustumCulled = false; m.receiveShadow = true; const o = new THREE.Object3D(); o.scale.setScalar(0); o.updateMatrix(); for (let i = 0; i < FN; i++) { m.setMatrixAt(i, o.matrix); m.setColorAt(i, new THREE.Color(0.02, 0.018, 0.015)); } scene.add(m); return { m, o, i: 0, c: new THREE.Color() }; })();
-// kind: 'mud' | 'snow'
-function footprint(x, z, yaw, kind) { const o = foot.o, e = 0.2, hx = groundH(x + e, z) - groundH(x - e, z), hz = groundH(x, z + e) - groundH(x, z - e); o.position.set(x, groundH(x, z) + 0.012, z); o.rotation.set(Math.atan2(hz, 2 * e), yaw, -Math.atan2(hx, 2 * e), 'YXZ'); o.scale.setScalar(1); o.updateMatrix();
-  foot.m.setMatrixAt(foot.i, o.matrix); foot.m.setColorAt(foot.i, kind === 'snow' ? foot.c.setRGB(0.25, 0.28, 0.33) : foot.c.setRGB(0.022, 0.018, 0.014)); foot.i = (foot.i + 1) % FN; foot.m.instanceMatrix.needsUpdate = true; foot.m.instanceColor.needsUpdate = true; }
+// ---------- footprints: not a picture laid on the ground but what a boot does to it. Each is drawn by multiplying the ground already there: darker down in the hollow, darker still under
+// the wall the light comes over, a little lighter on the far wall and on the mud squeezed up round it, and nothing at all outside. So the ground's own grain runs through it and it has no edge.
+const FN = 160, FOOT = { n: 0, i: 0, no: null }, foot = (() => { const g = new THREE.InstancedBufferGeometry(), b = new THREE.PlaneGeometry(0.24, 0.44, 3, 5).rotateX(-Math.PI / 2); g.index = b.index; g.setAttribute('position', b.attributes.position); g.setAttribute('uv', b.attributes.uv);
+  const at = new THREE.InstancedBufferAttribute(new Float32Array(FN * 4).fill(1e6), 4), lie = new THREE.InstancedBufferAttribute(new Float32Array(FN * 4), 4), how = new THREE.InstancedBufferAttribute(new Float32Array(FN * 4), 4); g.setAttribute('at', at); g.setAttribute('lie', lie); g.setAttribute('how', how); g.instanceCount = FN;
+  // at: place, turn. lie: slope along x and z, which foot, its own number. how: when, how deep, snow or mud, unused
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { t: U.time, wet: U.wet, sunD: { value: new THREE.Vector3(0.4, 0.8, 0.3) } }, transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    vertexShader: 'attribute vec4 at, lie, how; varying vec2 vP; varying vec4 vH; varying vec3 vL; varying float vD; uniform vec3 sunD; void main(){ float c=cos(at.w), s=sin(at.w); vec3 p=vec3(position.x*c+position.z*s, 0., -position.x*s+position.z*c); p.y=p.x*lie.x+p.z*lie.y; vec4 mv=viewMatrix*vec4(p+at.xyz,1.); vP=vec2(position.x*lie.z, -position.z); vH=vec4(how.xyz, lie.w); vL=vec3((sunD.x*c-sunD.z*s)*lie.z, -(sunD.x*s+sunD.z*c), sunD.y); vD=-mv.z; gl_Position=projectionMatrix*mv; }',
+    fragmentShader: `varying vec2 vP; varying vec4 vH; varying vec3 vL; varying float vD; uniform float t, wet; ${NOISE}
+      float oval(vec2 p, vec2 r){ float k=length(p/r); return (k-1.)*min(r.x,r.y); }
+      float smin(float a, float b, float k){ float h=clamp(.5+.5*(b-a)/k,0.,1.); return mix(b,a,h)-k*h*(1.-h); }
+      // the height left behind, about -1 (the bottom) to .25 (the rim)
+      float low(vec2 p){ p+=.006*vec2(gn(p*70.+vH.w)-.5, gn(p*70.+vH.w+9.)-.5); p.x-=.008*smoothstep(-.02,.12,p.y); float d=smin(oval(p-vec2(.002,.068),vec2(.047,.080)), oval(p-vec2(-.002,-.098),vec2(.034,.045)), .055);
+        float press=mix(1., .55+.75*gn(p*11.+vH.w*3.), .7); press*=mix(1., .62, smoothstep(.055,.0,abs(p.y+.035))); float deep=smoothstep(.010,-.012,d)*press, lug=smoothstep(.25,.6,sin(p.y*235.+3.*abs(p.x)*22.)*.5+.5)*smoothstep(-.004,-.013,d)*smoothstep(.0,.012,abs(p.x-.002)+.004);
+        float rim=exp(-pow((d-.012)/.009,2.))*(.35+.9*gn(p*34.+vH.w)); return -deep*(1.-.34*lug*(.4+.9*gn(p*26.+vH.w+4.)))+.26*rim+.10*(gn(p*120.)-.5)*deep; }
+      void main(){ float old=clamp((t-vH.x)/240.,0.,1.), k=vH.y*(1.-old*old)*(1.-smoothstep(9.,17.,vD)); if(k<.01) discard; float e=.0022, h=low(vP), hx=low(vP+vec2(e,0.))-h, hy=low(vP+vec2(0.,e))-h; vec2 g=vec2(hx,hy)/e*.0105; vec3 L=normalize(vL+vec3(0.,0.,.25)), n=normalize(vec3(-g,1.));
+        float lit=mix(1., clamp(dot(n,L)/max(L.z,.2),.25,1.6), .62), hole=1.+min(h,0.)*mix(.42,.30,vH.z); float f=lit*hole; f=mix(1.,f,k); vec3 c=mix(vec3(f), pow(vec3(f),vec3(1.25,1.08,.9)), vH.z); gl_FragColor=vec4(c,1.); }` })); m.frustumCulled = false; m.renderOrder = 1; scene.add(m); return { m, at, lie, how }; })();
+// kind: 'mud' | 'snow'. side: 1 the right foot, -1 the left. FOOT.no(x, z): places that keep no print (running water)
+function footprint(x, z, yaw, kind, side) { const y = groundH(x, z), wl = waterAt(x, z, y); if ((FOOT.no && FOOT.no(x, z)) || (wl !== null && wl > y + 0.005)) return; const i = FOOT.i, e = 0.12, s = side < 0 ? -1 : 1; foot.at.setXYZW(i, x, y + 0.008, z, yaw - s * 0.11 + (Math.random() - 0.5) * 0.12); foot.lie.setXYZW(i, (groundH(x + e, z) - groundH(x - e, z)) / (2 * e), (groundH(x, z + e) - groundH(x, z - e)) / (2 * e), s, Math.random() * 40); foot.how.setXYZW(i, U.time.value, kind === 'snow' ? 1 : 0.55 + 0.45 * U.wet.value, kind === 'snow' ? 1 : 0, 0); foot.at.needsUpdate = foot.lie.needsUpdate = foot.how.needsUpdate = true; foot.m.material.uniforms.sunD.value.copy(sun.position).sub(sun.target.position).normalize(); FOOT.i = (i + 1) % FN; FOOT.n++; }
 
-export { TW, terrain, water, splat, footprint, NOISE, RINGS, inside, hmap, HGLSL, HU, HT };
+export { TW, terrain, water, splat, footprint, FOOT, NOISE, RINGS, inside, hmap, HGLSL, HU, HT };

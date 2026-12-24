@@ -44,10 +44,9 @@ for s in (-1, 1):
     add(lathe('screw', [(.0001, .0004), (.0010, .0002), (.0017, .0006), (.0019, 0)], Matrix.Translation((s * .0282, .0752, .0118)), GUN, 20)); add(prism('slot', rrect(s * .0282, .0752, .0021, .0004, .0001, 1), .0121, .01235, GAUZE, 0))
 # ---- under the glass
 add(prism('glass', rrect(0, .0305, .0592, .0605, .0036), .0116, .0127, GLASS, .0004, 3)); add(prism('well', rrect(0, .0358, .0535, .0405, .0012), .01265, .01282, GAUZE, 0))
-for x, w, s in ((-.0192, .0178, '1/2'), (0, .0178, '3/4'), (.0192, .0178, 'REC MODE')): add(prism('soft', rrect(x, .0063, w, .0058, .0009), .0120, .01335, KEY, .0003, 2)); add(text(s, x, .0063, .01338, .0026 if len(s) < 4 else .0022))
-add(text('INPUT', 0, .0113, .01276, .0021)); add(text('FIELD RECORDER', 0, .0584, .01276, .0027, bold=.00003))
-for y, s in ((.0405, '4CH'), (.0345, 'DUB')): add(prism('mark', rrect(-.0335, y, .0028, .0012, .0004, 2), .0117, .01225, ORG, .0001, 1)); add(text(s, -.0332, y + .0022, .01192, .0014))
-add(text('PEAK', .0331, .0372, .01192, .0014))
+for x, w, s in ((-.0192, .0178, '1/2'), (0, .0178, '3/4'), (.0192, .0178, 'REC MODE')): add(prism('soft', rrect(x, .0063, w, .0058, .0009), .0120, .01335, KEY, .0003, 2))
+# (the three small keys under the screen, the two lower pieces of the pad and the marks up the side carry nothing: they do nothing, and say so)
+add(text('FIELD RECORDER', 0, .0584, .01276, .0027, bold=.00003))
 # ---- the capsules, crossed; each a ribbed collar, a red ring, a faceted barrel with windows, a rim and a gauze face
 for s in (-1, 1):
     d = Vector((-s * .60, .80, 0)).normalized(); M = Matrix.Translation(Vector((s * .0246, .0800, .0008 + s * .0011)) - d * .003) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
@@ -64,14 +63,15 @@ for n, x in (('stop', -.0195), ('play', 0)):
     else: o = prism('i', [(x - .0011, yT - .0017), (x + .0018, yT), (x - .0011, yT + .0017)], .01408, .0142, INK, 0)
     o.parent = k; o.location = -k.location + o.location
 x = .0195; ring = prism('rec_ring', rrect(x, yT, .0158, .0122, .0058, 8), .0112, .0129, REC, .0006, 3); add(prism('w', rrect(x, yT, .0128, .0092, .0044, 8), .0126, .01305, PAD, .0001, 1)); k = prism('key_rec', rrect(x, yT, .0112, .0078, .0037, 8), .0121, .0146, KEY, .0007, 4, (x, yT, .012)); o = prism('i', disc(x, yT, .0021, 24), .01458, .01472, DOT, 0); o.parent = k; o.location = -k.location + o.location
-add(text('HOME', -.0195, -.0036, .01192, .0019)); add(text('REC', x, -.0036, .01192, .0021))
+add(text('STOP', -.0195, -.0036, .01192, .0021)); add(text('PLAY', 0, -.0036, .01192, .0021)); add(text('REC', x, -.0036, .01192, .0021))
 # ---- the round pad: a dished ring in eight pieces about a button
 cy = -.0468; add(lathe('dish', [(.0252, .0117), (.0250, .0126), (.0240, .0128), (.0232, .0116), (.0001, .0113)], Matrix.Translation((0, cy, 0)), PAD, 64))
 def sector(n, a0, a1, r0, r1, z, mt, key):
     m = (a0 + a1) / 2; N = 9; pts = [(r1 * math.cos(math.radians(a0 + (a1 - a0) * i / N)), cy + r1 * math.sin(math.radians(a0 + (a1 - a0) * i / N))) for i in range(N + 1)] + [(r0 * math.cos(math.radians(a1 - (a1 - a0) * i / N)), cy + r0 * math.sin(math.radians(a1 - (a1 - a0) * i / N))) for i in range(N + 1)]
     r = (r0 + r1) / 2; c = (r * math.cos(math.radians(m)), cy + r * math.sin(math.radians(m)), .012); return prism(n, pts, .0116, z, mt, .0005, 3, c if key else (0, 0, 0)), c
-for n, a, s, sz in (('up', 90, '+', .0062), ('left', 180, '<<', .0044), ('down', 270, '-', .0062), ('right', 0, '>>', .0044)): k, c = sector('key_' + n, a - 24, a + 24, .0088, .0226, .0139, KEY, 1); text(s, c[0], c[1], .01394, sz, k, bold=.00008)
-for n, a, s in (('key_menu', 135, 'MENU'), ('key_mark', 45, 'MARK'), ('pb', 225, 'CUT'), ('mx', 315, 'MIX')): k, c = sector(n, a - 19, a + 19, .0098, .0222, .0132, PAD, 1); text(s, c[0], c[1], .01324, .0026, k, math.radians(a - 90 if a < 180 else a + 90)); (add(k) if n in ('pb', 'mx') else 0)
+for n, a in (('up', 90), ('left', 180), ('down', 270), ('right', 0)):
+    k, c = sector('key_' + n, a - 24, a + 24, .0088, .0226, .0139, KEY, 1); A = math.radians(a); o = prism('i', [(c[0] + r * math.cos(A + t), c[1] + r * math.sin(A + t)) for r, t in ((.0026, 0), (.0024, 2.25), (.0024, -2.25))], .01388, .01402, INK, 0); o.parent = k; o.location = -k.location + o.location
+for n, a, s in (('key_menu', 135, 'MENU'), ('key_mark', 45, 'MARK'), ('pb', 225, 'CUT'), ('mx', 315, 'MIX')): k, c = sector(n, a - 19, a + 19, .0098, .0222, .0132, PAD, 1); s in ('MENU', 'MARK') and text(s, c[0], c[1], .01324, .0026, k, math.radians(a - 90 if a < 180 else a + 90)); (add(k) if n in ('pb', 'mx') else 0)
 k = prism('key_enter', disc(0, cy, .0072), .0118, .0144, KEY, .0009, 4, (0, cy, .012)); text('OK', 0, cy, .01444, .0042, k, bold=.00006)
 # ---- the fixed parts made one, material by material
 bpy.ops.object.select_all(action='DESELECT'); STATIC = [o for o in STATIC if o.name in bpy.data.objects]

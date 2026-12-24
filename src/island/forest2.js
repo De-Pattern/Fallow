@@ -3,6 +3,7 @@
 // lit day and night. In a clearing there is a cold ring of stones with five worn places round it.
 // The trees are grown here, as the mainland's are (flora.js), from limbs with scanned bark and cards with real leaf outlines: the made ones came with blades for buttresses and holes in their crowns
 // (docs/island/models-in.md). The lamps, the insects round them, the small fungi and the fire ring are the made models.
+import { lampMoths } from '../game/moths.js';
 import * as THREE from 'three';
 import { Q } from '../core/quality.js';
 import { camera } from '../world/gfx.js';
@@ -294,6 +295,7 @@ async function fungi(g) { await askModel('fungus_set'); const R = rng(616), ps =
   for (const [x, y, z, s] of spot) { const k = Math.floor(R() * 3), yaw = R() * 6.28, c = 0.75 + 0.35 * R(); if (R() > (LOW ? 0.6 : 1)) continue; L.push({ x, y, z, s, yaw, c, m: set[k], kind: k }); } }
 
 // ---------- the lamps. The post is the made one; round its bowl a glow, under it a cone of lit mist, and on the ground the pool, which every material here works out for itself
+let FM = null;
 async function lamps(g) { await askModel('streetlight_mercury'); const ps = parts('made_streetlight_mercury'), M = LAMPS.map(([x, z, yaw, lean]) => new THREE.Matrix4().compose(new V3(x, groundH(x, z) - 0.06, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(lean, yaw, lean * 0.7, 'YXZ')), new V3(1, 1, 1))); FO.lamps = LAMPS.map(([x, z], i) => { const h = new V3(0, 4.0, -0.86).applyMatrix4(M[i]); CU.lampP.value[i].copy(h); return { x, z, y: groundH(x, z), head: h }; });
   if (!ps.length) LAMPS.forEach(([x, z]) => { const m = model('streetlight_mercury', [0.46, 4.5, 1.41]); m.position.set(x, groundH(x, z), z); g.add(m); });
   for (const p of ps) { p.geo.deleteAttribute('tangent'); const m = p.mat.name === 'lens' ? new THREE.MeshBasicMaterial({ color: new THREE.Color(0.62, 0.8, 0.66), fog: false }) : shade(new THREE.MeshStandardMaterial({ map: p.mat.map, normalMap: p.mat.normalMap, vertexColors: !!p.geo.attributes.color, color: 0x8b918c, roughness: 0.55, metalness: 0.2, side: THREE.DoubleSide }), { name: 'post' }), im = new THREE.InstancedMesh(p.geo, m, M.length); M.forEach((q, i) => im.setMatrixAt(i, q)); im.frustumCulled = false; im.receiveShadow = !LOW; g.add(im); }
@@ -304,7 +306,7 @@ async function lamps(g) { await askModel('streetlight_mercury'); const ps = part
   FO.cone = sheet(new THREE.CylinderGeometry(0.13, 2.9, 4.05, 28, 1, true).translate(0, -4.05 / 2, 0), { side: THREE.DoubleSide, vertexShader: 'attribute vec4 at; varying vec3 vn, vp; varying float t; void main(){ vec3 p=position+at.xyz; vn=normalize(vec3(normal.x,0.,normal.z)); vp=p; t=uv.y; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }', fragmentShader: 'uniform vec3 col; uniform float day; varying vec3 vn, vp; varying float t; void main(){ vec3 w=cameraPosition-vp; float d=length(w); vec2 h=normalize(w.xz+1e-4); float f=abs(dot(normalize(vn.xz+1e-4),h)); gl_FragColor=vec4(col*pow(f,1.6)*pow(t,2.)*.06*exp(-d*.021)*smoothstep(.6,2.5,d)*(1.15-.4*day),1.); }' }, 'lamp cone', 5);
   FO.real = HIGH ? [0, 1].map(() => { const l = new THREE.PointLight(GREEN, 22, 13, 2); l.position.set(0, -99, 0); g.add(l); return l; }) : null;
   // the insects go round the bowls
-  FO.swarm = []; for (const l of FO.lamps) { const m = model('lamp_swarm', [0.5, 0.35, 0.5]); m.position.copy(l.head); m.position.y -= 0.12; m.visible = false; g.add(m); m.ready.then(ok => { if (!ok || !m.clips.length) return; m.traverse(c => { c.frustumCulled = false; c.castShadow = false; }); const x = new THREE.AnimationMixer(m); x.clipAction(m.clips[0]).play(); x.setTime(FO.swarm.length * 1.7); FO.swarm.push({ x, m, l }); }); } }
+  FO.swarm = FO.lamps.map(l => ({ x: l.head.x, y: l.head.y, z: l.head.z, k: 0.8 })); }
 
 // ---------- the clearing: the cold ring in its middle, and round it five worn places where something has sat a long while. ring(): the ring and the five, yaw being the turn that makes a thing whose front is -z face the ashes
 const SEATS = [0.35, 1.62, 2.86, 4.1, 5.38].map((a, i) => { const r = 2.55 + 0.14 * Math.sin(i * 2.1); return { a, x: CLEARING[0] + Math.sin(a) * r, z: CLEARING[1] + Math.cos(a) * r }; });
@@ -348,10 +350,10 @@ part({ name: 'forest', at: [FOREST.x, FOREST.z], r: FOREST.r,
     for (const k in FO.K) for (const K of FO.K[k]) { const n = FO.trees.filter(t => t.K === K).length; K.ms = K.lv.map(([w, l], i) => [many(g, w, M.bark, n, k + ' wood ' + i), many(g, l, M.crown, n, k + ' leaves ' + i)]); }
     FO.pm = {}; let s = 100; const two = (k, f, n) => { FO.pm[k] = [0, 1].map(far => many(g, done(f(rng(s), far)), M.plant, n, k + (far ? ' far' : ''))); s++; }; for (const k in PLANTS) two(k, PLANTS[k].f, FO.plants.filter(p => p.k === k).length); for (const k in STUCK) two(k, STUCK[k], FO.stuck[k].length); await rest(0);
     ropes(g, M.rope); logs(g, M.bark); await fungi(g); await lamps(g); await floor(g); water(g); clearing(g); drip(g); things(); CU.far.value = RANGE[3]; FO.buildMs = performance.now() - t0; FO.ready = true; },
-  wake() { if (FO.ready) { openPlain(); gather(true); } }, sleep() { DR.l.length = 0; },
+  wake() { if (FO.ready) { openPlain(); gather(true); } }, sleep() { DR.l.length = 0; if (FM) FM.rest(); },
   frame(dt) { FO.t += dt; if (!FO.ready) return; const f = skyInfo.fog; openPlain(); CU.camD.value = depth(camera.position.x, camera.position.z); CU.day.value = 0.3 * f.r + 0.59 * f.g + 0.11 * f.b; CU.walk.value.set(P.x, P.y, P.z); gather();
     FO.sw = FO.sw.filter(w => { w.t += dt; const a = w.A * Math.exp(-w.t * 0.42) * Math.sin(w.t * w.f * 6.2832); w.x = w.dx * a; w.z = w.dz * a; return w.t < 9; }); CU.sw.value.forEach((v, i) => { const w = FO.sw[i]; if (w) v.set(w.id, w.x, w.z, 0); else v.set(-9, 0, 0, 0); }); fall(dt, depth(P.x, P.z));
-    for (const q of FO.swarm) { q.m.visible = Math.hypot(q.l.x - P.x, q.l.z - P.z) < (LOW ? 14 : 32); if (q.m.visible) q.x.update(dt); }
+    if (!FM) FM = lampMoths(0xbfe8cf, { drop: 0.16 }); FM.step(FO.swarm, dt, FO.t, camera.position);
     if (FO.real) { const L = FO.lamps.slice().sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)); FO.real.forEach((l, i) => { l.position.copy(L[i].head); l.position.y -= 0.3; }); } } });
 
 // ---------- maples for the streets of the town: grown as the wood's own are, and stood outside it. list: [{ x, y, z, yaw, lean, s, bare }]. A third of each of three trees

@@ -38,7 +38,9 @@ const nearDock = () => { let best = null, bd = 3.4; for (const k in DOCK) { cons
 // where she can be left on foot: onto a dock if one is alongside, or into the shallows ahead of her bow
 function landing() { const k = nearDock(); if (k) { const [x, z] = nearRect(DOCK[k].r, B.x, B.z), r = DOCK[k].r; return { x: Math.min(r[2] - 0.35, Math.max(r[0] + 0.35, x)), z: Math.min(r[3] - 0.5, Math.max(r[1] + 0.5, z)), dock: k }; }
   const s = Math.sin(B.yaw), c = Math.cos(B.yaw); for (const side of [[0, 1], [1, 0], [-1, 0]]) for (let f = 2.2; f < 6.5; f += 0.4) { const x = B.x - s * f * side[1] + c * f * side[0], z = B.z - c * f * side[1] - s * f * side[0]; if (depth(x, z) < 0.5) return { x, z }; } return null; }
-function stepIn() { B.aboard = true; B.v = 0; B.w = 0; setAfloat(true, B.seat); place(0); OLIVER.ride = B.dog; say('In the boat. Row with the keys you walk with.', 5); emit('boat', { type: 'aboard' }); return true; }
+function stepIn() { B.aboard = true; B.v = 0; B.w = 0; B.to = P.z > 500 ? DOCKS.main : DOCKS.isle; setAfloat(true, B.seat); place(0); OLIVER.ride = B.dog; say('In the boat. Row with the keys you walk with. ' + (P.z > 500 ? 'Home is north.' : 'Something lies due south.'), 6); emit('boat', { type: 'aboard' }); return true; }
+// in the boat the strip at the top carries a small mark: the other dock
+const otherDock = () => B.aboard && B.to ? ((Math.atan2(B.to[0] - P.x, P.z - B.to[1]) * 180 / Math.PI) % 360 + 360) % 360 : null;
 function stepOut() { const l = landing(); if (!l) { say('Too deep to step out here.', 3); return true; } B.aboard = false; B.v = 0; B.w = 0; if (l.dock) B.at = l.dock; setAfloat(false); P.x = l.x; P.z = l.z; P.y = l.dock ? DECK : SEA_Y; P.vy = 0; if (l.z > 480 && !B.named) { B.named = 1; say('The Quiet.', 8); } OLIVER.ride = null; emit('boat', { type: 'ashore', dock: l.dock || null }); return true; }
 B.dog = { x: 0, y: 0, z: 0, yaw: 0 };
 // everything that goes with her put where she is: the model, the thing to look at, the rower's seat, the dog's place
@@ -75,4 +77,5 @@ function ledge() { if (!B.g || typeof B.bob !== 'number' || isNaN(B.bob)) return
 const PT = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'], pt = d => PT[Math.round((((d % 360) + 360) % 360) / 45) % 8];
 G.boatHint = () => { if (!B.aboard) return ''; const to = B.at === 'isle' ? 'main' : 'isle', m = DOCK[to].moor, dx = m[0] - B.x, dz = m[1] - B.z, d = Math.hypot(dx, dz), bear = Math.atan2(dx, -dz) * 180 / Math.PI, head = -B.yaw * 180 / Math.PI, diff = ((bear - head + 540) % 360) - 180, name = to === 'isle' ? 'the Quiet' : 'Fallow';
   if (d < 16) return name + '\'s dock is here   ·   E steps out'; return name + ' lies ' + pt(bear) + ', ' + String(Math.round(d)).padStart(3) + ' m   ·   her bow points ' + pt(head) + '   ·   ' + (Math.abs(diff) < 18 ? 'she is headed for it: W rows' : 'turn her to the ' + (diff > 0 ? 'right (D)' : 'left (A)')); };
+G.boatMark = otherDock;
 export { B as BOAT, DOCK, DECK, seats, stepIn, stepOut, landing, bows };

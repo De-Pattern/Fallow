@@ -11,9 +11,9 @@ import { scene } from '../world/gfx.js';
 import { objs } from '../world/things.js';
 import { deer } from './beings.js';
 import { layHare, hares, moths, antler, heron } from './fauna.js';
-import { P, rel, touched, G } from './state.js';
+import { P, rel, touched, G, eye } from './state.js';
 import { hide } from './hides.js';
-import { layer, spring } from './alive.js';
+import { layer, spring } from './alive.js'; import { swarm } from './moths.js'; import { Q } from '../core/quality.js';
 
 const MO = { moths: null, mothMats: [], buck: 0, rabbit: 0, washer: null, sheets: 0, rattle: 0 }, BUCK = 0.8, RABBIT = 1.05, WALK = 1.05 * BUCK, RUN = 6 * BUCK;
 const lit = m => m.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; } });
@@ -25,9 +25,6 @@ function body(host, id, scale, old) {
 function arrive(id) {
   if (id === 'dark_buck') { deer.forEach((d, i) => { if (d.made) return; const M = d.made = body(d.g, id, BUCK, d.g.children.slice()), cl = CLIPS['made_' + id] || []; M.acts = {}; for (const n of ['walk', 'run', 'graze', 'idle']) { const c = cl.find(c => c.name === n); if (!c) continue; const a = M.acts[n] = M.mx.clipAction(c); a.play(); a.setEffectiveWeight(n === 'idle' ? 1 : 0); a.time = (i * 1.37) % c.duration; } M.act = M.acts.walk || null; M.w = { walk: 0, run: 0, graze: 0, idle: 1 }; M.al = M.bone('Antler_L'); M.ar = M.bone('Antler_R'); M.ly = layer(M.m, ['Neck', 'Head', 'Pinna-1', 'Pinna1', 'Tail', 'Spine']); M.sy = spring(16, 0.9); M.sp2 = spring(16, 0.9); M.e = [0, 0]; M.eT = [0, 0]; }); MO.buck = deer.length; }
   else if (id === 'brown_rabbit') { layHare(); for (const h of hares) if (!h.made) { h.g.scale.setScalar(1); h.made = body(h.b, id, RABBIT, h.b.children.slice()); h.made.ears = [h.made.bone('Ear-1'), h.made.bone('Ear1')].filter(Boolean).map(b => [b, b.quaternion.clone()]); } MO.rabbit = hares.length; }
-  else if (id === 'moth_cluster') { if (MO.moths) return; const dirs = [[1, 0.9, 0.3], [-0.7, 0.6, 0.8], [0.1, 1, -0.9]]; MO.moths = dirs.map((d, i) => { const m = skinClone(MODELS.made_moth_cluster), g = new THREE.Group(), cl = CLIPS.made_moth_cluster, mx = new THREE.AnimationMixer(m), act = cl && cl[0] ? mx.clipAction(cl[0]) : null; if (act) { act.play(); act.time = i * 2.1; }
-      // they are lit by whatever they have come to, and they give a little of it back, as the pale specks did
-      m.traverse(c => { if (c.isMesh) { c.frustumCulled = false; c.castShadow = false; const q = c.material = c.material.clone(); q.side = THREE.DoubleSide; q.emissive = new THREE.Color(0xd9d2bc); q.emissiveMap = q.map; q.emissiveIntensity = 0.5; q.roughness = 1; q.metalness = 0; MO.mothMats.push(q); } }); g.add(m); g.rotation.y = i * 2.2; g.visible = false; scene.add(g); return { g, mx, d: new THREE.Vector3(...d).normalize(), s: [1.15, 0.95, 1.3][i] }; }); }
   else if (id === 'washing_machine') { const o = objs.find(o => o.name === 'washing machine'); if (!o || !o.mesh || MO.washer) return; const m = MODELS.made_washing_machine; lit(m); const g = new THREE.Group(), p = o.mesh.position; g.position.set(p.x, groundH(p.x, p.z) - 0.01, p.z); g.rotation.y = o.mesh.rotation.y; g.scale.setScalar(1.08); g.add(m); scene.add(g); o.mesh.visible = false; o.also = (o.also || []).concat(g);
     const mx = new THREE.AnimationMixer(m), cl = CLIPS.made_washing_machine, act = cl && cl[0] ? mx.clipAction(cl[0]) : null; if (act) { act.play(); act.setEffectiveWeight(0); } MO.washer = { o, g, mx, act, run: 0, w: 0, tick: 0 };
     // turning the drum, or a blow, sets the door going
@@ -68,8 +65,8 @@ function updateMoor(dt, t) { heronFrame(dt);
     if (M.al && M.ar) { const g = Math.log1p(antler.k * 2.5) / Math.LN2; M.al.scale.set(1 + 0.29 * g, 1 + 0.48 * g, 1 + 0.28 * g); M.ar.scale.set(1 + 0.20 * g, 1 + 0.32 * g, 1 + 0.20 * g); } }
   for (const h of hares) { const M = h.made; if (!M || !h.g.visible) continue; const v = Math.hypot(h.x - (M.px === undefined ? h.x : M.px), h.z - (M.pz === undefined ? h.z : M.pz)) / Math.max(dt, 1e-3); M.px = h.x; M.pz = h.z; M.v = (M.v || 0) + (v - (M.v || 0)) * Math.min(1, dt * 8);
     if (M.act) { M.act.setEffectiveWeight(clamp(M.v / 0.6, 0, 1)); M.act.timeScale = clamp(M.v / (1.48 * RABBIT), 0.5, 3.2); } M.mx.update(dt); h.b.rotation.z = h.up * 0.42; h.b.position.set(0, 0, 0); _e.set(-0.55 * h.up, 0, 0); for (const [b, b0] of M.ears) lean(M, b, b0); }
-  // the moths: three small clouds of them about whatever hums. They come in from the dark as it starts, and a clap throws them wide for a moment
-  if (MO.moths) { const on = moths.on, show = on > 0.01; moths.m.visible = false; for (const q of MO.moths) { q.g.visible = show; if (!show) continue; const far = (1 - on) * (1 - on) * 5 + moths.scatter * 1.4; q.g.position.copy(moths.c).addScaledVector(q.d, far); q.g.scale.setScalar(q.s * (0.35 + 0.65 * Math.min(1, on * 1.5)) * (1 + 0.5 * moths.scatter)); q.mx.update(dt * (1 + 1.6 * moths.scatter)); } for (const m of MO.mothMats) m.emissiveIntensity = 0.5 * Math.min(1, on * 1.4); }
+  // the moths: each its own (moths.js), round whatever hums. They come in from the dark as it starts, and a clap throws them up
+  if (!MO.moths && moths.on > 0) MO.moths = swarm(Q.phone ? 26 : Q.name === 'low' ? 30 : 64, { r: 0.42, shadow: Q.name === 'high' }); if (MO.moths) { const S = MO.moths; moths.m.visible = false; S.at.copy(moths.c); S.on = moths.on; S.scatter = moths.scatter; S.step(dt, t, eye); }
   const W = MO.washer; if (W) { const tu = touched.get(W.o.id + 'o'); if (tu && tu.t !== W.tu) { W.tu = tu.t; W.run = 3.2; } W.run = Math.max(0, W.run - dt); W.w += ((W.run > 0 ? 1 : 0) - W.w) * Math.min(1, dt * 5); if (W.act) W.act.setEffectiveWeight(W.w); if (W.w > 0.01) { W.mx.update(dt * (0.7 + 0.8 * W.w));
       // the loose door knocks on its frame for as long as the drum is going
       W.tick -= dt; if (W.tick < 0 && A.ready && W.run > 0) { W.tick = 0.05 + 0.13 * Math.random(); MO.rattle++; const r = rel(W.o.pos); post({ type: 'strike', key: W.o.id + 'h' + (MO.rattle % 3), d: { mat: 'metal', size: 0.22 + 0.1 * Math.random(), ring: 0.25, body: 'drum', bsize: 1.1, bmix: 0.35, p: r.p, retune: 1 }, vel: (0.12 + 0.3 * Math.random()) * W.w, hard: 0.85 }); } } }

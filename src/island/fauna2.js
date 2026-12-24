@@ -19,6 +19,7 @@ import { LAMPS as SODIUM } from './streets.js';
 import { FO, FOREST, depth as fdepth, shade } from './forest2.js';
 import { MALL, MX, MZ, BY } from './mall.js';
 import * as lamps from './lamps.js';
+import { lampMoths } from '../game/moths.js';
 import { surface } from '../game/hides.js';
 
 const V3 = THREE.Vector3, LOW = Q.name === 'low', rr = (a, b) => a + (b - a) * Math.random(), ease = x => x - Math.sin(6.2832 * x) / 6.2832, UP = new V3(0, 1, 0), _v = new V3(), _w = new V3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _s = new V3(), _x = new V3();
@@ -136,10 +137,10 @@ function runFlocks(dt) { const B = F2.birds && F2.birds.B, dk = dusk();
       if (b.fade > 0) fa.setXYZ(n, b.pf, Math.round(fr), 1 - b.fade); else { const a = Math.floor(fr); fa.setXYZ(n, a, Math.min(a + 1, C.f0 + C.n - 1), fr - a); } n++; } D.im.count = n; D.im.instanceMatrix.needsUpdate = true; fa.needsUpdate = true; } }
 
 // ---------- insects round the suburb's lamps (the forest's nine have their own): slow orbits that wander, and that pull in tight while the lamp falters
-function mkSwarms(g) { for (const q of SODIUM) { if (q.dead) continue; const m = model('lamp_swarm', [0.52, 0.35, 0.51]); m.position.set(q.x, q.y - 0.42, q.z); m.visible = false; g.add(m); lampLit(m); F2.swarms.push({ q, m, A: rig(m), ph: Math.random() * 9, top: 0.2, k: 1 }); } }
-function runSwarms(dt, t) { const far = LOW ? 14 : 32; for (const w of F2.swarms) { const q = w.q, on = q.k > 0.05 && hd(q, P.x, P.z) < far; w.m.visible = on && w.m.made; if (!w.m.visible) continue; if (!w.A.cur) play(w.A, 'fly', { at: w.ph % 4 });
-    w.top = Math.max(q.k, w.top - dt * 0.25); const tight = Math.max(0, Math.min(1, 1 - q.k / Math.max(0.05, w.top))); w.k += ((1 - 0.45 * tight) - w.k) * Math.min(1, dt * 5); const wob = 0.9 + 0.12 * Math.sin(t * 0.21 + w.ph) + 0.06 * Math.sin(t * 0.53 + w.ph * 3);
-    w.m.scale.set(w.k * wob, w.k * (0.85 + 0.2 * Math.sin(t * 0.17 + w.ph)), w.k * wob * (0.95 + 0.08 * Math.sin(t * 0.37))); w.m.rotation.set(0.14 * Math.sin(t * 0.23 + w.ph), w.m.rotation.y + dt * (0.15 + 0.25 * Math.sin(t * 0.11 + w.ph)), 0.12 * Math.sin(t * 0.29 + w.ph * 2)); tick(w.A, dt * (0.55 + 0.25 * Math.sin(t * 0.13 + w.ph) + 0.12 * Math.sin(t * 0.41 + w.ph * 2)) * (1 + 0.9 * tight)); } }
+// moths at the sodium lamps: real ones, that come in, settle on the post and the hood and go up again (game/moths.js)
+let LM = null; const EYE = new THREE.Vector3();
+function mkSwarms() { for (const q of SODIUM) if (!q.dead) F2.swarms.push({ q, x: q.x, y: q.y, z: q.z, k: 0 }); }
+function runSwarms(dt, t) { if (!LM) LM = lampMoths(0xffa24a); for (const w of F2.swarms) w.k = w.q.k; LM.step(F2.swarms, dt, t, EYE.set(P.x, P.y + 1.6, P.z)); }
 
 // ---------- the waders: two in the shallows by the dock, one on a car's roof, one in the mall's fountain. They stand for minutes, take three slow steps, and call with the neck straight up.
 // They do not go. Within four metres they turn the head to the walker and keep it there
@@ -249,11 +250,11 @@ part({ name: 'isle-strays', at: [0, 560], r: 260, build() {}, frame() { const f 
 
 // ---------- the parts. The suburb's: the flocks, the lamps' insects, the waders, the frogs indoors (those in the mall are the mall's to show and hide, and go under its inside)
 part({ name: 'isle-birds', at: L.C, r: 270, async build(g) { F2.g = g; F2.ready = 0; LITM.clear(); F2.flocks = []; F2.swarms = []; F2.waders = []; F2.frogs = F2.frogs.filter(f => f.where === 'leaf'); F2.birds = null; HEADS.clear(); INM.clear();
-    await Promise.all(['bird_streetlamp', 'bird_wader', 'lamp_swarm', 'frog_glass', 'streetlight_sodium', 'car_sedan', 'car_wagon', 'car_pickup'].map(n => askModel(n))); await rest();
+    await Promise.all(['bird_streetlamp', 'bird_wader', 'frog_glass', 'streetlight_sodium', 'car_sedan', 'car_wagon', 'car_pickup'].map(n => askModel(n))); await rest();
     const B = await bake('bird_streetlamp', [['perch', 8], ['call', 12], ['takeoff', 15], ['fly', 20], ['land', 15]]); F2.mem = B ? B.mem : 0; mkFlocks(g, B); await rest(); mkSwarms(g);
     const sh = shallows(); for (const [x, z] of sh.slice(0, LOW ? 1 : 2)) mkWader(g, 'shallows', [x, groundH(x, z), z, 1], Math.random() * 6.2832); mkWader(g, 'roof', [0, 0, 0], 0); if (!LOW) mkWader(g, 'fountain', [0, 0, 0], 0);
     mkFrog(g, 'kiosk', {}); mkFrog(g, 'desk', { k: 0 }); if (!LOW) mkFrog(g, 'desk', { k: 2 }); F2.ready = 1; },
-  frame(dt, t) { F2.t = U.time.value; if (!F2.ready) return; runFlocks(dt); runSwarms(dt, t); runWaders(dt); runFrogs(dt); }, sleep() { for (const q of [...F2.waders, ...F2.frogs]) if (q.g === MALL.inn && q.where !== 'leaf') { F2.g.add(q.m); q.g = F2.g; q.set = q.where === 'shallows'; q.m.visible = false; } } });
+  frame(dt, t) { F2.t = U.time.value; if (!F2.ready) return; runFlocks(dt); runSwarms(dt, t); runWaders(dt); runFrogs(dt); }, sleep() { if (LM) LM.rest(); for (const q of [...F2.waders, ...F2.frogs]) if (q.g === MALL.inn && q.where !== 'leaf') { F2.g.add(q.m); q.g = F2.g; q.set = q.where === 'shallows'; q.m.visible = false; } } });
 // the forest's: the canopy birds, the gliders and the frogs on the leaves, placed on the forest's own trees and leaves once it is made
 part({ name: 'isle-wood-life', at: [FOREST.x, FOREST.z], r: FOREST.r, async build(g) { F2.wood = 0; WOODM.clear(); F2.canopy = []; F2.gliders = []; F2.flyer = null; F2.frogs = F2.frogs.filter(f => f.where !== 'leaf'); for (let i = 0; i < 600 && !FO.ready; i++) await new Promise(r => setTimeout(r, 100)); if (!FO.ready) return;
     await Promise.all(['bird_canopy', 'glider', 'frog_glass'].map(n => askModel(n))); F2.trees = FO.trees; const R = L.rng(8181); mkCanopy(g, R); mkGliders(g, R);
@@ -263,4 +264,5 @@ part({ name: 'isle-wood-life', at: [FOREST.x, FOREST.z], r: FOREST.r, async buil
     F2.wood = 1; },
   frame(dt) { F2.t = U.time.value; if (!F2.wood) return; if (F2.trees !== FO.trees) { for (const x of [...F2.gliders.map(q => q.m), ...F2.frogs.filter(f => f.where === 'leaf').map(f => f.m)]) x.visible = false; return; } runCanopy(dt); runGliders(dt); } });
 
-export { F2 as FAUNA2, SPANS, wireAt, onWire, leafPoint, trunkAt, startle, leap, routes };
+const LAMPM = () => LM;
+export { LAMPM, F2 as FAUNA2, SPANS, wireAt, onWire, leafPoint, trunkAt, startle, leap, routes };
