@@ -1,3 +1,4 @@
+/* global T */
 // Weight: a loose thing struck is knocked, carried goes with the look, thrown flies, lands, sounds, comes to rest and is kept there. node tools/play-phys.mjs [shots prefix]
 import { open, enter, until } from './lib.mjs'; const out = process.argv[2], s = await open({ width: 960, height: 600, query: '?q=medium' }), pg = s.page; let fail = 0; const ok = (c, m) => { if (!c) fail++; console.log((c ? 'ok   ' : 'FAIL ') + m); }, E = (f, a) => pg.evaluate(f, a), wait = ms => pg.waitForTimeout(ms), shot = n => out ? pg.screenshot({ path: out + '-' + n + '.jpg', type: 'jpeg', quality: 84 }) : 0;
 await enter(pg); await E(() => { fallow.G.first = 9; for (const k of ['rain', 'wind', 'snow']) fallow.wx[k] = fallow.wt[k] = 0; fallow.G.wxT = 9999; fallow.tod = 0.5; }); ok(await until(pg, 'fallow.PHYS.on === 2', 20000), 'the weight of things is there within seconds of beginning');
