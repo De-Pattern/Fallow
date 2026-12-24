@@ -8,7 +8,7 @@
 //   off   let it go, over `t` seconds                  kill  stop it at once
 //   bus   a tape: voices given `bus: id` (and blows of the first engine given d.bus) are not heard where they are but through it, worn, from where it stands
 //   ask   what is sounding, for tests
-// The kinds: static (hiss, crackle, mains, a motor's shudder), crust (snow and frost under a blow or a foot), chirp (what a struck sheet of ice sends along itself),
+// The kinds: static (hiss, crackle, mains, a motor's shudder), crust (snow and frost under a blow or a foot), arc (an electrical fault, by itself for a moment), chirp (what a struck sheet of ice sends along itself),
 // hole (a breathing hole blown: big, the bag with water in it, small), rods (rods over water: bowed, flicked, swung), spine (one long spine slid along),
 // echo (what was just heard, come back changed), vox (a voice made here given the shape of another sound, or of a mouth), geiger (ticks by chance), clatter (a bill), hum (a chord with the mouth shut), groan (something very large)
 (function (root) {
@@ -53,6 +53,14 @@
         if (this.th && t < this.thd * 3) { const u = t / this.thd, f = this.thf * (1 - 0.38 * clamp(u, 0, 1)); this.ph2 += f / sr; this.lp.run(wn); y += (Math.sin(TAU * this.ph2) * 0.8 + this.lp.lp * 1.4) * Math.exp(-u * 2.2) * clamp(t / (0.004 * sr), 0, 1) * (q.kind === 4 ? 0.9 : 0.95) * q.vel; }
         x[i] = y; } if (this.t > this.end) this.done = 1; } }
   KINDS.crust = Crust;
+
+  // ---------- arc: a fault in something that is lit by electricity. It comes and goes in ragged pieces; while it is on, a small spark at every half turn of the mains, no two alike, a thin buzz
+  // under them, and a coil's whine that sags when the current is taken and comes back. Ends by itself. p: vel, dur seconds, hz (the mains), tone (where the sparks sit)
+  class Arc { constructor(C) { this.C = C; this.r = new Dice(C.r.bi() * 2e9); this.a = new Svf(); this.b = new Svf(); this.h = new Svf(); this.p = { vel: 0.7, dur: 0.7, hz: 60, tone: 3100 }; this.t = 0; this.done = 0; }
+    set(p) { Object.assign(this.p, p); const sr = this.C.sr; this.t = 0; this.done = 0; this.on = 1; this.left = 0.03 * sr; this.e = this.lv = this.ph = this.cp = 0; this.cf = 1; this.end = this.p.dur * sr; this.a.set(this.p.tone, 3, sr); this.b.set(this.p.tone * 0.37, 5, sr); this.h.set(420, 0.7, sr); }
+    tick(x, n) { const q = this.p, r = this.r, sr = this.C.sr, ke = Math.exp(-1 / (0.0013 * sr)), kl = 1 / (0.0009 * sr); for (let i = 0; i < n; i++) { const t = this.t++, u = t / this.end, live = u < 1 ? 1 : 0; if (--this.left <= 0) { this.on = this.on ? 0 : 1; this.left = (this.on ? 0.012 + 0.07 * r.uni() * (1 - 0.6 * u) : 0.01 + 0.06 * r.uni() * (0.4 + u)) * sr; }
+        const g = this.on * live; this.lv += (g - this.lv) * kl; this.ph += 2 * q.hz / sr; if (this.ph >= 1) { this.ph -= 1; if (g) { this.e = 0.25 + 0.75 * r.uni() * r.uni() + 0.2; this.a.set(q.tone * (0.6 + 0.9 * r.uni()), 3, sr); } } this.e *= ke; const w = r.bi() * this.e; this.a.run(w); this.b.run(w); let y = this.a.bp * 1.5 + this.b.bp * 1.1; const s = this.ph * 2 - 1; y += this.lv * 0.085 * (s * s * s + 0.4 * Math.sin(TAU * this.ph * 3)); this.cf += ((g ? 0.86 : 1.04) - this.cf) * 0.0009; this.cp += 5100 * this.cf / sr; y += 0.012 * Math.sin(TAU * this.cp) * (1 - clamp((u - 0.8) / 0.5, 0, 1)) * clamp(t / (0.004 * sr), 0, 1); this.h.run(y); x[i] = this.h.hp * q.vel; } if (this.t > this.end * 1.3 + 0.05 * sr) this.done = 1; } }
+  KINDS.arc = Arc;
 
   // ---------- chirp: a sheet of ice struck. Bending waves in a plate do not all travel at one speed: the high ones run ahead (their speed goes as the root of their pitch),
   // so a blow d metres off arrives as a note falling from the top: at a time t after it, the pitch heard is (d / (a t))^2, a being how stiff and thin the sheet is.

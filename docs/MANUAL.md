@@ -67,7 +67,7 @@ If the sound is ever too much: the small mark under the clock, or the `0` key, s
 | `1 2 3 4` | bare hands, stick, bow, pegs and tape |
 | `5` | the watch: where you are, places marked, places to go to |
 | `'` | hold the next thing from your bag: click strikes with it, hold and release throws it |
-| `` ` `` | play by keys: the keyboard becomes an instrument for what you look at (`Tab` switches melodic and percussive; `Z X` octave; `Enter` records) |
+| `` ` `` | play by keys: the keyboard becomes an instrument for what you look at (`Tab` switches melodic and percussive; `Z X` octave; `Enter` records; on something that can be blown, hold `B` to blow and the keys choose the pitch) |
 | `.` `,` | hold to sing; eat what you look at (it changes your voice) |
 | `Z`, `X` | clap, snap |
 

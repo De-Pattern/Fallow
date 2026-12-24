@@ -15,6 +15,7 @@ import { NP, PLAN, snowAt, CRACKS } from './place.js';
 import { NOISE, RINGS } from '../world/ground.js';
 import { wavy } from '../world/ripples.js';
 import { well } from './well.js';
+import { ledge } from './ledge.js';
 import { slabBody } from './slab.js';
 import { heave } from './heave.js';
 import { glyph, GLY } from './runes.js';
@@ -130,7 +131,7 @@ async function stand(g) { const T = [];
   await rest();
   // thin ice, icicles, the gong
   for (const [x, z, yaw] of [[12, 128, 0.5], [-48, 84, 2.2], [70, 98, 4], [-12, -172, 1.3], [22, 190, 2.9]]) { const [wx, wz] = at(x, z), t = heave(Math.round(x * 3 + z), lamps.lit); t.position.set(wx, groundH(wx, wz), wz); t.rotation.y = yaw; g.add(t); t.updateMatrixWorld(true); colliders.push({ x: wx, z: wz, r: 0.62 }); ice('a plate of thin ice', 'thinice', 1.5, t.localToWorld(t.userData.mid.clone()), 0.9, 0.18, { verbs: 'srb', far: 3 }); }
-  for (const [x, z, yaw] of [[44, 62, 1.1], [-96, 30, 3], [16, -164, 0.4]]) { const t = await put(g, 'icicle_row', x, z, { yaw }); colliders.push({ x: t.x, z: t.z, r: 0.3 }); for (let i = 1; i <= 12; i++) { const nd = find(t.m, 'icicle_' + i); if (!nd) continue; const b = boxOf(nd); thing('an icicle', 'icicle', clamp(b.s.y * 1.1, 0.25, 1.6), b.c.clone(), Math.max(0.1, b.s.y * 0.3), { far: 2.8, verbs: 'srb' }); } }
+  for (const [x, z, yaw] of [[44, 62, 1.1], [-96, 30, 3], [16, -164, 0.4]]) { const t = await put(g, 'icicle_row', x, z, { yaw }), all = []; for (let i = 1; i <= 12; i++) { const nd = find(t.m, 'icicle_' + i); if (nd) all.push(nd); } colliders.push(...ledge(t.m, all, x + z, lamps.lit)); for (let i = 1; i <= 12; i++) { const nd = find(t.m, 'icicle_' + i); if (!nd) continue; const b = boxOf(nd); thing('an icicle', 'icicle', clamp(b.s.y * 1.1, 0.25, 1.6), b.c.clone(), Math.max(0.1, b.s.y * 0.3), { far: 2.8, verbs: 'srb' }); } }
   { const t = await put(g, 'ice_gong', 0, 40, { yaw: 0.2 }), nd = find(t.m, 'disc'), b = nd ? boxOf(nd) : null; colliders.push({ x: t.x, z: t.z, r: 0.5 }); ice('the ice gong', 'thinice', 3.6, b ? b.c.clone() : new V3(t.x, t.y + 1.3, t.z), 0.8, 0.12, { verbs: 'srb', far: 3.2, d: { mat: 'thinice', size: 3.6, ring: 2.2 } }); thing('its frame', 'hpole', 1.6, new V3(t.x + 1, t.y + 1, t.z), 0.25); }
   await rest();
   // drums, masts and their wires, flags of sheet steel, horns on poles

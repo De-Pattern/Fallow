@@ -17,6 +17,7 @@ import { Lamp, bowls } from '../world/sodium.js';
 import { worn } from '../world/worn.js';
 import { streetMaples, streetLight } from './forest2.js';
 import { SEAM } from './index.js';
+import { kit, KIT, poleWood } from './streetkit.js';
 
 const V3 = THREE.Vector3, low = () => Q.name === 'low';
 // ---------- materials
@@ -67,7 +68,7 @@ part({ name: 'streets', at: L.C, r: 270, async build(g) { mats(); LAMPS.length =
     const wires = [], PL = [[], []]; let prev = null; for (const p of L.POLES) { const [x, z] = p.at, y = groundH(x, z) - 0.2; PL[p.lamp ? 0 : 1].push({ x, y, z, yaw: p.face, lean: (R() - 0.5) * 0.05 }); addObj({ name: 'a wooden pole', mat: 'wood', size: 3.4, pos: new V3(x, y + 1.4, z), r: 0.35, verbs: 'sr', far: 2.6, isle: 'utility pole' }); colliders.push({ x, z, r: 0.22 });
       if (p.lamp) { const hx = x - Math.sin(p.face) * 2, hz = z - Math.cos(p.face) * 2; LAMPS.push({ x: hx, y: y + 7.45, z: hz, gy: groundH(hx, hz), n: LAMPS.length, dead: LAMPS.length === 5, flick: LAMPS.length % 6 === 2, k: 0, yaw: p.face, ph: R() * 9 }); const q = LAMPS[LAMPS.length - 1]; q.lamp = new Lamp({ ph: q.ph, kind: q.dead ? 'dead' : q.flick ? 'flutter' : q.n === 3 || q.n === 12 ? 'cycling' : 'good' }); }
       if (prev && prev.street === p.street) for (const o of [-1.1, 1.1]) { const ax = prev.at[0], az = prev.at[1], ay = groundH(ax, az) + 8.45, by = y + 8.65, side = Math.abs(Math.sin(p.face)) > 0.5 ? [0, o] : [o, 0], N = 10; for (let k = 0; k < N; k++) for (const t of [k / N, (k + 1) / N]) wires.push(ax + (x - ax) * t + side[0], ay + (by - ay) * t - 1.3 * 4 * t * (1 - t), az + (z - az) * t + side[1]); } prev = p; }
-    g.add(flock('streetlight_sodium', PL[0], { wx: 1, size: [2.7, 9, 2.7] }), flock('streetlight_sodium', PL[1], { wx: 1, omit: /lamp_head/, size: [2.7, 9, 2.7] }));
+    g.add(flock('streetlight_sodium', PL[0], { wx: 1, size: [2.7, 9, 2.7] }), flock('streetlight_sodium', PL[1], { wx: 1, omit: /lamp_head/, size: [2.7, 9, 2.7] })); if (PL[0].length + PL[1].length) g.add(poleWood(PL[0].concat(PL[1]), 0.198, 0.123, 8.7));
     { const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3)); const wl = new THREE.LineSegments(wg, M.wire); wl.matrixAutoUpdate = false; g.add(wl); } await rest();
     // the lamps' light: the lens itself bright (no ball of light round it: the owner had that taken off), a cone of lit air under it, a pool on the ground
     const coneG = new THREE.CylinderGeometry(0.2, 5.2, 1, 20, 1, true).translate(0, -0.5, 0), poolG = new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), poolM = new THREE.MeshBasicMaterial({ map: M.pool, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
@@ -88,11 +89,11 @@ part({ name: 'streets', at: L.C, r: 270, async build(g) { mats(); LAMPS.length =
       if (i === 4 || i === 15) { const [px, pz] = front(l, sz[1] / 2 + 5.5, -4); thing(g, 'bicycles', i === 4 ? 'bmx' : 'ten_speed', [1.2, 0.9, 0.5], px, pz, R() * 6, { obj: { name: 'a bicycle', mat: 'metal', size: 0.9, isle: 'bicycle frame' } }); } });
     for (const [x, z, yaw] of [[4.6, 765.4, 0], [-4.6, 774.6, Math.PI], [4.6, 825.4, 0], [-104.6, 774.6, Math.PI], [104.6, 825.4, 0]]) many('yard_set', 'stop_sign', [0.9, 2.7, 0.1], x, z, yaw, { lean: (R() - 0.5) * 0.1, obj: { name: 'a stop sign', mat: 'metal', size: 0.8, isle: 'sheet steel sign' } });
     thing(g, 'yard_set', 'street_sign', [1.1, 2.7, 1], -4.8, 765.2, 0, { obj: { name: 'a street sign', mat: 'metal', size: 0.7, isle: 'sheet steel sign' } });
-    for (const [x, z] of [[4.7, 742], [-104.8, 801], [60, 825.2]]) thing(g, 'yard_set', 'fire_hydrant', [0.56, 0.92, 0.4], x, z, R() * 6, { obj: { name: 'a hydrant', mat: 'iron', size: 0.7, isle: 'cast iron hydrant' } });
-    thing(g, 'yard_set', 'bus_shelter', [2.9, 2.4, 1.5], 7.2, 728, -Math.PI / 2, { obj: { name: 'a bus shelter', mat: 'glass', size: 2, isle: 'scratched acrylic' } }); thing(g, 'yard_set', 'phone_booth', [0.5, 1.75, 0.5], -5.6, 734, Math.PI / 2, { obj: { name: 'a telephone', mat: 'metal', size: 0.6, isle: 'payphone' } });
+    for (const [x, z] of [[4.7, 742], [-104.8, 801], [60, 825.2]]) many('yard_set', 'fire_hydrant', [0.56, 0.92, 0.4], x, z, R() * 6, { obj: { name: 'a hydrant', mat: 'iron', size: 0.7, isle: 'cast iron hydrant' } });
+    thing(g, 'yard_set', 'bus_shelter', [2.9, 2.4, 1.5], 7.2, 728, -Math.PI / 2, { obj: { name: 'a bus shelter', mat: 'glass', size: 2, isle: 'scratched acrylic' } }); many('yard_set', 'phone_booth', [0.5, 1.75, 0.5], -5.6, 734, Math.PI / 2, { obj: { name: 'a telephone', mat: 'metal', size: 0.6, isle: 'payphone' } });
     for (let k = 0; k < 7; k++) { const x = -160 + k * 3.02; many('yard_set', 'chainlink_panel', [3, 1.93, 0.1], x, 1003.2, 0, { obj: { name: 'a wire fence', mat: 'fence', size: 1.6 + 0.25 * k, r: 1.3, verbs: 'srb', isle: 'chain-link' } }); }
     for (const [x, z, kind] of [[-176, 1030, 'car_wagon'], [-131, 1046, 'car_sedan']]) { const c = model(kind, [2.3, 1.6, 4.7], { wx: 1 }); c.position.set(x, groundH(x, z) + 0.07, z); c.rotation.y = R() * 6; g.add(c); colliders.push({ x, z, r: 1.5 }); addObj({ name: 'a car, left', mat: 'metal', size: 2.2, pos: new V3(x, groundH(x, z) + 0.9, z), r: 1.6, verbs: 'sr', far: 3.2, isle: 'car body' }); }
-    for (const k in MANY) { const q = MANY[k]; g.add(flock(q.set, q.list, { part: q.name, size: q.size, wx: 1 })); }
+    for (const k in MANY) { const q = MANY[k]; g.add(KIT.has(q.name) ? kit(q.name, q.list) : flock(q.set, q.list, { part: q.name, size: q.size, wx: 1 })); }
     // all of it takes the lamps' light
     lamps.litAll(g); g.traverse(c => { if (c.ready) lamps.litAll(c); }); },
   wake() { this.off = kindHook(L.kindAt); }, sleep() { if (this.off) this.off(); this.off = null; for (const q of LAMPS) if (q.src) q.src.k = 0; },
@@ -101,7 +102,7 @@ part({ name: 'streets', at: L.C, r: 270, async build(g) { mats(); LAMPS.length =
     for (const [k, v] of [['road', 0.95], ['park', 0.95], ['pave', 0.4]]) if (Q.ssr && M[k].userData.worn) M[k].userData.worn.wnMir.value = v * U.wet.value * (1 - U.snow.value);
     for (const q of LAMPS) { q.k = q.lamp.step(dt, t, on); LAMPS.bowls.set(q.n, q.lamp); const d = Math.hypot(P.x - q.x, P.z - q.z), far = Math.max(0.15, Math.min(1, 1.5 - d / 240)), v = q.k > 0.01, vol = Q.taa && d < 80; q.sprite.visible = v; q.cone.visible = v && !vol; q.pool.visible = v && d > 60; q.src.col.copy(q.lamp.col); q.src.k = q.k; if (!v) continue;
       // near, the lit air and the ground are worked out (lightpass.js, lamps.js); far off, a cone and a pool of light stand for them. The bright spot spreads as the fog thickens
-      q.sprite.material.color.copy(q.lamp.col).multiplyScalar(1.1); q.sprite.material.opacity = q.k * far * 0.8; q.sprite.scale.setScalar(0.62 + 0.9 * wx.fog * wx.fog + Math.min(1.4, d * 0.006)); q.cone.material.uniforms.k.value = q.k * 0.085 * fogK * far; q.pool.material.opacity = q.k * 0.13 * (1 + 0.5 * U.wet.value) * far; }
+      q.sprite.material.color.copy(q.lamp.col).multiplyScalar(1.1); q.sprite.material.opacity = q.k * far * (0.16 + 0.4 * wx.fog); q.sprite.scale.setScalar(0.62 + 0.9 * wx.fog * wx.fog + Math.min(1.4, d * 0.006)); q.cone.material.uniforms.k.value = q.k * 0.085 * fogK * far; q.pool.material.opacity = q.k * 0.13 * (1 + 0.5 * U.wet.value) * far; }
     near.sort((a, b) => a[0] - b[0]); LIGHTS.forEach((l, i) => { const e = near[i]; if (!e) { l.intensity = 0; return; } l.position.set(e[1].x, e[1].y - 0.5, e[1].z); l.intensity = 34 * e[1].k; }); } });
 
 // ---------- the island's own map of how high the ground is and what may grow on it, read by the grass and the rain while the walker is over here
