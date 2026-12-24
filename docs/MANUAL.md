@@ -182,6 +182,7 @@ It is in your left hand from the start, and it is always keeping the last thirty
 - When something distinct has rung out, a band on its screen offers it. `J` keeps it as a take, trimmed to that sound. Left alone, the offer goes.
 - `R` records, up to a minute and a half in one take. The card holds twelve minutes in all (the time left is at the top of the screen); deleting takes gives room back. The takes are named by what made the sound and when.
 - `T` raises it so you can read its screen and work its keys, with the mouse or with the arrow keys and `Enter`. On the first screen up and down choose a take and the play key plays it; OK opens what can be done with it (trim, aim, mark, rename, delete); MENU lists every take. While it records, its two microphones stand out to either side, and fold in again when it stops. Three keys go straight to it without the menu: BACK (or `Backspace`) is one screen back; DELETE (or `Delete`) asks about the chosen take, and pressed again deletes it; SAVE (or `W`) files a recording under way, keeps a sound on offer or a name being written, and otherwise writes the chosen take to your computer as a WAV.
+- Three keys on its body are short ways to what the menus also do: **BACK** steps out of a screen, **DELETE** removes the chosen take (it asks first), **SAVE** writes the chosen take to your downloads as a WAV file. While it records its two microphones stand outward; they fold in when it stops.
 - Hold `Q` to aim its two capsules at something. The wheel sets the input level; too hot and it clips.
 - `P` plays the chosen take. In your hand you hear it in the phones (they go on by themselves). Set the recorder down with `V` and it plays aloud from its small speaker, and if it is set against a thing, *through* that thing: a pipe, a drum, a room.
 - It never runs down.
@@ -373,7 +374,7 @@ The wall is kept with the game as you left it. Nothing done to it cannot be smoo
 
 **Finding them, and the two halves.** When you first come ashore a few faint lights drift ahead of you toward the five. Once they have asked, the lights go toward the nearest half still wanted, and gather over it; a small amber mark on the compass shows the way to the nearest half still wanted, and the line of words at the foot of the screen says which way and how far. With both in hand it leads back to the five.
 
-**The mall** has one pair of doors standing open. `E` on the doors drags them shut or open; shut, they are a wall. Two shops are open, three shutters are half up and go up with `E`, and the rest are shut.
+**The mall** has one pair of doors standing open. `E` on the doors drags them shut or open; shut, they are a wall. Ten of its shops can be gone into (a department store, a cinema, records, toys, a dark room of games and more), others are shuttered or boarded, and behind them all runs a passage for the staff with store rooms, an office and a plant room, reached by the plain doors at the back. The shop dummies do not move. Not while you are looking.
 
 **The picture on the island** is a little softer and warmer than at home, as if it had been taped. F1 has a setting to turn that off.
 

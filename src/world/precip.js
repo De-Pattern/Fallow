@@ -27,7 +27,7 @@ const SN = Math.floor(2600 * Q.drops), splashM = (() => { const g = new THREE.Bu
 const FN = Math.floor(7000 * Q.drops), snowM = (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(rnd3(FN), 3));
   const m = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: base, transparent: true, depthWrite: false, vertexShader: `uniform float time, wind, snowAmt; uniform vec3 cam; varying float vA;
     void main(){ vec3 s = position; vec3 box = vec3(36., 22., 36.); vec3 p = s * box + vec3(-wind * 2.6, -(1. + s.x * .8), -wind * .9) * time; p.x += sin(time * (.6 + s.y) + s.z * 40.) * .35; p.z += cos(time * (.5 + s.x) + s.y * 40.) * .35; p = mod(p - cam, box) - box * .5 + cam;
-      vec4 mv = viewMatrix * vec4(p, 1.); vA = step(fract(s.x * 31.7 + s.y * 17.3), .1 + .9 * snowAmt) * smoothstep(.2, 1.2, -mv.z); gl_PointSize = clamp((1. + s.z * 1.2) * 22. / -mv.z, 1., 4.5); gl_Position = projectionMatrix * mv; }`,
+      vec4 mv = viewMatrix * vec4(p, 1.); vA = step(fract(s.x * 31.7 + s.y * 17.3), .1 + .9 * snowAmt) * smoothstep(.2, 1.2, -mv.z); gl_PointSize = clamp((1. + s.z * s.z * 1.6) * 38. / -mv.z, 1.6, 13.); gl_Position = projectionMatrix * mv; }`,
     fragmentShader: 'uniform vec3 light; varying float vA; void main(){ float r = length(gl_PointCoord - .5); gl_FragColor = vec4(light * 1.8 + .05, vA * .85 * smoothstep(.5, .15, r)); }' })); m.frustumCulled = false; m.renderOrder = 5; scene.add(m); return m; })();
 // drips: every eave the buildings registered lets go of drops while it is wet. Built on first use, after the buildings exist.
 const dripM = { mesh: null };
