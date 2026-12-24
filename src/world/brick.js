@@ -12,7 +12,7 @@ const PARS = `
  uniform sampler2D bkD; uniform vec4 bkO, bkA; varying float vBk; vec3 bkN = vec3(0.); float bkR = 0.; float bkF = 0.;
  float bkH(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 `, COL = `#include <color_fragment>
- if (vBk > .5) { vec3 n = normalize(cross(dFdx(vFogW), dFdy(vFogW))), an = abs(n), T = an.x > an.z ? vec3(0., 0., 1.) : vec3(1., 0., 0.); float along = an.x > an.z ? vFogW.z : vFogW.x, h = vFogW.y - bkO.x; bool lie = an.y > .7; if (bkA.w > 0.) { lie = false; T = vec3(1., 0., 0.); along = vFogW.x; if (h > bkA.z) h = bkA.z + bkA.w * asin(clamp((h - bkA.z) / bkA.w, 0., .999)); } vec2 u = lie ? vFogW.xz : vec2(along, h);
+ if (vBk > .5) { vec3 n = normalize(cross(dFdx(vFogW), dFdy(vFogW))), an = abs(n), T = an.x > an.z ? vec3(0., 0., 1.) : vec3(1., 0., 0.); float along = an.x > an.z ? vFogW.z : vFogW.x, h = vFogW.y - bkO.x; bool lie = an.y > .7; if (bkA.w > 0. && an.x < .6) { lie = false; T = vec3(1., 0., 0.); along = vFogW.x; if (h > bkA.z) h = bkA.z + bkA.w * asin(clamp((h - bkA.z) / bkA.w, 0., .999)); } vec2 u = lie ? vFogW.xz : vec2(along, h);
   vec4 A = texture2D(wnT, u * .113 + .21), B = texture2D(wnT, u * .47 + .63), G = texture2D(bkD, u * 2.3);
   // which brick: a line that is not quite true, courses of .075, one in six of ends
   vec2 q = u + vec2((B.r - .5) * .006, (A.b - .5) * .012); float row = floor(q.y / .075), end = step(4.5, mod(row, 6.)), w = mix(.225, .1125, end), x = q.x / w + (end > .5 ? .25 : .5 * mod(row, 2.)) + bkH(vec2(row, 3.)) * .06, col = floor(x); vec2 id = vec2(col, row + end * 71.);

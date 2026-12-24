@@ -1,0 +1,31 @@
+// The crystal wall is soft. Under its faces it is one body, like jelly set round a heap of points: it goes in where it is pressed and swells round about, is dragged a little the way the hand
+// goes, sends slow ripples out over itself, quakes when it is struck, and comes to rest in its own time. A skin of 56 by 32 points on springs (h: how far in, v: how fast), and the whole of it
+// swaying on two more (s). The points only move what is drawn and bend the note a little; the marks that change the sound for good are still the block of 28 by 16 (wall.js).
+import * as THREE from 'three';
+const NX = 56, NY = 32, HS = 1 / 120;
+class Soft {
+  constructor(w, h) { this.w = w; this.hh = h; this.h = new Float32Array(NX * NY); this.v = new Float32Array(NX * NY); this.lap = new Float32Array(NX * NY); this.rim = new Float32Array(NX * NY); this.px = new Uint16Array(NX * NY * 4); this.s = [0, 0]; this.sv = [0, 0]; this.left = 0; this.e = 0; this.t = 0; this.held = 0;
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const a = i / (NX - 1) * 2 - 1, b = j / (NY - 1) * 2 - 1, e = Math.hypot(a, b * 0.92); this.rim[j * NX + i] = e >= 0.97 ? 0 : Math.min(1, (0.97 - e) * 5); }
+    this.tex = new THREE.DataTexture(this.px, NX, NY, THREE.RGBAFormat, THREE.HalfFloatType); this.tex.magFilter = this.tex.minFilter = THREE.LinearFilter; this.tex.needsUpdate = true; this.sway = new THREE.Vector3(); }
+  at(u, v) { const x = Math.min(NX - 1.001, Math.max(0, u * (NX - 1))), y = Math.min(NY - 1.001, Math.max(0, v * (NY - 1))), i = x | 0, j = y | 0, fx = x - i, fy = y - j, k = j * NX + i, h = this.h; return (h[k] * (1 - fx) + h[k + 1] * fx) * (1 - fy) + (h[k + NX] * (1 - fx) + h[k + NX + 1] * fx) * fy; }
+  // a blow: it is driven in all at once, and sent swaying
+  blow(u, v, k, r) { this.each(u, v, r || 0.34, (i, w) => { this.v[i] += 3.4 * k * w; }); this.sv[0] += (u - 0.5) * -1.1 * k + (Math.random() - 0.5) * 0.5 * k; this.sv[1] += 0.45 * k; this.e = 1; }
+  each(u, v, r, f) { const cx = u * this.w, cy = v * this.hh, dx = this.w / (NX - 1), dy = this.hh / (NY - 1), i0 = Math.max(0, Math.floor((cx - 2.4 * r) / dx)), i1 = Math.min(NX - 1, Math.ceil((cx + 2.4 * r) / dx)), j0 = Math.max(0, Math.floor((cy - 2.4 * r) / dy)), j1 = Math.min(NY - 1, Math.ceil((cy + 2.4 * r) / dy)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = ((i * dx - cx) ** 2 + (j * dy - cy) ** 2) / (r * r); if (d < 5.8) f(j * NX + i, Math.exp(-d)); } }
+  // press: { u, v, r how wide, d how deep, soft how quickly it gives, mx, my the hand's own speed over it } or null; hum: { u, v, a, f } what the sounding of a note does to it
+  step(dt, press, hum) { if (press) { this.held += dt; this.e = 1; } else this.held = 0; if (hum && hum.a > 0.01) this.e = Math.max(this.e, 0.5); if (this.e < 1e-4) return false; this.left = Math.min(0.05, this.left + dt); const { h, v, lap, rim } = this, dx = this.w / (NX - 1), dy = this.hh / (NY - 1), ax = 1 / (dx * dx), ay = 1 / (dy * dy); let top = 0;
+    while (this.left >= HS) { this.left -= HS; this.t += HS; if (press) { const D = press.d * (1 - Math.exp(-this.held / press.soft)), give = 1 - Math.exp(-HS * 16); this.each(press.u, press.v, press.r, (i, w) => { const want = D * w; if (h[i] < want * 1.02) { const q = give * w * (want - h[i]); h[i] += q; v[i] += (q / HS * 0.35 - v[i]) * give * w; } }); for (const [k, m] of [[0, press.mx], [1, press.my]]) this.sv[k] += Math.max(-1.4, Math.min(1.4, m)) * HS * 5.5; }
+      if (hum && hum.a > 0) { const p = Math.sin(this.t * hum.f * 6.2832) * hum.a * 9; this.each(hum.u, hum.v, 0.2, (i, w) => { v[i] += p * w * HS; }); }
+      let sum = 0, n = 0; for (let j = 1; j < NY - 1; j++) for (let i = 1, k = j * NX + 1; i < NX - 1; i++, k++) { lap[k] = (h[k - 1] + h[k + 1] - 2 * h[k]) * ax + (h[k - NX] + h[k + NX] - 2 * h[k]) * ay; sum += h[k]; n++; }
+      // what goes in at one place comes out round it: the whole keeps nearly its own bulk
+      const mean = sum / n; for (let j = 1; j < NY - 1; j++) for (let i = 1, k = j * NX + 1; i < NX - 1; i++, k++) { const a = 1.15 * lap[k] - 24 * (h[k] + 1.4 * mean) - 2.3 * v[k]; v[k] += a * HS; } for (let k = 0; k < h.length; k++) { v[k] *= rim[k] > 0 ? 1 : 0; h[k] = Math.max(-0.22, Math.min(0.42, (h[k] + v[k] * HS) * Math.min(1, 0.9 + rim[k]))); }
+      // short, sharp ripples die sooner than long ones
+      for (let j = 1; j < NY - 1; j++) for (let i = 1, k = j * NX + 1; i < NX - 1; i++, k++) lap[k] = (v[k - 1] + v[k + 1] + v[k - NX] + v[k + NX]) * 0.25 - v[k]; for (let k = 0; k < v.length; k++) v[k] += lap[k] * 0.06;
+      for (let k = 0; k < 2; k++) { this.sv[k] += (-this.s[k] * 86 - this.sv[k] * 2.1) * HS; this.s[k] = Math.max(-0.14, Math.min(0.14, this.s[k] + this.sv[k] * HS)); } }
+    for (let k = 0; k < h.length; k++) { const a = Math.abs(h[k]) + Math.abs(v[k]) * 0.15; if (a > top) top = a; this.px[k * 4] = THREE.DataUtils.toHalfFloat(h[k]); this.px[k * 4 + 1] = THREE.DataUtils.toHalfFloat(Math.max(-4, Math.min(4, v[k]))); } this.e = Math.max(top, Math.abs(this.s[0]) + Math.abs(this.s[1])) < 0.0012 ? 0 : 1; this.tex.needsUpdate = true; this.sway.set(this.s[0], this.s[1], 0); return true; } }
+// what it does to each point of the wall that is drawn: in, toward the place that is pressed, with the sway of the whole, and each crystal rattling a little on its own root
+const softVert = `uniform sampler2D sfT; uniform vec3 sfS; uniform vec2 sfD; uniform float wt; varying float vSf;
+ float sfH(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }\n`, softBegin = `#include <begin_vertex>
+ { vec2 e=vec2(${(1 / NX).toFixed(5)},${(1 / NY).toFixed(5)}); vec2 hv=texture2D(sfT,uv).rg; vec2 gr=vec2(texture2D(sfT,uv+vec2(e.x,0.)).r-texture2D(sfT,uv-vec2(e.x,0.)).r,texture2D(sfT,uv+vec2(0.,e.y)).r-texture2D(sfT,uv-vec2(0.,e.y)).r)/(2.*e*sfD);
+   float zf=smoothstep(-.06,.42,position.z), up=smoothstep(-.1,.12,position.z); vec2 id=floor(uv*vec2(56.,32.)); vec3 rj=vec3(sfH(id),sfH(id+7.),sfH(id+13.))-.5;
+   transformed.z-=hv.r; transformed.xy+=clamp(gr,-1.6,1.6)*.11*up+sfS.xy*zf*zf; transformed+=rj*clamp(hv.g,-2.,2.)*.045*up; transformed.z+=.009*sin(wt*.7+uv.x*7.+uv.y*4.)*zf+.006*sin(wt*1.13-uv.x*4.+uv.y*9.)*zf; vSf=hv.r; }`;
+export { Soft, softVert, softBegin };

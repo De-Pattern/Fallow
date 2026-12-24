@@ -1,7 +1,7 @@
 // The ground: six scanned layers (mud, mud with leaves, wet leaves, forest floor, gravel, snow) blended by a splat map and by the
 // height in each scan, so stones and leaf edges stand up through the mud. Water stands in the low parts when it has rained, and dries.
 import * as THREE from 'three';
-import { MERE, FLOORS, SITES, POND_Y, groundH, groundMix, forest, overH, waterAt } from './land.js';
+import { MERE, FLOORS, SITES, POND_Y, groundH, groundMix, forest, overH, waterAt, MOUNDS } from './land.js';
 import { sstep } from '../core/util.js';
 import { GROUND } from './assets.js';
 import { scene, mesh, SM, tex, sun } from './gfx.js';
@@ -17,7 +17,8 @@ const splat = (() => { const d = new Uint8Array(SP * SP * 4); for (let j = 0; j 
 const HT = 384, hmap = (() => { const d = new Uint16Array(HT * HT * 4), hf = THREE.DataUtils.toHalfFloat; for (let j = 0; j < HT; j++) for (let i = 0; i < HT; i++) { const x = (i / (HT - 1) - 0.5) * TW, z = (j / (HT - 1) - 0.5) * TW, hh = groundH(x, z), m = groundMix(x, z), k = (j * HT + i) * 4; let ok = hh < POND_Y + 0.1 && Math.hypot(x - SITES.pond[0], z - SITES.pond[1]) < SITES.pond[2] * 1.6 ? 0 : 1; if (hh < MERE.y + 0.06 && Math.hypot(x - MERE.x, z - MERE.z) < MERE.r * 1.3) ok = 0;
     for (const s of ['ware', 'manor', 'lab']) { const S = SITES[s], w = s === 'ware' ? 14 : s === 'manor' ? 10.4 : 5.5, dd = s === 'ware' ? 9 : s === 'manor' ? 8.4 : 4.5; if (Math.abs(x - S[0]) < w && Math.abs(z - S[1]) < dd) ok = 0; } for (const f of FLOORS) if (x > f[0] - 0.5 && x < f[2] + 0.5 && z > f[1] - 0.5 && z < f[3] + 0.5) ok = 0;   // the map is a metre and a half to a step: near a wall it has to stop well short, or blades stand through to the inside
    
-    ok *= 1 - 0.97 * m.trod; ok *= 1 - 0.6 * m.gravel; const ov = overH(x, z); if (ov) { if (ov.k > 0.04) ok = 1 - ov.edge; else ok *= 1 - ov.edge; } d[k] = hf(ov ? Math.max(hh, ov.h) : hh); d[k + 1] = hf(ok); d[k + 2] = hf(sstep(0.36, 0.52, forest(x, z))); d[k + 3] = hf(m.marsh); }
+    ok *= 1 - 0.97 * m.trod; ok *= 1 - 0.6 * m.gravel; const ov = overH(x, z); if (ov) { if (ov.k > 0.04) ok = 1 - ov.edge; else ok *= 1 - ov.edge; } for (const M of MOUNDS) { const e = Math.abs(x - M.x) - M.L / 2; if (e > -2.4 && e < (M.out || 0) + 2 && Math.abs(z - M.z) < M.c + 2.2) ok = 0; }   // at a mouth the bank stops at a wall: between two steps of this map the height there is half way up nothing
+    d[k] = hf(ov ? Math.max(hh, ov.h) : hh); d[k + 1] = hf(ok); d[k + 2] = hf(sstep(0.36, 0.52, forest(x, z))); d[k + 3] = hf(m.marsh); }
   const t = new THREE.DataTexture(d, HT, HT, THREE.RGBAFormat, THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
 // The map that grass and rain read can be changed for another piece of land (the island has its own): HU.hT is the map, HU.hAt where its middle is and how far across it lies. Everything that reads it shares these two
 const HU = { hT: { value: hmap }, hAt: { value: new THREE.Vector3(0, 0, TW) } };

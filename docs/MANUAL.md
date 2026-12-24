@@ -345,13 +345,13 @@ The country now ends in a shore, and past it is sea on every side. South of the 
 - **The office**, east of the middle street: three floors of corridor. Its machines each do something on `E` (a printer prints a line, a fax feeds its paper, a handset lifts) and can be struck. The lift is called with `E`.
 - **The mall**, down the road round the west side: push its doors with `E`. Two floors, stopped escalators that are stairs now, shutters, a fountain. When it rains outside it rains through the roof.
 - **The forest**, in the middle. Lamps burn green there by day and by night. The roots of the big trees are hollow walls and make good drums. Four wet black things stand near the lamps: look at one and hold the left button to lay a hand on it. It keeps the mark of your hand for a while, and sounds where it is touched. A click alone is a slap. They do nothing to you.
-- **The cave.** Its mouth is in the ground on the forest's south side. The passage goes down and round; past the second turn the crystal in its walls is the only light. Everything sounds different down there: the cave answers every sound made in it.
+- **The cave.** Its mouth is in the ground on the forest's south side. The passage goes down and round; past the second turn the crystal in its walls is the only light. Everything sounds different down there: the cave answers every sound made in it. What hangs from its roof and stands on its floor rings when struck, the longer the lower.
 
-**The crystal wall** is in the hollow at the back of the cave's chamber. Three tools lie on a shelf to its left: take them with `F`. Look at the wall:
+**The crystal wall** is in the hollow at the back of the cave's chamber. It is soft: it gives under the hand like jelly set round crystals, swells round about, ripples, and swings back to rest, and its note bends with it. Three tools lie on a rock shelf at waist height to its left, near the pale light: look at one and take it with `F`, and it is in your hand when you turn to the wall. Look at the wall:
 
 - **Hold the left button**: your hand is on it where you look. A bare hand plays it and leaves no mark. With a tool it is pressed, and what you press changes how it looks and how it sounds together. Moving faster is louder; pressed places are lower.
 - **Right button**: strike it.
-- **`E`, or the middle button**: change what is in the hand: bare hand, the glass blade (a narrow mark), the pressing stone (a wide one), the felt (smooths marks away). **The wheel** is how hard.
+- **`E`, or the middle button**: change what is in the hand: bare hand, the glass blade (a narrow, deep mark), the pressing stone (a wide one), the felt (smooths marks away). **The wheel** is how hard.
 - **The keys**: the first time a tool touches the wall the keyboard comes up at the foot of the screen (or press `` ` ``). A key held is its pitch, for as long as it is down, while the mouse goes on shaping the sound. `` ` `` or `Esc` puts the keys away; while they are up the middle button changes the tool.
 
 The wall is kept with the game as you left it. Nothing done to it cannot be smoothed away.

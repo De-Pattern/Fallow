@@ -26,3 +26,10 @@ Nothing here stopped the work. Each line says what was done in the meantime.
 13. **Key I** picks up a loose thing and carries it; a click throws it. Struck things now move, so something you play over and over will wander a little. If that annoys you, small blows can be made to leave things where they are.
 14. **The body leans** toward what you strike or rub, up to about a metre, so that the hand really reaches it.
 15. The recorder has the shape you sent, without the maker's name or the guard arms.
+
+## Added with 0.41
+- **The mall and its mannequins**: they change only when nobody is looking. Too much, too little?
+- **The crystal wall** gives under the hand and swings back. How soft it is can be turned with two numbers (`src/island/soft.js`).
+- **The recorder's SAVE key** writes the take as a WAV file to the computer (or the phone's downloads).
+- **The leaves round the tunnel's mouth** came with the model as a neat wreath; they are now stems hanging from the edge.
+- **For the main chat:** in 0.31 the bottles by the shore cannot be struck either. The fix is on this branch.
