@@ -1,6 +1,7 @@
 // Sequencing and looping, outdoors and by hand: lines scratched in the dirt with runners on them, a rill that carries floats past stones,
 // orb webs whose spider is the playhead, a mycelium that passes pulses between buried stones, and loops of tape strung round pegs.
 // The arithmetic is in seqcore.js; the sound is in engine.js (at, shot, web, pluck, oloop). This is the things themselves and the hands on them.
+import { rootKnot } from '../world/mounds.js';
 import * as THREE from 'three';
 import { MODELS, CLIPS } from '../world/assets.js';
 import { clamp } from '../core/util.js';
@@ -157,7 +158,7 @@ makeWeb(2, SITES.growth[0] + 9, SITES.growth[1] - 6, SITES.growth[0] + 11.5, SIT
 // ---------- the mycelium
 const MY = new Myc(), GRAFT = { pass: 0xcfc9b0, cancel: 0x9a4a36, half: 0x4f6690 }, mycLine = new THREE.LineBasicMaterial({ color: 0xe4dcc0, transparent: true, opacity: 0.75 }), pulseMat = std(0xfff2c8, 0.4, { emissive: 0xffe2a0, emissiveIntensity: 4 }), pulses = [];
 for (let i = 0; i < 14; i++) { const m = add(new THREE.SphereGeometry(0.035, 6, 5), pulseMat, 0, -99, 0); m.visible = false; pulses.push(m); }
-function mycNode(s, x, z, kind) { const n = MY.addNode(s, x, z, kind), y = groundH(x, z); n.mat = std(GRAFT[n.kind], 0.7, { emissive: 0xffe2a0, emissiveIntensity: 0 }); n.g = add(new THREE.SphereGeometry(s ? 0.17 : 0.3, 10, 7), n.mat, x, y + 0.02, z); n.g.scale.y = 0.4; if (s) s.at = [x, y + 0.05, z];
+function mycNode(s, x, z, kind) { const n = MY.addNode(s, x, z, kind), y = groundH(x, z); n.mat = std(GRAFT[n.kind], 0.7, { emissive: 0xffe2a0, emissiveIntensity: 0 }); n.g = add(rootKnot(s ? 0.15 : 0.3, Math.abs(Math.round(x * 13 + z * 7)) + 1), n.mat, x, y + 0.02, z); if (s) s.at = [x, y + 0.05, z];
   n.obj = addObj({ name: s ? 'buried ' + label(s) : 'root of the growth', mat: 'earth', size: 0.6, pos: new THREE.Vector3(x, y + 0.1, z), r: 0.34, dyn: 1, myc: n, verbs: '', lookDown: 1, field: () => ['[LMB] tap: a pulse goes out', F.thread && F.thread !== n ? '[E] lead the thread here' : F.thread === n ? '[E] let the thread go' : '[E] take up a thread', '[G] graft: ' + n.kind + ' (pass, cancel, half)', s ? '[F] dig it up' : '', '[L] ' + loopWord(LP.myc)] }); return n; }
 function mycLink(a, b) { const e = MY.link(a, b); if (!e) return null; const p = []; for (let k = 0; k <= 10; k++) { const x = a.x + (b.x - a.x) * k / 10 + Math.sin(k * 1.7 + a.id) * 0.06 * (k % 10 ? 1 : 0), z = a.z + (b.z - a.z) * k / 10 + Math.cos(k * 2.3 + b.id) * 0.06 * (k % 10 ? 1 : 0); p.push(x, groundH(x, z) + 0.03, z); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); e.line = new THREE.Line(g, mycLine); scene.add(e.line); return e; }

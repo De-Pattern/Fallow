@@ -1,0 +1,20 @@
+// Two things that lie on the ground and were balls cut in half: the tips of the landfill (a bank of earth and sods over what was buried, slumped, with things working out of it), and the root of the
+// growth (a knot of threads run together, with small caps standing out of it).
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { scene, MAT3 } from './gfx.js';
+import { groundH } from './land.js';
+import { vnoise } from '../core/util.js';
+
+const LOW = /[?&]q=low/.test(typeof location === 'undefined' ? '' : location.search); let M = null;
+// a mound rx by rz and h high, laid on the ground as it runs: its surface is measured in metres, so no picture on it is ever stretched
+function mound(x, z, rx, h, rz, seed) { const N = LOW ? 28 : 72, K = LOW ? 8 : 24, P = [], U = [], C = [], I = [], n = (a, b, s) => vnoise(a * s + seed * 31.7, b * s - seed * 17.3); for (let k = 0; k <= K; k++) for (let i = 0; i <= N; i++) { const a = i % N / N * Math.PI * 2, e = 1 + 0.3 * (n(Math.cos(a) * 2, Math.sin(a) * 2, 1) - 0.5), t = k / K, d = t * 1.12 * e, px = x + Math.cos(a) * rx * d, pz = z + Math.sin(a) * rz * d, s = Math.min(1, t), f = Math.pow(1 - s * s, 1.35), y = groundH(px, pz) - 0.05 - 0.12 * Math.pow(s, 8) + h * f * (0.78 + 0.5 * n(px, pz, 0.7)) + f * (0.22 * (n(px, pz, 1.9) - 0.5) + 0.09 * (n(px, pz, 5.1) - 0.5)); P.push(px, y, pz); U.push(px / 1.7, pz / 1.7); const g = n(px, pz, 0.9) * 0.7 + 0.35 * n(px, pz, 4), c = 0.5 + 0.55 * g; C.push(c * 1.02, c, c * 0.9); }
+  for (let k = 0; k < K; k++) for (let i = 0; i < N; i++) { const a = k * (N + 1) + i, b = a + N + 1; I.push(a, a + 1, b, b, a + 1, b + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals();
+  if (!M) { M = MAT3.mossrock.clone(); M.roughness = 1; M.vertexColors = true; } const m = new THREE.Mesh(g, M); m.castShadow = m.receiveShadow = true; scene.add(m); return m; }
+
+// the root of the growth, r across: one geometry, so the light that runs through it when it is tapped runs through all of it
+function rootKnot(r, seed) { const L = [], R = (() => { let s = (seed * 9301 + 49297) % 233280; return () => (s = (s * 9301 + 49297) % 233280) / 233280; })(), V = (x, y, z) => new THREE.Vector3(x, y, z), big = r > 0.2, add = g => L.push(g.index ? g.toNonIndexed() : g);
+  for (let i = 0; i < (big ? 34 : 14); i++) { const a = R() * 6.283, l = r * (0.7 + 1.5 * R()), t = r * (0.03 + 0.05 * R()), P = []; let b = a; for (let k = 0; k < 6; k++) { const d = l * k / 5; b += (R() - 0.5) * 0.7; P.push(V(Math.cos(b) * d, r * (0.34 * Math.pow(1 - k / 5, 1.6) - 0.03) + (R() - 0.4) * 0.02, Math.sin(b) * d)); } const cv = new THREE.CatmullRomCurve3(P), g = new THREE.TubeGeometry(cv, LOW ? 8 : 18, t, 6), p = g.attributes.position; for (let q = 0; q < p.count; q++) { const c = cv.getPointAt(Math.floor(q / 7) / (LOW ? 8 : 18)), k = 1.25 - Math.floor(q / 7) / (LOW ? 8 : 18) * 1.05; p.setXYZ(q, c.x + (p.getX(q) - c.x) * k, c.y + (p.getY(q) - c.y) * k, c.z + (p.getZ(q) - c.z) * k); } g.computeVertexNormals(); add(g); }
+  for (let i = 0; i < (big ? 17 : 5); i++) { const a = R() * 6.283, d = r * 0.62 * Math.sqrt(R()), h = r * (0.22 + 0.42 * R()), c = h * (0.34 + 0.24 * R()), x = Math.cos(a) * d, z = Math.sin(a) * d, y = r * 0.2 * (1 - d / r), tl = (R() - 0.5) * 0.6, st = new THREE.CylinderGeometry(c * 0.16, c * 0.24, h, 7).translate(0, h / 2, 0), cp = new THREE.LatheGeometry([[0, 0.55], [0.3, 0.5], [0.62, 0.32], [0.9, 0.02], [1, -0.2], [0.93, -0.2], [0.5, 0.02], [0.12, 0.08]].map(q => new THREE.Vector2(q[0] * c, q[1] * c + h)), LOW ? 9 : 16); for (const g of [st, cp]) { g.rotateX(tl).rotateZ(tl * 0.7).translate(x, y, z); add(g); } }
+  const g = mergeGeometries(L.map(q => { for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); return q; })); return g; }
+export { mound, rootKnot };

@@ -17,6 +17,7 @@ import { part, model, rest, setFree, SEAM, keep } from '../island/index.js';
 import * as lamps from '../island/lamps.js';
 import { sq, trailX, WALLS, AREAS, areaAt } from './plancore.js';
 import { glaciers, GL } from './glacier.js';
+import { line, post, cables } from './posts.js';
 
 const V3 = THREE.Vector3, N = NORTH, LOW = Q.name === 'low', TAU = Math.PI * 2;
 // where things are, from the middle (x east, z south): every other file of the place reads these
@@ -35,33 +36,37 @@ const lineD = (x, z, L) => { let b = 1e9; for (const c of L) { const d = segD(x,
 const wander = c => { const o = []; for (let i = 0; i < c.length - 1; i++) { const [ax, az] = c[i], [bx, bz] = c[i + 1], n = Math.max(2, Math.round(Math.hypot(bx - ax, bz - az) / 5)), L = Math.hypot(bx - ax, bz - az), px = -(bz - az) / L, pz = (bx - ax) / L; for (let k = 0; k < n; k++) { const t = k / n, w = (fbm(ax * 0.13 + t * 7.1, az * 0.13 + i * 3.3, 3) - 0.44) * 5.5 * Math.sin(t * Math.PI); o.push([ax + (bx - ax) * t + px * w, az + (bz - az) * t + pz * w]); } } o.push(c[c.length - 1]); return o; };
 const CRACKS = PLAN.cracks.map(wander); PLAN.cracksW = CRACKS;
 const snowAt = (x, z) => { const r = Math.hypot(x - N.x, z - N.z), tr = lineD(x, z, PLAN.trails); return clamp(clamp((fbm(x * 0.021 + 3, z * 0.021 + 11, 4) - 0.40) * 3.4, 0, 1) + sstep(N.r - 46, N.r - 16, r) - 0.55 * (1 - sstep(0.5, 2.6, tr)), 0, 1); };
-const clearAt = (x, z) => clamp((fbm(x * 0.034 + 40, z * 0.034 + 7, 3) - 0.53) * 5, 0, 1) * (1 - snowAt(x, z));
+const clearAt = (x, z) => clamp((fbm(x * 0.034 + 40, z * 0.034 + 7, 3) - 0.475) * 5, 0, 1) * (1 - snowAt(x, z));
 NP.snowAt = snowAt; NP.clearAt = clearAt; NP.crackD = (x, z) => lineD(x, z, CRACKS);
 kindHook((x, z) => z < NMID ? (snowAt(x, z) > 0.45 ? 'snow' : 'ice') : undefined);
 
 // ---------- the floor
 const FU = { nMask: { value: null }, nAt: { value: new THREE.Vector3(N.x, N.z, 560) }, fthT: { value: null }, fthR: { value: new THREE.Vector4(0, 0, 40, 0) }, fthD: { value: 0.5 }, nT: { value: 0 }, nAur: { value: new THREE.Color(0.5, 0.62, 0.54) } }; NP.floorU = FU;
 async function mask() { const S = 1024, d = new Uint8Array(S * S * 4), W = FU.nAt.value.z; for (let j = 0; j < S; j++) { const z = N.z + ((j + 0.5) / S - 0.5) * W; for (let i = 0; i < S; i++) { const x = N.x + ((i + 0.5) / S - 0.5) * W, k = (j * S + i) * 4, r = Math.hypot(x - N.x, z - N.z); if (r > N.r + 30) { d[k] = 255; continue; }
-      const sn = snowAt(x, z), cd = lineD(x, z, CRACKS), td = lineD(x, z, PLAN.trails); d[k] = sn * 255; d[k + 1] = clamp((fbm(x * 0.034 + 40, z * 0.034 + 7, 3) - 0.53) * 5, 0, 1) * (1 - sn) * 255; d[k + 2] = (1 - sstep(0.1, 2.4, cd)) * 255; d[k + 3] = (1 - sstep(0.4, 2.2, td)) * 255; } if (!(j % 12)) await rest(6); }
+      const sn = snowAt(x, z), cd = lineD(x, z, CRACKS), td = lineD(x, z, PLAN.trails); d[k] = sn * 255; d[k + 1] = clamp((fbm(x * 0.034 + 40, z * 0.034 + 7, 3) - 0.475) * 5, 0, 1) * (1 - sn) * 255; d[k + 2] = (1 - sstep(0.1, 2.4, cd)) * 255; d[k + 3] = (1 - sstep(0.4, 2.2, td)) * 255; } if (!(j % 12)) await rest(6); }
   const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; }
 function floorMat() { const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, metalness: 0, envMapIntensity: 0.9 }); m.extra = [];
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, FU); sh.vertexShader = 'varying vec3 vNw;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vNw=(modelMatrix*vec4(transformed,1.)).xyz;');
-    sh.fragmentShader = `varying vec3 vNw; uniform sampler2D nMask, fthT; uniform vec3 nAt, nAur; uniform vec4 fthR; uniform float nT, fthD; float nSnow, nClear; ${NOISE}\n` + sh.fragmentShader.replace('#include <map_fragment>', `{ vec2 p=vNw.xz; vec4 mk=texture2D(nMask,(p-nAt.xy)/nAt.z+.5); float g1=gn(p*.55), g2=gn(p*3.1+7.), g3=gn(p*13.+3.);
+    sh.fragmentShader = `varying vec3 vNw; uniform sampler2D nMask, fthT; uniform vec3 nAt, nAur; uniform vec4 fthR; uniform float nT, fthD; float nSnow, nClear, nHt=0.; ${NOISE} vec2 nr(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}\n` + sh.fragmentShader.replace('#include <map_fragment>', `{ vec2 p=vNw.xz; vec4 mk=texture2D(nMask,(p-nAt.xy)/nAt.z+.5); float g1=gn(p*.55), wx1=gn(nr(p,.7)*.31+5.)-.5, wx2=gn(nr(p,2.1)*.27+31.)-.5; vec2 wp=p+vec2(wx1,wx2)*3.4; float g2=.46*gn(nr(wp,.63)*1.7+7.)+.32*gn(nr(wp,1.87)*3.9+2.)+.22*gn(nr(wp,2.71)*8.3+17.), g3=.55*gn(nr(wp,1.13)*13.+3.)+.45*gn(nr(wp,2.29)*29.);
       float sn=clamp(mk.r*1.25+(g1-.5)*.5+(g2-.5)*.22,0.,1.); sn=smoothstep(.34,.62,sn); float cl=mk.g*(1.-sn); nSnow=sn; nClear=cl;
       vec3 ice=mix(vec3(.315,.335,.35),vec3(.06,.075,.088),cl); ice*=.86+.28*g1; float hair=smoothstep(.03,0.,abs(gn(p*.8+11.)-.5))*.16*gn(p*.21)+smoothstep(.02,0.,abs(gn(p*2.7+3.)-.5))*.1*gn(p*.37+5.); ice+=vec3(.16,.19,.21)*hair*(.4+.6*cl); float bub=smoothstep(.78,.9,gn(p*9.))*g3; ice+=vec3(.10,.115,.12)*bub*cl;
       ice=mix(ice,vec3(.035,.10,.20),mk.b*mk.b*.75*(1.-sn*.7));
-      vec3 snw=vec3(.56,.585,.60)*(.84+.2*g2+.1*g3); snw*=1.-.2*mk.a; snw=mix(snw,vec3(.42,.45,.48),smoothstep(.55,.2,sn+g2*.3)*.5);
+      // snow: drifts of no one size, and over them the ridges the wind cuts, long and broken, all lying one way but never quite. Their height is kept for the light
+      vec2 wd=nr(p,-.42)+vec2(wx2,wx1)*2.6; float r1=1.-abs(gn(vec2(wd.x*.21,wd.y*1.05))-.5)*2., r2=1.-abs(gn(nr(wd,.16)*vec2(.55,2.7)+19.)-.5)*2., pt=smoothstep(.32,.68,gn(nr(p,1.4)*.16+3.)*.7+g1*.3), rg=(r1*r1*.62+r2*r2*.38)*pt; nHt=sn*(rg*.075+g2*.05+g3*.006);
+      vec3 snw=vec3(.56,.585,.60)*(.86+.13*g2+.06*g3+.09*rg); snw*=1.-.2*mk.a; snw=mix(snw,vec3(.42,.45,.48),smoothstep(.55,.2,sn+g2*.3)*.5);
       vec3 c=mix(ice,snw,sn);
-      if(fthR.w>.001){ vec3 V=normalize(cameraPosition-vNw); vec2 par=V.xz/max(V.y,.16); float D=5.+15.*fthD; vec2 off=-par*D; float L=length(off); if(L>44.) off*=44./L;
-        vec2 fu=(p-fthR.xy)/(2.*fthR.z)+.5; fu.y=1.-fu.y; fu+=vec2(off.x,-off.y)/(2.*fthR.z);
-        if(fu.x>-.12&&fu.x<1.12&&fu.y>-.12&&fu.y<1.12){ float rad=(.5+1.7*fthD+.5*(1.-cl)+.7*sn)/(2.*fthR.z), body=0., fril=0., wide=0.;
-          for(int k=0;k<12;k++){ float an=float(k)*2.39996, rr=sqrt((float(k)+.5)/12.); vec2 d=vec2(cos(an),sin(an))*rr; vec4 t=texture2D(fthT,fu+d*rad); body+=t.r; fril+=t.g; wide+=texture2D(fthT,fu+d*rad*3.4,2.).r; }
-          body/=12.; fril/=12.; wide/=12.; float inb=step(0.,fu.x)*step(fu.x,1.)*step(0.,fu.y)*step(fu.y,1.);
-          float m=smoothstep(.14,.46,body+fril*.4)*inb, halo=smoothstep(.02,.45,wide)*inb, see=(.9+.1*cl)*(1.-sn*.45)*(1.-mk.b*.25)*fthR.w*(1.-.45*fthD);
-          vec3 water=vec3(.012,.032,.042); vec2 q=(p+off)*.11; float glint=.5+.5*sin(q.x*1.7+q.y*1.1+nT*.55+3.*sin(q.y*.6-nT*.2));
-          vec3 creature=water*.5+vec3(.02,.05,.055)*glint*(1.-fthD)+vec3(.04,.07,.075)*clamp(m-smoothstep(.4,.8,body),0.,1.)*(1.-.5*fthD);
-          c=mix(c,water,halo*see*.5); c=mix(c,creature,m*see*.94); } }
-      diffuseColor.rgb=c; }`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.6,.52,nClear),.96,nSnow);'); };
+      // where the ice is clear one looks down into the water: dark, a little green light wandering far down in it, specks hanging in it; more of it the more steeply one looks
+      { vec3 V=normalize(cameraPosition-vNw); float dn=smoothstep(.08,.62,V.y), th=cl*(.35+.65*dn); vec2 lo=V.xz/max(V.y+.55,.6); vec2 q=p-lo*1.6; float w1=gn(q*.16+vec2(nT*.05,-nT*.035)), w2=gn(q*.42-vec2(nT*.07,nT*.04)+9.); vec3 wat=mix(vec3(.008,.024,.032),vec3(.03,.082,.082),smoothstep(.42,.85,w1*.65+w2*.4)); wat+=vec3(.05,.12,.11)*pow(clamp(1.-abs(gn(q*.5+vec2(nT*.12,nT*.05)+2.2*w1)-.5)*2.,0.,1.),14.)*.5; float mo=gn((p-lo*.7)*17.+vec2(nT*.05,-nT*.09)); wat+=vec3(.16,.2,.19)*smoothstep(.9,.97,mo); c=mix(c,wat+vec3(.10,.115,.12)*bub*.7+vec3(.16,.19,.21)*hair*.5,th*.86); }
+      // the Fathom: where it is, there it is seen, whoever looks and from wherever. Its map: plates, the flesh between them, the frills and gills. The ice bends it a little, never carries it along
+      if(fthR.w>.001){ vec2 bend=vec2(gn(p*.62+3.)-.5,gn(p*.62+41.)-.5)*(.5+.9*fthD)+vec2(sin(p.y*.8+nT*.5),cos(p.x*.7-nT*.43))*.09; vec2 fu=(p+bend-fthR.xy)/(2.*fthR.z)+.5; fu.y=1.-fu.y;
+        if(fu.x>0.&&fu.x<1.&&fu.y>0.&&fu.y<1.){ float rad=(.10+.75*fthD+.12*(1.-cl)+.16*sn)/(2.*fthR.z); vec3 s=vec3(0.); float wide=0.;
+          for(int k=0;k<12;k++){ float an=float(k)*2.39996, rr=sqrt((float(k)+.5)/12.); vec2 d=vec2(cos(an),sin(an))*rr; s+=texture2D(fthT,fu+d*rad).rgb; vec3 w=texture2D(fthT,fu+d*(rad*2.+.016),3.).rgb; wide+=max(w.r,w.g); } s/=12.; wide/=12.;
+          float see=(.92+.08*cl)*(1.-sn*.2)*(1.-mk.b*.25)*fthR.w*(1.-.42*fthD), flesh=smoothstep(.12,.7,max(s.g,step(.02,s.r)*s.r)), plate=smoothstep(.12,.75,s.r), frill=smoothstep(.05,.6,s.b);
+          vec3 water=vec3(.014,.034,.044); vec2 q=p*.13; float glint=smoothstep(.35,1.,.5+.5*sin(q.x*3.1+q.y*2.+nT*.5+3.*sin(q.y*1.3-nT*.23)));
+          // dark water gathered round it, the frills thin and pale at their ends, the flesh dim, each plate a shade darker with a wet edge where it lifts from the next
+          c=mix(c,mix(c,water,.75),smoothstep(.03,.7,wide)*see*.6); { float rp=.5+.5*sin(p.x*.62+p.y*.5-nT*1.7+3.*g1); c=mix(c,vec3(.045,.072,.08)*(.6+.9*rp),frill*see*(.55+.25*rp)); } c=mix(c,vec3(.042,.068,.072)+vec3(.03,.05,.05)*glint*(1.-fthD),flesh*see*.93);
+          float ed=clamp(s.r*(1.-s.r)*3.2,0.,1.); c=mix(c,vec3(.006,.012,.015)+vec3(.05,.075,.075)*ed*(1.-.7*fthD)*(.5+.5*glint),plate*see*.94); } }
+      diffuseColor.rgb=c; }`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.6,.52,nClear),.96,nSnow);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), r1=cross(sy,normal), r2=cross(normal,sx); float dt=dot(sx,r1), fa=1.-smoothstep(14.,46.,length(vViewPosition)); vec3 gr=sign(dt)*(dFdx(nHt)*r1+dFdy(nHt)*r2)*fa; normal=normalize(abs(dt)*normal-gr); }'); };
   m.customProgramCacheKey = () => 'north-floor'; return m; }
 function floor(g) { const W = 600, n = LOW ? 150 : 220, geo = new THREE.PlaneGeometry(W, W, n, n).rotateX(-Math.PI / 2), p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, groundH(N.x + p.getX(i), N.z + p.getZ(i))); geo.computeVertexNormals();
   const m = new THREE.Mesh(geo, lamps.lit(floorMat())); m.position.set(N.x, 0, N.z); m.receiveShadow = true; m.name = 'north floor'; m.farKeep = 1; g.add(m); NP.floor = m;
@@ -111,11 +116,10 @@ function drawSky(t) { const was = renderer.getRenderTarget(), i = SKY.cur ^ 1; S
 function envOf() { const sc = new THREE.Scene(), geo = new THREE.SphereGeometry(10, 16, 10), col = new Float32Array(geo.attributes.position.count * 3), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 10, a = sstep(-0.1, 0.5, y), b = Math.exp(-(y - 0.45) * (y - 0.45) * 14); col.set([lerp(0.13, 0.035, a) + 0.1 * b, lerp(0.145, 0.045, a) + 0.15 * b, lerp(0.15, 0.06, a) + 0.115 * b], i * 3); }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); sc.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }))); const pm = new THREE.PMREMGenerator(renderer), was = renderer.getRenderTarget(), rt = pm.fromScene(sc, 0, 0.1, 50); renderer.setRenderTarget(was); pm.dispose(); geo.dispose(); return rt.texture; }
 
-// ---------- green lamps on leaning poles, far apart: the island's mercury lamp as it is
-function greens(g) { for (const l of NP.lamps) lamps.drop(l.L); NP.lamps.length = 0; PLAN.lamps.forEach(([x, z], i) => { const y = groundH(x, z) - 0.25, m = model('streetlight_mercury', [0.46, 4.5, 1.41], { wx: 1 }), lean = (i % 2 ? 1 : -1) * (0.09 + 0.05 * ((i * 37) % 5) / 5); m.position.set(x, y, z); m.rotation.set(lean * 0.6, i * 2.4, lean, 'YXZ'); g.add(m); lamps.litAll(m);
-    const hx = x + Math.sin(lean) * 4.2, hy = y + 4.15, hz = z, sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0x9fe6b2, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); sp.scale.setScalar(0.95); sp.position.set(hx, hy, hz); g.add(sp);
-    const L = lamps.add({ x: hx, y: hy - 0.3, z: hz, k: 1, c: 0x86d9a0, r: 17, gain: 0.8 }); NP.lamps.push({ x: hx, y: hy, z: hz, L, sp, n: i, ph: i * 1.7 }); colliders.push({ x, z, r: 0.2 });
-    addObj({ name: 'a lamp post', mat: 'metal', size: 2.6, pos: new V3(x, y + 1.4, z), r: 0.35, verbs: 'sr', far: 2.6, d: { mat: 'hpole', size: 2.6 } }); }); }
+// ---------- the lamps, along the way (posts.js)
+function greens(g) { for (const l of NP.lamps) lamps.drop(l.L); NP.lamps.length = 0; const away = (x, z) => { let c = 9; for (const h of PLAN.holes) c = Math.min(c, Math.hypot(x - h.x, z - h.z) - (h.k === 'd' ? 3 : 1.8) * h.s); for (const q of colliders) if (q.r !== undefined) c = Math.min(c, Math.hypot(x - q.x, z - q.z) - q.r); return c; }, made = line(PLAN.trails[0], away).map((p, i) => { const y = groundH(p.x, p.z) - 0.03, o = post(p, i, y, lamps.lit); g.add(o.g); colliders.push({ x: p.x, z: p.z, r: 0.34 });
+    addObj({ name: p.lamp ? 'a lamp post' : 'a cable post', mat: 'metal', size: 2.6, pos: new V3(p.x, y + 1.5, p.z), r: 0.35, verbs: 'sr', far: 2.6, d: { mat: 'hpole', size: p.lamp ? 3 : 2.4 } });
+    if (p.lamp) NP.lamps.push({ x: o.light.x, y: o.light.y, z: o.light.z, L: lamps.add({ x: o.light.x, y: o.light.y, z: o.light.z, k: 1, c: 0x93dcae, r: 27, down: 1, air: 0.8, gain: 2.7 }), bulb: o.bulb, n: i, ph: i * 1.7 }); return o; }); g.add(cables(made, lamps.lit)); }
 let _glow = null; function glowTex() { if (_glow) return _glow; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); _glow = new THREE.CanvasTexture(c); return _glow; }
 NP.glowTex = glowTex;
 
@@ -180,7 +184,7 @@ function air(dt) { if (!G.started) return; LANE.clk += Math.min(dt, 0.1) * 1000;
   // the sky's picture: drawn again every so often, blended between; turned as NP.skyQ says
   if (NP.skyG) { SKY.u.tt.value = t; SKY.u.bright.value = B; if (t - SKY.at >= SKY.every) drawSky(t); else SKY.u.k.value = clamp((t - SKY.at) / SKY.every, 0, 1); NP.skyG.quaternion.copy(NP.skyQ); SKY.u.flick.value.w = Math.max(0, SKY.u.flick.value.w - dt * 1.6);
     const dd = SKY.dead; dd.t -= dt; if (dd.t < 0) { if (dd.i < 0) { dd.i = (Math.random() * 56) | 0; dd.t = 0.35 + 0.9 * Math.random(); dd.n = (dd.n || 0) + 1; } else { dd.i = -1; dd.t = 18 + 40 * Math.random(); } SKY.pu.dead.value = dd.i; } }
-  for (const l of NP.lamps) { const f = 0.9 + 0.1 * Math.sin(t * 37 + l.ph) * Math.sin(t * 5.3 + l.ph * 2) - (Math.sin(t * 0.7 + l.ph * 3) > 0.985 ? 0.5 : 0); l.L.k = f; l.sp.material.opacity = 0.75 * f * Math.exp(-Math.hypot(l.x - eye.x, l.z - eye.z) * 0.017); }
+  for (const l of NP.lamps) { const f = 0.9 + 0.1 * Math.sin(t * 37 + l.ph) * Math.sin(t * 5.3 + l.ph * 2) - (Math.sin(t * 0.7 + l.ph * 3) > 0.985 ? 0.5 : 0); l.L.k = f; l.bulb.material.color.setRGB(2.6 * f, 3.6 * f, 2.9 * f); }
   lamps.update(); breathe(dt); shiver(dt); for (const f of NP.hooks) if (f.air) f.air(dt, t); }
 G.airHook = air;
 // the sky is pecked at a place (a direction in the world): it flickers there
