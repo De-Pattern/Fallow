@@ -14,8 +14,8 @@ const LU = { iVP: M4(), VP: M4(), cVP: M4(), pVP: M4(), eye: { value: new THREE.
 const WP = 'uniform mat4 iVP, VP, cVP, pVP; uniform vec3 eye, fogC; uniform float frame, gt, rainAmt, windAmt; vec3 wp(vec2 u, float d){ vec4 p = iVP * vec4(u * 2. - 1., d * 2. - 1., 1.); return p.xyz / p.w; } float ign(vec2 p){ return fract(52.9829189 * fract(dot(p + 5.588238 * mod(frame, 64.), vec2(.06711056, .00583715)))); }';
 
 const AO = `uniform sampler2D tZ; ${WP}
-  vec3 vp(vec2 u){ float z = lin(texture2D(tZ, u).r); return vec3((u * 2. - 1.) * proj * z, z); }
-  void main(){ vec2 e = 1. / res; vec3 p = vp(v); if (p.z > 120.) { gl_FragColor = vec4(1.); return; }
+  vec3 vp(vec2 u){ u = (floor(u * res + .01) + .5) / res; float z = lin(texture2D(tZ, u).r); return vec3((u * 2. - 1.) * proj * z, z); }
+  void main(){ vec2 e = 1. / res; /* place and depth from the middle of the same dot: read between two dots they came from different ones, and flat water had dark lines across it */ vec3 p = vp(v); if (p.z > 120.) { gl_FragColor = vec4(1.); return; }
     // the surface's own slope, from whichever neighbour on each side is really on it
     vec3 r = vp(v + vec2(e.x, 0.)) - p, l = p - vp(v - vec2(e.x, 0.)), t = vp(v + vec2(0., e.y)) - p, b = p - vp(v - vec2(0., e.y));
     vec3 dx = abs(r.z) < abs(l.z) ? r : l, dy = abs(t.z) < abs(b.z) ? t : b, n = normalize(cross(dx, dy)); if (dot(n, p) > 0.) n = -n;

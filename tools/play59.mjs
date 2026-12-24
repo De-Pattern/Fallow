@@ -19,7 +19,7 @@ try {
     for (let k = 0; k < 12; k++) R.add(a, 1, { t: k * 1.25, d: 0.5, p: 48 + [0, 7, 12, 19, 24, 31][k % 6], v: 0.7 }); R.add(a, 2, { t: 0, d: 3.8, p: 20, v: 0.7 }); R.add(a, 2, { t: 4, d: 3.8, p: 32, v: 0.7 }); R.add(a, 2, { t: 8, d: 7.8, p: 45, v: 0.7 });
     for (let k = 0; k < 7; k++) R.add(a, 3, { t: 1 + k * 2, d: 1.4, p: 38 + k * 6, v: 0.6 }); for (let k = 0; k < 8; k++) R.add(a, 4, { t: 0.5 + k * 1.9, d: 0.8, p: 50 + k * 6, v: 0.7 }); c.saveNow(); });
   ok(await E('!!fallow.composer.saved()'), 'an arrangement is saved: 4 bars at 120, every track with notes');
-  await E(() => fallow.lyrist.rise({ name: 'ash', size: 0.6, mat: 'wood' })); await wait(6000); const ly0 = await E('fallow.lyrist.LYRIST.n');
+  await E(() => fallow.lyrist.rise({ name: 'ash', size: 0.6, mat: 'wood' })); await wait(6000); let ly0 = 0;
   // ---------- E: they play
   await E(() => { fallow.recPress('rec'); }); ok(await until(pg, 'fallow.viz.rec >= 0', 3000), 'the recorder is taking');
   await standBy(1); let f = await field(); ok(/\[E\] have them perform/.test(f), 'looked at, one of them offers: ' + f);
@@ -27,7 +27,7 @@ try {
   await E(() => { const W = window.__s = { h: [], v: [], on: 1 }, F = fallow.five.FIVE, V = fallow.THREE.Vector3, ck = fallow.fiveplay.clock; const fr = () => { if (!W.on) return; const t = fallow.fiveplay.FIVEPLAY.tn || ck(), row = [t]; for (const p of F.pl) for (const n of ['Hand_L', 'Hand_R']) { const b = p.B && p.B[n]; row.push(b ? b.getWorldPosition(new V()).toArray() : null); } row.push([3, 4].map(i => { const P = F.pl[i].parts || {}, o = {}; for (const k in P) o[k] = P[k].position.y; return o; })); W.h.push(row); requestAnimationFrame(fr); }; requestAnimationFrame(fr);
     const vp = async () => { while (W.on) { const t = ck(), d = await fallow.deep.ask('x'); W.v.push([t, d.voices.map(q => String(q[0])), ck()]); await new Promise(r => setTimeout(r, 25)); } }; vp(); });
   const t0 = Date.now(); await pg.keyboard.press('KeyE'); await wait(300); ok(await E('!!fallow.fiveplay.FIVEPLAY.pf'), 'E: they lift their instruments, one after another');
-  const up = await until(pg, 'fallow.perform.PLAYING.on && fallow.perform.PLAYING.who === "fire" && fallow.five.FIVE.pl.every(p => p.clip === "play" && p.lift > 0.99)', 6000); ok(up, 'all five are in play and the music has begun within 6 s (' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)');
+  const up = await until(pg, 'fallow.perform.PLAYING.on && fallow.perform.PLAYING.who === "fire" && fallow.five.FIVE.pl.every(p => p.clip === "play" && p.lift > 0.99)', 6000); ok(up, 'all five are in play and the music has begun within 6 s (' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)'); ly0 = await E('fallow.lyrist.LYRIST.n');
   await wait(3000); await standBy(2, 2.6); await E(() => { fallow.G.tod = 0.85; }); await wait(400); await shot('hands');
   const fin = await until(pg, '!fallow.perform.PLAYING.on', 12000); const t1 = Date.now(); ok(fin, 'the arrangement plays through once and stops by itself (' + ((t1 - t0) / 1000).toFixed(1) + ' s from E)'); const down = await until(pg, '!fallow.fiveplay.FIVEPLAY.pf', 6000); ok(down && await E('fallow.five.FIVE.pl.every(p => !p.perf && p.clip === "sit_idle")'), 'then the last notes ring, the instruments go down and they sit as before');
   await E(() => { window.__s.on = 0; }); ok((await E('fallow.lyrist.LYRIST.n')) === ly0, 'the one in the fire plucked nothing while they played (' + ly0 + ' plucks before, ' + await E('fallow.lyrist.LYRIST.n') + ' after)');

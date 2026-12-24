@@ -118,4 +118,4 @@ function render(scene, cam, sh) { if (!premake(scene, cam)) return; if (!warm) {
 
 // the lens was changed (a scene that narrows the view): what is worked out from depth has to know
 const lens = () => shared.proj.value.set(Math.tan(camera.fov * Math.PI / 360) * camera.aspect, Math.tan(camera.fov * Math.PI / 360));
-export { LU, rt, pu, resize, render, lens, hook, compM, tapeM, VS, stripTape };
+export { LL, LU, rt, pu, resize, render, lens, hook, compM, tapeM, VS, stripTape };
