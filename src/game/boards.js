@@ -40,8 +40,8 @@ const RECIPE = {
     ['resistor', 640, 440, 'It keeps the three from shouting each other down.'],
     ['led', 950, 159, 'A lamp that shows the clock.'],
     ['led', 950, 305, 'And one that shows the step.']] },
-  drone: { name: 'the drone board', chip: 'ic_drone', chipName: 'chip with fourteen legs', where: 'One like it is in the wagon at the rail yard.', parts: [
-    ['ic_drone', 640, 189, 'The chip from the wagon: six oscillators in one body, never quite in step with each other.'],
+  drone: { name: 'the drone board', chip: 'ic_drone', chipName: 'chip with fourteen legs', where: 'One like it lies on a scrap of board in the heap outside this hut, and another in the wagon at the rail yard.', parts: [
+    ['ic_drone', 640, 189, 'The chip: six oscillators in one body, never quite in step with each other.'],
     ['capacitor', 310, 159, 'It sets the pitch of the first pair. They drift against each other; that is meant.'],
     ['resistor', 450, 150, 'With the blue can, how low the voices sit.'],
     ['film_capacitor', 830, 155, 'The second pair: steadier, an octave under.'],
@@ -67,8 +67,11 @@ const SLOT = { x: -0.959, y: 0.748, zf: -2.179, w: 0.596, h: 0.182 }, DSC = new 
 function chipObj(kind, x, y, z, yaw) { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = yaw; mesh(plate(0.24, 0.18, kind === 'drum' ? 3 : 8), boardMat(), 0, 0.012, 0, g); const body = mesh(box(0.1, 0.03, 0.045), MAT3.dark, 0, 0.025, 0, g); scene.add(g); const R = RECIPE[kind];
   const o = addObj({ name: 'scrap of board with a ' + R.chipName, mat: 'plastic', size: 0.2, mesh: g, pos: new V3(x, y + 0.04, z), r: 0.32, verbs: 's', lookDown: 1, take: part(R.chipName, 'comp', 0.1, 'comp', { chip: kind }), vanish: 1 }); return { o, g, body }; }
 const HEAP = [LX + 12, LZ - 2], CH = { drum: (() => { const a = 5.1, r = 2.9, x = HEAP[0] + Math.cos(a) * r, z = HEAP[1] + Math.sin(a) * r; const c = chipObj('drum', x, groundH(x, z), z, 0.7); layOn(c.g, x, z, 0.02); c.o.pos.copy(c.g.position).y += 0.04; return c; })(), drone: (() => { const R = SITES.rail; return chipObj('drone', R[0] + 6 - 1.4, R[3] + 1.1 + 0.11, R[1] + 0.55, -0.4); })() };
+// one more of a chip, on the heap
+function chipToFind(kind, x, z, yaw) { const c = chipObj(kind, x, groundH(x, z), z, yaw); layOn(c.g, x, z, 0.02); c.o.pos.copy(c.g.position).y += 0.04; const m = MODELS['made_ic_' + kind]; (CH.more = CH.more || []).push(Object.assign(c, { kind })); if (m) dressChip(c, m); return c; }
+function dressChip(c, m) { const q = m.clone(true); q.scale.setScalar(5.5); q.position.y = 0.03; c.body.visible = false; c.g.add(q); }
 function arrive(id) { const m = MODELS['made_' + id]; if (!m) return;
-  if (id === 'ic_drum' || id === 'ic_drone') { const c = CH[id === 'ic_drum' ? 'drum' : 'drone'], q = m.clone(true); q.scale.setScalar(5.5); q.position.y = 0.03; c.body.visible = false; c.g.add(q); }
+  if (id === 'ic_drum' || id === 'ic_drone') { const k = id === 'ic_drum' ? 'drum' : 'drone'; dressChip(CH[k], m); for (const c of CH.more || []) if (c.kind === k) dressChip(c, m); }
   if (id === 'bench_drawer' && !world.drawer) { const d = m.clone(true); d.position.copy(drawerAt); d.scale.copy(DSC); { const bench = objs.find(o => o.bench), bb = new THREE.Box3(), c0 = new V3(); if (bench && bench.mesh) { bench.mesh.updateMatrixWorld(true); bench.mesh.traverse(c => { if (!c.isMesh) return; bb.setFromObject(c).getCenter(c0); if (Math.abs(c0.x - (LX + SLOT.x)) < 0.06 && Math.abs(c0.y - (LY + SLOT.y + SLOT.h / 2)) < 0.05 && bb.max.x - bb.min.x < 0.7) { c.visible = false; world.hid = c; } }); } mesh(box(SLOT.w - 0.02, SLOT.h - 0.01, 0.8), MAT3.dark, LX + SLOT.x, LY + SLOT.y + SLOT.h / 2, LZ + SLOT.zf - 0.45); } d.traverse(c => { if (c.isMesh) c.castShadow = false; }); scene.add(d); world.drawer = d; world.z0 = drawerAt.z; stockShow(); }
   if (id === 'bench_drum' || id === 'bench_drone') { const k = id === 'bench_drum' ? 'drum' : 'drone'; world[k + 'M'] = m; if (BD.built[k]) { unstand(k); stand(k); } } }
 function stockShow() { const d = world.drawer; if (!d) return; for (const k of BINS) { const n = d.getObjectByName(k + '_stock'); if (n) n.visible = BD.stock[k] > 0; } }
@@ -147,4 +150,4 @@ function updateBoards(dt) { // the drawer slides out while you are at the bench;
 lateModels(arrive);
 const boardsPlain = () => ({ stock: Object.assign({}, BD.stock), prog: JSON.parse(JSON.stringify(BD.prog)), built: Object.assign({}, BD.built), set: JSON.parse(JSON.stringify(BD.set)), tab: BD.tab });
 function restoreBoards(s) { for (const k of ['drum', 'drone']) unstand(k); BD.notes.clear(); post({ type: 'bdrone', all: 0 }); if (!s) { Object.assign(BD.stock, FULL); BD.prog = { drum: null, drone: null }; BD.built = { drum: false, drone: false }; BD.set.drum.on = 0; send('drum'); stockShow(); return; } Object.assign(BD.stock, FULL, s.stock || {}); BD.prog = Object.assign({ drum: null, drone: null }, s.prog || {}); BD.built = Object.assign({ drum: false, drone: false }, s.built || {}); for (const k of ['drum', 'drone']) Object.assign(BD.set[k], (s.set || {})[k] || {}); BD.tab = s.tab || 'drum'; for (const k of ['drum', 'drone']) if (BD.built[k]) stand(k); send('drum'); stockShow(); }
-export { BD as BOARDS, RECIPE, SPR, KNOBS, benchPanel, updateBoards, boardsPlain, restoreBoards, pinsOf, finish as boardFinish, droneNote, droneOff, place as boardPlace, pick as boardPick, CH as CHIPS };
+export { chipToFind, BD as BOARDS, RECIPE, SPR, KNOBS, benchPanel, updateBoards, boardsPlain, restoreBoards, pinsOf, finish as boardFinish, droneNote, droneOff, place as boardPlace, pick as boardPick, CH as CHIPS };

@@ -1,1 +1,1 @@
-{ "name": "fallow-remaster", "productName": "Fallow Remaster", "version": "0.40.0", "description": "Fallow: a field recording game", "main": "main.js", "author": "De-Pattern", "license": "UNLICENSED", "private": true }
+{ "name": "fallow-remaster", "productName": "Fallow Remaster", "version": "0.41.0", "description": "Fallow: a field recording game", "main": "main.js", "author": "De-Pattern", "license": "UNLICENSED", "private": true }

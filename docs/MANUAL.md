@@ -181,7 +181,7 @@ It is in your left hand from the start, and it is always keeping the last thirty
 
 - When something distinct has rung out, a band on its screen offers it. `J` keeps it as a take, trimmed to that sound. Left alone, the offer goes.
 - `R` records, up to a minute and a half in one take. The card holds twelve minutes in all (the time left is at the top of the screen); deleting takes gives room back. The takes are named by what made the sound and when.
-- `T` raises it so you can read its screen and work its keys with the mouse: choose a take, trim it, delete it.
+- `T` raises it so you can read its screen and work its keys, with the mouse or with the arrow keys and `Enter`. On the first screen up and down choose a take and the play key plays it; OK opens what can be done with it (trim, aim, mark, rename, delete); MENU lists every take.
 - Hold `Q` to aim its two capsules at something. The wheel sets the input level; too hot and it clips.
 - `P` plays the chosen take. In your hand you hear it in the phones (they go on by themselves). Set the recorder down with `V` and it plays aloud from its small speaker, and if it is set against a thing, *through* that thing: a pipe, a drum, a room.
 - It never runs down.
@@ -289,7 +289,7 @@ East of the camp: thirty-three old trees with the workings of an instrument grow
 `E` at the soldering bench. Its drawer of parts slides out. Three tabs:
 
 - **The step board** and **the drone board** are made one part at a time. The bench lights the bin to take from and draws an outline where the part goes: drag it there (or click the bin). Then hold the iron (left button) on each bright leg until the solder flows. Lift too soon and the joint is cold: do it again. One line says what each part is for.
-- Each board needs one chip that is not in the drawer. The step board's (sixteen legs) lies on a scrap of board in the heap outside the hut. The drone board's (fourteen legs) is in the wagon at the rail yard. `F` takes them.
+- Each board needs one chip that is not in the drawer. The step board's (sixteen legs) lies on a scrap of board in the heap outside the hut. The drone board's (fourteen legs) lies in the same heap, and there is another in the wagon at the rail yard. `F` takes them. The other parts in the heap lie where you can see what each one is, and there is about one more of each than everything on the bench asks for.
 - **Free soldering** is the old bench: parts from your bag, joined as you like.
 
 A finished board stands on the desk. Look at it there:
@@ -317,7 +317,7 @@ Paths lead from the camp to a warehouse, a manor, a lab hut (the soldering bench
 
 **The two in the glass.** In the house there is a tall glass. They are only ever in the glass.
 
-**The watch.** `5` brings your left wrist up; `5` or `Esc` puts it away. The glass shows the day and the hour, the way you face, and where you stand as two numbers: X runs east and Z runs south, so north is a smaller Z. `M` saves the place you stand in (nine at most, each with its day and hour). While the watch is up the line of options under it says what each key does. The arrow keys or the wheel choose one; `Enter` goes to it: the view goes dark for a moment and you are there, facing as you were when you marked it. `Delete` forgets it. `C` copies it as plain numbers, for somebody else. To go to a place somebody gave you, type its two numbers on the watch (`46 -100`, and a third if you like for the way to face, in degrees from north) and press `Enter`, or press `Ctrl`+`V` to paste them and then `Enter`. It will not take you anywhere from underground, from under water or from the house in the woods. On a phone the same things are buttons under the watch.
+**The watch.** `5` brings your left wrist up; `5` or `Esc` puts it away. The glass shows the day and the hour, the way you face, and where you stand as two numbers: X runs east and Z runs south, so north is a smaller Z. `M` saves the place you stand in (nine at most, each with its day and hour). While the watch is up the line of options under it says what each key does. The arrow keys or the wheel choose one; `Enter` goes to it: the view goes dark for a moment and you are there, facing as you were when you marked it. `Delete` forgets it. `C` copies it as plain numbers, for somebody else. To go to a place somebody gave you, type its two numbers on the watch (`46 -100`, and a third if you like for the way to face, in degrees from north) and press `Enter`, or press `Ctrl`+`V` to paste them and then `Enter`. Some that are worth having: `0 0` the camp, `-112 34 90` the growth, `170 -30` the patch forest, `0 -280 0` the north shore, `0 725 180` the island by its dock. It will not take you anywhere from underground, from under water or from the house in the woods. On a phone the same things are buttons under the watch.
 
 **The one in the grass.** In open ground north-east of the fire, a little way off the path, a man in a black suit kneels in the tall grass over a broken pumpkin. He can be watched from a distance. Look at him for a moment from closer than about twenty metres, or walk up to him, and he looks up: for eleven seconds the view is not yours. He is seen once in a game.
 
@@ -335,7 +335,7 @@ The island is called the Quiet: the boat's line of directions names it, and you 
 
 The country now ends in a shore, and past it is sea on every side. South of the mast a path runs down to a wooden dock, and a boat lies at it.
 
-**The boat.** Look at her and press `E` to step in. You row with the keys you walk with: `W` is a stroke ahead, `S` astern, `A` and `D` turn her, `Shift` rows harder. She has weight: she gathers way over a few strokes and carries it when the oars stop. The view is yours to turn; she does not turn it. `E` steps out, onto a dock if one is alongside or into the shallows ahead of her bow. She cannot sink and cannot be lost: left far behind, she is at the dock on your own shore. Oliver rides in the bow. The oars, the rowlocks, the hull and the water under her all sound, and the recorder takes them.
+**The boat.** Look at her and press `E` to step in. You row with the keys you walk with: `W` is a stroke ahead, `S` astern, `A` and `D` turn her, `Shift` rows harder. She has weight: she gathers way over a few strokes and carries it when the oars stop. The view is yours to turn; she does not turn it. `E` steps out, onto a dock if one is alongside or into the shallows ahead of her bow. She cannot sink and cannot be lost: left far behind, she is at the dock on your own shore. The dock is due south of the camp and the island is due south of the dock, so row with S at the middle of the compass; going home is due north. Oliver rides in the bow. The oars, the rowlocks, the hull and the water under her all sound, and the recorder takes them.
 
 **The clear places.** In three places on the way across the water is suddenly clear, and something very large stands a long way down. She slows there by herself.
 

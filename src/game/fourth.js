@@ -11,6 +11,8 @@ import '../world/sites.js';
 import '../world/places.js';
 import { scene, MAT3, SM, mesh, box, cyl, sph } from '../world/gfx.js';
 import { flora } from '../world/flora.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { brokenPane, splinter, glassSkin } from '../world/oldglass.js';
 import { objs, addObj, removeObj, colliders } from '../world/things.js';
 import { post, A } from '../core/audio.js';
 import { G, P, eye, say, hasStick } from './state.js';
@@ -49,11 +51,11 @@ function bulb(x, y, z) { const g = new THREE.Group(); g.position.set(x, y, z); g
   const cl = mesh(sph(0.11, 14, 9, 0, Math.PI * 2, 0, Math.PI / 2), glassM, tx + 0.02, top, tz - 0.02, scene, false); cl.scale.y = 1.5; addObj({ name: 'glass cloche', mat: 'glass', size: 0.55, mesh: cl, verbs: 'srq', r: 0.22, pos: new V3(tx + 0.02, top + 0.1, tz - 0.02), d: { ring: 1.5, tune: 0.8 } }); F4.table = [tx, top, tz]; })();
 const SHARDS = [];
 (function greenGlass() { const [cx, cz] = SITES.green, y = SITES.green[3] !== undefined ? SITES.green[3] : groundH(cx, cz), W = 3.2, L = 7; const pane = mesh(box(0.012, 0.9, 0.6), glassM, cx + 0.9, y + 0.5, cz - L + 0.22, scene, false); pane.rotation.set(0, Math.PI / 2, 0); pane.rotateZ(-0.2);
-  const crack = new THREE.BufferGeometry(); crack.setAttribute('position', new THREE.Float32BufferAttribute([0.008, 0.42, -0.25, 0.008, 0.05, -0.02, 0.008, 0.05, -0.02, 0.008, -0.4, 0.12, 0.008, 0.05, -0.02, 0.008, 0.18, 0.27], 3)); pane.add(new THREE.LineSegments(crack, new THREE.LineBasicMaterial({ color: 0xdfe9e4, transparent: true, opacity: 0.7 })));
+  pane.material = new THREE.MeshBasicMaterial({ visible: false }); pane.add(brokenPane(0.6, 0.9, 41));   // the plain sheet is only what a hand finds; what is seen is the broken one
   addObj({ name: 'a cracked pane', mat: 'glass', size: 1.1, mesh: pane, verbs: 'srq', r: 0.5, d: { ring: 0.6, buzz: 0.9 } }); F4.pane = [cx + 0.9, y + 0.5, cz - L + 0.22]; F4.strip = [cx - W + 0.75, cz + L - 1.5];
   // what fell out of the roof lies along both sides
-  const pos = []; let n = 0; for (const s of [-1, 1]) { SHARDS.push({ x0: cx + (s < 0 ? -W + 0.2 : W - 1.3), x1: cx + (s < 0 ? -W + 1.3 : W - 0.2), z0: cz - L + 0.5, z1: cz + L - 0.5, y }); for (let i = 0; i < 70; i++) { const x = cx + s * (W - 0.25 - hash(i, s) * 1.0), z = cz - L + 0.6 + hash(s, i * 1.3) * (L * 2 - 1.2), a = hash(i, 7 + s) * 6.3, r = 0.02 + 0.06 * hash(i * 3, s); for (let k = 0; k < 3; k++) pos.push(x + Math.cos(a + k * 2.1 + hash(i, k) * 0.8) * r, y + 0.085, z + Math.sin(a + k * 2.1 + hash(i, k) * 0.8) * r); n++; } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, glassM); scene.add(m); F4.shards = n; })();
+  const bits = []; let n = 0; for (const s of [-1, 1]) { SHARDS.push({ x0: cx + (s < 0 ? -W + 0.2 : W - 1.3), x1: cx + (s < 0 ? -W + 1.3 : W - 0.2), z0: cz - L + 0.5, z1: cz + L - 0.5, y }); for (let i = 0; i < 70; i++) { const x = cx + s * (W - 0.25 - hash(i, s) * 1.0), z = cz - L + 0.6 + hash(s, i * 1.3) * (L * 2 - 1.2), g = splinter(0.02 + 0.07 * hash(i * 3, s), i * 7 + s + 2); g.rotateX((hash(i, 21) - 0.5) * 0.16); g.rotateY(hash(i, 7 + s) * 6.3); g.translate(x, y + 0.084, z); bits.push(g); n++; } }
+  const m = new THREE.Mesh(mergeGeometries(bits), glassSkin()); m.receiveShadow = true; scene.add(m); F4.shards = n; })();
 (function moreWood() { const put = (name, mat, size, geo, x, z, up, ry, rz, extra) => { const y = groundH(x, z), m = mesh(geo, MAT3.wood, x, y + up, z); m.rotation.set(0, ry || 0, rz || 0); return addObj(Object.assign({ name, mat: 'wood', size, mesh: m, verbs: 'sr', r: Math.max(0.35, size * 0.4), d: { mat, size } }, extra || {})); };
   // a run of old fence posts by the path east of camp, no two the same height
   for (let i = 0; i < 6; i++) { const h = 0.9 + 0.5 * hash(i, 4), x = 19 + i * 1.7, z = -13 - i * 0.5; put('fence post', i === 3 ? 'rotwood' : 'deadwood', 0.5 + h * 0.5, cyl(0.055, 0.07, h, 7), x, z, h / 2 - 0.08, 0, (hash(i, 9) - 0.5) * 0.2); colliders.push({ x, z, r: 0.12 }); }

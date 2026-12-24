@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { SITES, POND_Y, groundH } from '../world/land.js';
 import { scene } from '../world/gfx.js';
+import { NOISE, RINGS } from '../world/ground.js';
 import { MODELS, CLIPS } from '../world/assets.js';
 import { A, post } from '../core/audio.js';
 import { G, P, eye, say } from './state.js';
@@ -22,13 +23,25 @@ const hide = on => { G.under = !!on; };
 // ---------- what is down there, all of it hung on one frame that goes down with the eye
 // the dark itself: a shell that shuts out the country, the sky and the weather, a little bluer overhead
 const shell = new THREE.Mesh(new THREE.SphereGeometry(64, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: true, fog: false, uniforms: { k: { value: 1 } }, vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec3 p; uniform float k; void main(){ float u = normalize(p).y; vec3 c = mix(vec3(.002, .006, .009), vec3(.006, .05, .06) * k, smoothstep(-.1, 1., u)); gl_FragColor = vec4(c, 1.); }' })); shell.renderOrder = -5; shell.frustumCulled = false; rig.add(shell);
-// the surface, going away
-const surf = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 }, a: { value: 1 } }, vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 v; uniform float t, a; void main(){ vec2 q = v - .5; float r = length(q) * 2., w = sin(q.x * 31. + t * 1.3) * sin(q.y * 27. - t * 1.1) * .5 + .5; float g = (1. - smoothstep(.2, 1., r)) * (.55 + .45 * w); gl_FragColor = vec4(vec3(.5, .9, .85) * g * a, 1.); }' })); surf.rotation.x = Math.PI / 2; surf.frustumCulled = false; rig.add(surf);
+// the surface, going away, seen as water is from under it: straight up it is a window, the sky bent into it and broken by every ripple and by the rain; further out it is a mirror of the dark,
+// with light running along the backs of the waves. The mouth of the pool is ragged: beyond it there is rock over the water.
+const surf = new THREE.Mesh(new THREE.CircleGeometry(44, 64), new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 }, a: { value: 1 }, H: { value: 3 } },
+  vertexShader: 'varying vec2 q; void main(){ q = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: `varying vec2 q; uniform float t, a, H; ${NOISE} ${RINGS}
+    float sw(vec2 p){ return gn(p*.55+vec2(t*.16,t*.07))*1.15+gn(p*1.25-vec2(t*.19,-t*.13)+7.)*.5+gn(p*2.9+vec2(-t*.3,t*.24)+3.)*.17; }
+    void main(){ float L=length(q), far=1.-smoothstep(9.,40.,L), e=.05+.004*H; vec2 s=vec2(sw(q+vec2(e,0.))-sw(q-vec2(e,0.)), sw(q+vec2(0.,e))-sw(q-vec2(0.,e)))/(2.*e)*.34; s+=rings(q*.9,t,.55)*.7*exp(-H*.07);
+      vec3 V=normalize(vec3(q.x,H,q.y)), N=normalize(vec3(s.x,-1.,s.y)), T=refract(V,N,1.33); float in1=dot(T,T)>.01?1.:0., c=clamp(-dot(V,N),0.,1.), F=in1>.5?clamp(.02+.98*pow(1.-sqrt(max(0.,1.-1.77*(1.-c*c))),5.),0.,1.):1.;
+      vec2 sk=T.xz/max(T.y,.18); float cloud=gn(sk*.9+t*.01)*.6+gn(sk*2.3-t*.015)*.4, moon=pow(max(0.,dot(normalize(T+vec3(0.,1e-4,0.)),normalize(vec3(.22,1.,-.16)))),46.);
+      vec3 sky=(vec3(.34,.66,.66)*(.3+.75*cloud)*(.45+.55*max(0.,T.y))+vec3(.95,1.05,.98)*moon*1.25)*in1*(1.-F);
+      float m=1.-smoothstep(3.4,6.6,L+2.6*(gn(q*.42+20.)-.5)+.9*(gn(q*1.5)-.5)+s.x*.5);
+      float lace=1.-abs(2.*gn(q*.95+s*.7+vec2(t*.1,0.))-1.), l2=1.-abs(2.*gn(q*1.7-s*.6-vec2(0.,t*.13)+5.)-1.); lace=pow(lace*.62+l2*.38,9.);
+      vec3 under=vec3(.05,.2,.2)*(lace*1.5+.16*clamp(s.x*1.4+.4,0.,1.))*far*exp(-L*.085);
+      gl_FragColor=vec4((sky*m+under)*a,1.); }` })); surf.rotation.x = Math.PI / 2; surf.frustumCulled = false; rig.add(surf);
 // the splinters of light: tall thin sheets hung round you, each its own colour, each running with slow bands, turned always to face you
 const TINTS = [[0.25, 1, 0.7], [0.3, 0.75, 1], [0.62, 0.45, 1], [1, 0.45, 0.75], [0.35, 1, 0.45], [0.9, 0.95, 0.5]], shards = [];
-for (let i = 0; i < 16; i++) { const a = i * 2.39996 + 0.4, r = 3.2 + ((i * 7) % 11) * 1.25, w = 0.5 + ((i * 5) % 7) * 0.22, h = 30, tint = TINTS[i % TINTS.length], u = { t: { value: 0 }, sd: { value: i * 1.37 }, amt: { value: 0 }, col: { value: new THREE.Color(tint[0], tint[1], tint[2]) }, run: { value: 0 } };
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide, uniforms: u, vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: 'varying vec2 v; uniform float t, sd, amt, run; uniform vec3 col; void main(){ float e = smoothstep(0., .4, v.x) * smoothstep(1., .6, v.x); float up = pow(v.y, 1.7); float b = .5 + .5 * sin((v.y * 7. + run) * (1.3 + .2 * sin(sd)) + t * (.5 + .2 * sin(sd * 3.)) + sd * 40.); float s = .65 + .35 * sin(v.x * 16. + v.y * 5. + t * .8 + sd); float core = smoothstep(.5, .0, abs(v.x - .5 - .12 * sin(v.y * 9. + sd))) ; float a = (e * .55 + core * core * 1.2) * up * (.2 + .8 * b * b) * s; gl_FragColor = vec4(mix(col, vec3(1.), .3 * b * core) * a * amt * 2.6, 1.); }' }));
+for (let i = 0; i < 16; i++) { const a = i * 2.39996 + 0.4, r = 3.2 + ((i * 7) % 11) * 1.25, w = 0.5 + ((i * 5) % 7) * 0.22, h = 30, tint = TINTS[i % TINTS.length], u = { t: { value: 0 }, sd: { value: i * 1.37 }, amt: { value: 0 }, col: { value: new THREE.Color(tint[0], tint[1], tint[2]) }, run: { value: 0 }, yS: { value: 3 } };
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide, uniforms: u, vertexShader: 'varying vec2 v; varying vec3 vR; void main(){ v = uv; vec4 w = modelMatrix * vec4(position, 1.); vR = w.xyz - cameraPosition; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: 'varying vec2 v; varying vec3 vR; uniform float t, sd, amt, run, yS; uniform vec3 col; void main(){ float e = smoothstep(0., .4, v.x) * smoothstep(1., .6, v.x); float up = pow(v.y, 1.7); float b = .5 + .5 * sin((v.y * 7. + run) * (1.3 + .2 * sin(sd)) + t * (.5 + .2 * sin(sd * 3.)) + sd * 40.); float s = .65 + .35 * sin(v.x * 16. + v.y * 5. + t * .8 + sd); float core = smoothstep(.5, .0, abs(v.x - .5 - .12 * sin(v.y * 9. + sd))) ; float a = (e * .55 + core * core * 1.2) * up * (.2 + .8 * b * b) * s; a *= (1. - smoothstep(yS * .4, yS * .97, vR.y)) * (1. - smoothstep(.5, .97, v.y)) * (1. - .75 * smoothstep(.55, .97, normalize(vR).y)); gl_FragColor = vec4(mix(col, vec3(1.), .3 * b * core) * a * amt * 2.6, 1.); }' }));
   m.position.set(Math.cos(a) * r, 7 + (i % 3), Math.sin(a) * r); m.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a)); m.rotation.z = ((i * 3) % 7 - 3) * 0.035; m.frustumCulled = false; rig.add(m); shards.push({ m, u, k: 0.55 + ((i * 11) % 9) * 0.05 }); }
 // small things drifting up past you as you go down
 const NP = 700, pp = new Float32Array(NP * 3); for (let i = 0; i < NP; i++) { pp[i * 3] = (Math.random() - 0.5) * 18; pp[i * 3 + 1] = (Math.random() - 0.5) * 18; pp[i * 3 + 2] = (Math.random() - 0.5) * 18; }
@@ -54,8 +67,8 @@ function updateDepths(dt, t) {
   pu.veil.value = T < IN + 1 ? 1 - Math.abs(T - IN) / (T < IN ? IN : 1) : T > OUT - 0.7 ? 1 - Math.min(1, Math.abs(T - OUT) / (T < OUT ? 0.7 : 0.6)) : 0; const under = T >= IN && T < OUT; rig.visible = under; hide(under); if (!under) { G.eyeFn = null; pu.deep.value = 0; glow.intensity = 0; return; }
   const u = T - IN, depth = 15 * (1 - Math.exp(-u / 8)), amt = sm(u / 2) * sm((OUT - T) / 1.5); S.depth = depth; pu.deep.value = amt; pu.bloomAmt.value = BLOOM + 0.3 * amt;
   const cy = DEEP - depth; rig.position.set(eye.x, cy, eye.z); G.eyeFn = cam => { cam.position.set(eye.x, cy, eye.z); cam.rotation.z = Math.sin(T * 0.4) * 0.03; };
-  shell.material.uniforms.k.value = 0.35 + 0.65 * Math.exp(-depth / 9); surf.position.y = 2.2 + depth; surf.scale.setScalar(3.2); surf.material.uniforms.t.value = t; surf.material.uniforms.a.value = Math.exp(-depth / 7) * 1.4;
-  for (const s of shards) { s.u.t.value = t; s.u.run.value = depth * 0.45; s.u.amt.value = amt * s.k * (0.5 + 0.5 * Math.sin(t * 0.21 + s.u.sd.value)) * (0.35 + 0.65 * Math.exp(-depth / 16)); s.m.rotation.y = Math.atan2(-s.m.position.x, -s.m.position.z); }
+  shell.material.uniforms.k.value = 0.35 + 0.65 * Math.exp(-depth / 9); surf.position.y = 2.2 + depth; surf.material.uniforms.H.value = 2.2 + depth; surf.material.uniforms.t.value = t % 600; surf.material.uniforms.a.value = Math.exp(-depth / 13) * 0.95 * amt;
+  for (const s of shards) { s.u.t.value = t; s.u.run.value = depth * 0.45; s.u.yS.value = 2.2 + depth; s.u.amt.value = amt * s.k * (0.5 + 0.5 * Math.sin(t * 0.21 + s.u.sd.value)) * (0.35 + 0.65 * Math.exp(-depth / 16)); s.m.rotation.y = Math.atan2(-s.m.position.x, -s.m.position.z); }
   const vy = 15 / 8 * Math.exp(-u / 8) + 0.12, pa = pg.attributes.position; for (let i = 0; i < NP; i++) { let y = pp[i * 3 + 1] + vy * dt; if (y > 9) y -= 18; pp[i * 3 + 1] = y; pp[i * 3] += Math.sin(t * 0.7 + i) * dt * 0.03; } pa.needsUpdate = true;
   SH.step(u, dt, sm((u - 1.5) / 3.5) * sm((OUT - T) / 2.5));
   let nearD = 1e9, nearF = null;

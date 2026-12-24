@@ -14,8 +14,8 @@ import { U } from './uniforms.js';
 import { dice as diceOf } from './trim.js';
 import { manorIn } from './manor.js';
 import { piano } from './piano.js';
-import { heap as heapUp, lay as layOn, wires, heapTop, also as alsoOn } from './scrap.js';
-import { bit, OWN } from './bits.js';
+import { heap as heapUp, wires, heapTop, also as alsoOn } from './scrap.js';
+import { drop } from './bits.js';
 
 const D = THREE.DoubleSide, IN = { env: 0.3 }, WX = { wx: 1 };
 // dressing has its own dice so the hand-placed things never move when the dressing changes
@@ -134,14 +134,17 @@ function roof(cx, cz, y, W, Dp, rise, out, inn, pw, gone, floorY) { const run = 
   put(prop('worn_metal_rack', null, IN), cx + 3.9, y + 0.13, cz - 2.9); put(prop('drawer_cabinet', null, IN), cx + 4, y + 0.13, cz + 0.4, -1.57); colliders.push({ x0: cx + 3.4, x1: cx + 4.4, z0: cz - 3.3, z1: cz - 2.5 }, { x0: cx + 3.6, x1: cx + 4.4, z0: cz - 0.2, z1: cz + 1 }); put(prop('painted_wooden_chair_02', null, IN), cx - 2, y + 0.13, cz - 1.5, 2.9);
   for (let i = 0; i < 4; i++) stain('damp', cx + drr(-3.5, 3.5), y + 0.135, cz + drr(-2.5, 2.5), drr(1, 2.5), drr(1, 2.5), 'floor', dr() * 3); { const n1 = scene.children.length; for (let i = 0; i < 3; i++) { stain('run', cx - 3 + i * 3, y + 2, cz + Dp + 0.14, 1, 2); stain('moss', cx - 3 + i * 3, y + 0.5, cz - Dp - 0.14, 3, 1.1); } FL.olds.push(...since(n1)); }
   { const gx = cx + W + 1, gz = cz + 1.5; put(prop('portable_generator', null, WX), gx, groundH(gx, gz), gz, 1.2); coll(gx, gz, 0.5); put(prop('propane_tank', null, WX), gx + 0.2, groundH(gx, gz - 0.9), gz - 0.9); }
-  const hx = cx + 12, hz = cz - 2, hy = groundH(hx, hz); const COMP = [['transistor', 8], ['capacitor', 7], ['resistor', 7], ['potentiometer', 3], ['photocell', 2], ['delay chip', 1], ['diode', 2], ['speaker cone', 2], ['9V cell', 2]];
+  const hx = cx + 12, hz = cz - 2, hy = groundH(hx, hz); // what the bench asks for, all its devices built once each and the drone box at its smallest, and one over where it takes several (HEAP_MORE in scrapbits.js has the rest). A cell for every device
+  const COMP = [['transistor', 7], ['capacitor', 4], ['resistor', 4], ['potentiometer', 2], ['photocell', 2], ['delay chip', 1], ['diode', 2], ['speaker cone', 3], ['9V cell', 6], ['piezo disc', 2], ['spring', 1]];
   const pile = [];
   for (let i = 0; i < 34; i++) { const a = rnd() * 7, r = rr(0, 4.5), w = rr(0.3, 1.3), h = rr(0.15, 0.8), d = rr(0.3, 1.1); rnd(); const q = r * 0.6, p = new THREE.Vector3(hx + Math.cos(a) * q, hy + rr(0.1, 1.2) * (1 - r / 5), hz + Math.sin(a) * q); pile.push({ p, w: Math.min(w, 0.95), h: Math.min(h, 0.6), d: Math.min(d, 0.8), rx: (rnd() - 0.4) * 0.7, ry: rnd() * 3, rz: (rnd() - 0.4) * 0.7 }); } { const hr = diceOf(2601), hrr = (a, b) => a + (b - a) * hr(); for (let i = 0; i < 26; i++) { const a = i * 2.4 + 0.7, q = 0.25 + 1.9 * Math.sqrt(i / 26); pile.push({ p: new THREE.Vector3(hx + Math.cos(a) * q, hy + 1.6 + hr() * 0.8, hz + Math.sin(a) * q), w: hrr(0.28, 0.75), h: hrr(0.12, 0.4), d: hrr(0.25, 0.6), rx: hrr(-0.4, 0.4), ry: hr() * 6, rz: hrr(-0.4, 0.4) }); } } heapUp(pile, 41); U.clear.value[18].set(hx, hz, 4.6);
   const scrap = [['rusted_wheel_rim_01', null, 5], ['can_rusted', null, 12], ['metal_trash_can', /can_rust$/, 2], ['barrel_03', null, 3], ['metal_jerrycan', null, 2], ['modular_industrial_pipes_01', /pipe0[235]$/, 3], ['propane_tank', null, 2], ['trashbag', null, 4]];
-  for (const [id, pick, n] of scrap) for (let i = 0; i < n; i++) { const a = dr() * 7, r = drr(0.5, 5.5) * 0.74, x = hx + Math.cos(a) * r, z = hz + Math.sin(a) * r; drr(0, 0.9); const top = heapTop(x, z).p.y; alsoOn(put(prop(id, pick, WX), x, top - 0.03, z, dr() * 7, drr(-1.5, 1.5) * (r < 4 ? 0.5 : 0.2), drr(-1, 1) * (r < 4 ? 0.4 : 0.2))); } wires(hx, hz, 2.6, 40, 9);
+  for (const [id, pick, n] of scrap) for (let i = 0; i < n; i++) { const a = dr() * 7, r = drr(0.5, 5.5) * 0.74, x = hx + Math.cos(a) * r, z = hz + Math.sin(a) * r; drr(0, 0.9); const top = heapTop(x, z).p.y, pipe = /pipes/.test(id), m = put(prop(id, pick, WX), x, top - 0.03, z, dr() * 7, drr(-1.5, 1.5) * (r < 4 ? 0.5 : 0.2), drr(-1, 1) * (r < 4 ? 0.4 : 0.2));
+      // a length of pipe lies down, half in the heap; and whatever it is, it rests with its underside on what is there
+      if (m) { if (pipe) { m.scale.multiplyScalar(0.55); m.rotation.set(0.12 * (i - 1), a, Math.PI / 2 - 0.2 - 0.12 * i); } m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m), c = bb.getCenter(new THREE.Vector3()); if (pipe) { m.position.x += hx + Math.cos(a) * 1.7 - c.x; m.position.z += hz + Math.sin(a) * 1.7 - c.z; } m.position.y += Math.min(top, hy + 1.3) - (pipe ? 0.25 : 0.06) - bb.min.y; alsoOn(m); } } wires(hx, hz, 2.6, 40, 9);
   let k = 0; for (const [n, c] of COMP) for (let i = 0; i < c; i++) { const a = k * 2.399, r = 0.7 + (k % 9) * 0.34, x = hx + Math.cos(a) * r, z = hz + Math.sin(a) * r, sp = [x, z, a, k++];
       const val = n === 'capacitor' ? [1e-9, 4.7e-9, 1e-8, 2.2e-8, 4.7e-8, 1e-7, 2.2e-7, 4.7e-7][(rnd() * 8) | 0] : n === 'resistor' || n === 'potentiometer' ? [4.7e3, 1e4, 2.2e4, 4.7e4, 1e5, 2.2e5, 4.7e5, 1e6][(rnd() * 8) | 0] : 0;
-      const m = bit(n, val, sp[3] + 1); m.rotation.y = sp[2]; m.scale.setScalar(1.55); layOn(m, sp[0], sp[1], 0.012); scene.add(m); addObj({ name: OWN.has(n) ? n : 'board with a ' + n, mat: 'stone', size: 0.2, mesh: m, r: 0.3, verbs: 's', take: part(n, 'comp', 0, 'comp', { val }) }); }
+drop(n, val, sp[3] + 1, sp[0], sp[1], sp[2], { take: n === 'spring' ? part('spring', 'spring', 0.5, 'bar') : part(n, 'comp', 1, 'comp', val ? { val } : {}) }); } for (let i = 0; i < 7; i++) rnd();
   const dish = mesh(new THREE.SphereGeometry(1.1, 48, 14, 0, 6.2832, 0, 0.7).translate(0, -0.97, 0), MAT3.rustflat, hx - 4, groundH(hx - 4, hz + 4) + 0.24, hz + 4); dish.rotation.x = Math.PI - 0.2; addObj({ name: 'dish', mat: 'metal', size: 1.1, mesh: dish, r: 1.1, d: { area: 3, ring: 1.6 }, verbs: 'srb', take: part('steel dish', 'metal', 1.1, 'plate') }); })();
 
 // what is left of something large, on the north slope. Where the parts of the made carcass are, in its own space: its skull, the ribs along its back, the heap of loose bones, the hide and sinew

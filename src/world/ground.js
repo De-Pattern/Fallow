@@ -82,4 +82,4 @@ const FN = 160, FOOT = { n: 0, i: 0, no: null }, foot = (() => { const g = new T
 // kind: 'mud' | 'snow'. side: 1 the right foot, -1 the left. FOOT.no(x, z): places that keep no print (running water)
 function footprint(x, z, yaw, kind, side) { const y = groundH(x, z), wl = waterAt(x, z, y); if ((FOOT.no && FOOT.no(x, z)) || (wl !== null && wl > y + 0.005)) return; const i = FOOT.i, e = 0.12, s = side < 0 ? -1 : 1; foot.at.setXYZW(i, x, y + 0.008, z, yaw - s * 0.11 + (Math.random() - 0.5) * 0.12); foot.lie.setXYZW(i, (groundH(x + e, z) - groundH(x - e, z)) / (2 * e), (groundH(x, z + e) - groundH(x, z - e)) / (2 * e), s, Math.random() * 40); foot.how.setXYZW(i, U.time.value, kind === 'snow' ? 1 : 0.55 + 0.45 * U.wet.value, kind === 'snow' ? 1 : 0, 0); foot.at.needsUpdate = foot.lie.needsUpdate = foot.how.needsUpdate = true; foot.m.material.uniforms.sunD.value.copy(sun.position).sub(sun.target.position).normalize(); FOOT.i = (i + 1) % FN; FOOT.n++; }
 
-export { TW, terrain, water, splat, footprint, FOOT, NOISE, RINGS, inside, hmap, HGLSL, HU, HT };
+export { TW, terrain, water, splat, footprint, FOOT, NOISE, RINGS, inside, still, hmap, HGLSL, HU, HT };
