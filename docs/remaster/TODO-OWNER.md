@@ -33,3 +33,4 @@ Nothing here stopped the work. Each line says what was done in the meantime.
 - **The recorder's SAVE key** writes the take as a WAV file to the computer (or the phone's downloads).
 - **The leaves round the tunnel's mouth** came with the model as a neat wreath; they are now stems hanging from the edge.
 - **For the main chat:** in 0.31 the bottles by the shore cannot be struck either. The fix is on this branch.
+- **Also for the main chat:** in 0.31 the field computer is a grey labelled box, because the composer keeps a stand-in of its own and never asks for the made model. The fix is in `src/game/composer.js` on this branch.
