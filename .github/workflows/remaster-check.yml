@@ -1,0 +1,39 @@
+# The remaster tried on phones that are only pretended: a tag check-<number> starts the Android app on an emulator and the iPhone app on a simulator, and puts what each said and showed
+# on the pre-release remaster-try1 as check-<phone>.zip. It makes nothing that anybody installs. Unlike the steps in remaster.yml, a failure here is shown as one.
+name: remaster-check
+on:
+  push:
+    tags: ['check-*']
+permissions:
+  contents: write
+env:
+  EDITION: remaster
+  GH_TOKEN: ${{ github.token }}
+  IMAGE: system-images;android-35;google_apis;x86_64
+defaults:
+  run:
+    shell: bash -eo pipefail {0}
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build && bash android/build.sh debug
+      - run: bash android/emulator.sh
+      - run: mkdir -p build/android/shots; timeout 2700 node tools/android-test.mjs build/android/fallow-debug.apk 2>&1 | tee build/android/shots/log.txt
+      - if: always()
+        run: mkdir -p build/android/shots; cp /tmp/emulator.log build/android/shots/ || true; (cd build/android/shots && zip -qr ../../../check-android.zip .); gh release upload remaster-try1 check-android.zip --clobber
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build && bash ios/build.sh
+      - run: bash ios/sim.sh
+      - if: always()
+        run: mkdir -p build/ios/shots; (cd build/ios/shots && zip -qr ../../../check-iphone.zip .); gh release upload remaster-try1 check-iphone.zip --clobber

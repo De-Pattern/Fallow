@@ -11,6 +11,7 @@ permissions:
   contents: write
 env:
   EDITION: remaster
+  IMAGE: system-images;android-35;google_apis;x86_64
   GH_TOKEN: ${{ github.token }}
   TAG: ${{ github.ref_name }}
 defaults:
