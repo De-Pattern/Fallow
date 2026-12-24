@@ -14,7 +14,7 @@ const P = { x: SITES.camp[0] + 3, z: SITES.camp[1] + 7, y: 0, vy: 0, yaw: 0.35, 
 P.y = groundH(P.x, P.z);
 const keys = {}, fwd = new THREE.Vector3(), right = new THREE.Vector3(), eye = new THREE.Vector3(), tmp = new THREE.Vector3();
 const bag = [], carried = [], insts = [], touched = new Map();
-const say = (s, t) => { $('msg').textContent = s; $('msg').style.opacity = 1; G.msgT = t || 3.5; };
+const say = (s, t) => { $('msg').textContent = s; $('msg').style.opacity = 1; G.msgT = t || 3.5; G.msgAt = performance.now(); };
 // where a point is: its place in the world (the engine works out what the ears and the recorder each hear of it), and left-right and how far for the eyes' side of things
 const rel = p => { tmp.copy(p).sub(eye); const d = tmp.length(); return { pan: d > 0.01 ? clamp(tmp.dot(right) / d, -1, 1) : 0, dist: d, p: [p.x, p.y, p.z] }; };
 const hasStick = () => bag.some(p => p.stick);

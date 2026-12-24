@@ -6,6 +6,8 @@ import { pbr } from './assets.js';
 import { worn, lite } from './worn.js';
 
 // ---------- fog that lies in the low ground. three's linear Fog is borrowed to carry two numbers: near = density, far = how fast it thins with height.
+// the walker's own light at night (the one with a reach of 16.25) is a wide shaded lamp, not a point: what is held up close to it is not burnt white while the ground stays dark
+{ const k = 'float distanceFalloff = 1.0 / max( pow( lightDistance, decayExponent ), 0.01 );', c = THREE.ShaderChunk.lights_pars_begin; if (c.includes(k)) THREE.ShaderChunk.lights_pars_begin = c.replace(k, k + '\n if ( abs( cutoffDistance - 16.25 ) < 0.01 ) distanceFalloff = 1.25 / ( lightDistance * lightDistance + 4.5 );'); else console.warn('the light falloff was not found'); }
 THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n varying float vFogDepth; varying vec3 vFogW;\n#endif';
 THREE.ShaderChunk.fog_vertex = '#ifdef USE_FOG\n vFogDepth = -mvPosition.z;\n { vec4 fw = vec4(transformed, 1.0);\n #ifdef USE_INSTANCING\n fw = instanceMatrix * fw;\n #endif\n vFogW = (modelMatrix * fw).xyz; }\n#endif';
 THREE.ShaderChunk.fog_pars_fragment = '#ifdef USE_FOG\n uniform vec3 fogColor; uniform float fogNear; uniform float fogFar; varying float vFogDepth; varying vec3 vFogW;\n#endif';

@@ -28,6 +28,6 @@ function weather(dt) { G.wxT -= dt; if (G.wxT < 0) { G.wxT = rr(240, 460); const
   U.wet.value += ((rain > 0.05 ? 0.45 + rain * 0.55 : 0) - U.wet.value) * Math.min(1, dt * (rain > U.wet.value ? 0.1 : 0.012)); U.rain.value = rain; U.snow.value = clamp(U.snow.value + dt * (snow > 0.05 ? snow * 0.03 : -0.008 - rain * 0.03), 0, 1); U.time.value += dt; U.wind.value = wx.wind; U.cam.value.copy(eye);
   if (rain > 0.8) { G.thT -= dt; if (G.thT < 0) { G.thT = rr(18, 60); G.flash = 1; setTimeout(() => postEvent('thunder'), rr(400, 2600)); } } G.flash = Math.max(0, G.flash - dt * 4);
   light.night = night; return { rain, snow, night }; }
-const lamp = new THREE.PointLight(0xffd9a8, 0, 16, 2); scene.add(lamp);
+const lamp = new THREE.PointLight(0xffd9a8, 0, 16.25, 2); scene.add(lamp);
 
 export { wx, wt, DAY, weather, lamp, light, sunDir };

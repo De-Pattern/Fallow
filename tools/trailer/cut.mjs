@@ -1,0 +1,15 @@
+// Puts the trailer together: the film's frames cut on the beat, the written cards, the bars above and below, and the score.
+//   node tools/trailer/cut.mjs <folder with one folder of frames for each shot> <cards folder> <score.wav> <out.mp4>
+// A beat is sixteen frames (90 a minute at 24 frames a second). Each line: from which beat, how many beats, the shot, from which frame of it, and what is done to it.
+import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { EDIT } from './edit.mjs';
+const [frames, cards, wav, out] = process.argv.slice(2), F = 16, tmp = path.join(path.dirname(out), 'parts'); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
+const ff = a => execFileSync('ffmpeg', ['-v', 'error', '-y', ...a], { stdio: ['ignore', 'inherit', 'inherit'] }), ENC = ['-c:v', 'libx264', '-preset', 'medium', '-crf', '15', '-pix_fmt', 'yuv420p', '-r', '24'], list = []; let at = 0;
+const BOX = 'pad=1920:1080:(ow-iw)/2:(oh-ih)/2:black';
+EDIT.forEach((e, i) => { const [b, n, shot, from = 0, o = {}] = e; if (Math.abs(b - at) > 1e-6) throw new Error('line ' + i + ' begins at ' + b + ', the one before it ends at ' + at); at = b + n; const N = Math.round((b + n) * F) - Math.round(b * F), p = path.join(tmp, String(i).padStart(3, '0') + '.mp4'); let src, vf = [];
+  if (shot === 'black') src = ['-f', 'lavfi', '-i', 'color=black:s=1920x1080:r=24'];
+  else if (shot.startsWith('card:')) { src = ['-loop', '1', '-framerate', '24', '-i', path.join(cards, shot.slice(5) + '.png')]; vf.push('scale=1920:1080'); }
+  else { const d = path.join(frames, shot), have = fs.readdirSync(d).length; if (from + N * (o.fast || 1) > have) throw new Error(`${shot}: frames ${from} to ${from + N * (o.fast || 1)} wanted, ${have} there`); src = ['-framerate', String(24 * (o.fast || 1)), '-start_number', String(from), '-i', path.join(d, '%04d.jpg')]; if (o.fast) vf.push('fps=24'); if (o.zoom) vf.push(`crop=iw/${o.zoom}:ih/${o.zoom}:(iw-ow)*${o.zx ?? 0.5}:(ih-oh)*${o.zy ?? 0.5}`); vf.push('scale=1920:804:flags=lanczos'); if (o.eq) vf.push('eq=' + o.eq); vf.push(BOX); }
+  if (o.in) vf.push(`fade=t=in:st=0:d=${o.in}`); if (o.out) vf.push(`fade=t=out:st=${N / 24 - o.out}:d=${o.out}`); if (o.flash) vf.push('fade=t=in:st=0:d=0.17:color=white'); vf.push('setsar=1');
+  ff([...src, '-vf', vf.join(','), '-frames:v', String(N), ...ENC, '-an', p]); list.push(`file '${p.replace(/\\/g, '/')}'`); });
+fs.writeFileSync(path.join(tmp, 'list.txt'), list.join('\n')); const len = at * F / 24;
+ff(['-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'list.txt'), '-i', wav, '-map', '0:v', '-map', '1:a', '-t', String(len), '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-af', 'loudnorm=I=-14:TP=-1.2:LRA=14', '-ar', '48000', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', out]); console.log(EDIT.length, 'cuts,', len.toFixed(1), 's,', (fs.statSync(out).size / 1e6).toFixed(1), 'MB');
