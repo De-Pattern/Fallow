@@ -7,7 +7,7 @@ Nothing here stopped the work. Each line says what was done in the meantime.
 2. **Higgsfield: not used.** There is no connector for it here. Everything was modelled in Blender instead, which is installed as a Python module in `C:\Users\<you>\blender-py` (its ordinary installer could not be downloaded: the server refused).
 
 ## Which game carries on
-3. **The remaster is kept apart.** It is version 0.40 on the branch `remaster`, its apps are called "Fallow Remaster" and install beside the official ones, and the page at github.io and the store are untouched. When you have played it, say whether it takes over, runs beside, or gives only some parts back.
+3. **Settled:** the remaster is the game since 0.41. 0.31 stays on the branch `after-audit` and as its release, should you ever want it back.
 
 ## To judge by ear (none of it has been heard, only measured)
 4. **Footsteps** are made anew, with no notes in them and quieter: `listen/feet.wav` has ten steps on each of fourteen grounds. Too quiet or too loud: the "footsteps" slider in the Esc menu.
@@ -32,5 +32,3 @@ Nothing here stopped the work. Each line says what was done in the meantime.
 - **The crystal wall** gives under the hand and swings back. How soft it is can be turned with two numbers (`src/island/soft.js`).
 - **The recorder's SAVE key** writes the take as a WAV file to the computer (or the phone's downloads).
 - **The leaves round the tunnel's mouth** came with the model as a neat wreath; they are now stems hanging from the edge.
-- **For the main chat:** in 0.31 the bottles by the shore cannot be struck either. The fix is on this branch.
-- **Also for the main chat:** in 0.31 the field computer is a grey labelled box, because the composer keeps a stand-in of its own and never asks for the made model. The fix is in `src/game/composer.js` on this branch.
