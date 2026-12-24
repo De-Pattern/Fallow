@@ -86,7 +86,7 @@ If the sound is ever too much: the small mark under the clock, or the `0` key, s
 ### At the camp
 | Thing | Sit or lean in with `E`, then |
 |---|---|
-| four-track | drag knobs and faders, click keys; `Space` play, `R` record, `S` stop, `1`-`4` arm a track |
+| four-track | drag knobs and faders, click keys; `[` `]` turn through the takes, `L` load one onto the tape, `Space` play, `R` record, `S` stop, `←` `→` wind, `1`-`4` arm a track, `Enter` record what you hear on your own recorder |
 | sampler | pads `1`-`8` and `Q`-`I`; `Space` run; `Enter` arm recording; arrows turn the bank; `M` steps; `P` patterns |
 | reel-to-reel | `E` play / stop; `F` thread the next take; hold right and move the mouse to pull the tape; `U` set it alight / smother it |
 | any close view | `Esc`, or the small ESC at the upper left (a tap on a phone), steps back |
@@ -199,7 +199,15 @@ It is in your left hand from the start, and it is always keeping the last thirty
 
 All of it sounds in the world, so the recorder hears it. The same panel has the **ghosts**: burn something from the bag and one gets up out of the fire with a lyre and plays it, its hands on the strings you hear. What you burnt sets how it is tuned and what the strings are: something metal gives wire, bone gives sinew, leaves give hair; a large thing is lower. Burn another and it tunes to that. Its strings are a harp's: where the finger takes one changes its tone, and now and then it plays a run across several, a string's octave as a harmonic, a note stopped short, or two together. It is heard with a quiet echo and through a plate. *Pace*, *how many notes*, *strings move* (how often it finds a string at another note), *runs and harmonics* and *echo and plate* are beside it. It stays about five minutes after the last thing you burnt, then goes down again; burn something else and it stays on. Each thing burnt also wakes the next instrument standing in the circle, which then plays in its own time. *Send them back* puts it all out.
 
-**The four-track** is a cassette machine on a crate. `E` sits you at it. One switch chooses what goes to tape: the air at the machine (MIC), a take from the recorder (LINE, click the paper strip to choose which), or the other tracks mixed down (BOUNCE). Arm a track (`1`-`4`), press `R` then `Space`. `S` stops, `←` rewinds.
+**The four-track** is a cassette machine on a crate. `E` sits you at it.
+
+*To put a take on it:* the paper label marked TAKE, just above the keys, shows a take from your recorder. Click it to turn to the next one (its left end goes back) and you hear each as it comes. Click LOAD at its right end: the take is written on the armed track, or on the first empty one, and the tape stops and winds back by itself. Do it again and it goes on the next track. PLAY plays them together.
+
+*To record by hand:* INPUT chooses what goes to tape: MIC is the air at the machine, LINE is the take on the label, BOUNCE is the other tracks mixed down. Arm a track with its red button (`1`-`4`), press `R`, then `Space`. To bounce, arm an empty track, set INPUT to BOUNCE and record; what you hear is what is written.
+
+*The knobs:* TRIM is the preamp. Up to its middle it sets the level; past that it pushes the amplifier, warm at first and thick at the end. HIGH and LOW are the tone, SEND feeds the effect, PAN places the track. The upper paper label chooses the effect: reverb, tape echo, both, or a place you have kept; RETURN is how much of it comes back. PITCH bends the speed, and SPEED has a half-speed setting an octave down.
+
+`Enter` records what you hear onto your own recorder while you sit there. The mark at the top left goes red.
 
 **The sampler** is the black box on a crate beside the reel-to-reel. `E` sits you at it and plugs the recorder in: every take becomes a track on a pad, sixteen to a bank, with the arrows turning to the next sixteen.
 

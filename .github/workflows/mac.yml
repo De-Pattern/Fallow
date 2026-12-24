@@ -1,9 +1,8 @@
-# The Mac app: made on a Mac, for a tag v0.41 (put on that release beside the Windows zip) or a push to the branch mac-try (left on the pre-release mac-build to try). Not signed with a paid certificate: docs/MAC.md.
+# The Mac app: made on a Mac, for a push to the branch mac-try only (the owner put it off until after 0.41; to put it on the releases, add tags: ['v*'] below) (left on the pre-release mac-build to try). Not signed with a paid certificate: docs/MAC.md.
 name: mac
 on:
   push:
     branches: [mac-try]
-    tags: ['v*']
 permissions:
   contents: write
 concurrency:

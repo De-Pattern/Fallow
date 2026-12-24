@@ -99,6 +99,8 @@ const FS = `uniform sampler2D tD, tZ, tAO, tB, tSh, tH; uniform float time, shim
 // <tape
     col *= 1. - r2 * .8; col += (h(uv * res + fract(time) * 91.) - .5) * grain * (1.35 - l); col += flash * .25; gl_FragColor = vec4(col, 1.); }`, compM = pass(stripTape(FS), pu), tapeM = pass(FS.replace('col += (h(uv * res + fract(time) * 91.) - .5) * grain * (1.35 - l);', 'col += TG;'), pu); tapeM.defines = { GT: Q.name === 'low' ? 0 : 1 };
 
+// a close view may ask for a sharper picture than the country gets; 0 gives back what the quality says
+let usual = 0; function sharpen(pr) { if (!usual) usual = renderer.getPixelRatio(); const want = pr ? Math.max(usual, pr) : usual; if (Math.abs(renderer.getPixelRatio() - want) < 0.01) return; renderer.setPixelRatio(want); resize(); }
 function resize() { const w = innerWidth, hgt = innerHeight; renderer.setSize(w, hgt); const pr = renderer.getPixelRatio(), W = Math.max(8, Math.floor(w * pr)), H = Math.max(8, Math.floor(hgt * pr)); rt.setSize(W, H); rtH.setSize(W >> 1, H >> 1); rtAO.setSize(W >> 1, H >> 1); if (NEW) { rtL.setSize(W, H); rtM.setSize(W >> 1, H >> 1); rtT[0].setSize(W, H); rtT[1].setSize(W, H); LU.reset.value = 1; } rtSh.setSize(W >> 2, H >> 2); for (let i = 0; i < NB; i++) { dn[i].setSize(Math.max(2, W >> (i + 2)), Math.max(2, H >> (i + 2))); up[i].setSize(Math.max(2, W >> (i + 2)), Math.max(2, H >> (i + 2))); }
   camera.aspect = w / hgt; camera.updateProjectionMatrix(); shared.proj.value.set(Math.tan(camera.fov * Math.PI / 360) * camera.aspect, Math.tan(camera.fov * Math.PI / 360)); shared.nf.value.set(camera.near, camera.far); } addEventListener('resize', resize); resize();
 
@@ -126,4 +128,4 @@ function render(scene, cam, sh) { if (!premake(scene, cam)) return; if (pu.trip.
 
 // the lens was changed (a scene that narrows the view): what is worked out from depth has to know
 const lens = () => shared.proj.value.set(Math.tan(camera.fov * Math.PI / 360) * camera.aspect, Math.tan(camera.fov * Math.PI / 360));
-export { LL, LU, rt, pu, resize, render, lens, hook, compM, tapeM, VS, stripTape };
+export { LL, LU, rt, pu, resize, sharpen, render, lens, hook, compM, tapeM, VS, stripTape };

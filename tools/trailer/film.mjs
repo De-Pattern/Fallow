@@ -24,7 +24,7 @@ const ctx = { pg, E, wait, key: k => pg.keyboard.press(k), down: k => pg.keyboar
 for (const s of SETS[set]) { if (only.length && !only.includes(s.n)) continue; try {
   await E('VT.free()'); if (s.prep) await s.prep(ctx); await E('VT.hold()'); const N = Math.round(s.s * FPS), cam = s.cam || (() => 0); await E(`window.__cam = (u, t, T) => { ${typeof cam === 'string' ? cam : ''} }; window.__T = ${s.s};`);
   for (let i = 0; i < (s.roll || 12); i++) await E(FPS => { __cam(0, 0, __T); VT.step(1000 / FPS); }, FPS);
-  if (s.begin) await s.begin(ctx); const keep = still ? [0, N >> 1, N - 1] : null;
+  if (s.begin) await s.begin(ctx); const keep = still ? s.still || [0, N >> 1, N - 1] : null;
   for (let i = 0; i < N; i++) { if (s.on && s.on[i]) await s.on[i](ctx); await E(async ([i, N, FPS, name]) => { __cam(i / (N - 1), i / FPS, __T); VT.step(1000 / FPS); if (name) await VT.shoot(name); else await new Promise(r => setTimeout(r, 0)); }, [i, N, FPS, !keep || keep.includes(i) ? `${s.n}/${String(i).padStart(4, '0')}.jpg` : '']); }
   if (s.end) await s.end(ctx); console.log(s.n, N, 'frames', at()); } catch (e) { console.log('SHOT', s.n, String(e).slice(0, 600)); } }
 console.log(got, 'pictures;', [...new Set(g.errs)].filter(e => !/toNonIndexed/.test(e)).slice(0, 5)); await g.close(); sink.close(); process.exit(0);
