@@ -11,7 +11,7 @@ import { G, P, eye, fwd, say } from './state.js';
 import { R as REC, floorAt, zoneAt } from './recorder.js';
 import { blowDef } from './hands.js';
 
-G.bin = 1; G.spaces = []; G.aux = { id: -1, ret: 1 }; G.clapT = -1e9; G.air = { size: 0.3, damp: 0.5, wet: 0.2 };
+G.bin = 1; G.spaces = []; G.aux = { id: 'rev', ret: 1, fx: 1 }; G.clapT = -1e9; G.air = { size: 0.3, damp: 0.5, wet: 0.2 };
 const C = 343;
 // ---------- geometry: how far to the nearest wall along a level line
 function ray(ox, oy, oz, dx, dz, max) { let best = max; for (const w of walls) { if (oy < w[4] || oy > w[5]) continue; let t0 = 0, t1 = best;
@@ -34,8 +34,8 @@ function keep() { if (G.spaces.length >= 24) return say('Twenty-four kept is all
   if (performance.now() - G.clapT > 6000) return say('Clap [Z] or snap [X], then K keeps the room. Look at a thing and K keeps the thing.');
   const s = { id, kind: 'space', name: uniq(placeName()), size: G.air.size, damp: G.air.damp, wet: clamp(G.air.wet + 0.25, 0.3, 0.9), taps: tapsAt(eye.x, eye.y, eye.z, P.yaw) }; G.spaces.push(s); G.clapT = -1e9;
   say('Kept: ' + s.name + '. It answers for ' + rt60(s).toFixed(1) + ' s, with ' + (s.taps.length - 1) + ' near ' + (s.taps.length === 2 ? 'surface' : 'surfaces') + '.'); }
-function sendAux() { const s = G.spaces.find(x => x.id === G.aux.id); if (!s) return post({ type: 'aux', kind: null, ret: G.aux.ret }); post(s.kind === 'space' ? { type: 'aux', kind: 'space', size: s.size, damp: s.damp, wet: s.wet, taps: s.taps, ret: G.aux.ret } : { type: 'aux', kind: 'object', d: s.d, ret: G.aux.ret }); }
-function dropSpace(id) { const i = G.spaces.findIndex(x => x.id === id); if (i < 0) return; G.spaces.splice(i, 1); if (G.aux.id === id) { G.aux.id = -1; sendAux(); } }
+function sendAux() { if (typeof G.aux.id === 'string') return post({ type: 'aux', kind: G.aux.id, ret: G.aux.ret }); const s = G.spaces.find(x => x.id === G.aux.id); if (!s) return post({ type: 'aux', kind: null, ret: G.aux.ret }); post(s.kind === 'space' ? { type: 'aux', kind: 'space', size: s.size, damp: s.damp, wet: s.wet, taps: s.taps, ret: G.aux.ret } : { type: 'aux', kind: 'object', d: s.d, ret: G.aux.ret }); }
+function dropSpace(id) { const i = G.spaces.findIndex(x => x.id === id); if (i < 0) return; G.spaces.splice(i, 1); if (G.aux.id === id) { G.aux.id = 'rev'; sendAux(); } }
 function binToggle() { G.bin = G.bin ? 0 : 1; post({ type: 'pose', bin: G.bin }); say(G.bin ? 'For headphones: each ear hears for itself.' : 'For loudspeakers: left and right by level only.'); }
 // ---------- what a speaker is held against
 function driveFor(p, self, reach) { let best = null, bd = 1e9; for (const o of objs) { if (!keepable(o) || o === self) continue; const d = Math.hypot(o.pos.x - p[0], o.pos.y - p[1], o.pos.z - p[2]) - o.r; if (d < (reach || 0.75) && d < bd) { bd = d; best = o; } }
@@ -78,6 +78,6 @@ function updateSpace(dt) { if (!A.ready) return; if (!sent) { sent = 1; post({ t
 // where it starts: on the warehouse floor
 standSpk({ x: SITES.ware[0] - 3, y: floorAt(SITES.ware[0] - 3, SITES.ware[1] + 3), z: SITES.ware[1] + 3, yaw: 2.4 });
 const spacePlain = () => ({ bin: G.bin, spaces: JSON.parse(JSON.stringify(G.spaces)), aux: Object.assign({}, G.aux), spk: { held: SPK.held, at: SPK.at, take: SPK.take } });
-function restoreSpace(s) { if (!s) return; G.bin = s.bin ? 1 : 0; G.spaces = s.spaces || []; G.aux = s.aux || { id: -1, ret: 1 }; if (s.spk) { if (s.spk.held || !s.spk.at) { pickSpeaker(); say(''); } else standSpk(s.spk.at); SPK.take = s.spk.take; } sent = 0; }
+function restoreSpace(s) { if (!s) return; G.bin = s.bin ? 1 : 0; G.spaces = s.spaces || []; G.aux = s.aux || { id: 'rev', ret: 1 }; if (!G.aux.fx) { G.aux.fx = 1; if (G.aux.id === -1) G.aux.id = 'rev'; } if (s.spk) { if (s.spk.held || !s.spk.at) { pickSpeaker(); say(''); } else standSpk(s.spk.at); SPK.take = s.spk.take; } sent = 0; }
 
 export { SPK, updateSpace, keep, sendAux, dropSpace, binToggle, tapsAt, driveFor, pickSpeaker, setSpeaker, spkToggle, spkPrompt, spkVerbs, spacePlain, restoreSpace, rt60, placeName };

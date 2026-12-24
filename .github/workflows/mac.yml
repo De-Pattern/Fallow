@@ -1,0 +1,40 @@
+# The Mac app: made on a Mac, for a tag v0.41 (put on that release beside the Windows zip) or a push to the branch mac-try (left on the pre-release mac-build to try). Not signed with a paid certificate: docs/MAC.md.
+name: mac
+on:
+  push:
+    branches: [mac-try]
+    tags: ['v*']
+permissions:
+  contents: write
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: node tools/pack.mjs --mac
+      - name: It starts
+        id: start
+        continue-on-error: true
+        run: node tools/macstart.mjs
+      - uses: actions/upload-artifact@v4
+        with: { name: mac-started, path: build/mac-start.png, if-no-files-found: ignore }
+      - name: Where it goes
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          echo "started: ${{ steps.start.outcome }}"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            V="${GITHUB_REF_NAME#v}"; cp release/Fallow-mac.zip "release/Fallow-$V-mac.zip"
+            for i in $(seq 1 60); do gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 && break; sleep 20; done
+            gh release upload "$GITHUB_REF_NAME" "release/Fallow-$V-mac.zip" --clobber
+          else
+            gh release view mac-build > /dev/null 2>&1 || gh release create mac-build --prerelease --target "$GITHUB_SHA" --title "Mac build, to try" --notes "The Mac app, unsigned. How to open it: docs/MAC.md"
+            gh release upload mac-build release/Fallow-mac.zip --clobber
+          fi
