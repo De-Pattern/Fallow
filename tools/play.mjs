@@ -6,7 +6,7 @@ const soft = process.argv.includes('--soft'), shots = process.argv.find(a => a.s
 const fails = []; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails.push(m); };
 const s = await open({ soft }), pg = s.page; console.log('gpu:', s.gpu); await enter(pg);
 const E = (f, a) => pg.evaluate(f, a), V = () => E('fallow.viz'), wait = ms => pg.waitForTimeout(ms), key = k => pg.keyboard.press(k);
-const LMB = () => E(() => document.querySelector('canvas:not(#bench)').dispatchEvent(new MouseEvent('mousedown', { button: 0, bubbles: true })));
+const LMB = () => E(() => fallow.renderer.domElement.dispatchEvent(new MouseEvent('mousedown', { button: 0, bubbles: true })));
 const shot = async n => { if (shots) await pg.screenshot({ path: `${shots}-${n}.jpg`, type: 'jpeg', quality: 72 }); };
 // stand in front of a thing, look at it, and wait until the hand has found it
 async function at(name) {
