@@ -8,7 +8,7 @@ import { U } from '../world/uniforms.js';
 import { NOISE, RINGS, HGLSL, HU } from '../world/ground.js';
 
 const M4 = () => ({ value: new THREE.Matrix4() });
-const LU = { iVP: M4(), VP: M4(), cVP: M4(), pVP: M4(), eye: { value: new THREE.Vector3() }, fogC: { value: new THREE.Color() }, refC: { value: new THREE.Color() }, /* what a mirror has been given already by the sky (outdoors the fog's colour, under a roof little) */ frame: { value: 0 }, mist: { value: 0 }, fireP: { value: new THREE.Vector3(0, -1e4, 0) }, fireI: { value: 0 }, gt: U.time, rainAmt: { value: 0.5 }, windAmt: { value: 0.3 }, /* the rain and the wind where the eye is: none of either on a floor under a roof (main.js) */ reset: { value: 1 }, reflect: { value: 1 },
+const LU = { live: { value: 0 }, iVP: M4(), VP: M4(), cVP: M4(), pVP: M4(), eye: { value: new THREE.Vector3() }, fogC: { value: new THREE.Color() }, refC: { value: new THREE.Color() }, /* what a mirror has been given already by the sky (outdoors the fog's colour, under a roof little) */ frame: { value: 0 }, mist: { value: 0 }, fireP: { value: new THREE.Vector3(0, -1e4, 0) }, fireI: { value: 0 }, gt: U.time, rainAmt: { value: 0.5 }, windAmt: { value: 0.3 }, /* the rain and the wind where the eye is: none of either on a floor under a roof (main.js) */ reset: { value: 1 }, reflect: { value: 1 },
   // the lamps nearest the eye (src/island/lamps.js fills these: place and reach; colour; whether it shines down only, how much of one colour it is, how much of it the air shows) and how thick the air is with water
   lampP: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -999, 0, 0)) }, lampC: { value: Array.from({ length: 8 }, () => new THREE.Vector3()) }, lampD: { value: Array.from({ length: 8 }, () => new THREE.Vector3()) }, lampK: { value: 0 } };
 const WP = 'uniform mat4 iVP, VP, cVP, pVP; uniform vec3 eye, fogC; uniform float frame, gt, rainAmt, windAmt; vec3 wp(vec2 u, float d){ vec4 p = iVP * vec4(u * 2. - 1., d * 2. - 1., 1.); return p.xyz / p.w; } float ign(vec2 p){ return fract(52.9829189 * fract(dot(p + 5.588238 * mod(frame, 64.), vec2(.06711056, .00583715)))); }';
@@ -59,7 +59,7 @@ const LIGHT = `uniform sampler2D tD, tZ, tAO, tM; uniform float aoAmt, mistOn, r
     if (mistOn > .5) col = col * mm.a + mm.rgb;
     gl_FragColor = vec4(col, 1. - c0.a); }`.replace(/reflect_\(I, N\)/g, 'I - 2. * dot(N, I) * N').replace(/\breflect\b/g, 'mirAmt');
 
-const TAA = `uniform sampler2D tD, tZ, tP; uniform float reset; ${WP}
+const TAA = `uniform sampler2D tD, tZ, tP; uniform float reset, live; ${WP}
   vec3 tm(vec3 c){ return c / (1. + dot(c, vec3(.3, .59, .11))); } vec3 itm(vec3 c){ return c / max(1. - dot(c, vec3(.3, .59, .11)), 1e-3); }
   vec3 yc(vec3 c){ return vec3(dot(c, vec3(.25, .5, .25)), dot(c, vec3(.5, 0., -.5)), dot(c, vec3(-.25, .5, -.25))); } vec3 ry(vec3 c){ return vec3(c.x + c.y - c.z, c.x + c.z, c.x - c.y - c.z); }
   vec3 S(vec2 u){ return yc(tm(min(texture2D(tD, u).rgb, vec3(24.)))); }
@@ -70,7 +70,7 @@ const TAA = `uniform sampler2D tD, tZ, tP; uniform float reset; ${WP}
     m1 /= 9.; vec3 sg = sqrt(max(m2 / 9. - m1 * m1, vec3(0.)));
     vec2 vel = vec2(0.); if (lin(zd) > .62) { vec3 P = wp(zu, min(zd, .999999)); vec4 a = cVP * vec4(P, 1.), b = pVP * vec4(P, 1.); vel = b.xy / b.w * .5 - a.xy / a.w * .5; }   // what is in the hands goes with the eye
     vec2 hu = v + vel; float mv = length(vel * res); vec3 h = yc(tm(cat(hu))); vec3 dv = h - m1, un = abs(dv / max(sg * 1.2, vec3(.0025))); float mu = max(un.x, max(un.y, un.z)); if (mu > 1.) h = m1 + dv / mu;
-    float a = max(mix(.07, .2, clamp(mv * .06, 0., 1.)), .16 * texture2D(tD, v).a);   /* rings on water are new every moment */ if (hu.x < 0. || hu.x > 1. || hu.y < 0. || hu.y > 1. || reset > .5) a = 1.;
+    float a = max(mix(.07, .2, clamp(mv * .06, 0., 1.)), .16 * texture2D(tD, v).a); a = max(a, live);   /* sitting at a machine: a thin needle that swings would be averaged away */   /* rings on water are new every moment */ if (hu.x < 0. || hu.x > 1. || hu.y < 0. || hu.y > 1. || reset > .5) a = 1.;
     gl_FragColor = vec4(itm(max(ry(mix(h, c, a)), vec3(0.))), 1.); }`;
 
 const DEF = { SL: Q.name === 'high' ? 3 : 2, ST: Q.name === 'high' ? 6 : 4, MS: Q.name === 'high' ? 14 : 9, SR: Q.ssr ? (Q.name === 'high' ? 30 : 24) : 0, SG: Q.name === "high" ? "1.235" : "1.3" };
