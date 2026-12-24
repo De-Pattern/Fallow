@@ -30,7 +30,7 @@ const uniq = n => { let s = n, k = 2; while (G.spaces.some(x => x.name === s)) s
 const rt60 = s => { const T = 0.11 * (0.25 + 0.75 * s.size), fb = clamp(0.55 + s.size * 0.43, 0, 0.985); return -3 * T / Math.log10(fb); };
 const keepable = t => t && !t.water && !t.alive && !t.speaker && !t.studio && !t.bench && !t.sleep && !t.inst;
 function keep() { if (G.spaces.length >= 24) return say('Twenty-four kept is all there is room for. Let one go at the circle.'); const t = G.target, id = (G.spaces.reduce((m, s) => Math.max(m, s.id), 0)) + 1;
-  if (keepable(t)) { const d = Object.assign({}, t.verbs.includes('w') ? blowDef(t) : t.d); delete d.p; delete d.pan; delete d.dist; const s = { id, kind: 'object', name: uniq(t.name), d }; G.spaces.push(s); return say('Kept: the ' + s.name + ', as a thing to send sound through.'); }
+  if (keepable(t)) { const d = Object.assign({}, t.verbs.includes('w') && !t.solid ? blowDef(t) : t.d);   /* a sheet, a wire, a barrel: its own stuff rings, not the breath on it */ delete d.p; delete d.pan; delete d.dist; const s = { id, kind: 'object', name: uniq(t.name), d }; G.spaces.push(s); return say('Kept: the ' + s.name + ', as a thing to send sound through.'); }
   if (performance.now() - G.clapT > 6000) return say('Clap [Z] or snap [X], then K keeps the room. Look at a thing and K keeps the thing.');
   const s = { id, kind: 'space', name: uniq(placeName()), size: G.air.size, damp: G.air.damp, wet: clamp(G.air.wet + 0.25, 0.3, 0.9), taps: tapsAt(eye.x, eye.y, eye.z, P.yaw) }; G.spaces.push(s); G.clapT = -1e9;
   say('Kept: ' + s.name + '. It answers for ' + rt60(s).toFixed(1) + ' s, with ' + (s.taps.length - 1) + ' near ' + (s.taps.length === 2 ? 'surface' : 'surfaces') + '.'); }

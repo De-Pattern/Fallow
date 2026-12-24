@@ -29,7 +29,7 @@ function kindOf(o) {
   return ['jet', 'blow'];
 }
 // things that were never offered to the breath and take it well
-const more = o => { if (!o || !o.d || !o.verbs || o.verbs.includes('w') || o.water || o.knob || o.jack || o.deck || o.being || o.fol || o.tree || o.inst || o.web || o.pipe || o.alive) return; const k = kindOf(o)[0], n = o.name || ''; if (k === 'lips' || k === 'wire' || (k === 'sheet' && (THIN.test(o.d.mat) || /sheet|plate|sign/.test(n))) || (k === 'roar' && BIG.test(n)) || (k === 'jet' && VES.test(n))) o.verbs += 'w'; };
+const more = o => { if (!o || !o.d || !o.verbs || o.verbs.includes('w') || o.water || o.knob || o.jack || o.deck || o.being || o.fol || o.tree || o.inst || o.web || o.pipe || o.alive) return; const k = kindOf(o)[0], n = o.name || ''; if (k === 'lips' || k === 'wire' || (k === 'sheet' && (THIN.test(o.d.mat) || /sheet|plate|sign/.test(n))) || (k === 'roar' && BIG.test(n)) || (k === 'jet' && VES.test(n))) { o.verbs += 'w'; o.solid = 1; } };
 for (const o of objs) more(o); onAdd.push(o => setTimeout(() => more(o), 0));
 // what the engine is told, for this thing and this much breath
 function defOf(o, k, s) {
