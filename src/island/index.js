@@ -98,7 +98,8 @@ const call = (p, what, ...a) => { const f = p.def[what]; if (!f) return; try { r
 // a part may say it is wanted though the walker is far from it (def.near: the place under the north water is made while they stand at the shore that leads to it)
 const distTo = p => { if (p.def.near && p.def.near()) return 0; const w = S.boat || P; return Math.hypot(w.x - p.at[0], w.z - p.at[1]) - p.r; };
 // give way to the picture: resolves in the next few milliseconds, but only if this much time has been used since it last did
-let took = 0; const rest = (ms = 5) => { const n = performance.now(); if (n - took < ms) return null; return new Promise(r => setTimeout(() => { took = performance.now(); r(); }, 0)); };
+// (Where frames are long, the share grows with them, to a third of a frame: five milliseconds in every three hundred would leave a slow machine looking at an empty street for minutes.)
+let took = 0, bite = 5; const rest = (ms = 5) => { const n = performance.now(); if (n - took < Math.max(ms, bite)) return null; return new Promise(r => setTimeout(() => { took = performance.now(); bite += (Math.min(90, (took - n) * 0.33) - bite) * 0.3; r(); }, 0)); };
 const LISTS = { objs, colliders, zones, eaves, walls }, under = (o, g) => { for (; o; o = o.parent) if (o === g) return true; return false; };
 const midOf = c => Array.isArray(c) ? [(c[0] + c[2]) / 2, (c[1] + c[3]) / 2] : c.pos ? [c.pos.x, c.pos.z] : c.x0 !== undefined ? [(c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2] : [c.x, c.z];
 async function build(p) { const was = {}; for (const k in LISTS) was[k] = new Set(LISTS[k]); p.state = 'making'; S.making = p; S.builds++; took = performance.now(); let slow = false;

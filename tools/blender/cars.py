@@ -472,7 +472,7 @@ class Car:
             for q, g in b.g.items():
                 for i in range(st[q], len(g[0])): g[0][i] = g[0][i] + (A(o, float) * [sg if not spare else 1, 1, 1])
         def make():
-            b.lathe(prof, k, RUB, mod=mod, shape=shape if fl else (lambda P: P), ang=42, dirt=.3)
+            b.lathe(prof, k, RUB if spare else Mt((float(s.pk), .11, .11), 0, .3, .8, .06), mod=mod, shape=shape if fl else (lambda P: P), ang=42)   # kind .06: a tyre, its sidewall moulded in src/island/cars.js, which finds the hub from which car it is (the red)
             if s.wg and not low: w0 = [(hw * 1.01, rr + .082), (hw * 1.045, rr + .076), (hw * 1.045, rr + .066), (hw * 1.025, rr + .060)]; b.lathe(w0, k, WHITE, shape=shape, vol=False, ang=60)
             st = Mt(0x767a78, .75, .55, .5, 0) if not s.pk else Mt(0x9b9a8e, .75, .55, .5, 0); m = 12 if low else 28; b.lathe([(hw * .5, rr - .002), (hw * .74, rr + .012), (hw * .78, rr + .010), (hw * .74, rr + .002), (hw * .55, rr - .010), (hw * .30, rr - .016), (hw * .22, rr - .03), (hw * .40, rr - .046), (hw * .46, rr - .06), (hw * .44, rr - .088), (hw * .34, rr - .105), (hw * .34, .03), (hw * .34, 0)], m, st, vol=False, ang=50)
             if cap == 0:   # bare: the hub and its nuts, the holes round the disc

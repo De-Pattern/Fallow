@@ -10,12 +10,12 @@ import { share } from '../world/assets.js';
 import { model } from './index.js';
 
 const LOW = Q.name === 'low', FAR = 24, GEO = new Map(); let MT = null;
-const VS = 'attribute vec4 cC, cK; varying vec4 vC, vK; varying vec3 vO, vON; varying mat3 vMr;\n', VB = '#include <begin_vertex>\n vC = cC; vK = cK; vO = position; vON = normal; vMr = mat3(modelMatrix);';
+const VS = 'attribute vec4 cC, cK; varying vec4 vC, vK; varying vec3 vO, vON; varying mat3 vMr; varying float vHh;\n', VB = '#include <begin_vertex>\n vC = cC; vK = cK; vO = position; vON = normal; vMr = mat3(modelMatrix); vHh = fract(sin(dot(floor(modelMatrix[3].xz + .5), vec2(12.9898, 78.233))) * 4375.85);';
 const PARS = `#ifndef WNT
 #define WNT
  uniform sampler2D wnT;
 #endif
- uniform sampler2D wnD; uniform float cWet, cSnow; varying vec4 vC, vK; varying vec3 vO, vON; varying mat3 vMr; float cR = .5, cM = 0., cAo = 1.; vec3 cN = vec3(0.);
+ uniform sampler2D wnD; uniform float cWet, cSnow; varying vec4 vC, vK; varying vec3 vO, vON; varying mat3 vMr; varying float vHh; float cR = .5, cM = 0., cAo = 1.; vec3 cN = vec3(0.);
  vec4 tri(vec3 p, vec3 w){ return texture2D(wnT, p.zy) * w.x + texture2D(wnT, p.xz + .37) * w.y + texture2D(wnT, p.xy + .71) * w.z; }
 `;
 // a tyre's side, u its height from the rim (0) to the shoulder (1), an its place round: the bead, fine rings, a raised band of marks that spell nothing, bars toward the tread, and the cracks of old rubber
@@ -25,22 +25,24 @@ const TYRE = `float tyH(vec2 d, float R){ float r = length(d), u = (r - R) / .13
 `;
 const BODY = `#include <color_fragment>
  { vec3 n = normalize(vON), w = n * n; w *= w; w /= w.x + w.y + w.z; vec3 col = pow(vC.rgb, vec3(2.2)); cAo = vC.a; float tyre = step(.03, vK.w) * step(vK.w, .1); vec2 td = vec2(0.); float tR = .312; if (tyre > .5) { float pk = step(.5, vC.r); tR = mix(.312, .335, pk); td = vec2(vO.y - mix(.262, .29, pk), vO.z - (vO.z < 0. ? mix(-1.37, -1.36, pk) : mix(1.33, 1.32, pk))); col = vec3(.0125, .0122, .0125); } float k = vK.w, paint = step(.9, k), metal = step(.3, k) * step(k, .6), wood = step(.1, k) * step(k, .3), up = n.y, side = 1. - abs(up);
-   vec4 a = tri(vO * 1.07, w), b = tri(vO * 4.7 + .13, w); float str = texture2D(wnT, vec2((vO.z + vO.x) * .62, vO.y * .21)).a, open = smoothstep(.42, .7, cAo);
+   vec4 a = tri((vO + vHh * 5.3) * 1.07, w), b = tri((vO + vHh * 5.3) * 4.7 + .13, w); float str = texture2D(wnT, vec2((vO.z + vO.x) * .62, vO.y * .21)).a, open = smoothstep(.42, .7, cAo);
    #if ${LOW ? 0 : 1}
-   vec4 f = tri(vO * 19., w);
+   vec4 f = tri((vO + vHh * 5.3) * 19., w);
    #else
-   vec4 f = b;
+   vec4 f = texture2D(wnT, (w.y > .5 ? vO.xz : w.x > w.z ? vO.zy : vO.xy) * 19.);
    #endif
    float rough = vK.z;
    // the printed wood: boards, their grain, the print bleached and lifting
    if (wood > .5) { vec2 u = vec2(vO.z + vO.x, vO.y); float bd = floor(u.y / .083), g = texture2D(wnT, vec2(u.y * 3.1 + bd * .37, u.x * .23)).a, g2 = texture2D(wnT, vec2(u.y * 9.7, u.x * .61 + bd * .2)).a; col *= .55 + .9 * g * g2 + .25 * fract(bd * .618); col *= 1. - .6 * smoothstep(.06, .0, abs(fract(u.y / .083) - .5) * -1. + .5); col = mix(col, vec3(dot(col, vec3(.4))) * 1.5 + .05, smoothstep(.45, .75, a.r) * .55); float off = smoothstep(.70, .73, a.b * .6 + f.r * .15 + b.b * .3); col = mix(col, vec3(.21, .19, .15), off); rough += .1; }
+   // no two alike: where it stands picks its colour (or leaves the one it was made in) and where on it the rust and the chalk fall
+   if (paint > .5) { float q = fract(vHh * 7.31) * 7., v = dot(col, vec3(.3, .5, .2)) * 2.6 + .02; vec3 t = q < 1. ? vec3(.20, .055, .035) : q < 2. ? vec3(.055, .095, .15) : q < 3. ? vec3(.24, .20, .12) : q < 4. ? vec3(.07, .115, .075) : q < 5. ? vec3(.23, .23, .21) : vec3(0.); if (q < 5.) col = t * clamp(v / .35, .35, 1.25); }
    // paint: chalk where the sky saw it, the lacquer let go here and there
-   float sun = paint * smoothstep(-.15, .85, up + side * .28) * open, lu = dot(col, vec3(.3, .5, .2)); col = mix(col, mix(vec3(lu), col, .5) * 1.22 + .02, sun * (.45 + .5 * a.b)); rough += sun * .2; float pm = a.b * .62 + b.r * .38, peel = paint * smoothstep(.0, .35, up + .1) * open; float gone = smoothstep(.60, .70, pm) * peel; col = mix(col, mix(vec3(lu), col, .55) * .8 + .03, gone * .6); rough += gone * .25; col *= 1. + (f.r - .5) * .12;
+   float sun = paint * smoothstep(-.15, .85, up + side * .28) * open, lu = dot(col, vec3(.3, .5, .2)); col = mix(col, mix(vec3(lu), col, .5) * 1.22 + .02, sun * (.58 + .22 * a.b)); rough += sun * .2; float pm = a.b * .62 + b.r * .38, peel = paint * smoothstep(.0, .35, up + .1) * open; float gone = smoothstep(.54, .78, pm) * peel; col = mix(col, mix(vec3(lu), col, .72) * .86 + .015, gone * .5); rough += gone * .25; col *= 1. + (f.r - .5) * .12;
    // dirt: thrown up low down, gathered where little light gets, dust on what faces up
    float d = vK.y, low = smoothstep(.62, .12, vO.y) * side, dt = clamp(d * (.25 + a.b * .7 + b.r * .25) - .12 + low * (.25 + .5 * b.b) + (1. - cAo) * .22, 0., 1.); dt *= .85; vec3 mud = mix(vec3(.105, .088, .066), vec3(.17, .15, .118), f.b); float dust = smoothstep(.2, .9, up) * smoothstep(.25, .8, b.r * .5 + a.r * .5) * .5 + smoothstep(.55, .85, str) * side * open * .22;
    col = mix(col, mud, dt * .72); col = mix(col, vec3(.15, .145, .12), dust * .6); rough = mix(rough, .93, max(dt * .8, dust * .6));
    // the rubber: greyed by the weather, brown toward the rim, crazed
-   if (tyre > .5) { float u = (length(td) - tR) / .134 + 1., sw = smoothstep(.45, .75, abs(n.x)); vec3 rb = mix(vec3(.013), vec3(.040, .038, .034), clamp(.25 + a.b * .7 + (b.r - .4) * .7, 0., 1.)); rb = mix(rb, vec3(.062, .046, .031), smoothstep(.38, .02, u) * sw * (.35 + .6 * b.b)); col = mix(rb, mud, smoothstep(.30, .02, vO.y) * smoothstep(.35, .7, b.b * .5 + a.r * .5) * .75); float hh = tyH(td, tR); col *= mix(1., .62 + .55 * clamp(hh, 0., 1.), sw); col *= 1. - .5 * sw * smoothstep(.60, .72, texture2D(wnT, vec2(atan(td.y, td.x) * 2.4, u * .21)).a); rough = .86; }
+   if (tyre > .5) { float u = (length(td) - tR) / .134 + 1., sw = smoothstep(.45, .75, abs(n.x)); vec3 rb = mix(vec3(.013), vec3(.040, .038, .034), clamp(.25 + a.b * .7 + (b.r - .4) * .7, 0., 1.)); rb = mix(rb, vec3(.062, .046, .031), smoothstep(.38, .02, u) * sw * (.35 + .6 * b.b)); col = mix(rb, mud, smoothstep(.30, .02, vO.y) * smoothstep(.35, .7, b.b * .5 + a.r * .5) * .75); float hh = tyH(td, tR); col *= mix(1., .45 + .95 * clamp(hh, 0., 1.), sw); col *= 1. - .5 * sw * smoothstep(.60, .72, texture2D(wnT, vec2(atan(td.y, td.x) * 2.4, u * .21)).a); rough = .86; }
    // rust: out of the edges and the seams, a stain before it and a crust in it, and what the rain has drawn down from it
    float r = vK.x, nz = a.r * .52 + b.b * .3 + f.b * .18, e = r * .92 + (nz - .5) * 1.25 - .56, ru = smoothstep(.0, .05, e), halo = smoothstep(-.16, .03, e) * step(.02, r); float run = smoothstep(.56, .78, str) * side * smoothstep(.1, .3, r) * open * smoothstep(.3, .7, a.b + .1);
    col = mix(col, col * vec3(.72, .47, .30) + vec3(.018, .006, 0.), clamp(halo * .75 + run * .55, 0., 1.)); vec3 rc = mix(vec3(.052, .021, .011), vec3(.150, .057, .021), smoothstep(.3, .75, f.r * .5 + b.r * .5)); rc = mix(rc, vec3(.012, .008, .006), smoothstep(.36, .46, e) * step(.9, k) * .85); col = mix(col, rc, ru); rough = mix(rough, .92, ru); cM = metal * (1. - ru) * (1. - dt * .55) * (1. - dust * .5);
