@@ -1,8 +1,9 @@
-# The Mac app: made on a Mac, for a push to the branch mac-try only (the owner put it off until after 0.41; to put it on the releases, add tags: ['v*'] below) (left on the pre-release mac-build to try). Not signed with a paid certificate: docs/MAC.md.
+# The Mac app: made on a Mac for every release tag (v0.43), or for a push to the branch mac-try, which also puts it on the release of the version it finds. Started there once; the log and a picture of that are left on the pre-release mac-build. Not signed with a paid certificate: docs/MAC.md.
 name: mac
 on:
   push:
     branches: [mac-try]
+    tags: ['v*']
 permissions:
   contents: write
 concurrency:
@@ -22,18 +23,17 @@ jobs:
       - name: It starts
         id: start
         continue-on-error: true
-        run: node tools/macstart.mjs
+        shell: bash -eo pipefail {0}
+        run: mkdir -p build; node tools/macstart.mjs 2>&1 | tee build/mac-start.txt
       - uses: actions/upload-artifact@v4
         with: { name: mac-started, path: build/mac-start.png, if-no-files-found: ignore }
       - name: Where it goes
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          echo "started: ${{ steps.start.outcome }}"
-          if [ "$GITHUB_REF_TYPE" = tag ]; then
-            V="${GITHUB_REF_NAME#v}"; cp release/Fallow-mac.zip "release/Fallow-$V-mac.zip"
-            for i in $(seq 1 60); do gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 && break; sleep 20; done
-            gh release upload "$GITHUB_REF_NAME" "release/Fallow-$V-mac.zip" --clobber
-          else
-            gh release view mac-build > /dev/null 2>&1 || gh release create mac-build --prerelease --target "$GITHUB_SHA" --title "Mac build, to try" --notes "The Mac app, unsigned. How to open it: docs/MAC.md"
-            gh release upload mac-build release/Fallow-mac.zip --clobber
-          fi
+          echo "started: ${{ steps.start.outcome }}" | tee -a build/mac-start.txt
+          V=$(node -p "require('./package.json').version.replace(/\.0$/, '')"); echo "version $V, $(git rev-parse --short HEAD)" >> build/mac-start.txt
+          gh release view mac-build > /dev/null 2>&1 || gh release create mac-build --prerelease --target "$GITHUB_SHA" --title "Mac build, to try" --notes "The Mac app, unsigned. How to open it: docs/MAC.md"
+          gh release upload mac-build release/Fallow-mac.zip build/mac-start.txt --clobber; [ -f build/mac-start.png ] && gh release upload mac-build build/mac-start.png --clobber || true
+          [ "${{ steps.start.outcome }}" = success ] || { echo "it did not start: not put on the release"; exit 1; }
+          cp release/Fallow-mac.zip "release/Fallow-$V-mac.zip"; for i in $(seq 1 60); do gh release view "v$V" > /dev/null 2>&1 && break; sleep 20; done
+          gh release upload "v$V" "release/Fallow-$V-mac.zip" --clobber
