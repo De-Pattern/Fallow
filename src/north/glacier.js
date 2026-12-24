@@ -2,6 +2,7 @@
 // every couple of metres, a cross-section is raised whose height, width, lean and crest are each their own noise, cut into terraces as seracs are and notched by crevasses,
 // faceted (no smoothed normals: ice breaks flat), blue in its depths and steep faces, pale above, snow lying where it is flat enough. Fallen blocks lie along their feet.
 // Also the split spire, which is the middle area's landmark: two leaning shards with a crack of sky between them.
+import { thru } from '../world/optics.js';
 import * as THREE from 'three';
 import { NORTH, groundH } from '../world/land.js';
 import { colliders } from '../world/things.js';
@@ -19,7 +20,7 @@ const ICE = `
 float ih(vec3 p){ p=fract(p*.3183099+vec3(.71,.113,.419)); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float iv(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(ih(i),ih(i+vec3(1,0,0)),f.x),mix(ih(i+vec3(0,1,0)),ih(i+vec3(1,1,0)),f.x),f.y),mix(mix(ih(i+vec3(0,0,1)),ih(i+vec3(1,0,1)),f.x),mix(ih(i+vec3(0,1,1)),ih(i+vec3(1,1,1)),f.x),f.y),f.z); }
 float iceH(vec3 p,float near){ float a=iv(p*vec3(.55,.9,.55))*.6+iv(p*vec3(1.7,2.6,1.7))*.28; if(near>.01) a+=near*(iv(p*vec3(5.,8.,5.))*.1+iv(p*17.)*.025); return a; }`;
-function iceMat() { const m = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.46, metalness: 0, envMapIntensity: 0.9 });
+function iceMat() { const m = thru(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.46, metalness: 0, envMapIntensity: 0.9 }), [0.45, 0.85, 1], 0.55);
   m.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 vIw;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vIw=(modelMatrix*vec4(transformed,1.)).xyz;');
     sh.fragmentShader = 'varying vec3 vIw;\n' + ICE + '\n' + sh.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>

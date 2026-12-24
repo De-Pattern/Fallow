@@ -8,6 +8,8 @@ import { scene, mesh, SM, tex, sun } from './gfx.js';
 import { U } from './uniforms.js';
 import { Q } from '../core/quality.js';
 import { wavy } from './ripples.js';
+import { OPTICS, water as opWater } from './optics.js';
+opWater({ x: MERE.x, z: MERE.z, r: MERE.r * 1.3, y: MERE.y }); opWater({ x: SITES.pond[0], z: SITES.pond[1], r: SITES.pond[2] * 1.25, y: POND_Y });
 
 const TW = 560, TS = 176, SP = 384;
 // splat map, baked once from the same arithmetic the game uses for footsteps
@@ -56,7 +58,9 @@ const terrain = (() => { const g = new THREE.PlaneGeometry(TW, TW, TS, TS); g.ro
   const m = mesh(g, mat, 0, 0, 0, scene, false); m.receiveShadow = true; return m; })();
 // water standing in the open: wind ripples, rain rings, and whatever touches it
 const BREEZE = 's+=rings(p,gt,rainAmt*.6); float a=.02+windAmt*.07; s+=vec2(gn(p*3.+vec2(gt*.5,gt*.2))-gn(p*3.+vec2(gt*.5,gt*.2)+vec2(.15,0.)),gn(p*3.+vec2(gt*.5,gt*.2))-gn(p*3.+vec2(gt*.5,gt*.2)+vec2(0.,.15)))*a*6.; s+=vec2(gn(p*9.-gt*.7)-.5,gn(p*9.+gt*.6+4.)-.5)*a;';
-const still = m => wavy(m, { name: 'still', noise: NOISE, rings: RINGS, slope: BREEZE });
+// how much of the bed is seen: all but nothing hides it at the edge, and a metre down it is gone; looked at along the surface, the sky covers it
+const CLEARW = OPTICS ? `{ float bd=max(vWp.y-H(p).r,0.); vec3 vd=normalize(cameraPosition-vWp); float cs=max(vd.y,.06), fr=.03+.97*pow(1.-cs,5.); float mk=1.-exp(-bd*2.5/max(cs,.35)); diffuseColor.rgb=mix(vec3(.05,.056,.03),diffuseColor.rgb,mk); diffuseColor.a=clamp(max(mk*.93,fr)+.03,0.,.97)*smoothstep(0.,.05,bd+.012); }` : '';
+const still = m => wavy(m, { name: 'still', noise: NOISE, rings: RINGS, slope: CLEARW + BREEZE, pars: OPTICS ? HGLSL : '', u: OPTICS ? { hT: HU.hT, hAt: HU.hAt } : {} });
 // water under a roof or down a hole: no weather on it, only what touches it
 const inside = m => wavy(m, { name: 'inside', noise: NOISE, rings: RINGS, slope: 's+=vec2(gn(p*4.+gt*.12)-.5,gn(p*4.-gt*.1+7.)-.5)*.012;' });
 // the pond

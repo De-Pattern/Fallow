@@ -24,7 +24,7 @@ const LIT = `#ifdef USE_FOG
 #endif
 #include <opaque_fragment>`;
 // any flat water can be given it. o.slope: more GLSL that adds to s (the slope) before the waves do; o.pars: what that needs; o.u: its uniforms
-function wavy(mat, o) { o = o || {}; const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey();
+function wavy(mat, o) { o = o || {}; mat.defines = Object.assign({}, mat.defines, { OPDRY: '' }); /* the surface itself is not under water */ const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey();
   mat.onBeforeCompile = (sh, r) => { if (prev) prev.call(mat, sh, r); Object.assign(sh.uniforms, WU, { gt: U.time, rainAmt: U.rain, windAmt: U.wind }, o.u || {});
     sh.vertexShader = 'varying vec3 vWp;\n' + (o.vpars || '') + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xyz;' + (o.vert || ''));
     sh.fragmentShader = `varying vec3 vWp; uniform float gt,rainAmt,windAmt; ${o.noise} ${o.rings} ${WAVES} ${o.pars || ''}\n` + sh.fragmentShader.replace('#include <normal_fragment_maps>', `{ vec2 p=vWp.xz; vec2 s=vec2(0.); ${o.slope || ''} vec3 wv=waves(p); gWv+=wv; s+=wv.xy; normal=normalize((viewMatrix*vec4(normalize(vec3(s.x,1.,s.y)),0.)).xyz); }`).replace('#include <opaque_fragment>', LIT); };

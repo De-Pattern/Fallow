@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { sstep, rr, clamp } from '../core/util.js';
 import { scene, hemi, sun } from '../world/gfx.js';
+import { OPTICS } from '../world/optics.js';
 import { updateSky, skyInfo, skyU } from '../world/sky.js';
 import { U } from '../world/uniforms.js';
 import { precipU, leafM, rainM, snowM, splashM, dripM } from '../world/precip.js';
@@ -17,7 +18,7 @@ function weather(dt) { G.wxT -= dt; if (G.wxT < 0) { G.wxT = rr(240, 460); const
   const snow = wx.cold * wx.rain, rain = wx.rain * (1 - wx.cold);
   st.day = day; st.dusk = dusk; st.night = night; st.cloud = wx.cloud; st.fog = wx.fog; st.rain = wx.rain; st.flash = G.flash; st.wind = wx.wind; st.el = el; updateSky(dt, st, eye);
   // the sun: almost nothing gets through heavy cloud, a low warm disc at dusk, a cold moon at night
-  const thru = sstep(0.95, 0.25, wx.cloud), sI = el > 0 ? day * (0.22 + 2.6 * thru) * (0.35 + 0.65 * sstep(0, 0.35, el)) : 0.05 + 0.12 * thru;
+  const thru = sstep(0.95, 0.25, wx.cloud), sI = el > 0 ? day * (0.22 + (OPTICS ? 5.4 : 2.6) * thru) * (0.35 + 0.65 * sstep(0, 0.35, el)) : 0.05 + 0.12 * thru;
   sun.intensity = sI + G.flash * 6; if (el > 0) sun.color.setRGB(1, 0.93 - 0.3 * dusk, 0.84 - 0.52 * dusk); else sun.color.setRGB(0.5, 0.62, 0.85); skyU.sunCol.value.copy(sun.color);
   hemi.intensity = G.flash * 5; light.sun = sI; light.el = el; light.shafts = el > 0 ? day * thru * (0.35 + 0.65 * wx.fog) * (0.5 + 0.5 * dusk) : 0;
   // fog lies in the low ground: near = how thick, far = how fast it thins with height

@@ -2,6 +2,7 @@
 // set each other off. M22: a deer not long dead that is skinned, a bone pulled, sinew drawn, and with an aluminium plate a small mandolin
 // made of it. M23: anything from the bag held in the hand, struck with, and thrown. M24: four cairns, each of which remembers what was
 // played while it listened and gives it back in a round of its own length, so the four never agree twice.
+import { thru } from '../world/optics.js';
 import * as THREE from 'three';
 import { rr, clamp } from '../core/util.js';
 import { groundH, groundKind } from '../world/land.js';
@@ -21,7 +22,7 @@ import { armGroup } from './arm.js';
 const V3 = THREE.Vector3, cx = CAMP.x, cz = CAMP.z, T3 = { leaves: 0, landed: 0, throws: 0, blows: 0, stamps: 0 }, nm = o => (o.name || '').replace(/^(a|an|the) /, '');
 const thing = (id, o) => { const ob = addObj(Object.assign({ world: 1 }, o)); ob.id = id; return ob; };
 // ---------- M21: shaken trees
-const PENT = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21], leafGeo = new THREE.PlaneGeometry(0.05, 0.032), leafM = new THREE.MeshStandardMaterial({ color: 0xb89a3c, roughness: 0.8, side: THREE.DoubleSide }), NL = 160, leafI = new THREE.InstancedMesh(leafGeo, leafM, NL), LV = [], _d = new THREE.Object3D(); leafI.frustumCulled = false; scene.add(leafI); for (let i = 0; i < NL; i++) { _d.scale.setScalar(0); _d.updateMatrix(); leafI.setMatrixAt(i, _d.matrix); LV.push(null); }
+const PENT = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21], leafGeo = new THREE.PlaneGeometry(0.05, 0.032), leafM = thru(new THREE.MeshStandardMaterial({ color: 0xb89a3c, roughness: 0.8, side: THREE.DoubleSide }), [1, 0.85, 0.35], 0.9), NL = 160, leafI = new THREE.InstancedMesh(leafGeo, leafM, NL), LV = [], _d = new THREE.Object3D(); leafI.frustumCulled = false; scene.add(leafI); for (let i = 0; i < NL; i++) { _d.scale.setScalar(0); _d.updateMatrix(); leafI.setMatrixAt(i, _d.matrix); LV.push(null); }
 // The made oak and its six leaves stand in for the drawn birch and its yellow squares where they are there: a bare tree whose leaves are set on its twigs, sway and shiver with them when it is shaken, come down turning, and lie where they land.
 const LEAFG = ['ochre', 'umber', 'ash', 'russet', 'olive', 'torn'].map(n => { const src = MODELS['made_oakleaf_' + n]; let m = null; if (src) { src.updateMatrixWorld(true); src.traverse(c => { if (c.isMesh && !m) m = c; }); } if (m) { m.material.side = THREE.DoubleSide; } return m ? { geo: m.geometry, mat: m.material, m: m.matrixWorld.clone() } : null; }).filter(Boolean), OAKS = LEAFG.length === 6 && !!MODELS.made_oak, _m4 = new THREE.Matrix4(), NS = 40;
 const fallB = OAKS ? LEAFG.map(L => { const b = new THREE.InstancedMesh(L.geo, L.mat, Math.ceil(NL / 6) + NS); b.frustumCulled = false; b.castShadow = true; scene.add(b); _d.scale.setScalar(0); _d.updateMatrix(); for (let i = 0; i < b.count; i++) b.setMatrixAt(i, _d.matrix); return b; }) : null, lain = [0, 0, 0, 0, 0, 0]; if (OAKS) leafI.visible = false;

@@ -2,6 +2,7 @@
 // rest: the forearm comes from the elbow, takes up part of any turning of the wrist as a real one does, the wrist bends no further than a wrist will, and every finger goes to its new
 // place on a spring of its own, so that a hand closing closes from the little finger in.
 // The hand's own frame: fingers toward -z, the back of it +y, and the thumb of the right hand toward -x. The left is the right in a mirror.
+import { thru } from '../world/optics.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -30,7 +31,7 @@ const POSE = {
 };
 const _a = new V3(), _b = new V3(), _c = new V3(), _q = new Qn(), _q2 = new Qn(), _q3 = new Qn(), _m = new THREE.Matrix4();
 let mat = null;
-function skin(m) { if (mat) return mat; mat = m; m.envMapIntensity = 0.95; if (Q.phone) for (const k of ['map', 'normalMap', 'roughnessMap']) { const t = m[k]; if (!t || !t.image || t.image.width <= 768) continue; const c = document.createElement('canvas'); c.width = c.height = 768; c.getContext('2d').drawImage(t.image, 0, 0, 768, 768); t.image = c; t.needsUpdate = true; } for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k]) m[k].anisotropy = 8;
+function skin(m) { if (mat) return mat; mat = m; m.envMapIntensity = 0.95; thru(m, [1, 0.4, 0.26], 0.08); if (Q.phone) for (const k of ['map', 'normalMap', 'roughnessMap']) { const t = m[k]; if (!t || !t.image || t.image.width <= 768) continue; const c = document.createElement('canvas'); c.width = c.height = 768; c.getContext('2d').drawImage(t.image, 0, 0, 768, 768); t.image = c; t.needsUpdate = true; } for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k]) m[k].anisotropy = 8;
   // light goes a little way into skin, and rain sits on wool and wax
   m.onBeforeCompile = sh => { sh.uniforms.hWet = U.wet; sh.uniforms.hT = U.time; sh.fragmentShader = 'uniform float hWet, hT;\n' + sh.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n float sk = smoothstep(.05, .16, diffuseColor.r - diffuseColor.b); roughnessFactor = mix(roughnessFactor, roughnessFactor * mix(.72, .58, sk), hWet); diffuseColor.rgb *= 1. - .16 * hWet * (1. - sk);')
     .replace('#include <opaque_fragment>', '{ float nv = clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0., 1.); outgoingLight += diffuseColor.rgb * vec3(1., .36, .24) * sk * (.1 + .3 * pow(1. - nv, 2.)) * dot(outgoingLight, vec3(.6)) ; }\n#include <opaque_fragment>'); }; return m; }

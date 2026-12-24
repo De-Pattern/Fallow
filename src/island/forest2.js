@@ -3,6 +3,7 @@
 // lit day and night. In a clearing there is a cold ring of stones with five worn places round it.
 // The trees are grown here, as the mainland's are (flora.js), from limbs with scanned bark and cards with real leaf outlines: the made ones came with blades for buttresses and holes in their crowns
 // (docs/island/models-in.md). The insects round the lamps, the small fungi and the fire ring are the made models.
+import { thru } from '../world/optics.js';
 import { lampMoths } from '../game/moths.js';
 import { inWood as lampPosts } from '../north/posts.js';
 import * as THREE from 'three';
@@ -118,7 +119,7 @@ function mats() { const at = atlas(), B = TEXS.bark_willow, M = TEXS.mossy_rock;
     rough: 'roughnessFactor=mix(mix(.8,.36,fStr*(.4+.6*fwet)),.95,fMs);', out: 'outgoingLight*=vAx.x;' });
   // leaves: seen against the sky they let it through. The outline is kept as full as it was however small the picture of it gets
   const leafOut = 'vec3 vd=normalize(vFogW-cameraPosition); outgoingLight+=diffuseColor.rgb*vec3(1.05,1.25,.5)*day*max(0.,vd.y)*(.25+.75*vCan.y)*.9; outgoingLight*=vAx.x;', leafMap = `{ vec2 px=vMapUv*${at.S.toFixed(1)}; float lod=max(0.,.5*log2(max(dot(dFdx(px),dFdx(px)),dot(dFdy(px),dFdy(px))))); diffuseColor.a*=1.+lod*.28; float l=dot(diffuseColor.rgb,vec3(.3,.59,.11)); diffuseColor.rgb=mix(diffuseColor.rgb,l*vec3(1.5,1.12,.72),vAx.z); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.83,.88),fsnow*abs(vWn.y)*smoothstep(.5,1.,vCan.y)*.7); }`;
-  const leafM = () => { const m = new THREE.MeshStandardMaterial({ map: at.map, normalMap: at.nor, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.44, metalness: 0 }); m.normalScale.set(0.8, 0.8); return m; };
+  const leafM = () => { const m = new THREE.MeshStandardMaterial({ map: at.map, normalMap: at.nor, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.44, metalness: 0 }); m.normalScale.set(0.8, 0.8); return thru(m, [0.95, 1, 0.42], 0.7); };
   // crowns: a slow heave with the wind
   const crown = shade(leafM(), { name: 'crown', pars: 'varying vec3 vAx;', vpars: AX + 'uniform float ftime, fwind;', map: leafMap, out: leafOut, vert: `#include <begin_vertex>
       vAx=ax; { vec3 ip=instanceMatrix[3].xyz; float g=(.15+fwind)*(.6+.4*sin(ftime*.6+ip.x*.1+ip.z*.08)); transformed.y+=sin(ftime*1.3+position.x*.7+ip.x)*g*.16; transformed.x+=cos(ftime*.9+position.z*.6+ip.z)*g*.14; }` });
