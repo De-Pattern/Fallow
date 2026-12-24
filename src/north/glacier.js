@@ -13,7 +13,26 @@ const N = NORTH, GL = { mesh: null, blocks: null, n: 0, tris: 0, spire: null, fa
 const ridged = v => 1 - Math.abs(2 * v - 1), sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const DEEP = [0.13, 0.26, 0.35], BODY = [0.4, 0.55, 0.62], PALE = [0.78, 0.85, 0.87], SNOW = [0.9, 0.92, 0.93];
 const mix3 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
-function iceMat() { return lamps.lit(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.46, metalness: 0, envMapIntensity: 0.9 })); }
+// Ice with something in it: the years as faint bands that dip and fold, cracks that go in as dark lines, clouded air, a surface scooped by the wind, and old snow on whatever faces up.
+// All of it from where a point is in the world, so nothing repeats and nothing has to be fetched. Far off it is left out (it would only flicker)
+const ICE = `
+float ih(vec3 p){ p=fract(p*.3183099+vec3(.71,.113,.419)); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float iv(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(ih(i),ih(i+vec3(1,0,0)),f.x),mix(ih(i+vec3(0,1,0)),ih(i+vec3(1,1,0)),f.x),f.y),mix(mix(ih(i+vec3(0,0,1)),ih(i+vec3(1,0,1)),f.x),mix(ih(i+vec3(0,1,1)),ih(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float iceH(vec3 p,float near){ float a=iv(p*vec3(.55,.9,.55))*.6+iv(p*vec3(1.7,2.6,1.7))*.28; if(near>.01) a+=near*(iv(p*vec3(5.,8.,5.))*.1+iv(p*17.)*.025); return a; }`;
+function iceMat() { const m = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.46, metalness: 0, envMapIntensity: 0.9 });
+  m.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 vIw;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vIw=(modelMatrix*vec4(transformed,1.)).xyz;');
+    sh.fragmentShader = 'varying vec3 vIw;\n' + ICE + '\n' + sh.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+ float iD=length(vViewPosition), iN=1.-smoothstep(14.,60.,iD), iF=1.-smoothstep(90.,260.,iD), iSn=0., iCr=0.; vec3 iG=normalize(cross(dFdx(vIw),dFdy(vIw))); if(dot(iG,cameraPosition-vIw)<0.) iG=-iG;
+ { float w=iv(vIw*vec3(.05,.03,.05))*7.+iv(vIw*.21)*1.6, y=vIw.y*1.15+w, b=iv(vec3(y*1.3,2.,5.))*.6+iv(vec3(y*4.1,9.,1.))*.4; float cl=iv(vIw*vec3(.5,.35,.5)+3.)*.65+iv(vIw*1.9)*.35;
+vec3 q=vIw+vec3(iv(vIw*1.3),iv(vIw*1.3+9.),iv(vIw*1.3+23.))*.55; float c1=abs(iv(vec3(q.x+q.z*.6,q.y*.16,q.z-q.x*.6)*.42+11.)-.5), c2=abs(iv(vec3(q.x,q.y*.3+q.x*.5,q.z)*1.1+31.)-.5), w1=max(.0035,fwidth(c1)*.8), w2=max(.004,fwidth(c2)*.8); iCr=.8*(1.-smoothstep(0.,w1*1.6,c1))+.5*iN*(1.-smoothstep(0.,w2*1.6,c2)); iCr*=iF*smoothstep(.46,.7,iv(vIw*.17+7.));
+   vec3 deep=diffuseColor.rgb*vec3(.62,.84,.92), pale=min(vec3(1.),diffuseColor.rgb*1.08+.04); diffuseColor.rgb=mix(diffuseColor.rgb,mix(deep,pale,smoothstep(.28,.72,b*.55+cl*.45)),.8*max(iF,.35)); diffuseColor.rgb*=1.-.38*clamp(iCr,0.,1.);
+   iSn=smoothstep(.5,.82,iG.y+(iv(vIw*.8)-.5)*.42+(iv(vIw*3.1)-.5)*.16*iN); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.86,.89),iSn*.85); }`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+ roughnessFactor=mix(mix(.2,.62,iv(vIw*vec3(.8,1.5,.8)+19.)),.93,iSn);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+ if(iF>.01){ float e=mix(.22,.05,iN), h0=iceH(vIw,iN); vec3 g=vec3(iceH(vIw+vec3(e,0,0),iN)-h0,iceH(vIw+vec3(0,e,0),iN)-h0,iceH(vIw+vec3(0,0,e),iN)-h0)/e; g-=iG*dot(g,iG); normal=normalize(normal-(viewMatrix*vec4(g,0.)).xyz*mix(.55,.25,iSn)*iF); }`); };
+  m.customProgramCacheKey = () => 'glacier-ice'; return lamps.lit(m); }
 
 // one ridge into the lists: pos and col (three numbers a corner), and its colliders
 function ridge(R, pos, col, seed) { const P0 = R.pts, cum = [0]; for (let i = 1; i < P0.length; i++) cum.push(cum[i - 1] + Math.hypot(P0[i][0] - P0[i - 1][0], P0[i][1] - P0[i - 1][1])); const len = cum[cum.length - 1], step = 2.1, n = Math.max(3, Math.ceil(len / step)), K = 12, rows = [];
