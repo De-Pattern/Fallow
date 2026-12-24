@@ -19,14 +19,16 @@ function clearAt(x, z) { let c = 0; for (const [cx, cz, w] of CLEAR) c = Math.ma
 
 // ---------- the surface. A long swell, a shorter chop across it and a fine shiver, all of them growing with the wind; rain rings; and the rings of blows. It is not drawn over the old country
 // (the quarry's floor is lower than the sea and dry), and in a clear place it lets the eye through and lies nearly still
-const SEAU = { clr: { value: CLEAR.map(c => new THREE.Vector3(c[0], c[1], c[2] / 2)) } };
-const SWELL = `if(max(abs(p.x),abs(p.y))<${(EDGE - 3).toFixed(1)}) discard; float cl=0.; for(int i=0;i<3;i++) cl=max(cl,1.-smoothstep(clr[i].z-15.,clr[i].z,length(p-clr[i].xy)));
+// The boat keeps the sea out: the surface is one flat sheet, and stood in her like bilge up to Oliver's knees. hull: where she is and which way she lies; hullH: how high the water is on
+// her at her middle, and how she tips along and across. Her breadth at that height was measured from the model
+const SEAU = { hull: { value: new THREE.Vector4(1e6, 1e6, 0, 1) }, hullH: { value: new THREE.Vector3(0.16, 0, 0) }, clr: { value: CLEAR.map(c => new THREE.Vector3(c[0], c[1], c[2] / 2)) } };
+const SWELL = `if(max(abs(p.x),abs(p.y))<${(EDGE - 3).toFixed(1)}) discard; { vec2 bd=p-hull.xy; if(dot(bd,bd)<9.){ float bz=bd.x*hull.z+bd.y*hull.w, bx=bd.x*hull.w-bd.y*hull.z, bh=hullH.x+bz*hullH.y-bx*hullH.z; if(abs(bx)<.41*max(0.,1.-bz*bz/4.6)+1.4*(bh-.16)) discard; } } float cl=0.; for(int i=0;i<3;i++) cl=max(cl,1.-smoothstep(clr[i].z-15.,clr[i].z,length(p-clr[i].xy)));
   s+=rings(p,gt,rainAmt*.6); float a=(.028+windAmt*.085)*(1.-.8*cl);
   vec2 q=p*.31+vec2(gt*.2,gt*.08); s+=vec2(gn(q)-gn(q+vec2(.2,0.)),gn(q)-gn(q+vec2(0.,.2)))*a*7.5;
   q=p*1.6+vec2(-gt*.46,gt*.31); s+=vec2(gn(q)-gn(q+vec2(.15,0.)),gn(q)-gn(q+vec2(0.,.15)))*a*4.2;
   s+=vec2(gn(p*9.-gt*.7)-.5,gn(p*9.+gt*.6+4.)-.5)*a*.8;
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.05,.052),cl); diffuseColor.a=mix(diffuseColor.a,.4,cl); roughnessFactor=mix(roughnessFactor,.02,cl);`;
-const seaMat = () => wavy(new THREE.MeshStandardMaterial({ color: 0x0c1213, roughness: 0.05, metalness: 0.15, transparent: true, opacity: 0.93 }), { name: 'sea', noise: NOISE, rings: RINGS, pars: 'uniform vec3 clr[3];', u: SEAU, slope: SWELL });
+const seaMat = () => wavy(new THREE.MeshStandardMaterial({ color: 0x0c1213, roughness: 0.05, metalness: 0.15, transparent: true, opacity: 0.93 }), { name: 'sea', noise: NOISE, rings: RINGS, pars: 'uniform vec3 clr[3]; uniform vec4 hull; uniform vec3 hullH;', u: SEAU, slope: SWELL });
 
 // ---------- what is under a clear place. The tree is lit by nothing and hidden by no fog: it is the colour of the depth it stands in, paler toward the surface, lost toward its foot
 const DEEP = new THREE.Color(0x030909), SHOAL = new THREE.Color(0x2c4644);
@@ -63,4 +65,4 @@ const few = () => Q.name === 'low' ? 0.45 : 1;
 part({ name: 'shallows-main', at: [0, 0], r: 330, build(g) { scatter(g, Math.round(60 * few()), 4101, 0, 0, 250, 450, [[DOCKS.main[0], DOCKS.main[1] + 6, 16]]); } });
 part({ name: 'shallows-isle', at: [ISLE.x, ISLE.z], r: 320, build(g) { scatter(g, Math.round(60 * few()), 9203, ISLE.x, ISLE.z, 230, 330, [[DOCKS.isle[0], DOCKS.isle[1] - 6, 16]]); } });
 
-export { CLEAR, clearAt, ring, SEA };
+export { CLEAR, clearAt, ring, SEA, SEAU };
