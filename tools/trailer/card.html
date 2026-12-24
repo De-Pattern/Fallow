@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><style>
+html,body{margin:0;background:#000}#f{position:relative;width:1920px;height:1080px;overflow:hidden;background:#000}
+#bg{position:absolute;inset:0;background-repeat:no-repeat}
+#sh{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,11,13,.72) 0%,rgba(8,11,13,.46) 38%,rgba(8,11,13,0) 66%),linear-gradient(0deg,rgba(6,8,9,.6),rgba(6,8,9,0) 34%),radial-gradient(120% 100% at 60% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.5))}
+h1{position:absolute;left:150px;top:352px;margin:0;font:400 214px/1 Georgia,serif;letter-spacing:.075em;color:#efe9db;text-shadow:0 0 44px rgba(0,0,0,.35)}
+p{position:absolute;left:162px;margin:0;font:400 37px/1.4 Georgia,serif;color:#dcd8cb;letter-spacing:.02em}
+.m{font:400 23px/1.6 Consolas,monospace;letter-spacing:.06em;color:#c9cbc4}
+#dot{position:absolute;left:164px;top:300px;width:18px;height:18px;border-radius:50%;background:#e8472f;box-shadow:0 0 22px #e8472f}#rec{left:198px;top:290px;color:#e9dccb}
+.c h2{position:absolute;left:0;right:0;top:488px;margin:0;text-align:center;font:400 62px/1.6 Georgia,serif;letter-spacing:.04em;color:#e9e4d6}
+</style><div id="f"></div><script>
+const q=new URLSearchParams(location.search),k=q.get('k'),f=document.getElementById('f');
+const pic=(n,x,s)=>`<div id="bg" style="background-image:url(${n}.png);background-size:${2880*s}px auto;background-position:${x}px 50%"></div><div id="sh"></div>`;
+const title=(n,x,s)=>pic(n,x,s)+'<div id="dot"></div><p id="rec" class="m">REC &nbsp;00:03.0</p><h1>FALLOW</h1><p style="top:592px">Everything here<br>makes a sound.</p>';
+if(k==='title')f.innerHTML=title('camp',-190,1.12)+'<p class="m" style="bottom:96px">a field recording game &nbsp;·&nbsp; free &nbsp;·&nbsp; De-Pattern</p>';
+else if(k==='trailer')f.innerHTML=title('camp',-190,1.12);
+else if(k==='links')f.innerHTML='<div class="c"><h2 style="top:300px;font-size:104px;letter-spacing:.1em">FALLOW</h2><h2 style="top:486px;font-size:36px">Free. Browser, Windows, Android, iPhone.</h2><h2 style="top:592px;font:400 31px/1.9 Consolas,monospace;color:#c9cbc4">de-pattern.github.io/Fallow<br>depatterning.gumroad.com/l/fallow</h2></div>';
+else f.innerHTML='<div class="c"><h2>'+q.get('t')+'</h2></div>';
+</script>
