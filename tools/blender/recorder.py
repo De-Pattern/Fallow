@@ -44,17 +44,20 @@ for s in (-1, 1):
     add(lathe('screw', [(.0001, .0004), (.0010, .0002), (.0017, .0006), (.0019, 0)], Matrix.Translation((s * .0282, .0752, .0118)), GUN, 20)); add(prism('slot', rrect(s * .0282, .0752, .0021, .0004, .0001, 1), .0121, .01235, GAUZE, 0))
 # ---- under the glass
 add(prism('glass', rrect(0, .0305, .0592, .0605, .0036), .0116, .0127, GLASS, .0004, 3)); add(prism('well', rrect(0, .0358, .0535, .0405, .0012), .01265, .01282, GAUZE, 0))
-for x, w, s in ((-.0192, .0178, '1/2'), (0, .0178, '3/4'), (.0192, .0178, 'REC MODE')): add(prism('soft', rrect(x, .0063, w, .0058, .0009), .0120, .01335, KEY, .0003, 2))
-# (the three small keys under the screen, the two lower pieces of the pad and the marks up the side carry nothing: they do nothing, and say so)
+for x, n, s in ((-.0192, 'key_back', 'BACK'), (0, 'soft', ''), (.0192, 'key_del', 'DELETE')):
+    k = prism(n, rrect(x, .0063, .0178, .0058, .0009), .0120, .01335, KEY, .0003, 2, (x, .0063, .012) if s else (0, 0, 0)); text(s, x, .0063, .01339, .0029, k, bold=.00004) if s else add(k)
+# (the middle key under the screen, the lower right piece of the pad and the marks up the side carry nothing: they do nothing, and say so)
 add(text('FIELD RECORDER', 0, .0584, .01276, .0027, bold=.00003))
-# ---- the capsules, crossed; each a ribbed collar, a red ring, a faceted barrel with windows, a rim and a gauze face
+# ---- the capsules, crossed, each on a ball in its shoulder about which the game swings it outward while it records (nodes cap_l and cap_r); each a ribbed collar, a red ring, a faceted barrel with windows, a rim and a gauze face
 for s in (-1, 1):
-    d = Vector((-s * .60, .80, 0)).normalized(); M = Matrix.Translation(Vector((s * .0246, .0800, .0008 + s * .0011)) - d * .003) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    nS = len(STATIC); d = Vector((-s * .60, .80, 0)).normalized(); M = Matrix.Translation(Vector((s * .0246, .0800, .0008 + s * .0011)) - d * .003) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
     add(lathe('collar', [(.0001, -.004), (.0074, -.004), (.0086, -.001), (.0089, .003), (.0089, .0062), (.0082, .0066)], M, BAR)); add(lathe('red', [(.0083, .0064), (.0093, .0068), (.0093, .0083), (.0083, .0087)], M, RED))
     add(lathe('barrel', [(.0083, .0086), (.0091, .0091), (.0091, .0118), (.0082, .0121)], M, CHR, 14)); add(lathe('inner', [(.0079, .0118), (.0079, .0186)], M, GAUZE)); add(lathe('band', [(.0081, .0146), (.0088, .0148), (.0088, .0160), (.0081, .0162)], M, CHR, 14)); add(lathe('rim', [(.0082, .0181), (.0091, .0184), (.0091, .0214), (.0083, .0224), (.0072, .0226), (.0070, .0218)], M, CHR, 14)); add(lathe('face', [(.0071, .0217), (.0045, .0229), (.0001, .0234)], M, GAUZE))
     for k in range(7):
         a = k / 7 * 6.28319
         for z0, z1 in ((.0117, .0148), (.0159, .0184)): me = bpy.data.meshes.new('p'); b = bmesh.new(); bmesh.ops.create_cube(b, size=1, matrix=M @ Matrix.Rotation(a + (z0 > .013) * .45, 4, 'Z') @ Matrix.Translation((.0084, 0, (z0 + z1) / 2)) @ Matrix.Diagonal((.0012, .0024, z1 - z0, 1))); b.to_mesh(me); b.free(); o = bpy.data.objects.new('p', me); C.objects.link(o); me.materials.append(CHR); add(o)
+    cap = STATIC[nS:]; del STATIC[nS:]; bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in cap]; bpy.context.view_layer.objects.active = cap[0]; bpy.ops.object.join(); cap[0].name = 'cap_l' if s < 0 else 'cap_r'
+    add(lathe('ball', [(max(.0001, .0079 * math.sin(i / 14 * math.pi)), -.0079 * math.cos(i / 14 * math.pi)) for i in range(15)], Matrix.Translation((s * .0246, .0800, .0008 + s * .0011)), BAR, 32))
 # ---- the three keys, and the ring of light round the one that records
 yT = -.0118
 for n, x in (('stop', -.0195), ('play', 0)):
@@ -71,7 +74,7 @@ def sector(n, a0, a1, r0, r1, z, mt, key):
     r = (r0 + r1) / 2; c = (r * math.cos(math.radians(m)), cy + r * math.sin(math.radians(m)), .012); return prism(n, pts, .0116, z, mt, .0005, 3, c if key else (0, 0, 0)), c
 for n, a in (('up', 90), ('left', 180), ('down', 270), ('right', 0)):
     k, c = sector('key_' + n, a - 24, a + 24, .0088, .0226, .0139, KEY, 1); A = math.radians(a); o = prism('i', [(c[0] + r * math.cos(A + t), c[1] + r * math.sin(A + t)) for r, t in ((.0026, 0), (.0024, 2.25), (.0024, -2.25))], .01388, .01402, INK, 0); o.parent = k; o.location = -k.location + o.location
-for n, a, s in (('key_menu', 135, 'MENU'), ('key_mark', 45, 'MARK'), ('pb', 225, 'CUT'), ('mx', 315, 'MIX')): k, c = sector(n, a - 19, a + 19, .0098, .0222, .0132, PAD, 1); s in ('MENU', 'MARK') and text(s, c[0], c[1], .01324, .0026, k, math.radians(a - 90 if a < 180 else a + 90)); (add(k) if n in ('pb', 'mx') else 0)
+for n, a, s in (('key_menu', 135, 'MENU'), ('key_mark', 45, 'MARK'), ('key_save', 225, 'SAVE'), ('mx', 315, '')): k, c = sector(n, a - 19, a + 19, .0098, .0222, .0132, PAD, 1); s and text(s, c[0], c[1], .01324, .0027, k, math.radians(a - 90 if a < 180 else a + 90), bold=.00004); (0 if s else add(k))
 k = prism('key_enter', disc(0, cy, .0072), .0118, .0144, KEY, .0009, 4, (0, cy, .012)); text('OK', 0, cy, .01444, .0042, k, bold=.00006)
 # ---- the fixed parts made one, material by material
 bpy.ops.object.select_all(action='DESELECT'); STATIC = [o for o in STATIC if o.name in bpy.data.objects]

@@ -154,5 +154,5 @@ let IGM = null; const isleMat = () => IGM || (IGM = groundMat(ISLE.x, ISLE.z, 68
 // a plain ground in the island's shape, so that there is something to stand on until the streets are laid (they claim it: TAKEN.add('isle-ground'))
 part({ name: 'isle-ground', at: [ISLE.x, ISLE.z], r: ISLE.r, stand: 1, async build(g) { const W = 680, n = 136, geo = new THREE.PlaneGeometry(W, W, n, n).rotateX(-Math.PI / 2), p = geo.attributes.position, q = geo.attributes.normal, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { const x = p.getX(i) + ISLE.x, z = p.getZ(i) + ISLE.z; p.setY(i, groundH(x, z) - (roadDist(x, z).d < 0.4 || onPark(x, z) ? 0.24 : 0)); normalAt(x, z, v); q.setXYZ(i, v.x, v.y, v.z); if (!(i % 32)) await rest(10); } geo.computeBoundingSphere(); const m = new THREE.Mesh(geo, await isleMat()); m.position.set(ISLE.x, 0, ISLE.z); m.receiveShadow = true; g.add(m); } });
 
-const setWarm = f => { S.warm = f; }, setFree = f => { S.free = f; };
-export { setWarm, setFree, init, frame, part, model, node, flock, keep, afloat, setAfloat, on, emit, bound, far, rest, groundMat, isleMat, normalAt, TAKEN, DRY, DOCKS, S as SEAM };
+const warmed = g => S.warm ? Promise.resolve(S.warm(g)).catch(() => {}) : Promise.resolve(), setWarm = f => { S.warm = f; }, setFree = f => { S.free = f; };
+export { setWarm, warmed, setFree, init, frame, part, model, node, flock, keep, afloat, setAfloat, on, emit, bound, far, rest, groundMat, isleMat, normalAt, TAKEN, DRY, DOCKS, S as SEAM };

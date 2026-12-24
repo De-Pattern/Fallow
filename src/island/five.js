@@ -15,7 +15,7 @@ import { G, P, say } from '../game/state.js';
 import { HOOKS } from '../game/input.js';
 import { OLIVER } from '../game/dog.js';
 import { surface } from '../game/hides.js';
-import { part, model, node, keep, on, emit } from './index.js';
+import { part, model, node, keep, on, emit, warmed } from './index.js';
 import { BOAT, DOCK, DECK, seats } from './boat.js';
 import { ring, spots as forestSpots, shade, FOREST } from './forest2.js';
 import { spots as mallSpots } from './mall.js';
@@ -56,9 +56,9 @@ const ONCE = new Set(['sit_down', 'stand_up', 'ask', 'assemble']);
 function setClip(p, name) { if (p.clip === name) return; p.clip = name; p.ct = 0; const a = p.act[name]; if (a) { a.reset(); a.play(); } }
 // The model as it came, its clips, and the bones that are turned here. A model that has not come yet is the seam's labelled box, and the figure still goes where it should
 function rig(p) { const g = p.g, w = g.children.find(c => c !== p.inst && c.children.length), m = w && w.children[0]; if (!m || !m.getObjectByName('Hips')) return; p.m = m; p.mx = new THREE.AnimationMixer(m); for (const c of g.clips) { const a = p.mx.clipAction(c); if (ONCE.has(c.name)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; } a.enabled = true; a.setEffectiveWeight(0); a.play(); p.act[c.name] = a; p.w[c.name] = 0; }
-  const B = {}; for (const n of ['Head', 'Neck', 'Spine_3', 'UpperArm_L', 'Forearm_L', 'Hand_L', 'UpperArm_R', 'Forearm_R', 'Hand_R']) B[n] = m.getObjectByName(n) || null; p.B = B; p.keepT = Object.values(B).filter(Boolean).map(b => [b, b.position.clone(), b.quaternion.clone(), b.scale.clone()]);
+  const B = {}; for (const n of ['Head', 'Neck', 'Spine_1', 'Spine_2', 'Spine_3', 'Shoulder_L', 'Shoulder_R', 'UpperArm_L', 'Forearm_L', 'Hand_L', 'UpperArm_R', 'Forearm_R', 'Hand_R']) B[n] = m.getObjectByName(n) || null; p.B = B; p.dig = []; for (const h of ['L', 'R']) for (let a = 1; a < 5; a++) for (let b = 1; b < 4; b++) { const o = m.getObjectByName(h + '_Digit_' + a + '_' + b); if (o) p.dig.push(o); } p.keepT = Object.values(B).filter(Boolean).concat(p.dig).map(b => [b, b.position.clone(), b.quaternion.clone(), b.scale.clone()]);
   // kept in half-light: a little darker than they came, lit by the forest as the forest is, and by lamps where there are lamps
-  m.traverse(c => { if (c.isMesh) { c.frustumCulled = false; c.castShadow = Q.name !== 'low'; } }); dress(m, 0.62); p.wood = null; p.rig = true; const c = p.clip || 'sit_idle'; p.clip = ''; setClip(p, c); p.w[c] = 1; }
+  m.traverse(c => { if (c.isMesh) { c.frustumCulled = false; c.castShadow = Q.name !== 'low'; } }); dress(m, 0.8); p.wood = null; wear(g, inWood(p.x, p.z)); p.cold = 1; warmed(g).then(() => { p.cold = 0; }); p.rig = true; const c = p.clip || 'sit_idle'; p.clip = ''; setClip(p, c); p.w[c] = 1; }
 // the instrument: in its holder, which is placed in the figure's own space; its moving parts (keys, membranes, the bow) found by name once it has come
 function instOf(p) { const h = new THREE.Group(), m = model(INST[p.i], [0.5, 0.4, 0.4]); m.rotation.y = TURN[p.i]; h.add(m); p.inst = h; p.im = m; p.g.add(h); p.parts = {}; m.ready.then(ok => { if (!ok) return; m.traverse(c => { if (c.isMesh) c.castShadow = Q.name !== 'low'; }); dress(m, 0.8); p.wood = null;
   const names = p.i === 0 ? ['head_large', 'head_small'] : p.i === 1 ? [1, 2, 3, 4, 5, 6].map(k => 'membrane_' + k) : p.i === 2 ? ['string', 'bow'] : p.i === 3 ? [...Array(11).keys()].map(k => 'key_' + (k + 1)) : [...Array(25).keys()].map(k => 'key_' + (k + 1));
@@ -178,7 +178,7 @@ function place(p, dt, T) { const g = p.g; let y = yAt(p.x, p.z), clip = p.clip; 
   setClip(p, clip); p.want = clip;
   // in sit_down and stand_up the feet go through the ground: lifted while they do
   if (p.clip === 'sit_down' || p.clip === 'stand_up') y += 0.11 * Math.sin(Math.PI * clamp(p.ct / 3, 0, 1));
-  p.y = y; if (!g) return; { const w = inWood(p.x, p.z); if (w !== p.wood) { p.wood = w; wear(g, w); } } g.position.set(p.x, y, p.z); g.rotation.y = p.yaw; g.visible = Math.hypot(p.x - P.x, p.z - P.z) < 160;
+  p.y = y; if (!g) return; { const w = inWood(p.x, p.z); if (w !== p.wood) { p.wood = w; wear(g, w); } } g.position.set(p.x, y, p.z); g.rotation.y = p.yaw; g.visible = !p.cold && Math.hypot(p.x - P.x, p.z - P.z) < 160;
   if (!p.obj) { p.obj = addObj({ name: NAME[p.i], mat: 'cloth', size: 1.4, pos: new V3(p.x, y + 1, p.z), r: 0.55, verbs: ' ', far: 3.4, dyn: 1, world: 1, isle: 'robed figure', field: () => fieldOf(p) }); p.obj.id = 'five:' + p.i; p.obj.five = p; p.col = { x: p.x, z: p.z, r: 0.3, dyn: 1 }; colliders.push(p.col); }
   const sitting = p.mode === 'sit' || p.mode === 'down' || p.mode === 'boat' || p.mode === 'rise'; p.obj.pos.set(p.x - Math.sin(p.yaw) * 0.15, y + (sitting ? 0.85 : 1.45), p.z - Math.cos(p.yaw) * 0.15); if (p.mode === 'boat') p.obj.pos.y = -999; p.obj.name = p.i === 4 && F.st !== 'waiting' && F.st !== 'asked' ? HARPNAME : NAME[p.i]; p.col.x = p.mode === 'boat' ? 1e6 : p.x; p.col.z = p.z;
   instPlace(p, T); if (!p.rig || !g.visible) return;
@@ -194,11 +194,27 @@ function instPlace(p, T) { const h = p.inst; if (!h) return; const i = p.i, walk
 function arms(p) { if (!p.im) return; const walking = p.inst && (p.mode === 'line' || p.mode === 'go' || p.mode === 'board' || p.mode === 'out'); let want = [null, null];
   if (p.fix[0] || p.fix[1]) want = [p.fix[0] && instToWorld(p, p.fix[0]), p.fix[1] && instToWorld(p, p.fix[1])]; else if (p.ik[0] || p.ik[1]) want = p.ik; else if (walking) { const gr = CARRY[p.i].grip; want = gr.map(q => q ? instToWorld(p, new V3(...q)) : null); }
   for (let s = 0; s < 2; s++) { p.hk[s] = clamp(p.hk[s] + (want[s] ? 1 : -1) * (F.dt || 0.016) * 6, 0, 1); if (!want[s] || p.hk[s] < 0.02) continue; let t = want[s]; if (p.hk[s] < 0.98) { const B = p.B[s ? 'Hand_R' : 'Hand_L']; if (!B) continue; const c = B.getWorldPosition(new V3()); t = c.lerp(t, p.hk[s]); } twoBone(p, s ? 1 : -1, t); } }
-// the head: bowed a little to the instrument while it plays, now and then turned to another for a beat; otherwise, when the walker is near, turned slowly toward him and back
-function head(p, dt, T) { const H = p.B.Head; if (!H) return; let yaw = 0, pitch = 0; if (p.perf) { pitch = 0.22; if (F.glance && F.glance.i === p.i) { const o = F.pl[F.glance.to]; yaw = clamp(wrap(Math.atan2(-(o.x - p.x), -(o.z - p.z)) - p.yaw), -0.9, 0.9); } }
-  else { const d = Math.hypot(P.x - p.x, P.z - p.z); if (d < 14 && (p.mode === 'sit' || p.mode === 'line') && !p.clip.startsWith('a')) yaw = clamp(wrap(Math.atan2(-(P.x - p.x), -(P.z - p.z)) - p.yaw), -1.0, 1.0); }
-  p.look += clamp(yaw - p.look, -0.3 * dt, 0.3 * dt); p.pitch = (p.pitch || 0) + (pitch - (p.pitch || 0)) * Math.min(1, dt * 1.5);
-  if (Math.abs(p.look) < 1e-3 && Math.abs(p.pitch) < 1e-3) return; const up = new V3(0, 1, 0), side = new V3(1, 0, 0).applyQuaternion(p.g.quaternion); _q.setFromAxisAngle(up, p.look).multiply(_q3.setFromAxisAngle(side, -p.pitch)); H.getWorldQuaternion(_q2); _q2.premultiply(_q); H.parent.getWorldQuaternion(_q3); H.quaternion.copy(_q3.invert().multiply(_q2)); H.updateMatrixWorld(true); }
+// The living part of them, laid over the clips: breath in the chest and shoulders, weight going from one hip to the other, fingers that are never quite still; and the head. Come near and one after
+// another they look round at the walker, each in its own time: the head goes first and quickly, as a person's does, the neck and then the chest come after it, and the face is lifted to meet the eye.
+// They look for a while, look down at their hands, and look again. What is not a person's: they hold the look a little too long, and the head then leans over, very slowly
+const n1 = (t, s) => Math.sin(t * 0.73 + s) * 0.5 + Math.sin(t * 1.31 + s * 2.7) * 0.3 + Math.sin(t * 0.29 + s * 5.1) * 0.2, UPV = new V3(0, 1, 0), _s = new V3(), _f = new V3(), _eye = new V3();
+function bend(b, q) { if (!b) return; b.getWorldQuaternion(_q2); _q2.premultiply(q); b.parent.getWorldQuaternion(_q3); b.quaternion.copy(_q3.invert().multiply(_q2)); b.updateMatrixWorld(true); }
+const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion();
+function head(p, dt, T) { const H = p.B.Head; if (!H) return; const sd = p.i * 7.3, L = p.lk || (p.lk = { y: 0, vy: 0, p: 0, vp: 0, r: 0, on: 0, t: 1 + p.i * 0.35, held: 0, cy: 0, cp: 0 }), d = Math.hypot(P.x - p.x, P.z - p.z), still = (p.mode === 'sit' || p.mode === 'line') && !p.clip.startsWith('a'); let yaw = 0, pitch = p.perf ? -0.22 : -0.05 + 0.05 * n1(T * 0.3, sd);
+  // whether it is looking at the walker: nearer, sooner and longer
+  L.t -= dt; const close = still && d < 11; if (!close) { if (L.on && d > 13) L.on = 0; if (!L.on) L.t = Math.min(L.t, 0.25 + 0.45 * ((p.i * 0.37) % 1) + 0.12 * d); } else if (L.t <= 0) { L.on = L.on ? 0 : 1; L.t = L.on ? (p.perf ? 1.6 + 2 * Math.random() : 6 + 9 * Math.random() + (d < 3 ? 6 : 0)) : p.perf ? 7 + 9 * Math.random() : 1.4 + 3 * Math.random(); }
+  if (F.glance && F.glance.i === p.i) { const o = F.pl[F.glance.to]; yaw = clamp(wrap(Math.atan2(-(o.x - p.x), -(o.z - p.z)) - p.yaw), -0.95, 0.95); pitch = 0; }
+  else if (L.on && close) { H.getWorldPosition(_eye); const w = wrap(Math.atan2(-(P.x - p.x), -(P.z - p.z)) - p.yaw); if (Math.abs(w) < 2.3) { yaw = clamp(w, -1.35, 1.35); pitch = clamp(Math.atan2(P.y + 1.62 - (P.crouch || 0) * 0.7 - _eye.y, Math.max(0.5, d)), -0.4, 0.62); } } else if (!p.perf) yaw = 0.16 * n1(T * 0.21, sd + 3);
+  L.held = L.on && close ? L.held + dt : 0; const roll = L.held > 5 ? 0.2 * sm((L.held - 5) / 9) * (p.i % 2 ? 1 : -1) : 0; L.r += (roll - L.r) * Math.min(1, dt * (roll ? 0.6 : 2));
+  // a head has weight: it is thrown and caught, not slid
+  const k = 26, c = 9.4, h = Math.min(dt, 0.04); L.vy += ((yaw - L.y) * k - L.vy * c) * h; L.vy = clamp(L.vy, -2.4, 2.4); L.y += L.vy * h; L.vp += ((pitch - L.p) * k - L.vp * c) * h; L.p += L.vp * h; L.cy += (L.y - L.cy) * Math.min(1, dt * 1.6); L.cp += (L.p - L.cp) * Math.min(1, dt * 1.6); p.look = L.y; p.pitch = L.p;
+  const B = p.B, br = Math.sin(T * 1.45 + sd) * 0.5 + 0.5, w = n1(T * 0.42, sd); _s.set(1, 0, 0).applyQuaternion(p.g.quaternion); _f.set(0, 0, -1).applyQuaternion(p.g.quaternion);
+  if (still) { bend(B.Spine_1, _qa.setFromAxisAngle(_f, 0.022 * w)); bend(B.Spine_2, _qa.setFromAxisAngle(UPV, 0.03 * n1(T * 0.33, sd + 9) + L.cy * 0.1)); bend(B.Spine_3, _qa.setFromAxisAngle(_s, 0.02 * br).multiply(_qb.setFromAxisAngle(UPV, L.cy * 0.14)));
+    for (const [n, q] of [['Shoulder_L', 1], ['Shoulder_R', -1]]) bend(B[n], _qa.setFromAxisAngle(_f, q * (0.022 * br + 0.012 * n1(T * 0.5, sd + q * 4)))); }
+  // what the chest has turned already the neck and head need not
+  const y = L.y - (still ? L.cy * 0.24 : 0), pt = L.p; bend(B.Neck, _qa.setFromAxisAngle(UPV, y * 0.36).multiply(_qb.setFromAxisAngle(_s, pt * 0.35))); _s.set(1, 0, 0).applyQuaternion(p.g.quaternion).applyAxisAngle(UPV, L.y); _f.set(0, 0, -1).applyQuaternion(p.g.quaternion).applyAxisAngle(UPV, L.y);
+  bend(H, _qa.setFromAxisAngle(_s, pt * 0.65).multiply(_qb.setFromAxisAngle(UPV, y * 0.64))); if (Math.abs(L.r) > 0.002) bend(H, _qa.setFromAxisAngle(_f, L.r));
+  if (p.dig && d < 9 && Q.name !== 'low') for (let q = 0; q < p.dig.length; q++) { const b = p.dig[q]; b.rotateX((p.perf ? 0.05 : 0.09) * n1(T * 0.8, sd + (q / 3 | 0) * 1.9 + (q % 3) * 0.3)); } }
 // one of them turning to another for a beat, seldom, never two at once
 function glances(dt) { if (!F.pl.some(p => p.perf)) { F.glance = null; return; } if (F.glance) { F.glance.t -= dt; if (F.glance.t <= 0) { F.glance = null; F.nextG = 14 + Math.random() * 22; } return; } F.nextG = (F.nextG === undefined ? 10 : F.nextG) - dt; if (F.nextG > 0) return; const i = Math.floor(Math.random() * 5), to = (i + (Math.random() < 0.5 ? 1 : 4)) % 5; F.glance = { i, to, t: 0.6 + Math.random() * 0.7 }; }
 
@@ -207,7 +223,7 @@ const asks = () => 'find the two halves of its instrument   ' + (F.got[0] + F.go
 // a nudge, once they have asked: where the nearest half still wanted lies (a mark on the compass and a line of words), and with both in hand, the way back to them
 const WAYN = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 function wayTo() { if (F.st !== 'asked' || G.afloat) return null; let tx, tz, what; if (F.got[0] && F.got[1]) { const h = F.pl[4]; tx = h.x; tz = h.z; what = 'both halves in hand: the five are'; } else { let bd = 1e9; for (const h of F.halves) { if (F.got[h.k] || F.taken.includes(h.n)) continue; const d = Math.hypot(h.x - P.x, h.z - P.z); if (d < bd) { bd = d; tx = h.x; tz = h.z; what = HALF[h.k].name + ' lies'; } } if (bd > 1e8) return null; }
-  const dx = tx - P.x, dz = tz - P.z, d = Math.hypot(dx, dz), b = (Math.atan2(dx, -dz) * 180 / Math.PI + 360) % 360; return { b, d, what }; }
+  const dx = tx - P.x, dz = tz - P.z, d = Math.hypot(dx, dz), b = (Math.atan2(dx, -dz) * 180 / Math.PI + 360) % 360; return { b, d, what, x: tx, z: tz, half: !(F.got[0] && F.got[1]) }; }
 G.compassMark = () => { const w = wayTo(); return w ? w.b : null; };
 G.wayHint = () => { const w = wayTo(); if (!w || w.d < 6) return ''; return w.what + ' ' + WAYN[Math.round(w.b / 45) % 8] + ', ' + String(Math.round(w.d / 5) * 5).padStart(3, '\u2007') + ' m'; };
 function fieldOf(p) { const st = F.st; if (F.hook && F.hook.field) { const r = F.hook.field(p); if (r) return r; } if (st === 'waiting') return ['[E] stand before them']; if (st === 'asked') return p.i === 4 && F.got[0] && F.got[1] ? ['[E] give them', asks()] : [asks()];
@@ -240,4 +256,4 @@ part({ name: 'five', at: [0, 500], r: 1500, build() { if (!F.root) { F.root = ne
 
 // for the performance (and anyone else) to hang its own on: field(p) and use(p) asked first; frame(dt) after the five have moved
 const hookOn = h => { F.hook = h; };
-export { F as FIVE, plain as keptFive, restore as restoreFive, state, seatedAt, hands, reach, homes, on, rise, toFire, hookOn, instToWorld, worldToInst, twoBone, sitAt, placesOf, fire as fireOf, COMPA, ANCHOR, REST, WHO, INST, ORDER, allSpots, choose, setClip };
+export { F as FIVE, plain as keptFive, restore as restoreFive, state, seatedAt, hands, reach, homes, on, rise, toFire, hookOn, instToWorld, worldToInst, twoBone, sitAt, placesOf, fire as fireOf, COMPA, ANCHOR, REST, WHO, INST, ORDER, allSpots, choose, setClip, wayTo };

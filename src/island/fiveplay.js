@@ -24,7 +24,7 @@ const LEAD = 0.12, LIFT = 1.5, APART = 0.5, LOWER = 2, RING = 1.6, WRIST = [0, 0
 const S = { placed: null, pf: null, file: null };
 
 // ---------- the field computer: 2.2 m from the fire they sit at, in the gap kept for the walker, its screen turned away from the fire
-function placeComputer() { if (F.st !== 'seated') return; const k = P.z < 340 ? 'camp' : P.z > 560 ? 'isle' : (S.placed || 'isle'); if (S.placed === k) return; const f = fireOf(k), a = COMPA[k], x = f.x + Math.sin(a) * 2.2, z = f.z + Math.cos(a) * 2.2; comp.place([x, groundH(x, z), z], a); S.placed = k; S.at = [x, z]; }
+function placeComputer() { /* it stands by them from the first, whatever they still want: what is written there is what they will play. The same machine, with the same thing written on it, is at camp */ const k = P.z < 340 ? 'camp' : P.z > 560 ? 'isle' : (S.placed || 'isle'); if (S.placed === k) return; const f = fireOf(k), a = COMPA[k], x = f.x + Math.sin(a) * 2.2, z = f.z + Math.cos(a) * 2.2; comp.place([x, groundH(x, z), z], a); S.placed = k; S.at = [x, z]; }
 // leaned out of at their fire with something written on it: it is kept, and they play it, there and then
 comp.on('close', () => { if (F.st !== 'seated' || S.placed !== 'isle' || S.pf || !A.ready) return; const f = fireOf('isle'); if (Math.hypot(P.x - f.x, P.z - f.z) > 14) return; const a = comp.arrangement(); if (!a || !hasNotes(a)) return; if (!comp.saved()) say('Not saved: SAVE on its screen keeps it for the five.', 6); });
 const hasNotes = a => (a.tracks || []).some(T => T.rows ? T.rows.some(r => r.steps.some(v => v)) : (T.notes || []).length > 0);

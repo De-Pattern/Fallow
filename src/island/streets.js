@@ -18,7 +18,9 @@ import { Lamp, bowls } from '../world/sodium.js';
 import { worn } from '../world/worn.js';
 import { streetMaples, streetLight } from './forest2.js';
 import { SEAM } from './index.js';
-import { kit, KIT, poleWood } from './streetkit.js';
+import { kit, KIT, poleWood, one1 } from './streetkit.js';
+import { car } from './cars.js';
+import './yardkit.js';
 
 const V3 = THREE.Vector3, low = () => Q.name === 'low';
 // ---------- materials
@@ -44,7 +46,7 @@ function stand(g, b, sizeXZ, h, many) { const r = b.rect, y = Math.max(groundH(b
   const f = new THREE.Mesh(new THREE.BoxGeometry(r[2] - r[0] - 0.5, 1.6, r[3] - r[1] - 0.5), M.foot); f.position.set((r[0] + r[2]) / 2, y - 0.81, (r[1] + r[3]) / 2); f.receiveShadow = true; g.add(f); colliders.push({ x0: r[0] + 0.5, z0: r[1] + 0.5, x1: r[2] - 0.5, z1: r[3] - 0.5 }); b.y = y; return m; }
 // a point in front of a building: f metres out from its middle toward its face, s metres to its own right
 const front = (b, f, s) => [b.at[0] - Math.sin(b.face) * f + Math.cos(b.face) * (s || 0), b.at[1] - Math.cos(b.face) * f - Math.sin(b.face) * (s || 0)];
-const thing = (g, set, name, size, x, z, yaw, o) => { const m = node(set, name, size); m.position.set(x, groundH(x, z) + ((o && o.up) || 0), z); m.rotation.y = yaw || 0; if (o && o.lean) m.rotation.z = o.lean; g.add(m); if (o && o.obj) addObj(Object.assign({ pos: new V3(x, groundH(x, z) + size[1] * 0.6, z), r: Math.max(0.35, size[0] * 0.5), verbs: 'sr', far: 3, mesh: m }, o.obj)); return m; };
+const thing = (g, set, name, size, x, z, yaw, o) => { const m = KIT.has(name) ? one1(name) : node(set, name, size); m.position.set(x, groundH(x, z) + ((o && o.up) || 0), z); m.rotation.y = yaw || 0; if (o && o.lean) m.rotation.z = o.lean; g.add(m); if (o && o.obj) addObj(Object.assign({ pos: new V3(x, groundH(x, z) + size[1] * 0.6, z), r: Math.max(0.35, size[0] * 0.5), verbs: 'sr', far: 3, mesh: m }, o.obj)); return m; };
 
 const LAMPS = [], LIGHTS = [];
 part({ name: 'streets', at: L.C, r: 270, async build(g) { mats(); LAMPS.length = 0; const R = L.rng(5150);
@@ -78,18 +80,18 @@ await lay(g, M, await isleMat(), L.LOTS.filter(l => !L.TAKEN.has('lot' + l.n)).m
     const MANY = {}, many = (set, name, size, x, z, yaw, o) => { const k = set + '|' + name, y = groundH(x, z); (MANY[k] || (MANY[k] = { set, name, size, list: [] })).list.push({ x, y, z, yaw: yaw || 0, lean: (o && o.lean) || 0 }); if (o && o.obj) addObj(Object.assign({ pos: new V3(x, y + size[1] * 0.6, z), r: Math.max(0.35, size[0] * 0.5), verbs: 'sr', far: 3 }, o.obj)); };
     L.LOTS.forEach((l, i) => { const sz = L.SIZE[l.kind], rz = l.road + l.side * (3 + L.PAVE + 0.5), mk = ['mailbox_red', 'mailbox_grey', 'mailbox_plastic'][i % 3]; many('mailbox_set', mk, [0.3, 1.3, 0.6], l.at[0] - sz[0] * 0.33 + 2.4, rz, l.side < 0 ? Math.PI : 0, { lean: mk === 'mailbox_grey' ? 0.14 : (R() - 0.5) * 0.05, obj: { name: 'a mailbox', mat: 'metal', size: 0.45, isle: mk === 'mailbox_plastic' ? 'hollow plastic' : 'sheet steel mailbox' } });
       const [bx, bz] = front(l, sz[1] / 2 - 1.5, -sz[0] / 2 - 0.7); many('yard_set', i % 2 ? 'wheelie_bin' : 'trash_can', [0.6, 1, 0.6], bx, bz, R() * 6, { obj: { name: i % 2 ? 'a bin on wheels' : 'a dustbin', mat: i % 2 ? 'plastic' : 'metal', size: 0.8, isle: i % 2 ? 'hollow plastic' : 'galvanised bin' } });
-      if (i % 3 === 0) { const [cx, cz] = front(l, sz[1] / 2 + 4.2, sz[0] * 0.33), kind = ['car_sedan', 'car_wagon', 'car_pickup'][(i / 3) % 3 | 0], c = model(kind, [2.3, 1.6, 4.7], { wx: 1 }); c.position.set(cx, groundH(cx, cz) + 0.03, cz); c.rotation.y = l.face + (R() - 0.5) * 0.12; g.add(c); colliders.push({ x: cx, z: cz, r: 1.5 }); addObj({ name: 'a car, left', mat: 'metal', size: 2.2, pos: new V3(cx, groundH(cx, cz) + 0.9, cz), r: 1.6, verbs: 'sr', far: 3.2, isle: 'car body' }); }
+      if (i % 3 === 0) { const [cx, cz] = front(l, sz[1] / 2 + 4.2, sz[0] * 0.33), kind = ['car_sedan', 'car_wagon', 'car_pickup'][(i / 3) % 3 | 0], c = car(kind); c.position.set(cx, groundH(cx, cz) + 0.03, cz); c.rotation.y = l.face + (R() - 0.5) * 0.12; g.add(c); colliders.push({ x: cx, z: cz, r: 1.5 }); addObj({ name: 'a car, left', mat: 'metal', size: 2.2, pos: new V3(cx, groundH(cx, cz) + 0.9, cz), r: 1.6, verbs: 'sr', far: 3.2, isle: 'car body' }); }
       if (i % 5 === 1) { const [hx, hz] = front(l, sz[1] / 2 + 3, sz[0] * 0.33 + 2.2); thing(g, 'yard_set', 'hoop', [1.5, 3.6, 0.6], hx, hz, l.face + Math.PI, { obj: { name: 'a basketball hoop', mat: 'metal', size: 1.4, isle: 'steel hoop and board' } }); }
       if (i % 7 === 3) { const [sx, sz2] = front(l, -sz[1] / 2 - 6, 0); thing(g, 'yard_set', 'swing_set', [3.4, 2.6, 1.8], sx, sz2, l.face, { obj: { name: 'a swing', mat: 'chain', size: 1.2, isle: 'swing chain' } }); }
       if (i % 7 === 5) { const [sx, sz2] = front(l, -sz[1] / 2 - 5, 2); thing(g, 'yard_set', 'slide', [0.8, 2, 2.8], sx, sz2, l.face + 0.6, { obj: { name: 'a slide', mat: 'plastic', size: 1.6, isle: 'hollow plastic' } }); }
       let ff = sz[1] / 2 + 8.5; if (i % 4 === 2) { for (; ff > sz[1] / 2 + 1.5; ff -= 0.5) { let clear = 1; for (let k = -1; k <= 1; k++) { const [qx, qz] = front(l, ff, k * 2.4 - 3); if (L.roadDist(qx, qz).d < 3.2) clear = 0; } if (clear) break; } } if (i % 4 === 2 && ff > sz[1] / 2 + 1.5) for (let k = -1; k <= 1; k++) { const [px, pz] = front(l, ff, k * 2.4 - 3); many('yard_set', 'picket_panel', [2.4, 1.06, 0.1], px, pz, l.face, { lean: (R() - 0.5) * 0.12, obj: { name: 'a picket fence', mat: 'wood', size: 1.1 + 0.12 * k, r: 1.1, isle: 'picket' } }); }
       if (i === 4 || i === 15) { const [px, pz] = front(l, sz[1] / 2 + 5.5, -4); thing(g, 'bicycles', i === 4 ? 'bmx' : 'ten_speed', [1.2, 0.9, 0.5], px, pz, R() * 6, { obj: { name: 'a bicycle', mat: 'metal', size: 0.9, isle: 'bicycle frame' } }); } });
     for (const [x, z, yaw] of [[4.6, 765.4, 0], [-4.6, 774.6, Math.PI], [4.6, 825.4, 0], [-104.6, 774.6, Math.PI], [104.6, 825.4, 0]]) many('yard_set', 'stop_sign', [0.9, 2.7, 0.1], x, z, yaw, { lean: (R() - 0.5) * 0.1, obj: { name: 'a stop sign', mat: 'metal', size: 0.8, isle: 'sheet steel sign' } });
-    thing(g, 'yard_set', 'street_sign', [1.1, 2.7, 1], -4.8, 765.2, 0, { obj: { name: 'a street sign', mat: 'metal', size: 0.7, isle: 'sheet steel sign' } });
+    many('yard_set', 'street_sign', [1.1, 2.7, 1], -4.8, 765.2, 0, { obj: { name: 'a street sign', mat: 'metal', size: 0.7, isle: 'sheet steel sign' } });
     for (const [x, z] of [[4.7, 742], [-104.8, 801], [60, 825.2]]) many('yard_set', 'fire_hydrant', [0.56, 0.92, 0.4], x, z, R() * 6, { obj: { name: 'a hydrant', mat: 'iron', size: 0.7, isle: 'cast iron hydrant' } });
     thing(g, 'yard_set', 'bus_shelter', [2.9, 2.4, 1.5], 7.2, 728, -Math.PI / 2, { obj: { name: 'a bus shelter', mat: 'glass', size: 2, isle: 'scratched acrylic' } }); many('yard_set', 'phone_booth', [0.5, 1.75, 0.5], -5.6, 734, Math.PI / 2, { obj: { name: 'a telephone', mat: 'metal', size: 0.6, isle: 'payphone' } });
     for (let k = 0; k < 7; k++) { const x = -160 + k * 3.02; many('yard_set', 'chainlink_panel', [3, 1.93, 0.1], x, 1003.2, 0, { obj: { name: 'a wire fence', mat: 'fence', size: 1.6 + 0.25 * k, r: 1.3, verbs: 'srb', isle: 'chain-link' } }); }
-    for (const [x, z, kind] of [[-176, 1030, 'car_wagon'], [-131, 1046, 'car_sedan']]) { const c = model(kind, [2.3, 1.6, 4.7], { wx: 1 }); c.position.set(x, groundH(x, z) + 0.07, z); c.rotation.y = R() * 6; g.add(c); colliders.push({ x, z, r: 1.5 }); addObj({ name: 'a car, left', mat: 'metal', size: 2.2, pos: new V3(x, groundH(x, z) + 0.9, z), r: 1.6, verbs: 'sr', far: 3.2, isle: 'car body' }); }
+    for (const [x, z, kind] of [[-176, 1030, 'car_wagon'], [-131, 1046, 'car_sedan']]) { const c = car(kind); c.position.set(x, groundH(x, z) + 0.07, z); c.rotation.y = R() * 6; g.add(c); colliders.push({ x, z, r: 1.5 }); addObj({ name: 'a car, left', mat: 'metal', size: 2.2, pos: new V3(x, groundH(x, z) + 0.9, z), r: 1.6, verbs: 'sr', far: 3.2, isle: 'car body' }); }
     for (const k in MANY) { const q = MANY[k]; g.add(KIT.has(q.name) ? kit(q.name, q.list) : flock(q.set, q.list, { part: q.name, size: q.size, wx: 1 })); }
     // all of it takes the lamps' light
     lamps.litAll(g); g.traverse(c => { if (c.ready) lamps.litAll(c); }); },
