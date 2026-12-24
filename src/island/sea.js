@@ -1,5 +1,6 @@
 // The sea: one sheet of the game's own water all round the country and the island, tilted by wind and rain and by whatever touches it, as the pond is. Three places on the
 // crossing where it is suddenly clear, and far down in each a dead tree bigger than any on land. Near both shores, things that stand out of the shallows.
+import { reedIsland } from './reeds.js';
 import * as THREE from 'three';
 import { Q } from '../core/quality.js';
 import { scene } from '../world/gfx.js';
@@ -56,7 +57,7 @@ const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s
 // places round a shore where the water is as deep as a kind wants: walked outward along rays from the land until the depth fits
 function scatter(g, n, seed, cx, cz, r0, r1, keepOff) { const R = rng(seed); let made = 0; for (let tries = 0; tries < n * 14 && made < n; tries++) { const k = KINDS[Math.floor(R() * KINDS.length)], a = R() * 6.2832, want = k[5] + R() * (k[6] - k[5]); let hit = null;
     for (let r = r0; r < r1; r += 1.5) { const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, d = depth(x, z); if (d >= want) { if (d < want + 3) hit = [x, z]; break; } } if (!hit) continue;
-    if (keepOff.some(([x, z, d]) => Math.hypot(hit[0] - x, hit[1] - z) < d)) continue; const m = node('water_stakes', k[0], k[1]); m.position.set(hit[0], SEA_Y - 0.12, hit[1]); m.rotation.y = R() * 6.2832; m.rotation.z = (R() - 0.5) * (k[0] === 'reed_island' ? 0.02 : 0.16); g.add(m);
+    if (keepOff.some(([x, z, d]) => Math.hypot(hit[0] - x, hit[1] - z) < d)) continue; const m = k[0] === 'reed_island' ? reedIsland(tries) : node('water_stakes', k[0], k[1]); m.position.set(hit[0], SEA_Y - 0.12, hit[1]); m.rotation.y = R() * 6.2832; m.rotation.z = (R() - 0.5) * (k[0] === 'reed_island' ? 0.02 : 0.16); g.add(m);
     addObj({ name: k[4], mat: k[2], size: k[3], pos: new THREE.Vector3(hit[0], SEA_Y + k[1][1] * 0.5, hit[1]), r: Math.max(0.5, k[1][0] * 0.4), verbs: k[2] === 'reed' ? 'srk' : 'sr', far: 3.4, mesh: m, isle: k[0] === 'reed_island' ? 'reed' : k[0] === 'sign_top' ? 'sheet steel sign' : 'stake' }); made++; } return made; }
 const few = () => Q.name === 'low' ? 0.45 : 1;
 part({ name: 'shallows-main', at: [0, 0], r: 330, build(g) { scatter(g, Math.round(60 * few()), 4101, 0, 0, 250, 450, [[DOCKS.main[0], DOCKS.main[1] + 6, 16]]); } });
