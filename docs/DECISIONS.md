@@ -286,3 +286,19 @@ Each is one voice distilled from the public source of one of the owner's instrum
 - **The lens's colour fringe is a third of what it was** by day: against darker needles it showed as purple. In the dream and under water it is as it was.
 - **The wood on the island froze the game for 15 s or more on first coming to it (0.42 as well)**: it brought two real lamps, and one more lamp makes every material again. It borrows the warehouse's two now.
 - **The cave's making stopped the game for up to 12 s at a time**: every crystal was tried against every triangle. The same rays through a grid give the same answers about fifty times sooner.
+
+## After the realism pass (24 December 2026)
+
+- **The webs** are worked out thread by thread now, tied to both posts, in place of the made model with wires drawn over it. What a strand plays, its pitch and the round of the web are as they were: only the look is new.
+- **A marked part in the arranger** works as in the usual recording programs: drag along the bar numbers, LOOP goes round it. A copy made with all the tracks shown pushes what follows along, so that nothing is lost; one made in a single track covers what was there, so that the track stays in time with the others. The five by the fire always play the whole.
+- **LOOP and a click on the bar numbers** take effect while it plays; before, they waited for the next PLAY.
+- **The saw** is stuck in a cut through the rim of its stump, handle outside, blade rising; bowed, only the free part of the blade bends.
+- The panels on the patch trees are hollows cut into the trunk (`opening`, `carve` in forest.js): a hand-cut outline, sloped walls through pale wood, gouge strokes, a seat cut for every knob and lamp. The close view was not changed.
+- Every rope between trees has one of twelve dull colours (`DYES`), shown in its ring in the close view and in the list; a new one never takes a colour already on either of its trees while there is another. Colours are kept in a saved game; ropes in older games are given one. A kind of tree that stands nowhere can be chosen in the list: a tree with no rope and its voice down becomes it.
+- Snow and wet on models (`wxPatch`) follow the smooth normal, not each flat triangle, and their edge is broken by soft noise in place of squares. The sheet over the two cars is rounded when it loads (`src/world/cloth.js`).
+- **B with the keys up** blows what the keyboard is playing, even when the eye has slid off it, as often as it is pressed; the space bar does the same, since some keyboards cannot send B with certain notes held. While the keys are up the player breathes in and goes on for as long as the key is held; without them a breath still runs out.
+- **The ice cones** offer only the blowing from a step away and more once you stand over them; scraping is gone from them.
+- **The way back out of the Pale** is black open water with a broken edge and loose plates, no longer a square.
+- **The igloo's inside** is built in code (`snowhouse.js`); of the made one only the glove is kept. The television is 0.76 m wide, about twice what it was.
+- **The urchin** has a new shell and spines on the made one's joints; sliding follows the real long spine (it used to follow a short one).
+- **The tapes**: 1 to 7 are staged films, 8 is the igloo itself with somebody standing where you stand, 9 and 10 are real pictures of the player's own screen from above the ice and under it, with a figure added near the end. The pictures never leave the game. Loaded saves keep them at half size.

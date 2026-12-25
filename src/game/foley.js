@@ -16,6 +16,7 @@ import { sd, touch, give, blowDefs, postEvent } from './hands.js';
 import { HOOKS } from './input.js';
 import { kettle } from './first.js';
 import { BOW } from './bowarm.js';
+import { block as sawBlock, limber, lean } from './sawcut.js';
 
 const V3 = THREE.Vector3, FO = { things: [], holders: [], n: 0, hits: 0, splits: 0, snaps: 0, cracks: 0, pours: 0, tray: null, ice: null, day: 0 };
 const hash = (a, b) => { const s = Math.sin(a * 91.7 + b * 47.3) * 43758.5453; return s - Math.floor(s); };
@@ -135,9 +136,9 @@ flat('strap', 'a leather strap', 'leather_strap', BX - 0.74, BY + 0.002, BZ - 0.
 const MTH = [['reed', 'cane reed', 'cane_reed', -0.52, { name: 'cane reed', mat: 'reed', size: 0.2, role: 'mouth', mouth: 'reed' }], ['cup', 'cup mouthpiece', 'cup_mouthpiece', 0.48, { name: 'cup mouthpiece', mat: 'brass', size: 0.2, role: 'mouth', mouth: 'cup' }]]
   .map(([id, name, m, x, take]) => flat(id, 'a ' + name, m, BX + x, BY + 0.012, BZ + 0.26, 0.4, 1, 0.09, { mat: take.mat, size: 0.2, pri: 0.25, fol: { kind: 'mouth' }, mouth: take }));
 for (const o of MTH) o.field = () => ['[F] take one: it goes on the end of a pipe, at the table', '[LMB] buzz it'];
-{ const x = BX + 1.75, z = BZ - 0.5, y = groundH(x, z); mesh(cyl(0.2, 0.25, 0.5, 11), MAT3.bark, x, y + 0.22, z); mesh(cyl(0.195, 0.2, 0.012, 11), MAT3.wood, x, y + 0.475, z); colliders.push({ x, z, r: 0.25 });
-  const h = holder('hand_saw', x, y + 0.5, z, 0, 1); h.g.rotation.set(0, 0.6, Math.PI / 2, 'YXZ');
-  FO.saw = thing('saw', { name: 'a saw, its handle wedged in a stump', mat: 'tine', size: 0.9, mesh: h.g, pos: new V3(x, y + 0.95, z), r: 0.32, verbs: 'srb', saw: 1, d: { ring: 0.6 } }); FO.sawH = h; }
+{ const x = BX + 1.75, z = BZ - 0.5, y = groundH(x, z), B = sawBlock(x, y, z, 0.3); colliders.push({ x, z, r: 0.25 });
+  const h = holder('hand_saw', B.off[0], B.off[1], B.off[2], 0, 1, B.tilt);
+  FO.saw = thing('saw', { name: 'a saw, stuck fast in a stump', mat: 'tine', size: 0.9, mesh: h.g, pos: B.hand, r: 0.32, verbs: 'srb', saw: 1, d: { ring: 0.6 } }); FO.sawH = h; }
 
 // ---- the tarn
 const ICE = { y: TARN.y + 0.035, n: 0, N: 2600, q: [], strain: 0, groan: 6, after: 0 }, TX = TARN.x, TZ = TARN.z; U.clear.value[12].set(TX, TZ, TARN.r + 2);
@@ -241,7 +242,7 @@ function updateFoley(dt) {
   for (const o of SQ) { const h = o.sq.h, tgt = was === o ? 1 - 0.09 * (o.sqz || 0) * (0.4 + 0.6 * o.fol.soft) : 1, b = 0.07 * dent(o); let y = h.g.scale.y / h.s; y += (tgt * (1 - b) - y) * Math.min(1, dt * 14); const w = Math.sqrt(2 - y); h.g.scale.set(h.s * w, h.s * y, h.s * w); }
   for (const o of FO.things) if (o.lay) { const g = o.lay.g, k = was === o ? BOW.p : 0, b = 0.12 * dent(o), s = o.lay.s; g.scale.set(s * (1 - 0.12 * k), s * (1 - 0.25 * k + b), s * (1 + 0.05 * k)); if (k) g.rotation.y += BOW.v * dt * 0.6; }
   for (const o of ST) if (was !== o && o.sk.b > 0) { o.sk.b = Math.max(0, o.sk.b - dt * 2.5); if (!o.sk.gone) o.sk.h.g.rotation.z = 0.75 * o.sk.b; }
-  if (FO.sawH.m) { sway += ((BOW.on && BOW.o === FO.saw ? BOW.p : 0) - sway) * Math.min(1, dt * 8); FO.sawH.g.rotation.x = 0.28 * sway; }
+  if (FO.sawH.m) { if (FO.sawH.bent !== FO.sawH.m) { FO.sawH.bent = FO.sawH.m; limber(FO.sawH.m); } sway += ((BOW.on && BOW.o === FO.saw ? BOW.p : 0) - sway) * Math.min(1, dt * 8); lean.value = sway; }
   // the ice is wherever the look meets it
   const o = FO.ice; if (!(BOW.on && BOW.o === o)) { const cp = Math.cos(P.pitch), dy = Math.sin(P.pitch), t = dy < -0.12 ? (ICE.y - eye.y) / dy : 99, x = eye.x - Math.sin(P.yaw) * cp * t, z = eye.z - Math.cos(P.yaw) * cp * t; if (t < 3.4 && onIce(x, z)) o.pos.set(x, ICE.y, z); else o.pos.y = -999; }
   if (onIce(P.x, P.z)) { ICE.groan -= dt * (P.speed > 1 ? 2 : 0.6); if (ICE.groan < 0) { ICE.groan = 5 + 9 * Math.random(); const a = Math.random() * 6.3, r = 2 + 4 * Math.random(); iceEv(Math.random() < 0.55 ? 'groan' : 'pew', P.x + Math.cos(a) * r, P.z + Math.sin(a) * r, { vel: 0.35 + 0.4 * Math.random() }); if (P.speed > 4) crackAt(P.x, P.z, 0.7); } }

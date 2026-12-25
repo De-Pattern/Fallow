@@ -18,6 +18,7 @@ import * as lamps from '../island/lamps.js';
 import { sq, trailX, WALLS, AREAS, areaAt } from './plancore.js';
 import { glaciers, GL } from './glacier.js';
 import { line, post, cables } from './posts.js';
+import { fine, water, plates } from './hole.js';
 
 const V3 = THREE.Vector3, N = NORTH, LOW = Q.name === 'low', TAU = Math.PI * 2;
 // where things are, from the middle (x east, z south): every other file of the place reads these
@@ -66,9 +67,10 @@ function floorMat() { const m = new THREE.MeshStandardMaterial({ color: 0xffffff
           // dark water gathered round it, the frills thin and pale at their ends, the flesh dim, each plate a shade darker with a wet edge where it lifts from the next
           c=mix(c,mix(c,water,.75),smoothstep(.03,.7,wide)*see*.6); { float rp=.5+.5*sin(p.x*.62+p.y*.5-nT*1.7+3.*g1); c=mix(c,vec3(.045,.072,.08)*(.6+.9*rp),frill*see*(.55+.25*rp)); } c=mix(c,vec3(.042,.068,.072)+vec3(.03,.05,.05)*glint*(1.-fthD),flesh*see*.93);
           float ed=clamp(s.r*(1.-s.r)*3.2,0.,1.); c=mix(c,vec3(.006,.012,.015)+vec3(.05,.075,.075)*ed*(1.-.7*fthD)*(.5+.5*glint),plate*see*.94); } }
+      { float hz=smoothstep(-1303.,-1299.,p.y)*smoothstep(15.,11.,abs(p.x)); c=mix(c,vec3(.03,.075,.088),hz*smoothstep(-60.03,-60.27,vNw.y)*.85); c*=1.-hz*.93*smoothstep(-60.4,-62.2,vNw.y); }
       diffuseColor.rgb=c; }`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.6,.52,nClear),.96,nSnow);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), r1=cross(sy,normal), r2=cross(normal,sx); float dt=dot(sx,r1), fa=1.-smoothstep(14.,46.,length(vViewPosition)); vec3 gr=sign(dt)*(dFdx(nHt)*r1+dFdy(nHt)*r2)*fa; normal=normalize(abs(dt)*normal-gr); }'); };
   m.customProgramCacheKey = () => 'north-floor'; return m; }
-function floor(g) { const W = 600, n = LOW ? 150 : 220, geo = new THREE.PlaneGeometry(W, W, n, n).rotateX(-Math.PI / 2), p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, groundH(N.x + p.getX(i), N.z + p.getZ(i))); geo.computeVertexNormals();
+function floor(g) { const W = 600, n = LOW ? 150 : 220, geo = new THREE.PlaneGeometry(W, W, n, n).rotateX(-Math.PI / 2), p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, groundH(N.x + p.getX(i), N.z + p.getZ(i))); fine(geo, W, n);
   const m = new THREE.Mesh(geo, lamps.lit(floorMat())); m.position.set(N.x, 0, N.z); m.receiveShadow = true; m.name = 'north floor'; m.farKeep = 1; g.add(m); NP.floor = m;
   // the cracks themselves: thin dark seams let into the ice, blue far down
   const cm = new THREE.MeshStandardMaterial({ color: 0x06121f, roughness: 0.25, metalness: 0, emissive: 0x0a2a4a, emissiveIntensity: 0.18, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); const pos = [], idx = [];
@@ -78,7 +80,7 @@ function floor(g) { const W = 600, n = LOW ? 150 : 220, geo = new THREE.PlaneGeo
         const jag = (fbm(x0 * 1.9 + 3, z0 * 1.9, 2) - 0.5) * 0.22, w = open * (0.012 + 0.13 * Math.pow(fbm(x0 * 0.7, z0 * 0.7 + 9, 2), 1.6)), wl = w * (0.6 + 0.8 * fbm(x0 * 5, z0 * 5, 1)), wr = w * (0.6 + 0.8 * fbm(x0 * 5 + 40, z0 * 5, 1)), xl = x0 + nx * (jag - wl), zl = z0 + nz * (jag - wl), xr = x0 + nx * (jag + wr), zr = z0 + nz * (jag + wr), b = pos.length / 3; pos.push(xl, onFloor(xl, zl) + 0.006, zl, xr, onFloor(xr, zr) + 0.006, zr); if (last >= 0) idx.push(last, b, last + 1, last + 1, b, b + 1); last = b; } } }
   const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); cg.setIndex(idx); cg.computeVertexNormals(); const cr = new THREE.Mesh(cg, cm); cr.name = 'cracks'; cr.farKeep = 1; g.add(cr);
   // the pool: black water under a skin of slush, running under the wall
-  const pl = N.pool, wm = wavy(new THREE.MeshStandardMaterial({ color: 0x04080a, roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.82, envMapIntensity: 0.9 }), { name: 'north', noise: NOISE, rings: RINGS }), wg = new THREE.PlaneGeometry(pl.w * 2 + 5, 34).rotateX(-Math.PI / 2), w = new THREE.Mesh(wg, wm); w.position.set(pl.x, pl.y, pl.z + 6); w.renderOrder = 2; w.farKeep = 1; g.add(w); NP.water = w; }
+  const pl = N.pool, wm = wavy(new THREE.MeshStandardMaterial({ color: 0x020507, roughness: 0.07, metalness: 0, transparent: true, vertexColors: true, envMapIntensity: 0.55 }), { name: 'north', noise: NOISE, rings: RINGS }), w = new THREE.Mesh(water(), wm), br = new THREE.Mesh(plates(), lamps.lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0 }))); br.name = 'broken ice'; br.castShadow = br.receiveShadow = true; br.farKeep = 1; g.add(br); w.position.set(pl.x, pl.y, pl.z + 6); w.renderOrder = 2; w.farKeep = 1; g.add(w); NP.water = w; }
 
 // ---------- the sky: a picture thrown on the inside of the wall. Drawn small, a few times a second, and blended between drawings; the whole of it is turned by NP.skyQ
 const AUR = `uniform float t; uniform vec2 seed; varying vec2 vUv;
@@ -167,6 +169,7 @@ function way(dt) { const here = inNorth(P), lane = inLane(P), gy = groundH(P.x, 
     else if (here && NP.out && P.z > N.pool.z - 0.5) { P.x = NLANE.x + (P.x - N.pool.x) * 0.5; { let z = NLANE.z - 26; while (z > NLANE.z - 60 && SEA_Y - groundH(P.x, z) < 2.75) z -= 0.25; P.z = z; } P.y = groundH(P.x, P.z); P.vy = 0; if (Math.cos(P.yaw) > -0.3) P.yaw = Math.PI; LANE.ok = LANE.clk; NP.moved = performance.now(); NP.crossings = (NP.crossings || 0) + 1; leave(); } }
   // come up first: until they have stood on the ice the water carries them toward it whichever way they walk, and will not take them home again (turned about in the dark, one was put back ashore)
   if (inNorth(P) && NP.out === false) { if (P.z < N.pool.z - 7.7) NP.out = true; else { NP.rise = Math.min(P.z, NP.rise === undefined ? P.z : NP.rise) - Math.min(dt, 0.1) * 1.1; P.z = NP.rise; } }
+  if (NP.in && NP.out && !NP.toldWay && NP.murk < 0.02 && Math.hypot(P.x - N.pool.x, P.z - N.pool.z) < 15 && P.z < N.pool.z - 8 && Math.cos(P.yaw) < -0.5) { NP.toldWay = 1; say('The hole you came up by. It goes down, and back to the north shore.', 6); }
   const m = NP.murk; MURK.style.display = m > 0.004 ? 'block' : 'none'; if (m > 0.004) MURK.style.opacity = (m * m * 0.985).toFixed(3); }
 const KEPT = { wt: null, env: null, envI: 1, map: null, mapAt: null };
 keep('north-named', () => NP.named ? 1 : 0, v => { NP.named = v ? 1 : 0; });

@@ -52,7 +52,7 @@ function stop() { if (!BR.o) return; post({ type: 'sus', key: BR.key, d: { mat: 
 // every frame: o is what is being blown at, or null
 function blow(o, dt) {
   if (o !== BR.o) { stop(); if (!o) return; BR.o = o; BR.key = o.id + 'w'; BR.t = 0; BR.gain = rr(0.84, 1.16); BR.det = Math.pow(2, rr(-9, 9) / 1200); BR.tng = performance.now() - BR.endT < 380 ? 1 : 0; BR.cls = kindOf(o)[0]; BR.walk = 0; BR.lung = rr(6, 9); BR.n++; A.hark(o.name); }
-  if (!o) return; BR.t += dt; BR.walk += (rr(-1, 1) - BR.walk) * Math.min(1, dt * 1.6); const want = keys.ShiftLeft ? 1 : BR.s, len = BR.lung / (0.45 + want), out = BR.t < len ? 1 : Math.max(0, 1 - (BR.t - len) / 1.6);
+  if (!o) return; BR.t += dt; if (G.keysMode && BR.t > BR.lung / (0.45 + (keys.ShiftLeft ? 1 : BR.s)) + 0.9) { BR.t = 0; BR.tng = 0; BR.lung = rr(6, 9); BR.gain = rr(0.9, 1.1); BR.again = (BR.again || 0) + 1; }   /* while the keys are an instrument the player breathes in and goes on, as long as the key is held */ BR.walk += (rr(-1, 1) - BR.walk) * Math.min(1, dt * 1.6); const want = keys.ShiftLeft ? 1 : BR.s, len = BR.lung / (0.45 + want), out = BR.t < len ? 1 : Math.max(0, 1 - (BR.t - len) / 1.6);
   const s = clamp(want * BR.gain * (1 + 0.14 * BR.walk) * out, 0, 1); BR.cur = s; const [kind, d, amt] = defOf(o, BR.cls, s); BR.kind = kind; d.tng = BR.tng; BR.last = [BR.cls, kind, +s.toFixed(3), d.bk];
   if (s < 0.02) { post({ type: 'sus', key: BR.key, d: { mat: 'air' }, kind, amt: 0 }); return; } post({ type: 'sus', key: BR.key, d: BR.keyR && BR.keyR !== 1 ? Object.assign({}, d, { tune: (d.tune || 1) * BR.keyR }) : d, kind, amt: amt === undefined ? 1 : amt }); touch(BR.key, o);
 }

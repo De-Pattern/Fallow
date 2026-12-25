@@ -2,6 +2,7 @@
 // of snow or frost over its body (the skin makes the first instant of a blow, the body the ring; where the skin has worn off the bare body answers). The breathing holes
 // are blown into, with the wheel as the breath's pressure; the kelp's rods and the urchin's long spine are slid along; the cracks in the floor sing when struck.
 import * as THREE from 'three';
+import { rebuild } from './urchin.js';
 import { NORTH, groundH } from '../world/land.js';
 import { addObj, colliders } from '../world/things.js';
 import { post, A } from '../core/audio.js';
@@ -11,7 +12,7 @@ import { G, P, keys, eye } from '../game/state.js';
 import { touch } from '../game/hands.js';
 import { part, model, rest } from '../island/index.js';
 import * as lamps from '../island/lamps.js';
-import { NP, PLAN, snowAt, CRACKS } from './place.js';
+import { NP, PLAN, snowAt, CRACKS } from './place.js'; import { camera } from '../world/gfx.js';
 import { NOISE, RINGS } from '../world/ground.js';
 import { wavy } from '../world/ripples.js';
 import { well } from './well.js';
@@ -26,7 +27,7 @@ NP.play = PL;
 // something has sounded at a place: whoever lives here may care (the Fathom, the Keepers, the Projector, the runners, the log for the tapes)
 const heard = (kind, pos, lv, o) => { for (const f of NP.hooks) if (f.heard) f.heard(kind, pos, lv, o); };
 NP.heardAt = heard;
-const _b = new THREE.Box3(), _v = new V3();
+const _b = new THREE.Box3(), _v = new V3(), _c = new V3();
 const find = (root, name) => { let hit = null; root.traverse(c => { if (!hit && (c.name === name || (c.userData && c.userData.name === name))) hit = c; }); return hit; };
 const boxOf = n => { n.updateWorldMatrix(true, true); _b.setFromObject(n); return { c: _b.getCenter(new V3()), s: _b.getSize(new V3()), min: _b.min.clone(), max: _b.max.clone() }; };
 // a model on the ground at a place (x east and z south of the middle), sunk a little, turned, scaled; it takes the lamps' light and the snow that settles
@@ -55,11 +56,12 @@ let _wm = null; const waterM = () => _wm || (_wm = wavy(new THREE.MeshStandardMa
 async function holes(g) { PL.holes.length = 0; for (const h of PLAN.holes) { const K = HOLE[h.k], t = await put(g, 'breathing_hole_' + h.k, h.x - N.x, h.z - N.z, { yaw: h.yaw, s: h.s, sink: 0.06 }), m = t.m; await rest();
     const cr = find(m, 'crater'), wa = find(m, 'water'), bx = cr ? boxOf(cr) : { c: new V3(h.x, t.y + K.top * h.s, h.z), s: new V3(1, 0.3, 1) }, craters = h.k === 'c' ? [[-0.55, 0.1, 0.3, 1], [0.5, 0, -0.35, 1.19], [0.05, -0.08, 0.62, 1.5]] : [[0, 0, 0, 1]];
     colliders.push({ x: h.x, z: h.z, r: (h.k === 'd' ? 2.2 : h.k === 'a' ? 1.3 : 0.85) * h.s });
-    ice('an ice cone', 'hollowice', (h.k === 'd' ? 2.6 : h.k === 'a' ? 1.7 : 1.1) * h.s, new V3(h.x, t.y + Math.min(1.2, K.top * h.s * 0.6), h.z), (h.k === 'd' ? 2.4 : 1.2) * h.s, 0.75);
+    // the cone is not a thing of its own to the hand: wherever on it one looks, from as far as it can be reached, it is the hole that answers (of three, the one looked at)
+    const mine = [], cone = ice('an ice cone', 'hollowice', (h.k === 'd' ? 2.6 : h.k === 'a' ? 1.7 : 1.1) * h.s, new V3(h.x, t.y + Math.min(1.2, K.top * h.s * 0.6), h.z), (h.k === 'd' ? 2.4 : 1.2) * h.s, 0.75);
     craters.forEach(([ox, oy, oz, tune], ci) => { const c = Math.cos(h.yaw), s = Math.sin(h.yaw), px = h.k === 'c' ? h.x + (ox * c + oz * s) * h.s : bx.c.x, pz = h.k === 'c' ? h.z + (-ox * s + oz * c) * h.s : bx.c.z, py = h.k === 'c' ? t.y + (K.top + oy) * h.s : bx.max ? bx.max.y - 0.04 : bx.c.y, f0 = K.f0 * tune / Math.pow(h.s, 1.1);
       const sp = []; for (let i = 0; i < 3; i++) { const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistTex(), color: 0xb9c6ca, transparent: true, opacity: 0, depthWrite: false, fog: false })); q.position.set(px, py, pz); q.renderOrder = 5; g.add(q); sp.push({ q, t: i / 3 }); }
-      const o = addObj({ name: h.k === 'c' ? 'a small breathing hole' : h.k === 'b' ? 'a breathing hole' : 'a great breathing hole', mat: 'hollowice', size: 1.2 * h.s, pos: new V3(px, py, pz), r: (h.k === 'd' ? 1.2 : h.k === 'a' ? 0.9 : h.k === 'b' ? 0.5 : 0.32) * h.s, verbs: 'srw', far: h.k === 'd' ? 4.4 : 3.2, d: { mat: 'hollowice', size: 1.3 * h.s }, blow: 1, blowWord: K.word });
-      const WL = wa && h.k !== 'c' ? well(g, m, wa, px, pz, py, Math.max(0.25, Math.min(boxOf(wa).s.x, boxOf(wa).s.z) / 2), waterM()) : null, H = { o, WL, k: h.k, mode: K.mode, f0, size: h.s * (h.k === 'd' ? 2.4 : h.k === 'a' ? 1.5 : 1), rf: K.rf, id: 'hole' + PL.holes.length, pos: [px, py, pz], sp, wa: ci === 0 ? wa : null, wy: wa ? wa.position.y : 0, m, ph: Math.random() * 6, pr: 0, on: 0, spit: 20 + 60 * Math.random(), gur: 3 + 6 * Math.random(), spray: [], shake: 0 }; o.hole = H; PL.holes.push(H);
+      const o = addObj({ name: h.k === 'c' ? 'a small breathing hole' : h.k === 'b' ? 'a breathing hole' : 'a great breathing hole', mat: 'hollowice', size: 1.2 * h.s, pos: new V3(px, py, pz), r: (h.k === 'd' ? 1.2 : h.k === 'a' ? 0.9 : h.k === 'b' ? 0.5 : 0.32) * h.s, verbs: 'sw', far: h.k === 'd' ? 4.4 : 3.2, d: { mat: 'hollowice', size: 1.3 * h.s }, blow: 1, blowWord: K.word });
+      const WL = wa && h.k !== 'c' ? well(g, m, wa, px, pz, py, Math.max(0.25, Math.min(boxOf(wa).s.x, boxOf(wa).s.z) / 2), waterM()) : null, H = { o, WL, k: h.k, mode: K.mode, f0, size: h.s * (h.k === 'd' ? 2.4 : h.k === 'a' ? 1.5 : 1), rf: K.rf, id: 'hole' + PL.holes.length, pos: [px, py, pz], sp, wa: ci === 0 ? wa : null, wy: wa ? wa.position.y : 0, m, ph: Math.random() * 6, pr: 0, on: 0, spit: 20 + 60 * Math.random(), gur: 3 + 6 * Math.random(), spray: [], shake: 0 }; o.hole = H; PL.holes.push(H); mine.push(o); if (cone) cone.as = () => mine.length < 2 ? mine[0] : mine.reduce((a, b) => { const k = q => { camera.getWorldDirection(_v); return _v.angleTo(_c.copy(q.pos).sub(eye)); }; return k(b) < k(a) ? b : a; });
       o.pre = (d, v) => { post({ type: 'bubble', f: 220 + 400 * Math.random(), a: 0.12 * v, p: H.pos }); heard('strike', o.pos, v, o); return null; }; }); } }
 // the wheel while a hole is blown: the pressure, moved smoothly
 addEventListener('wheel', e => { if (!PL.blown || G.panel) return; PL.pr = clamp(PL.pr - Math.sign(e.deltaY) * 0.07, 0.08, 1); e.stopImmediatePropagation(); }, { capture: true, passive: true });
@@ -101,13 +103,13 @@ async function kelp(g) { const t = await put(g, 'frozen_kelp', -120, -20, { yaw:
 function kelpFrame(dt, t) { const K = PL.kelp; if (!K) return; for (const R of K.rods) { if (R.sh > 0.002) { R.sh *= Math.exp(-dt * 1.4); R.nd.rotation.x = R.rot.x + R.sh * 0.03 * Math.sin(t * (70 + R.i * 9)); R.nd.rotation.z = R.rot.z + R.sh * 0.03 * Math.sin(t * (83 + R.i * 7) + 1); R.moved = 1; } else if (R.moved) { R.moved = 0; R.nd.rotation.copy(R.rot); } } }
 
 // ---------- the spine urchin: one long spine slid along (the engine's `spine`), the short ones struck
-async function urchin(g) { const t = await put(g, 'spine_urchin', 95, 70, { yaw: -0.4 }), m = t.m, U = PL.urchin = { id: 'urchin', pos: [t.x, t.y + 0.8, t.z], on: 0, m, sh: 0 }; colliders.push({ x: t.x, z: t.z, r: 0.75 }); let long = null, best = 0; const sp = [];
-  for (let i = 1; i <= 12; i++) { const nd = find(m, 'spine_' + String(i).padStart(2, '0')); if (!nd) continue; const b = boxOf(nd), L = b.s.length(); sp.push({ nd, b, L }); if (L > best) { best = L; long = sp[sp.length - 1]; } }
+async function urchin(g) { const t = await put(g, 'spine_urchin', 95, 70, { yaw: -0.4 }), m = t.m, grown = rebuild(m), U = PL.urchin = { id: 'urchin', pos: [t.x, t.y + 0.8, t.z], on: 0, m, sh: 0 }; colliders.push({ x: t.x, z: t.z, r: 0.75 }); const sp = [];
+  for (let i = 1; i <= 12; i++) { const nd = find(m, 'spine_' + String(i).padStart(2, '0')); if (!nd) continue; const b = boxOf(nd), L = b.s.length(); sp.push({ nd, b, L }); }
   const shell = ice('the urchin\'s shell', 'hollowice', 1.3, new V3(t.x, t.y + 0.55, t.z), 0.65, 0.3, { far: 3.2 }); shell.pre = (d, v) => { for (let i = 0; i < 2; i++) post({ type: 'at', dt: 0.04 + i * 0.09, m: { type: 'bubble', f: 180 + 260 * Math.random(), a: 0.09 * v, p: U.pos } }); return null; };
-  for (const s of sp) { if (s === long) continue; thing('a short spine', 'icicle', clamp(s.L, 0.3, 1.2), s.b.c.clone(), Math.max(0.1, s.L * 0.25), { far: 3 }); }
-  if (!long) return; const b = long.b, c0 = new V3(t.x, t.y + 0.7, t.z), ends = [b.min.clone(), b.max.clone()]; const axis = b.s.x > b.s.z ? 'x' : 'z'; let p0 = b.c.clone(), p1 = b.c.clone(); p0[axis] = b.min[axis]; p1[axis] = b.max[axis]; p0.y = b.min.y + 0.1 * b.s.y; p1.y = b.max.y - 0.1 * b.s.y; if (p0.distanceTo(c0) > p1.distanceTo(c0)) { const q = p0; p0 = p1; p1 = q; p0.y = b.min.y + 0.1 * b.s.y; p1.y = b.max.y - 0.1 * b.s.y; } void ends; U.p0 = p0; U.p1 = p1; U.nd = long.nd; U.rot = long.nd.rotation.clone();
-  const o = addObj({ name: 'the long spine', mat: 'icicle', size: 2, pos: p0.clone().lerp(p1, 0.5), r: 0.5, verbs: 's', far: 3.6, d: { mat: 'icicle', size: 2.2 } }); U.o = o;
-  o.slide = (B, dt) => { if (!U.on) { U.on = 1; coldOn('spine', U.id, { pos: U.pos, rf: 10, g: 0.9, p: { f0: 73, x: B.x, v: 0, pr: B.p } }); A.hark(o.name); touch(o.id, o); PL.n++; } U.x = B.x; U.sh = Math.max(U.sh, B.v); G.slideAt = _v.copy(U.p0).lerp(U.p1, clamp(B.x, 0, 1)).clone(); U.bt = (U.bt || 0) - dt; if (U.bt < 0) { U.bt = 0.03; coldSet(U.id, { p: { x: +B.x.toFixed(4), v: +clamp(Math.max(B.v, 0.12), 0, 1.4).toFixed(3), pr: +B.p.toFixed(3) } }); } heard('slide', o.pos, B.v, o); };
+  for (const s of sp) thing('a short spine', 'icicle', clamp(s.L, 0.3, 1.2), s.b.c.clone(), Math.max(0.1, s.L * 0.25), { far: 3 });
+  if (!grown) return; const LN = grown.line, onLine = u => { const f = clamp(u, 0, 1) * (LN.length - 1), k = Math.min(LN.length - 2, Math.floor(f)); return _v.copy(LN[k]).lerp(LN[k + 1], f - k); }; U.line = LN; U.p0 = LN[0]; U.p1 = LN[LN.length - 1]; U.nd = grown.nd; U.rot = grown.nd.rotation.clone();
+  const o = addObj({ name: 'the long spine', mat: 'icicle', size: 2, pos: onLine(0.4).clone(), r: 0.5, verbs: 's', far: 3.6, d: { mat: 'icicle', size: 2.2 } }); U.o = o;
+  o.slide = (B, dt) => { if (!U.on) { U.on = 1; coldOn('spine', U.id, { pos: U.pos, rf: 10, g: 0.9, p: { f0: 73, x: B.x, v: 0, pr: B.p } }); A.hark(o.name); touch(o.id, o); PL.n++; } U.x = B.x; U.sh = Math.max(U.sh, B.v); G.slideAt = onLine(B.x).clone(); U.bt = (U.bt || 0) - dt; if (U.bt < 0) { U.bt = 0.03; coldSet(U.id, { p: { x: +B.x.toFixed(4), v: +clamp(Math.max(B.v, 0.12), 0, 1.4).toFixed(3), pr: +B.p.toFixed(3) } }); } heard('slide', o.pos, B.v, o); };
   o.slideEnd = () => { U.on = 0; G.slideAt = null; coldOff(U.id); }; o.field = () => ['[hold E or RMB] slide along it', '(the mouse sideways is the hand; up and down, how hard)', '[LMB] strike']; }
 function urchinFrame(dt, t) { const U = PL.urchin; if (!U || !U.nd) return; if (U.sh > 0.002) { U.sh *= Math.exp(-dt * 1.2); U.nd.rotation.y = U.rot.y + U.sh * 0.012 * Math.sin(t * 47); U.nd.rotation.x = U.rot.x + U.sh * 0.01 * Math.sin(t * 59 + 1); U.mv = 1; } else if (U.mv) { U.mv = 0; U.nd.rotation.copy(U.rot); } }
 
