@@ -277,3 +277,12 @@ Each is one voice distilled from the public source of one of the owner's instrum
 - **The owl (0.11)** is one owl, the made model in place of the drawn one, at 1.45 of its size so that it can be made out seven metres up. Three of its dead trees are tall now, and two poles that were there (the rail signal, the substation lamp) are perches too. It is there by day, high up, with its own clip; at night it does what it did, and its neck is turned by hand while it minds you. Its wings are spread in code in flight: the file has no clip for that.
 - **The skeleton against the trunk** is at (29, 19), on open ground with one tree within thirteen metres, thirty-four from the fire. Five of its bones can be pulled out, and are then gone from it.
 - **The water drummers** have the same joints and the same four strokes in the same places as the old ones (the key times were compared), so what they play is untouched.
+
+## The realism pass (24 December 2026)
+
+- **One place for light.** The twelve effects asked for are done to all materials at once rather than one by one, so that nothing in a picture is lit by other rules than its neighbour.
+- **The sun is stronger and the sky's own light weaker on clear days**, so shadows are seen. Overcast, which is most of the game, keeps its light.
+- **ACES bleaches strong colours**: nearly half of the result keeps the colour as it was, or the Pale's green lamps go white. The open sky is given back some brightness and blue.
+- **The lens's colour fringe is a third of what it was** by day: against darker needles it showed as purple. In the dream and under water it is as it was.
+- **The wood on the island froze the game for 15 s or more on first coming to it (0.42 as well)**: it brought two real lamps, and one more lamp makes every material again. It borrows the warehouse's two now.
+- **The cave's making stopped the game for up to 12 s at a time**: every crystal was tried against every triangle. The same rays through a grid give the same answers about fifty times sooner.
