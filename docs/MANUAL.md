@@ -45,7 +45,7 @@ If the sound is ever too much: the small mark under the clock, or the `0` key, s
 | arrows, `Enter` | on a page of buttons (the menu, settings, the bag) go from one to the next and press it; on a slider left and right move it. On a gamepad the cross goes, the first button presses, the second closes |
 | `H` | the full list of keys |
 | `0` | sound off / on (also the mark under the clock) |
-| `F1` | settings: move any key, gamepad, picture quality |
+| `F1` | settings: move any key, gamepad, picture quality. If the graphics run out of memory while the game loads, it starts again by itself with smaller pictures; choosing a quality here gives them back whole |
 | `F3` | figures for whoever is looking into a fault: the frame's time, and the sound engine's load and what it has had to put right |
 | `F4` | photo mode |
 | `F9` | a picture of the screen, into your downloads folder |
