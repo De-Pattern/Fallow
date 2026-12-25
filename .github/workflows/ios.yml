@@ -17,7 +17,7 @@ defaults:
     shell: bash -eo pipefail {0}
 jobs:
   build:
-    runs-on: macos-15-intel   # the Apple ones were not to be had on 25 December 2026; what is made is the same for both
+    runs-on: macos-15   # not macos-15-intel: that one has no graphics, so neither app can be seen to start on it (tried 25 December 2026)
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
