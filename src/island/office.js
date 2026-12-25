@@ -4,6 +4,7 @@
 // One computer on the third floor is still on, and shows a slow walk down this corridor drawn as a computer of 1994 would have drawn it.
 // No light is added to the scene: the tubes' light is worked out once for every point of every surface (baked into the shapes), and only the failing tube's share of it, and the
 // daylight's, change as the game goes. Everything that does not move is one shape per floor and material; what moves is moved inside those shapes, so the building costs few draw calls.
+import { reclad } from './facade.js';
 import * as THREE from 'three';
 import { Q } from '../core/quality.js';
 import { renderer } from '../world/gfx.js';
@@ -454,7 +455,7 @@ part({ name: 'office', at: B.at, r: 40,
     { const ft = new THREE.Mesh(new THREE.BoxGeometry(30.0, 1.6, 16.2).translate(0, -0.81, 0), new THREE.MeshStandardMaterial({ color: 0x6b6b64, roughness: 0.95 })); ft.receiveShadow = true; root.add(ft); frontShapes(root, OF.y0); }
     await Promise.all(['office_shell', 'office_set', 'office_machines', 'office_screen_figure'].map(askModel)); await rest();
     const sh = model('office_shell', [30.2, 11.06, 18.3], { wx: 1 }); S.shell = sh; root.add(sh); await sh.ready; sh.updateMatrixWorld(true);
-    if (sh.made) { sliceShell(sh); splitShell(sh); for (let s = 0; s < 3; s++) for (const lr of ['r', 'l']) LDOORS.push(node(sh, 'lift_door_' + s + lr)); const el = node(sh, 'entrance_door_l'), er = node(sh, 'entrance_door_r'), a = -1.52, b = 1.48; el.rotation.y = a; el.position.set(0.95 * (1 - Math.cos(a)), 0, 0.95 * Math.sin(a)); er.rotation.y = b; BLOCKL.push([0, 0.95, -8, 0.95 * (1 - Math.cos(a)), -8 + 0.95 * Math.sin(a)], [0, -0.96, -8, -0.96 + 0.96 * Math.cos(b), -8 - 0.96 * Math.sin(b)]); }
+    if (sh.made) { sliceShell(sh); splitShell(sh); reclad(sh, OF.y0); for (let s = 0; s < 3; s++) for (const lr of ['r', 'l']) LDOORS.push(node(sh, 'lift_door_' + s + lr)); const el = node(sh, 'entrance_door_l'), er = node(sh, 'entrance_door_r'), a = -1.52, b = 1.48; el.rotation.y = a; el.position.set(0.95 * (1 - Math.cos(a)), 0, 0.95 * Math.sin(a)); er.rotation.y = b; BLOCKL.push([0, 0.95, -8, 0.95 * (1 - Math.cos(a)), -8 + 0.95 * Math.sin(a)], [0, -0.96, -8, -0.96 + 0.96 * Math.cos(b), -8 - 0.96 * Math.sin(b)]); }
     await rest();
     // fallen tiles and stains, the same every time
     for (const [s, x, z] of [[0, 4.1, -0.02], [0, -7.6, 4.8], [1, -3.4, -0.02], [1, 6.4, -4.4], [1, -9.9, 5.6], [2, 7.9, -0.02], [2, -5.6, 3.9]]) { const rm = roomAt(s, x, z), c = ceilRects(rm).find(q => x >= q[0] && x <= q[2] && z >= q[1] && z <= q[3]) || ceilRects(rm)[0], tx = c[0] + 0.3 + 0.6 * Math.round((x - c[0] - 0.3) / 0.6), tz = c[1] + 0.3 + 0.6 * Math.round((z - c[1] - 0.3) / 0.6); FALLEN.push({ s, x: tx, z: tz, dx: (R() - 0.5) * 0.5, dz: (R() - 0.5) * (rm.kind === 'corr' ? 0.2 : 0.6), yaw: R() * PI }); }

@@ -361,10 +361,7 @@ part({ name: 'forest', at: [FOREST.x, FOREST.z], r: FOREST.r,
     if (!FM) FM = lampMoths(0xbfe8cf, { drop: 0.16 }); FM.step(FO.swarm, dt, FO.t, camera.position);
     lend(true); if (FO.real) { const L = FO.lamps.slice().sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)); FO.real.forEach((l, i) => { l.position.copy(L[i].head); l.position.y -= 0.3; l.updateMatrix(); l.updateMatrixWorld(true); }); } } });
 
-// ---------- maples for the streets of the town: grown as the wood's own are, and stood outside it. list: [{ x, y, z, yaw, lean, s, bare }]. A third of each of three trees
-let SM = null;
-function streetMaples(g, list) { if (!SM) { SM = { M: mats(), K: [maple(71, 1), maple(113, 1), maple(157, 1)] }; SM.M.bark.userData.lamp = 1; SM.M.crown.userData.lamp = 1; } const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new V3(), s = new V3(), col = new THREE.Color(); let n = 0;
-  SM.K.forEach((K, ki) => { const L = list.filter((t, i) => i % 3 === ki); if (!L.length) return; const [wg, lg] = K.lv[LOW ? 1 : 0], put = (geo, mat, L2, nm) => { if (!L2.length) return; const im = new THREE.InstancedMesh(geo, mat, L2.length); L2.forEach((t, i) => { e.set(t.lean || 0, t.yaw || 0, 0, 'YXZ'); q.setFromEuler(e); m4.compose(p.set(t.x, t.y, t.z), q, s.setScalar(t.s || 1)); im.setMatrixAt(i, m4); im.setColorAt(i, col.setScalar(t.c || 1)); }); im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; im.castShadow = !LOW; im.receiveShadow = !LOW; im.name = nm; g.add(im); n++; }; put(wg, SM.M.bark, L, 'street maple wood ' + ki); put(lg, SM.M.crown, L.filter(t => !t.bare), 'street maple leaves ' + ki); }); return n; }
-// the light those trees stand in, kept true while the wood itself is not being looked after
+// (the maples of the town's streets were grown here as the wood's own are; they have a file of their own now, maples.js)
+// the light the wood's edge stands in, kept true while the wood itself is not being looked after
 function streetLight() { const f = skyInfo.fog; CU.camD.value = depth(camera.position.x, camera.position.z); CU.day.value = 0.3 * f.r + 0.59 * f.g + 0.11 * f.b; CU.walk.value.set(P.x, P.y, P.z); }
-export { streetMaples, streetLight, FO, FOREST, CLEARING, CAVE, LAMPS, WAY, depth, skyAt, ring, spots, shade, openFloor, floorY, tip, ropeAt, swing };
+export { streetLight, FO, FOREST, CLEARING, CAVE, LAMPS, WAY, depth, skyAt, ring, spots, shade, openFloor, floorY, tip, ropeAt, swing };

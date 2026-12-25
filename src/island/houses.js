@@ -24,6 +24,7 @@ import { sd, touch } from '../game/hands.js';
 import { part, node, emit, keep } from './index.js';
 import * as L from './layout.js';
 import * as lamps from './lamps.js';
+import { clad, Yard } from './facade.js';
 import { homeNode, homeDoor, woolPic, homeWood, homeTop, cupFront, cupPull, nose, wool } from './homethings.js';
 import { coldOn, coldOff, coldSet } from '../core/cold.js';
 
@@ -121,10 +122,9 @@ function mats() { if (MT.paper) return MT; textures(); const pb = (id, o) => { c
   const WO = { paper: { grime: 0.8, stain: 0.9, dust: 0, nrm: 0.35 }, paint: { grime: 0.8, stain: 0.7, nrm: 0.4 }, block: { grime: 0.7, stain: 0.6, brk: 0.4 }, wood: { dust: 0.7, stain: 0.3, mir: 0.4 }, conc: { brk: 0.5, dust: 0.6, stain: 0.3, mir: 0.3 }, carpet: { grime: 0.8, stain: 0.5, dust: 0.4, nrm: 0.5 }, lino: { grime: 0.8, stain: 0.3, dust: 0.5, nrm: 0.5, mir: 0.75 }, ceil: { grime: 0.5, stain: 1.1, dust: 0, nrm: 0.5 }, panel: { grime: 0.6, stain: 0.3, nrm: 0.5 }, trim: { grime: 0.9, stain: 0.3, dust: 0.5, nrm: 0.6 }, cab: { grime: 0.7, dust: 0.6, nrm: 0.6 }, top: { grime: 0.6, dust: 0.6, stain: 0.5 }, enamel: { grime: 0.7, stain: 0.6, dust: 0.4 }, steelIn: { grime: 0.6, stain: 0.3, nrm: 0.7 }, cloth: { grime: 0.6, stain: 0.8, nrm: 0.2, dust: 0 } };
   if (!low()) for (const k in WO) worn(MT[k], Object.assign({ room: 0, wear: 0 }, WO[k]));
   for (const k in MT) indoor(MT[k]);
-  Object.assign(MT, { siding: wxPatch(SM({ map: TX.siding, vertexColors: true, roughness: 0.75 })), shingle: wxPatch(SM({ map: TX.shingle, vertexColors: true, roughness: 0.92, side: D })), found: wxPatch(pb('conc', { vertexColors: true })), fascia: wxPatch(SM({ color: 0xffffff, vertexColors: true, roughness: 0.7, side: D })),
-    alu: wxPatch(SM({ color: 0xb8bab6, metalness: 0.6, roughness: 0.45, vertexColors: true })), brick: wxPatch(pb('brick', { vertexColors: true })), deck: wxPatch(pb('wood', { vertexColors: true })), drive: wxPatch(pb('concfloor', { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })) });
-  if (!low()) for (const [k, o] of Object.entries({ siding: { stain: 0.7, grime: 0.8 }, shingle: { stain: 0.3 }, found: { stain: 0.5, brk: 0.5 }, fascia: { stain: 0.6, grime: 0.9 }, alu: { stain: 0.6 }, brick: { brk: 0.3 }, deck: { stain: 0.4 }, drive: { brk: 0.6 } })) worn(MT[k], Object.assign({ room: 0, wear: 0, dust: 0.15 }, o));
-  for (const k of ['siding', 'shingle', 'found', 'fascia', 'alu', 'brick', 'deck', 'drive']) lamps.lit(MT[k]);
+  // the outside is clad as the shut houses are (facade.js); only the drive is still a scanned floor
+  Object.assign(MT, { siding: clad('boards'), shingle: clad('shingle'), found: clad('block'), fascia: clad('paint'), alu: clad('metal'), brick: clad('brick'), deck: clad('deck'), drive: wxPatch(pb('concfloor', { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })) });
+  if (!low()) worn(MT.drive, { room: 0, wear: 0, dust: 0.15, brk: 0.6 }); lamps.lit(MT.drive);
   MT.glass = SM({ color: 0x8fa09a, transparent: true, opacity: 0.3, roughness: 0.08, metalness: 0.2, depthWrite: false, side: D }); lamps.lit(MT.glass);
   MT.leaf = indoor(SM({ map: TX.leaf, alphaTest: 0.5, side: D, roughness: 0.9 })); MT.leafOut = lamps.lit(wxPatch(SM({ map: TX.leaf, alphaTest: 0.5, side: D, roughness: 0.9 })));
   for (const k in MT) share(MT[k]); return MT; }
@@ -133,10 +133,10 @@ const INM = new Map(), inOf = m => { let c = INM.get(m); if (!c) { c = indoor(m.
 const inAll = g => { g.traverse(c => { if (c.isMesh) { c.material = Array.isArray(c.material) ? c.material.map(inOf) : inOf(c.material); c.castShadow = false; c.receiveShadow = true; } }); return g; };
 
 // ---------- shapes gathered by material, in the house's own frame, and made into one mesh each
-const US = { paper: 0.46, paint: 1.6, block: 2, wood: 2, conc: 2.5, carpet: 1.2, lino: 1.2, ceil: 3.4, panel: 1.22, trim: 1, cab: 0.62, top: 0.4, enamel: 1, steelIn: 1, siding: 2.4, shingle: 1.6, found: 2, fascia: 1, alu: 1, brick: 1.5, deck: 1.5, drive: 3, glass: 1, cloth: 1, dark: 1, photo: 1 };
+const US = { paper: 0.46, paint: 1.6, block: 2, wood: 2, conc: 2.5, carpet: 1.2, lino: 1.2, ceil: 3.4, panel: 1.22, trim: 1, cab: 0.62, top: 0.4, enamel: 1, steelIn: 1, siding: 1, shingle: 1, found: 1, fascia: 1, alu: 1, brick: 1, deck: 1, drive: 3, glass: 1, cloth: 1, dark: 1, photo: 1 };
 const WH = [1, 1, 1], _v = new V3(), _w = new V3(), _m = new THREE.Matrix4(), _n3 = new THREE.Matrix3(), UB = new THREE.BoxGeometry(1, 1, 1);
 let ACC = null; const acc = k => { let a = ACC.get(k); if (!a) ACC.set(k, a = { p: [], n: [], u: [], c: [], i: [] }); return a; };
-const uvOf = (k, x, y, z, nx, ny, nz) => { const s = 1 / (US[k] || 1), ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz); return ay >= ax && ay >= az ? [x * s, z * s] : ax >= az ? [z * s, y * s] : [x * s, y * s]; };
+const uvOf = (k, x, y, z, nx, ny, nz) => { const s = 1 / (US[k] || 1), ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz); if (k === 'shingle' && ay > 0.2 && ay < 0.999) return [ax > az ? z : x, y / Math.sqrt(1 - ny * ny)]; return ay >= ax && ay >= az ? [x * s, z * s] : ax >= az ? [z * s, y * s] : [x * s, y * s]; };
 // a flat face of 3 or 4 corners turned to look along n; col: a colour or a function of the corner
 function poly(k, pts, n, col) { const a = acc(k), o = a.p.length / 3; _a.set(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1], pts[1][2] - pts[0][2]); _b.set(pts[2][0] - pts[0][0], pts[2][1] - pts[0][1], pts[2][2] - pts[0][2]); const fn = _c.crossVectors(_a, _b).normalize(); if (fn.dot(n) < 0) pts = pts.slice().reverse();
   for (const p of pts) { a.p.push(p[0], p[1], p[2]); a.n.push(n.x, n.y, n.z); const c = typeof col === 'function' ? col(p) : col || WH; a.c.push(c[0], c[1], c[2]); const uv = uvOf(k, p[0], p[1], p[2], n.x, n.y, n.z); a.u.push(uv[0], uv[1]); } if (pts.length === 4) a.i.push(o, o + 1, o + 2, o, o + 2, o + 3); else a.i.push(o, o + 1, o + 2); }
@@ -187,7 +187,7 @@ function plan(lot) { const sz = L.SIZE[lot.kind], r = lot.rect; let y = Math.max
   return h; }
 
 // the walls, floor and ceiling of each room, the lining of each opening, the trim; the outside: siding, foundation, roofs, gutters, the chimney; what stops the walker and what stops sound
-function shell(h, g) { const d = h.d, tint = d.paper, fx = (x, z, sc) => fbm(x * sc + h.n * 7.1, z * sc + h.n * 3.3, 3);
+function shell(h, g) { h.Y = new Yard(); const d = h.d, tint = d.paper, fx = (x, z, sc) => fbm(x * sc + h.n * 7.1, z * sc + h.n * 3.3, 3);
   for (const r of h.rooms) { const wk = r.wl === 'paper' ? 'paper' : r.wl, wt = r.wl === 'paper' ? tint : r.wl === 'panel' ? [0.9, 0.86, 0.8] : r.wl === 'block' ? [0.78, 0.78, 0.76] : [0.86, 0.85, 0.8];
     // walls: rising damp along the foot, a grey-green bloom where the stain is
     for (const s of ['x0', 'x1', 'z0', 'z1']) { const sd0 = sideOf(r, s), hs = holesOf(h, r, s), nv = NV(sd0.ax, sd0.n);
@@ -217,6 +217,7 @@ function shell(h, g) { const d = h.d, tint = d.paper, fx = (x, z, sc) => fbm(x *
       // inside: a sill board; in the hole: an aluminium frame near the outer face, a rail across the middle, the glass
       box(o.u0 - 0.06, o.v0 - 0.03, Math.min(a, a + sd0.n * 0.05), o.u1 + 0.06, o.v0 + 0.005, Math.max(a, a + sd0.n * 0.05)); const lo2 = Math.min(wo, wi + sd0.n * 0.0), hi2 = Math.max(wo, wo + sd0.n * 0.05), ac = [0.86, 0.86, 0.84];
       box(o.u0, o.v0, lo2, o.u0 + f, o.v1, hi2, 'alu', ac); box(o.u1 - f, o.v0, lo2, o.u1, o.v1, hi2, 'alu', ac); box(o.u0, o.v0, lo2, o.u1, o.v0 + f, hi2, 'alu', ac); box(o.u0, o.v1 - f, lo2, o.u1, o.v1, hi2, 'alu', ac); box(o.u0, (o.v0 + o.v1) / 2 - 0.02, lo2, o.u1, (o.v0 + o.v1) / 2 + 0.02, hi2, 'alu', ac); if (o.w > 1.3) box(o.c - 0.02, o.v0, lo2, o.c + 0.02, o.v1, hi2, 'alu', ac);
+      if (ext) h.Y.casing({ ax, at: b, out: -sd0.n }, o.u0, o.u1, o.v0, o.v1, mul(d.trimC, 0.84));
       const gw = (lo2 + hi2) / 2; poly('glass', [PT(ax, gw, o.u0 + f, o.v0 + f), PT(ax, gw, o.u1 - f, o.v0 + f), PT(ax, gw, o.u1 - f, o.v1 - f), PT(ax, gw, o.u0 + f, o.v1 - f)], NV(ax, -sd0.n), [0.8, 0.82, 0.8]); } }
   // curtains at the windows of the rooms people sat and slept in: two panels drawn back, folded, faded, on a rod
   const CUR = { house_ranch: [0.66, 0.56, 0.38], house_split: [0.5, 0.56, 0.52], house_twostorey: [0.62, 0.46, 0.44] }[h.kind];
@@ -230,7 +231,7 @@ function shell(h, g) { const d = h.d, tint = d.paper, fx = (x, z, sc) => fbm(x *
       const M4 = (lx, ly, lz, sx, sy, sz) => new THREE.Matrix4().compose(new V3(lx, ly, lz).applyQuaternion(q).add(new V3(c[0], c[1], c[2])), q, new V3(sx, sy, sz)); for (const [lx, ly, sx, sy] of [[-fw / 2, 0, 0.03, fh + 0.03], [fw / 2, 0, 0.03, fh + 0.03], [0, fh / 2, fw, 0.03], [0, -fh / 2, fw, 0.03]]) put('cab', UB, M4(lx, ly, 0, sx, sy, 0.025), mul([0.42, 0.3, 0.2], k)); { const pg = new THREE.PlaneGeometry(1, 1), pu = pg.attributes.uv, pn = (h.n + PICN++) % 4; for (let i = 0; i < 4; i++) pu.setXY(i, (pn % 2 + pu.getX(i)) / 2, (1 - (pn >> 1) + pu.getY(i)) / 2); put('photo', pg, M4(0, 0, 0.004, fw - 0.02, fh - 0.02, 1), mul(WH, k)); } }
     if (r.fl === 'carpet' || r.fl === 'lino') for (let i = 0; i < 3; i++) { if (rnd() < 0.4) continue; const x = rr(r.x0 + 0.4, r.x1 - 0.4), z = rr(r.z0 + 0.4, r.z1 - 0.4), m4 = new THREE.Matrix4().compose(new V3(x, r.f + 0.004 + i * 0.002, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rr(-0.03, 0.03), rnd() * 6.28, rr(-0.03, 0.03))), new V3(0.21, 0.002, 0.297)); put('trim', UB, m4, mul([0.86, 0.82, 0.72], lightAt(h, r, [x, r.f, z], new V3(0, 1, 0)) * rr(0.8, 1))); } }
   // ---------- outside
-  for (const w of d.wings) { const [x0, z0, x1, z1] = w.r, e = w.eave, sides = ['x0', 'x1', 'z0', 'z1'].filter(s => !(w.skip || []).includes(s)), tintS = d.tint;
+  for (const w of d.wings) { const [x0, z0, x1, z1] = w.r, e = w.eave, sides = ['x0', 'x1', 'z0', 'z1'].filter(s => !(w.skip || []).includes(s)), tintS = mul(d.tint, 0.56), Yc = mul(d.trimC, 0.84); for (const [cx, cz, sx, sz, p, q] of [[x0, z0, -1, -1, 'x0', 'z0'], [x1, z0, 1, -1, 'x1', 'z0'], [x0, z1, -1, 1, 'x0', 'z1'], [x1, z1, 1, 1, 'x1', 'z1']]) if (sides.includes(p) && sides.includes(q)) h.Y.corner(cx, cz, sx, sz, 0.25, e - 0.02, Yc);
     for (const s of sides) { const sd0 = sideOf({ x0, z0, x1, z1 }, s), out = -sd0.n, ax = sd0.ax, at = sd0.at, from = (w.from && w.from[s] !== undefined) ? w.from[s] : -1.2;
       // the holes of this face: openings to the outside whose wall is this one
       const hs = h.open.filter(o => !o.b && (() => { const q = sideOf(o.a, o.s); return q.ax === ax && Math.abs(q.at - q.n * T - at) < 0.02; })()).map(o => ({ u0: o.u0, u1: o.u1, v0: o.v0, v1: o.v1 }));
@@ -252,33 +253,20 @@ function shell(h, g) { const d = h.d, tint = d.paper, fx = (x, z, sc) => fbm(x *
   { const dx = h.kind === 'house_ranch' ? 5.24 : h.kind === 'house_split' ? 0.5 : 2.0, dw = h.kind === 'house_ranch' ? 1.6 : 0.7, z0 = { house_ranch: -4.45, house_split: -8.4, house_twostorey: -6.95 }[h.kind], zr = -Math.abs(h.lot.road - h.z) + 3.2, n = 8; for (let i = 0; i < n; i++) { const za = z0 + (zr - z0) * i / n, zb = z0 + (zr - z0) * (i + 1) / n, pts = [[dx - dw, za], [dx + dw, za], [dx + dw, zb], [dx - dw, zb]].map(([x, z]) => { const p = l2w(h, x, 0, z); return [x, groundH(p.x, p.z) - h.y0 + 0.04, z]; }); poly('drive', pts, new V3(0, 1, 0), [0.62, 0.62, 0.6]); } } }
 
 // a gable roof over a wing: shingles on both slopes, the eaves and rakes closed underneath and boarded at the edge, a ridge cap, gutters and downpipes
-function roof(h, w) { const [x0, z0, x1, z1] = w.r, e = w.eave, p = w.p, [ox0, ox1, oz0, oz1] = w.oh, th = 0.16, alongX = w.axis === 'x', sc = [0.92, 0.92, 0.9], fc = [0.86, 0.86, 0.82];
-  // in the slope's own terms: a runs along the ridge, b across it; a point is turned back into x and z
-  const A0 = alongX ? x0 - ox0 : z0 - oz0, A1 = alongX ? x1 + ox1 : z1 + oz1, b0 = alongX ? z0 : x0, b1 = alongX ? z1 : x1, ob0 = alongX ? oz0 : ox0, ob1 = alongX ? oz1 : ox1, bm = (b0 + b1) / 2, ridge = e + (bm - b0) * p, Q = (a, y, b) => alongX ? [a, y, b] : [b, y, a];
-  for (const [bw, ob, sg] of [[b0, ob0, -1], [b1, ob1, 1]]) { const be = bw + sg * ob, ye = e - ob * p, nUp = alongX ? new V3(0, 1, sg * p).normalize() : new V3(sg * p, 1, 0).normalize(), nDn = nUp.clone().negate();
-    poly('shingle', [Q(A0, ye, be), Q(A1, ye, be), Q(A1, ridge, bm), Q(A0, ridge, bm)], nUp, p2 => { const k = 0.85 + 0.25 * fbm(p2[0] * 0.3 + h.n, p2[2] * 0.3, 2); return mul(sc, k); });
-    // underneath the overhang, parallel to the slope, from the edge to the wall (and over the rakes)
-    if (ob > 0) poly('fascia', [Q(A0, ye - th, be), Q(A1, ye - th, be), Q(A1, e - th, bw), Q(A0, e - th, bw)], nDn, mul(fc, 0.7));
-    for (const [aa, oa] of [[A0, alongX ? ox0 : oz0], [A1, alongX ? ox1 : oz1]]) if (oa > 0) { const ain = aa === A0 ? aa + oa : aa - oa; poly('fascia', [Q(aa, ye - th, be), Q(ain, ye - th, be), Q(ain, ridge - th, bm), Q(aa, ridge - th, bm)], nDn, mul(fc, 0.7)); }
-    // the board along the eave and up each rake
-    if (ob > 0) poly('fascia', [Q(A0, ye - th - 0.04, be), Q(A1, ye - th - 0.04, be), Q(A1, ye + 0.01, be), Q(A0, ye + 0.01, be)], alongX ? new V3(0, 0, sg) : new V3(sg, 0, 0), fc);
-    for (const aa of [A0, A1]) poly('fascia', [Q(aa, ye - th - 0.04, be), Q(aa, ye + 0.01, be), Q(aa, ridge + 0.01, bm), Q(aa, ridge - th - 0.04, bm)], alongX ? new V3(aa === A0 ? -1 : 1, 0, 0) : new V3(0, 0, aa === A0 ? -1 : 1), fc);
-    // a gutter under the eave, sagging, with a downpipe at one end
-    if (ob > 0) { const gb = be + sg * 0.06, gy = ye - th - 0.02; for (let i = 0; i < 6; i++) { const a = A0 + (A1 - A0) * i / 6, b = A0 + (A1 - A0) * (i + 1) / 6, sag = 0.03 * Math.sin((i + 0.5) / 6 * PI), lo = Q(a, gy - 0.11 - sag, gb - 0.06), hi = Q(b, gy - sag, gb + 0.06); B('alu', Math.min(lo[0], hi[0]), lo[1], Math.min(lo[2], hi[2]), Math.max(lo[0], hi[0]), hi[1], Math.max(lo[2], hi[2]), [0.78, 0.78, 0.74]); }
-      const da = (sg < 0 ? A1 : A0) + (sg < 0 ? -0.35 : 0.35), wallB = bw + sg * 0.07, q0 = Q(da - 0.04, -0.3, wallB - 0.04), q1 = Q(da + 0.04, gy - 0.1, wallB + 0.04); B('alu', Math.min(q0[0], q1[0]), -0.3, Math.min(q0[2], q1[2]), Math.max(q0[0], q1[0]), gy - 0.1, Math.max(q0[2], q1[2]), [0.76, 0.76, 0.72]); } }
-  { const r0 = Q(A0, ridge - 0.02, bm - 0.13), r1 = Q(A1, ridge + 0.05, bm + 0.13); B('shingle', Math.min(r0[0], r1[0]), r0[1], Math.min(r0[2], r1[2]), Math.max(r0[0], r1[0]), r1[1], Math.max(r0[2], r1[2]), mul(sc, 0.8)); } }
+function roof(h, w) { const [x0, z0, x1, z1] = w.r, [ox0, ox1, oz0, oz1] = w.oh, X = w.axis === 'x'; h.Y.roof(X, X ? x0 : z0, X ? x1 : z1, X ? z0 : x0, X ? z1 : x1, w.eave, w.p, X ? ox0 : oz0, X ? [oz0, oz1] : [ox0, ox1], { trim: mul(h.d.trimC, 0.84), sag: 0.6, down: 1 }); }
 
 // the porch of the two-storey: a deck on posts, a ceiling of boards, a shed roof, a rail with spindles, two steps down, and the swing
-function porch(h, [x0, z0, x1, z1]) { const top = F, ce = C, fc = [0.86, 0.85, 0.8];
+const ROOFC = { house_ranch: [0.15, 0.125, 0.10], house_split: [0.115, 0.115, 0.118], house_twostorey: [0.10, 0.115, 0.108] };
+function porch(h, [x0, z0, x1, z1]) { const top = F, ce = C, fc = [0.74, 0.73, 0.68];
   B('deck', x0, -0.5, z0, x1, top, z1, [0.62, 0.6, 0.56]); B('found', x0, -0.5, z0 - 0.01, x1, 0.05, z0 + 0.06, [0.6, 0.6, 0.58]);
   poly('fascia', [[x0, ce, z0], [x1, ce, z0], [x1, ce, z1], [x0, ce, z1]], new V3(0, -1, 0), mul(fc, 0.7)); B('fascia', x0 - 0.05, ce - 0.02, z0 - 0.12, x1 + 0.05, ce + 0.22, z0 + 0.02, fc); for (const x of [x0, x1]) B('fascia', x - 0.04, ce - 0.02, z0, x + 0.04, ce + 0.22, z1, fc);
-  const ye = ce + 0.2, yr = 3.4, n = new V3(0, 1, 0.18).normalize(); poly('shingle', [[x0 - 0.15, ye, z0 - 0.18], [x1 + 0.15, ye, z0 - 0.18], [x1 + 0.15, yr, z1], [x0 - 0.15, yr, z1]], n, [0.86, 0.86, 0.84]);
+  const ye = ce + 0.2, yr = 3.4, n = new V3(0, 1, 0.18).normalize(); poly('shingle', [[x0 - 0.15, ye, z0 - 0.18], [x1 + 0.15, ye, z0 - 0.18], [x1 + 0.15, yr, z1], [x0 - 0.15, yr, z1]], n, ROOFC[h.kind]);
   for (const x of [x0 - 0.15, x1 + 0.15]) poly('fascia', [[x, ye - 0.05, z0 - 0.18], [x, yr - 0.05, z1], [x, yr + 0.01, z1], [x, ye + 0.01, z0 - 0.18]], new V3(Math.sign(x), 0, 0), fc);
   for (const x of [x0, x1]) poly('fascia', [[x, ce, z0], [x, ce, z1], [x, yr, z1], [x, ye, z0]], new V3(Math.sign(x), 0, 0), fc);
   // posts, rail and spindles, open at the steps
-  const posts = [x0 + 0.12, -1.0, 1.1, 3.0, x1 - 0.12], gap = [1.25, 2.85], pz = z0 + 0.15; for (const x of posts) { B('fascia', x - 0.07, top, pz - 0.07, x + 0.07, ce, pz + 0.07, fc); h.cols.push(Object.assign(rectW(h, x - 0.08, pz - 0.08, x + 0.08, pz + 0.08), { y0: -99, y1: 99 })); }
-  for (let i = 0; i < posts.length - 1; i++) { const a = posts[i] + 0.07, b = posts[i + 1] - 0.07; if (a > gap[0] - 0.2 && b < gap[1] + 0.2) continue; B('fascia', a, top + 0.84, pz - 0.04, b, top + 0.9, pz + 0.04, fc); B('fascia', a, top + 0.08, pz - 0.03, b, top + 0.13, pz + 0.03, fc); for (let x = a + 0.06; x < b - 0.03; x += 0.12) B('fascia', x - 0.017, top + 0.13, pz - 0.017, x + 0.017, top + 0.84, pz + 0.017, mul(fc, 0.95)); h.cols.push(Object.assign(rectW(h, a, pz - 0.05, b, pz + 0.05), { y0: -99, y1: 99 })); }
-  for (const x of [x0 + 0.08, x1 - 0.08]) { B('fascia', x - 0.04, top + 0.84, z0 + 0.15, x + 0.04, top + 0.9, z1, fc); for (let z = z0 + 0.3; z < z1 - 0.05; z += 0.12) B('fascia', x - 0.017, top + 0.13, z - 0.017, x + 0.017, top + 0.84, z + 0.017, mul(fc, 0.95)); h.cols.push(Object.assign(rectW(h, x - 0.05, z0 + 0.15, x + 0.05, z1), { y0: -99, y1: 99 })); }
+  const posts = [x0 + 0.12, -1.0, 1.1, 3.0, x1 - 0.12], gap = [1.25, 2.85], pz = z0 + 0.15; for (const x of posts) { h.Y.post(x, pz, top, ce, fc); h.cols.push(Object.assign(rectW(h, x - 0.08, pz - 0.08, x + 0.08, pz + 0.08), { y0: -99, y1: 99 })); }
+  for (let i = 0; i < posts.length - 1; i++) { const a = posts[i] + 0.07, b = posts[i + 1] - 0.07; if (a > gap[0] - 0.2 && b < gap[1] + 0.2) continue; h.Y.rail([a, pz], [b, pz], top, fc); h.cols.push(Object.assign(rectW(h, a, pz - 0.05, b, pz + 0.05), { y0: -99, y1: 99 })); }
+  for (const x of [x0 + 0.08, x1 - 0.08]) { h.Y.rail([x, z0 + 0.22], [x, z1], top, fc); h.cols.push(Object.assign(rectW(h, x - 0.05, z0 + 0.15, x + 0.05, z1), { y0: -99, y1: 99 })); }
   B('deck', gap[0], -0.5, z0 - 0.3, gap[1], 0.2, z0, [0.58, 0.56, 0.52]); B('deck', gap[0], -0.5, z0 - 0.6, gap[1], 0.1, z0 - 0.3, [0.56, 0.54, 0.5]);
   zones.push(Object.assign(rectW(h, x0, z0, x1, z1), { y: h.y0 + top, indoor: 0, ground: 'wood', floor: 'deck', name: 'the porch', size: 0.4, damp: 0.5, wet: 0.3, h: ce }), Object.assign(rectW(h, gap[0], z0 - 0.3, gap[1], z0), { y: h.y0 + 0.2, indoor: 0, ground: 'wood', name: 'the porch steps' }), Object.assign(rectW(h, gap[0], z0 - 0.6, gap[1], z0 - 0.3), { y: h.y0 + 0.1, indoor: 0, ground: 'wood', name: 'the porch steps' })); }
 
@@ -471,7 +459,7 @@ for (const lot of LOTS) part({ name: 'house ' + lot.n, at: lot.at, r: 18, async 
     const root = new THREE.Group(); root.position.set(h.x, h.y0, h.z); root.rotation.y = h.face; g.add(root); h.root = root; const out = new THREE.Group(), inner = new THREE.Group(); root.add(out, inner); h.outer = out; h.inner = inner; const holder = { out, inner };
     // the doors and the furniture come from the models: wait for them once, so that their hinged parts can be found
     const pr = [node('home_set', 'vcr'), node(lot.kind, 'front_door')]; for (const q of pr) { q.visible = false; g.add(q); } await Promise.all(pr.map(q => q.ready)); ACC = new Map(); if (HS[lot.kind] && HS[lot.kind] !== h) for (const l of HS[lot.kind].lights) lamps.drop(l); HS[lot.kind] = h;
-    shell(h, holder); floors(h); doors(h, inner); ({ house_ranch: ranch, house_split: split, house_twostorey: twostorey })[lot.kind](h, inner); meshes(holder, OUTK);
+    shell(h, holder); floors(h); doors(h, inner); ({ house_ranch: ranch, house_split: split, house_twostorey: twostorey })[lot.kind](h, inner); meshes(holder, OUTK); h.Y.meshes(out, { roof: ROOFC[lot.kind] });
     oddments(h, inner); lamps.litAll(out); for (const c of h.cols) { c.k = { x0: c.x0, x1: c.x1, z0: c.z0, z1: c.z1 }; colliders.push(c); }
     root.updateMatrixWorld(true); for (const o of h.things) if (o.mesh && !o.pos) o.pos = o.mesh.getWorldPosition(new V3()); restoreH(h); h.made = true; emit('houses', { type: 'made', kind: lot.kind }); },
   wake() { if (A.ready) post({ type: 'walls', list: walls }); }, sleep() { const h = HS[lot.kind]; if (h) { if (h.tv) h.tv.k = 0; power(h, false); h.made = false; } },

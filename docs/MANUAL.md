@@ -350,6 +350,10 @@ The country now ends in a shore, and past it is sea on every side. South of the 
 
 **The island** lies due south, a little over a minute's rowing. It has a concrete dock on its north shore. Its lamps come on at dusk and in fog. Nothing from the mainland lives there. Everything on it sounds, as at home: a mailbox, a car, a fence, a pole, a shutter.
 
+**Autumn.** The Quiet has a weather the mainland does not: low sun and smoky haze, gusts, and leaves coming down off the street trees. They collect in the gutters and against walls. Walk through them for the sound, and listen when a gust takes them down the road.
+
+**The wood** begins under an arch of lashed branches. Past the clearing stands a figure made of tied sticks with a skull for a head. Its bones and boughs can be struck, scraped and bowed like any other wood.
+
 - **The town.** A few streets of houses. Three of them can be gone into (the doors open with `E`): a fridge that is still on, a television showing snow, a wall telephone, an upright piano and a child's toy keyboard that the keys (`` ` ``) will play. `E` knocks at the closed ones. In the basement of the one with the red door there is a turntable: lift the lid (`E`), then hold `RMB` and move the mouse to scratch the record.
 - **The hills**, from east of the mall round to the southeast: steep grass and rock, thirty metres above the sea at the highest, with goats on them. The crags can be struck and scraped.
 - **The office**, east of the middle street: three floors of corridor. Its machines each do something on `E` (a printer prints a line, a fax feeds its paper, a handset lifts) and can be struck. The lift is called with `E`. A telephone rings in the open office: pick it up and it is held out in front of you, somebody on it, for as long as you hold it (`E` puts it down). On the top floor a page can be picked up and read.

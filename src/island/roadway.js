@@ -7,6 +7,7 @@ import { fbm } from '../core/util.js';
 import { U } from '../world/uniforms.js';
 import { Q } from '../core/quality.js';
 import * as L from './layout.js';
+import { FALLEN, give as giveLeaves } from './fallen.js';
 
 const LOW = Q.name === 'low', DRIVE = 10000, SHORE = L.ROADS[0], sm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 const FN = `
@@ -18,7 +19,8 @@ float rwF(vec2 p){ return rwN(p)*.55+rwN(p*2.13+7.)*.28+rwN(p*4.4+3.)*.17; }
 vec2 rwS(vec2 p){ vec2 n=floor(p),f=p-n; float d=9.,id=0.; for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 g=vec2(float(i),float(j)),o=rwH2(n+g); float e=length(g+o-f); if(e<d){ d=e; id=o.x; } } return vec2(d,id); }
 // how far to the nearest edge between two cells: what a crazed skin breaks along
 float rwE(vec2 p){ vec2 n=floor(p),f=p-n; float a=9.,b=9.; for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 g=vec2(float(i),float(j)); float e=length(g+rwH2(n+g)-f); if(e<a){ b=a; a=e; } else if(e<b) b=e; } return b-a; }
-float rwHt=0.;`;
+float rwHt=0., rwWet=0.;
+${FALLEN.replace(/\bgN\(/g, 'rwN(')}`;
 const TAR = `{ vec2 w=vFogW.xz, uv=vMapUv; float eye=length(vFogW-cameraPosition), near=1.-smoothstep(7.,20.,eye), lot=LOT, drv=step(5000.,uv.y)*(1.-lot), along=mod(uv.y,10000.), ed=(1.-abs(uv.x))*mix(3.2,1.5,drv)*(1.-lot)+lot*9.;
   float big=rwF(w*.21), mid=rwF(w*1.3+9.), fine=rwN(w*38.), wob=(rwN(w*1.7)-.5)*.5;
   vec3 c=mix(vec3(.052,.054,.056),vec3(.088,.089,.087),big*.7+mid*.45); c*=.86+.28*fine;
@@ -36,7 +38,8 @@ const TAR = `{ vec2 w=vFogW.xz, uv=vMapUv; float eye=length(vFogW-cameraPosition
   c=mix(c,vec3(.36,.34,.25),paint*smoothstep(.34,.62,rwF(w*6.)*.7+mid*.3+.12)*(1.-ck)*.62);
   // grit, leaf mould and silt washed to the edges, and the beach blown up the first of the shore road
   float sh=(1.-smoothstep(714.,733.+7.*wob,w.y))*step(abs(w.x),9.)*(1.-lot), silt=max(1.-smoothstep(.05,.75+wob*1.5,ed),sh*smoothstep(.25,.6,rwF(vec2(w.x*.35,w.y*1.1))+sh*.75-.3)); silt*=.55+.6*mid; vec3 gr=mix(vec3(.10,.088,.066),vec3(.17,.152,.12),sh)*(.7+.6*fine); if(near>0.) gr*=mix(1.,.65+.7*rwS(w*130.).y,near); c=mix(c,gr,clamp(silt,0.,.95)); rwHt+=silt*.004*fine;
-  float damp=wxWet*(.75+.25*mid), pool=smoothstep(.52,.7,rwF(w*.5+22.)+(1.-smoothstep(.1,.9,ed))*.16)*wxWet; c*=mix(1.,.55,damp*(1.-wxSnow)); c*=1.-.25*pool;
+  float damp=wxWet*(.75+.25*mid), pool=smoothstep(.52,.7,rwF(w*.5+22.)+(1.-smoothstep(.1,.9,ed))*.16)*wxWet; c*=mix(1.,.55,damp*(1.-wxSnow)); c*=1.-.25*pool; rwWet=damp*(.22+.78*max(pool,(1.-smoothstep(.05,.55,ed))*wxWet))*(1.-.55*st)*(1.-ck*.5);
+  auLay(w,eye,wxWet); { float on=auC*(1.-wxSnow)*(lot>.5?.5:1.); c*=1.-.5*auS*(1.-on); c=mix(c,auCl,on); rwHt+=on*auHt; rwWet*=1.-.86*on; }
   // snow: drifted against the kerb, thin on the crown where the tar shows its stones and its cracks through
   float lie=wxSnow*1.12-.6+(1.-smoothstep(0.,1.3,ed))*.5+(big-.5)*.9+(mid-.5)*.55-.12*st-.34*exp(-pow((lane-.75)/.3,2.))*(1.-lot)*(1.-drv)-ck*.12-lot*(.62*smoothstep(.4,.62,rwF(w*vec2(.11,.34)+17.))+.2*smoothstep(.45,.6,mid)); wxSn=wxSnow*smoothstep(.12,.62,lie+wxSnow*.28); c=mix(c,vec3(.74,.775,.82)*(.94+.1*mid),wxSn); rwHt+=wxSn*(.012*mid+.002*fine);
   diffuseColor.rgb=c; if(lot<.5){ float br=ed-(rwN(w*3.1)*.2+rwN(w*11.)*.08)*mix(.25,1.,drv); if(br<0.) discard; } }`;
@@ -49,12 +52,13 @@ const SLAB = `{ vec2 w=vFogW.xz, uv=vMapUv; float eye=length(vFogW-cameraPositio
   c=mix(c,vec3(.05,.066,.028)*(.6+.8*fine),smoothstep(.55,.85,rwF(w*1.1+60.)+smoothstep(1.1,1.7,uv.x)*.22)*.55); c*=1.-.35*smoothstep(.55,.8,rwF(w*vec2(1.4)+30.));
   // black where wheels have rubbed the kerb, soil at its foot
   c=mix(c,vec3(.03),kerb*(1.-smoothstep(-.02,.03,uv.x))*smoothstep(.5,.75,rwN(vec2(uv.y*.7,2.)))*.6);
-  float up=smoothstep(.45,.9,normalize(cross(dFdx(vFogW),dFdy(vFogW))).y); c*=mix(1.,.58,wxWet*(.35+.65*up)*(1.-wxSnow));
+  float up=smoothstep(.45,.9,normalize(cross(dFdx(vFogW),dFdy(vFogW))).y); c*=mix(1.,.58,wxWet*(.35+.65*up)*(1.-wxSnow)); rwWet=wxWet*up*(.25+.75*smoothstep(.45,.68,rwF(w*.8+5.)))*(1.-jt);
+  if(up>.5){ auLay(w,eye,wxWet); float on=auC*(1.-wxSnow)*smoothstep(.0,.03,uv.x+.02); c*=1.-.5*auS*(1.-on); c=mix(c,auCl,on); rwHt+=on*auHt; rwWet*=1.-.86*on; }
   float lie=wxSnow*1.2-.42+(big-.5)*.8+(mid-.5)*.5+smoothstep(.9,1.7,uv.x)*.35-jt*.1; wxSn=wxSnow*up*smoothstep(.12,.6,lie+wxSnow*.25); c=mix(c,vec3(.74,.775,.82)*(.94+.1*mid),wxSn); rwHt+=wxSn*.01*mid; diffuseColor.rgb=c; }`;
 // put on a material before the weather is, so that it is worked out after it and lays its own snow
-function surface(m, kind) { const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r); sh.uniforms.wxWet = U.wet; sh.uniforms.wxSnow = U.snow;
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + (kind === 'lot' ? '#define LOT 1.\n' : '#define LOT 0.\n') + FN).replace('#include <map_fragment>', '#include <map_fragment>\n' + (kind === 'slab' ? SLAB : TAR)).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-      { vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition); vec3 r1=cross(q1,normal), r2=cross(normal,q0); float dt=dot(q0,r1); vec3 gd=sign(dt)*(dFdx(rwHt)*r1+dFdy(rwHt)*r2); float fade=1.-smoothstep(5.,16.,length(vViewPosition)); normal=normalize(abs(dt)*normal-gd*fade); }`); };
+function surface(m, kind) { if (!LOW) m.defines = Object.assign({}, m.defines, { LAMPSTREAK: 1 }); const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r); sh.uniforms.wxWet = U.wet; sh.uniforms.wxSnow = U.snow; giveLeaves(sh);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + (kind === 'lot' ? '#define LOT 1.\n' : '#define LOT 0.\n') + FN).replace('#include <map_fragment>', '#include <map_fragment>\n' + (kind === 'slab' ? SLAB : TAR)).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=mix(mix(roughnessFactor,.3,wxWet*.35*(1.-wxSn)),.1,rwWet*(1.-wxSn)); roughnessFactor=mix(roughnessFactor,mix(.78,.36,wxWet),auC*(1.-wxSn));').replace('#include <opaque_fragment>', '#ifdef WNFULL\n wnMi=mix(wnMi*.6,wnMir*.97,clamp(rwWet*(1.-wxSn),0.,1.))*(1.-.9*auC*(1.-wxSn));\n#endif\n#include <opaque_fragment>').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition); vec3 r1=cross(q1,normal), r2=cross(normal,q0); float dt=dot(q0,r1); vec3 gd=sign(dt)*(dFdx(rwHt)*r1+dFdy(rwHt)*r2); float fade=1.-smoothstep(5.,16.,length(vViewPosition)); fade*=1.-.6*rwWet; normal=normalize(abs(dt)*normal-gd*fade); }`); };
   m.customProgramCacheKey = () => 'roadway-' + kind; return m; }
 
 // ---------- the shapes. A line is walked a step at a time; at each step a row of points is set across it: [metres to the side, metres above the ground, first texture coordinate]
@@ -70,7 +74,7 @@ const other = (r, x, z) => { let b = 1e9; for (const q of L.ROADS) if (q !== r) 
 // and from any other that has a pavement
 const slab = (r, x, z) => { let b = 1e9; for (const q of L.ROADS) if (q !== r && q.name !== 'the mall road') for (let i = 1; i < q.pts.length; i++) b = Math.min(b, segD(x, z, q.pts[i - 1], q.pts[i]) - q.w / 2); return b; };
 // roads, kerbs, pavements and verges. drives: where one comes out on a pavement, [x, z]; the kerb is dropped for it
-async function lay(g, M, earth, drives, rest) { const put = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; g.add(m); return m; }, step = LOW ? 2 : 0.8, CH = 62;
+async function lay(g, M, earth, drives, rest) { DRV = drives; const put = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; g.add(m); return m; }, step = LOW ? 2 : 0.8, CH = 62;
   for (let i = 0; i < L.ROADS.length; i++) { const r = L.ROADS[i], w = r.w / 2, ln = line(r.pts), base = 0.03 + i * 0.007, paved = r.name !== 'the mall road', far = r === SHORE ? 7 : 2.4;
     // a road that ends in open ground goes under it; one that ends in another road does not
     const e0 = other(r, ...r.pts[0]) > 0, e1 = other(r, ...r.pts[r.pts.length - 1]) > 0 && !L.onPark(...r.pts[r.pts.length - 1]), sink = d => 0.34 * Math.max(e0 ? 1 - sm(0, far, d) : 0, e1 ? 1 - sm(0, 2.4, ln.len - d) : 0);
@@ -83,4 +87,11 @@ async function lay(g, M, earth, drives, rest) { const put = (geo, mat) => { cons
       await rest(); } } }
 // a drive: old tarmac with broken edges, from the road to the door of the garage
 const drive = pts => { const ln = line(pts); return swept(ln, 0, ln.len, 1, () => [[-1.5, 0.028, -1], [-0.6, 0.055, -0.4], [0.6, 0.055, 0.4], [1.5, 0.028, 1]], DRIVE); };
-export { surface, lay, drive };
+// how high the street stands over the ground at a place, and what it is there: what lay() makes, asked of a point (for what lies on it). kind: 0 road, 1 pavement, 2 verge, 3 open ground
+let DRV = [];
+function topAt(x, z, out) { let y = 0, kind = 3; for (let i = 0; i < L.ROADS.length; i++) { const r = L.ROADS[i], w = r.w / 2; let d = 1e9; for (let k = 1; k < r.pts.length; k++) d = Math.min(d, segD(x, z, r.pts[k - 1], r.pts[k])); if (d > w + 4) continue; const paved = r.name !== 'the mall road';
+    if (d <= w) { const u = d / w, h = 0.03 + i * 0.007 + 0.035 * (1 - u * u); if (h > y || kind) { y = kind ? h : Math.max(h, y); kind = 0; } continue; } if (!kind) continue; const o = d - w, ot = other(r, x, z); if (ot < 0.05) continue; let k = sm(0, 1.1, ot); for (const [ax, az] of DRV) { const q = Math.hypot(x - ax, z - az); if (q < 4) k = Math.min(k, 0.2 + 0.8 * sm(1.5, 2.3, Math.abs(r.pts[0][0] === r.pts[1][0] ? z - az : x - ax))); }
+    if (paved && o <= L.PAVE) { y = Math.max(y, 0.022 + 0.147 * k); kind = 1; } else { const e = o - (paved ? L.PAVE : 0), h = paved ? 0.175 : 0.035, v = e < 0.4 ? h + 0.02 : e < 1.7 ? (h + 0.02) * (1 - (e - 0.4) / 1.3) : 0; if (v > y) { y = v; if (kind === 3) kind = 2; } } }
+  if (out) out.kind = kind; return y; }
+const drivesAt = () => DRV;
+export { surface, lay, drive, topAt, drivesAt };

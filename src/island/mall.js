@@ -19,6 +19,7 @@ import { post, A } from '../core/audio.js';
 import { sd, touch } from '../game/hands.js';
 import { part, model, node, emit, keep, rest, SEAM } from './index.js';
 import * as L from './layout.js';
+import { reclad } from './facade.js';
 import * as lamps from './lamps.js';
 import { worn, blotch, WU } from '../world/worn.js';
 import { SHAFTS, SHU, SPL } from '../game/shafts.js';
@@ -328,7 +329,7 @@ part({ name: 'mall', at: [MX, MZ - 10], r: 85, async build(g) { mats(); neonPlan
     const out = new THREE.Group(), inn = new THREE.Group(); out.name = 'mall outside'; inn.name = 'mall inside'; for (const q of [out, inn]) { q.position.set(MX, BY, MZ); g.add(q); } M.out = out; M.far = []; M.inn = inn;
     await Promise.all(['mall_set', 'mall_exterior', 'pool_fish', 'streetlight_sodium', 'shopping_trolley'].map(n => askModel(n))); await rest();
     // the outside, as made, with its doors on hinges; one pair stands a hand's width open
-    const ext = model('mall_exterior', [90.5, 11, 65.3], { wx: 1 }); out.add(ext); for (const [p, side] of [['door_3r', -1], ['door_3l', 1]]) { const n = node(ext, p); pivot(n, 'x', side); M.door.push({ n, side, k: 0 }); }
+    const ext = model('mall_exterior', [90.5, 11, 65.3], { wx: 1 }); out.add(ext); reclad(ext, BY); for (const [p, side] of [['door_3r', -1], ['door_3l', 1]]) { const n = node(ext, p); pivot(n, 'x', side); M.door.push({ n, side, k: 0 }); }
     front(out); meshes(out, MT); await rest();
     const FALLEN = shell(); await rest(); bakeLight(); await rest();
     // the shutters: grilles to look through, solid ones, three half up, two shops open; a roller box over each and a channel down each side

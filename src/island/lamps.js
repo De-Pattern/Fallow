@@ -14,11 +14,16 @@ const PARS = `uniform vec4 lampP[${N}]; uniform vec3 lampC[${N}], lampD[${N}]; v
 // on each surface: how it faces each lamp, by its own fine relief; the light thinning with the square of the way; and the lamp seen in it where it is wet or polished
 const GLSL = `{ vec3 ln=inverseTransformDirection(normal,viewMatrix), lv=normalize(cameraPosition-vLw); vec3 la=vec3(0.), ls=vec3(0.); float lum=dot(diffuseColor.rgb,vec3(.55,.4,.05)), aa=max(roughnessFactor*roughnessFactor,.012); aa*=aa; for(int i=0;i<${N};i++){ float r=lampP[i].w; if(r<=0.) continue; vec3 d=lampP[i].xyz-vLw; float l=length(d); if(l>r) continue; vec3 L=d/max(l,.01); float w=l/r; w=1.-w*w*w*w; float a=w*w/(1.+l*l*.045)*mix(1.,smoothstep(.02,.42,L.y)*(1.15-.3*L.y)+.05,lampD[i].x), nl=max(dot(ln,L),0.);
     vec3 alb=mix(diffuseColor.rgb,vec3(lum),lampD[i].y); la+=lampC[i]*alb*a*(.1+.9*nl);
-    ${LOW ? '' : 'vec3 H=normalize(L+lv); float nh=max(dot(ln,H),0.), q=nh*nh*(aa-1.)+1., f=.04+.96*pow(1.-max(dot(lv,H),0.),5.); ls+=lampC[i]*a*nl*min(aa/(3.14*q*q),60.)*f*.8;'} } outgoingLight+=la+ls; }\n#include <opaque_fragment>`;
+    ${LOW ? '' : 'vec3 H=normalize(L+lv); float nh=max(dot(ln,H),0.), q=nh*nh*(aa-1.)+1., f=.04+.96*pow(1.-max(dot(lv,H),0.),5.); ls+=lampC[i]*a*nl*min(aa/(3.14*q*q),60.)*f*.8;'} } outgoingLight+=la+ls; }
+  #ifdef LAMPSTREAK
+  // a lamp far down a wet street is seen in it as a long broken streak, much nearer to the eye than to the lamp: past where its light reaches. rwWet: how much water stands here (roadway.js)
+  if(rwWet>.02){ vec2 sw=vLw.xz; vec3 sn=normalize(vec3((rwN(sw*8.)-.5)*.055+(rwN(sw*31.)-.5)*.03,1.,(rwN(sw*8.+31.)-.5)*.055+(rwN(sw*31.+9.)-.5)*.03)), sv=normalize(cameraPosition-vLw), so=vec3(0.); float a2=mix(.016,.0032,rwWet); for(int i=0;i<${N};i++){ if(lampP[i].w<=0.) continue; vec3 d=lampP[i].xyz-vLw; float l=length(d); vec3 L=d/max(l,.01); if(L.y<=.01) continue; vec3 H=normalize(L+sv); float nh=max(dot(sn,H),0.), q=nh*nh*(a2-1.)+1., f=.03+.97*pow(1.-max(dot(sv,H),0.),5.); so+=lampC[i]*min(a2/(3.14*q*q),95.)*f/(1.+l*l*.045)*min(1.,.1/max(sv.y,.05)+.3); } outgoingLight+=so*rwWet*.85; }
+  #endif
+#include <opaque_fragment>`;
 // a material lit by lamps from now on. Asking twice does nothing the second time
 function lit(mat) { if (!mat || mat.userData.lamp || !mat.isMeshStandardMaterial) return mat; mat.userData.lamp = 1; const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
   mat.onBeforeCompile = (sh, r) => { if (prev) prev.call(mat, sh, r); sh.uniforms.lampP = U.lampP; sh.uniforms.lampC = U.lampC; sh.uniforms.lampD = U.lampD; if (!sh.fragmentShader.includes('#include <opaque_fragment>')) return;
-    sh.vertexShader = 'varying vec3 vLw;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vLw=(modelMatrix*vec4(transformed,1.)).xyz;'); sh.fragmentShader = PARS + sh.fragmentShader.replace('#include <opaque_fragment>', GLSL); };
+    sh.vertexShader = 'varying vec3 vLw;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_INSTANCING\n vLw=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\n vLw=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif'); sh.fragmentShader = PARS + sh.fragmentShader.replace('#include <opaque_fragment>', GLSL); };
   mat.customProgramCacheKey = () => key + '|lamp'; mat.needsUpdate = true; return mat; }
 // everything under a thing, now and (for a model still on its way) when it comes
 function litAll(o) { const go = () => o.traverse(c => { if (c.isMesh) { if (Array.isArray(c.material)) c.material.forEach(lit); else lit(c.material); } }); go(); if (o.ready && o.ready.then) o.ready.then(go); return o; }
