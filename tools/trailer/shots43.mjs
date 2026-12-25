@@ -13,11 +13,11 @@ const go = async (n, w, tod, st, ey, ms = 5000, before) => { if (!want(n)) retur
 const isle = ['avenue', 'leaves', 'upstairs', 'ghost', 'swing', 'sticks', 'arch', 'tall', 'wood', 'hills']; if (!only.length || only.some(n => isle.includes(n))) { await stand(30, 780, 40, 780); await sky(W.fall, .5); await until(pg, "fallow.island.SEAM.parts.find(p => p.name === 'streets').state === 'made'", 240000); await wait(9000);
   await go('avenue', 'fall', .56, [-28, 829, -140, 831], [-26, 1.25, 829.6, -120, 3.2, 831, 48], 12000);
   await go('leaves', 'fall', .60, [46, 768, 60, 767], [45, .32, 767.6, 90, 1.6, 768.6, 50], 8000);
-  await go('tall', 'fall', .42, [-33, 829, -37, 815], [-29.5, 1.5, 833, -38.5, 4.0, 815, 52], 7000);
-  await go('upstairs', 'night', .84, [-33, 829, -40, 818], [-33.5, 1.5, 830.5, -39.6, 3.7, 818, 42], 7000, async () => { await E(() => { fallow.upstairs.wait = 0; }); await until(pg, 'fallow.upstairs.on', 6000); await E(() => { fallow.upstairs.t = 3; fallow.upstairs.stay = 60; }); });
+  await go('tall', 'fall', .42, [-33, 822, -37, 815], [-46, 1.5, 834, -37.4, 3.9, 815, 50], 7000);
+  await go('upstairs', 'night', .84, [-33, 829, -40, 818], [-38.5, 1.6, 832.5, -39.4, 3.9, 818, 30], 7000, async () => { await E(() => { fallow.upstairs.wait = 0; }); await until(pg, 'fallow.upstairs.on', 6000); await E(() => { fallow.upstairs.t = 3; fallow.upstairs.stay = 60; }); });
   if (want('ghost')) { await stand(-72, 830, -65, 838); await sky(W.night, .88); await until(pg, 'fallow.pghost.g && fallow.pghost.k > .9', 200000); await wait(3000); const w = await E(() => { const q = fallow.pghost.g, v = q.getWorldPosition(new fallow.THREE.Vector3()), f = q.getWorldDirection(new fallow.THREE.Vector3()); return [v.x, v.y, v.z, Math.atan2(f.x, f.z)]; }); const d = 5.4, b = w[3] + .32; await eye(w[0] + Math.sin(b) * d, 1.7, w[2] + Math.cos(b) * d, w[0], w[1] + .75, w[2], 32, true); await wait(1500); await snap('ghost'); }
   await go('swing', 'night', .82, [146, 868, 150, 857], [144.6, 1.35, 866.5, 150, 1.25, 857, 40], 12000);
-  await go('sticks', 'grey', .44, [15.6, 1020, 17.5, 1024], [15.7, 1.35, 1020.9, 17.45, 1.95, 1024, 58], 14000);
+  await go('sticks', 'grey', .44, [16.2, 1022, 17.5, 1024], [16.55, 1.5, 1021.9, 17.45, 2.05, 1024, 66], 14000);
   await go('arch', 'fall', .60, [1, 908, 1, 903], [.2, 1.3, 897.2, 1.1, 1.9, 903, 54], 9000);
   await go('wood', 'fall', .5, [0, 905, 0, 960], [0, 1.7, 905, 0, 4, 960, 62], 9000);
   await go('hills', 'fall', .62, [150, 1040, 175, 1090], [150, 1.7, 1040, 178, 6, 1090, 50], 9000); }

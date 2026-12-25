@@ -12,6 +12,7 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Q } from '../core/quality.js';
 import * as lamps from '../island/lamps.js';
 import { ridges, sq } from './plancore.js';
+import { RIN } from './rime.js';
 
 const N = NORTH, GL = { blocks: null, n: 0, tris: 0, spire: null, faces: [] };
 const ridged = v => 1 - Math.abs(2 * v - 1), sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -24,22 +25,42 @@ float ih(vec3 p){ p=fract(p*.3183099+vec3(.71,.113,.419)); p*=17.; return fract(
 float iv(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(ih(i),ih(i+vec3(1,0,0)),f.x),mix(ih(i+vec3(0,1,0)),ih(i+vec3(1,1,0)),f.x),f.y),mix(mix(ih(i+vec3(0,0,1)),ih(i+vec3(1,0,1)),f.x),mix(ih(i+vec3(0,1,1)),ih(i+vec3(1,1,1)),f.x),f.y),f.z); }
 // broken faces: which way the slab here leans (xyz) and how far it is to the nearest seam (w)
 vec4 fac(vec3 p){ vec3 i=floor(p),f=p-i,T=vec3(0.); float W=0.,a=9.,b=9.; for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++) for(int z=-1;z<=1;z++){ vec3 g=vec3(x,y,z),c=i+g,o=vec3(ih(c),ih(c+17.),ih(c+41.)),r=g+o-f; float d=dot(r,r),w=exp(-26.*d); W+=w; T+=w*(fract(o.yzx*7.31+o*3.7)-.5); if(d<a){b=a;a=d;}else b=min(b,d); } return vec4(T/max(W,1e-9),sqrt(b)-sqrt(a)); }
+// seen from close by. scal: the hollows that melting leaves, a hand or two across with a blunt rim between (xyz: which way it slopes; w: how far from the middle of one). bub: strings of bubbles, going up
+vec4 scal(vec3 p){ vec3 i=floor(p),f=p-i,T=vec3(0.); float W=0.,a=9.; for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++) for(int z=-1;z<=1;z++){ vec3 g=vec3(x,y,z),c=i+g,r=g+vec3(ih(c),ih(c+17.),ih(c+41.))-f; float d=dot(r,r),w=exp(-15.*d); W+=w; T+=w*r; a=min(a,d); } return vec4(T/max(W,1e-9),sqrt(a)); }
+float bub(vec3 p,vec3 v){ vec3 q=p*vec3(23.,31.,23.); q.xz+=vec2(sin(p.y*4.1),cos(p.y*3.3))*.7; vec3 c=floor(q); float k=ih(vec3(c.x,floor(c.y/11.),c.z)); if(k<.80) return 0.; float h=ih(c+5.); if(h<.35) return 0.; vec3 r=c+.5+(vec3(ih(c+9.),h,ih(c+27.))-.5)*.35-q; r-=v*dot(r,v); float R=.09+.20*fract(k*37.)*h, d=length(r); return smoothstep(R,R*.72,d)*(.35+.65*smoothstep(R*.35,R*.85,d)); }
+// a fine grain with no grid to be seen in it: the same noise at two turns
+float grn(vec3 p){ return iv(vec3(p.x*.8-p.z*.6,p.y*.9+p.x*.31,p.x*.6+p.z*.8))*.5+iv(vec3(p.y*.7+p.z*.7,p.x*.84-p.y*.42,p.z*.68-p.y*.61)*2.17+5.)*.32+iv(vec3(p.z,p.x*.53+p.y*.85,p.y*.53-p.x*.85)*4.1+9.)*.18; }
 float iceH(vec3 p,float near){ float a=iv(p*vec3(.55,.9,.55))*.6+iv(p*vec3(1.7,2.6,1.7))*.28; if(near>.01) a+=near*(iv(p*vec3(5.,8.,5.))*.1+iv(p*17.)*.025+iv(p*46.)*.007); return a; }`;
-function iceMat() { const m = thru(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.46, metalness: 0, envMapIntensity: 0.9 }), [0.45, 0.85, 1], 0.55);
+function iceMat(near) { const m = thru(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.46, metalness: 0, envMapIntensity: 0.9 }), [0.45, 0.85, 1], 0.55);
   m.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 vIw, vIn;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n { vec4 iq=vec4(transformed,1.); vec3 iv0=objectNormal;\n#ifdef USE_INSTANCING\n iq=instanceMatrix*iq; iv0=mat3(instanceMatrix)*iv0;\n#endif\n vIw=(modelMatrix*iq).xyz; vIn=mat3(modelMatrix)*iv0; }');
-    sh.fragmentShader = 'varying vec3 vIw, vIn;\n' + ICE + '\n' + sh.fragmentShader
+    sh.uniforms.rIn = RIN; sh.fragmentShader = 'uniform float rIn; varying vec3 vIw, vIn;\n' + ICE + '\n' + sh.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
  float iD=length(vViewPosition), iN=1.-smoothstep(14.,60.,iD), iF=1.-smoothstep(90.,260.,iD), iSn=0., iCr=0.; vec3 iG=normalize(vIn), iT=vec3(0.); float iK=LOWK*(1.-smoothstep(18.,75.,iD));
  if(iK>.01){ vec4 a=fac(vIw*vec3(1.05,.62,1.05)); iT=a.xyz*iK; float sd=1.-smoothstep(0.,.05+fwidth(a.w),a.w); diffuseColor.rgb*=1.+iK*(a.x*.34-.16*sd*smoothstep(.45,.75,iv(vIw*.35+3.))); if(iN>.01){ vec4 b=fac(vIw*vec3(3.4,2.3,3.4)+7.); iT+=b.xyz*iN*.55; diffuseColor.rgb*=1.+iN*(b.y*.16-.07*(1.-smoothstep(0.,.05+fwidth(b.w),b.w))*smoothstep(.45,.75,iv(vIw*.9))); } iT-=iG*dot(iT,iG); }
+ float iQ=rIn*(1.-smoothstep(5.,11.,iD)), iWet=0.; vec3 iU=vec3(0.);
  { float w=iv(vIw*vec3(.05,.03,.05))*7.+iv(vIw*.21)*1.6, y=vIw.y*1.15+w, b=iv(vec3(y*1.3,2.,5.))*.6+iv(vec3(y*4.1,9.,1.))*.4; float cl=iv(vIw*vec3(.5,.35,.5)+3.)*.65+iv(vIw*1.9)*.35;
 vec3 q=vIw+vec3(iv(vIw*1.3),iv(vIw*1.3+9.),iv(vIw*1.3+23.))*.55; float c1=abs(iv(vec3(q.x+q.z*.6,q.y*.16,q.z-q.x*.6)*.42+11.)-.5), c2=abs(iv(vec3(q.x,q.y*.3+q.x*.5,q.z)*1.1+31.)-.5), w1=max(.0035,fwidth(c1)*.8), w2=max(.004,fwidth(c2)*.8); iCr=.8*(1.-smoothstep(0.,w1*1.6,c1))+.5*iN*(1.-smoothstep(0.,w2*1.6,c2)); iCr*=iF*smoothstep(.46,.7,iv(vIw*.17+7.));
    vec3 deep=diffuseColor.rgb*vec3(.62,.84,.92), pale=min(vec3(1.),diffuseColor.rgb*1.08+.04); diffuseColor.rgb=mix(diffuseColor.rgb,mix(deep,pale,smoothstep(.28,.72,b*.55+cl*.45)),.8*max(iF,.35)); diffuseColor.rgb*=1.-.38*clamp(iCr,0.,1.);
-   iSn=smoothstep(.5,.82,iG.y+(iv(vIw*.8)-.5)*.42+(iv(vIw*3.1)-.5)*.16*iN); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.86,.89),iSn*.85); }`)
+   iSn=smoothstep(.5,.82,iG.y+(iv(vIw*.8)-.5)*.42+(iv(vIw*3.1)-.5)*.16*iN); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.86,.89),iSn*.85); }
+#ifdef NEARICE
+ if(iQ>.01){ vec3 jw=vec3(iv(vIw*2.3),iv(vIw*2.3+9.),iv(vIw*2.3+23.))-.5, p=vIw+jw*.16; vec4 s1=scal(p*vec3(4.1,3.1,4.1)), s2=scal(p*vec3(9.7,7.9,9.7)+13.); float big=smoothstep(.30,.62,iv(vIw*.7+2.)), rim=smoothstep(.30,.72,s1.w); iU=s1.xyz*(.45+.65*big)+s2.xyz*.38*(1.-.5*big)+jw*.55; iU-=iG*dot(iU,iG);
+  // what is in the ice, each thing at its own depth, so that it slides behind the surface as one goes past: white planes where it cracked and closed, bubbles
+  vec3 vd=normalize(vIw-cameraPosition), rd=refract(vd,normalize(iG-iU*.12),.763); if(dot(rd,rd)<.1) rd=vd; float cd=max(.35,-dot(rd,iG)); vec3 ic=diffuseColor.rgb; float clr=1.-iSn;
+  vec3 a1=vIw+rd*(.07/cd), a2=vIw+rd*(.20/cd); vec3 jf=vec3(iv(a2*7.),iv(a2*7.+9.),iv(a2*7.+23.))-.5; vec4 f1=fac(a2*vec3(1.1,.55,1.1)+jw*.85+jf*.22+31.); float fw1=fwidth(f1.w), fe=iv(a2*vec3(13.,6.,13.)), pl=(1.-smoothstep(.0,.010+fw1,f1.w))*.34*smoothstep(.25,.6,fe)+(1.-smoothstep(.0,.42,f1.w))*.62*smoothstep(.36,.80,fe*.6+grn(a2*21.)*.4)*step(0.,f1.x);
+  float cx=abs(iv(a1*vec3(2.1,.9,2.1)+jw*.5+jf*.25+51.)-.5), hc=(1.-smoothstep(0.,.006+fwidth(cx),cx))*smoothstep(.45,.7,iv(vIw*.6+15.));
+  ic=mix(ic,vec3(.60,.70,.74),clamp(pl*smoothstep(.44,.66,iv(vIw*.45+27.))*.85+hc*.20,0.,1.)*clr); float bz=smoothstep(.42,.66,iv(vIw*.8+61.)), bb=bub(vIw+rd*(.03/cd),rd)+bub(a1+3.1,rd)*.8+bub(vIw+rd*(.13/cd)+7.7,rd)*.6+bub(a2+11.3,rd)*.42; ic=mix(ic,vec3(.66,.76,.79),clamp(bb*bz*.85,0.,.8)*clr);
+  // the years in it: thin seams of blown dust, broken up, a few to the metre; and grit
+  float yy=vIw.y*1.7+iv(vIw*vec3(.35,.2,.35))*2.4+jw.x*.16, yi=floor(yy), yf=abs(yy-yi-.5), grt=grn(vIw*31.); float du=step(.52,ih(vec3(yi,3.,8.)))*(1.-smoothstep(.008,.035+.05*ih(vec3(yi,1.,2.)),yf+(grt-.5)*.03))*smoothstep(.30,.60,iv(vIw*1.1+yi)); ic*=mix(vec3(1.),vec3(.50,.49,.47),clamp(du*(.45+.75*grt),0.,1.)*clr); ic*=1.-.40*smoothstep(.66,.76,grn(vIw*58.))*smoothstep(.5,.75,iv(vIw*1.7+4.))*clr;
+  // each hollow is dark and clear in its middle and clouded at its rim; frost and a little snow lie on what faces up, down to the lips of the hollows
+  ic=mix(vec3(dot(ic,vec3(.3,.59,.11))),ic,.80); ic*=mix(1.,(.80+.34*rim)*clamp(1.+.95*dot(iU,vec3(-.30,.86,.40)),.50,1.45),clr); float gr=grn(vIw*47.), fr=smoothstep(.34,.62,iG.y+iU.y*.34+(grn(vIw*4.3)-.5)*.62+(gr-.5)*.34)*(1.-iSn*.6); ic=mix(ic,vec3(.70,.76,.79)*(.82+.32*gr),fr*.88); ic*=mix(1.,.88+.24*gr,iSn); iWet=smoothstep(.48,.72,iv(vIw*vec3(1.6,.5,1.6)+33.))*(1.-max(fr,iSn)); iSn=max(iSn,fr*iQ*.9); diffuseColor.rgb=mix(diffuseColor.rgb,ic,iQ); }
+#endif
+`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
- roughnessFactor=mix(mix(.2,.62,iv(vIw*vec3(.8,1.5,.8)+19.)),.93,iSn);`)
+ roughnessFactor=mix(mix(.2,.62,iv(vIw*vec3(.8,1.5,.8)+19.)),.93,iSn); roughnessFactor=mix(roughnessFactor,.13+.12*iv(vIw*29.),iWet*iQ*.85);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
- if(iF>.01){ float e=mix(.22,.05,iN), h0=iceH(vIw,iN); vec3 g=vec3(iceH(vIw+vec3(e,0,0),iN)-h0,iceH(vIw+vec3(0,e,0),iN)-h0,iceH(vIw+vec3(0,0,e),iN)-h0)/e; g-=iG*dot(g,iG); normal=normalize(normal-(viewMatrix*vec4(g,0.)).xyz*mix(.55,.25,iSn)*iF+(viewMatrix*vec4(iT,0.)).xyz*mix(1.15,.12,iSn)); }`).replace(/LOWK/g, Q.name === 'low' ? '0.' : '1.'); };
-  m.customProgramCacheKey = () => 'glacier-ice'; return lamps.lit(m); }
+ if(iF>.01){ float e=mix(.22,.05,iN), h0=iceH(vIw,iN); vec3 g=vec3(iceH(vIw+vec3(e,0,0),iN)-h0,iceH(vIw+vec3(0,e,0),iN)-h0,iceH(vIw+vec3(0,0,e),iN)-h0)/e; g-=iG*dot(g,iG); normal=normalize(normal-(viewMatrix*vec4(g,0.)).xyz*mix(.55,.25,iSn)*iF+(viewMatrix*vec4(iT,0.)).xyz*mix(1.15,.12,iSn)); }
+ if(iQ>.01) normal=normalize(normal+(viewMatrix*vec4(iU,0.)).xyz*iQ*mix(.95,.38,iSn));`).replace(/LOWK/g, Q.name === 'low' ? '0.' : '1.'); };
+  m.customProgramCacheKey = () => 'glacier-ice' + (near ? '-near' : ''); m.userData.ice = 1; if (near) m.defines = Object.assign({}, m.defines, { NEARICE: '' }); return lamps.lit(m); }
 
 // what a point of the skin is pushed out by (metres): the slab it is on, how that one leans, and the seams between slabs; then smaller ones within; then crevasses, straight down through everything
 const hsh = (x, y, z, k) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1440662683) ^ Math.imul(k, 1274126177); h = Math.imul(h ^ (h >>> 13), 1103515245); h = Math.imul(h ^ (h >>> 15), 1540483477); return ((h ^ (h >>> 14)) >>> 0) / 4294967296; };
