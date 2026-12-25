@@ -36,20 +36,21 @@ function install() { if (!ON) return;
  varying vec3 vOpP; uniform vec4 opA, opS, opSea; uniform vec4 opW[4]; uniform sampler2D opD, opC;
  float opIgn(vec2 p){ return fract(52.9829189 * fract(dot(p + 5.588238 * mod(opA.x, 64.), vec2(.06711056, .00583715)))); }
  // how far under water a point is (more than 0), or how far over it (less); -99 where there is none
- float opDepth(vec3 p){ float d = -99.; for (int i = 0; i < 4; i++) { vec2 q = p.xz - opW[i].xy; if (opW[i].z > 0. && dot(q, q) < opW[i].z * opW[i].z) d = max(d, opW[i].w - p.y); } if (opSea.z > .5 && max(abs(p.x), abs(p.z)) > opSea.x) d = max(d, opSea.y - p.y); return d; }
+ float opDepth(vec3 p){ float d = -99.; for (int i = 0; i < 4; i++) { vec2 q = p.xz - opW[i].xy; float f = length(q) / max(opW[i].z, .01); if (opW[i].z > 0. && f < 1.) { float e = opW[i].w - p.y; d = max(d, e > 0. ? e * smoothstep(1., .6, f) : e - 3. * smoothstep(.7, 1., f)); } } if (opSea.z > .5 && max(abs(p.x), abs(p.z)) > opSea.x) d = max(d, opSea.y - p.y); return d; }
  // the net of light, read from the one picture of it that is drawn afresh every frame: twice over, one turned against the other, so the tile does not show; the edges of its threads part a little into colours
- vec3 opNet(vec2 p, float d){ vec2 q = p * .93, sp = vec2(.004 + d * .004, 0.), u = mat2(.8, .6, -.6, .8) * p * .61 + .37; float a = texture2D(opC, q).r, b = texture2D(opC, u).r; return vec3(texture2D(opC, q + sp).r, a, texture2D(opC, q - sp).r) * .62 + b * .5; }
+ vec3 opNet(vec2 p, float d, vec2 gx, vec2 gy){ gx *= .93; gy *= .93; vec2 q = p * .93, sp = vec2(.004 + d * .004, 0.), u = mat2(.8, .6, -.6, .8) * p * .61 + .37; float a = textureGrad(opC, q, gx, gy).r, b = textureGrad(opC, u, gx * .66, gy * .66).r; return vec3(textureGrad(opC, q + sp, gx, gy).r, a, textureGrad(opC, q - sp, gx, gy).r) * .62 + b * .5; }
 #endif`;
 
-  // ---------- fine relief. Read along the axis the surface faces most; between two axes the choice is made dot by dot and evened out over the frames, so no seam shows
+  // ---------- fine relief (the slopes are taken before the if: inside it they are anybody's guess along its edge, and drew a ring of sparks). Read along the axis the surface faces most; between two axes the choice is made dot by dot and evened out over the frames, so no seam shows
   if (!NO.includes('d')) C.normal_fragment_maps += `
 #if defined(OPT) && !defined(WNFULL) && !defined(USE_SKINNING) && !defined(USE_ALPHATEST) && !defined(OPNONE)
   { float dist = length(vViewPosition), near = opA.z * smoothstep(${HI ? '9., 2.5' : '6., 1.8'}, dist) * smoothstep(.07, .3, roughnessFactor);
-    if (near > .01) { vec3 dx = dFdx(vOpP), dy = dFdy(vOpP), n = abs(normalize(cross(dx, dy) + 1e-12)); n = pow(n, vec3(6.)); n /= n.x + n.y + n.z; float j = opIgn(gl_FragCoord.xy); int ax = j < n.x ? 0 : j < n.x + n.y ? 1 : 2;
+    vec3 dx = dFdx(vOpP), dy = dFdy(vOpP), sX = -dFdx(vViewPosition), sY = -dFdy(vViewPosition);
+    if (near > .01) { vec3 n = abs(normalize(cross(dx, dy) + 1e-12)); n = pow(n, vec3(6.)); n /= n.x + n.y + n.z; float j = opIgn(gl_FragCoord.xy); int ax = j < n.x ? 0 : j < n.x + n.y ? 1 : 2;
       vec2 u = ax == 0 ? vOpP.zy : ax == 1 ? vOpP.xz : vOpP.xy, ux = ax == 0 ? dx.zy : ax == 1 ? dx.xz : dx.xy, uy = ax == 0 ? dy.zy : ax == 1 ? dy.xz : dy.xy;
       vec4 d1 = textureGrad(opD, u * 2.3, ux * 2.3, uy * 2.3); float cl = smoothstep(1.6, .4, dist); vec4 d2 = cl > .01 ? textureGrad(opD, u * 9.7 + .37, ux * 9.7, uy * 9.7) : vec4(.5); float bl = textureLod(opD, u * .19 + .13, 5.).a;
       vec2 g = ((d1.xy - .5) * .42 + (d2.xy - .5) * .3 * cl) * near * (1. - metalnessFactor * .45); vec2 dH = vec2(dot(g, ux), dot(g, uy));
-      vec3 sX = -dFdx(vViewPosition), sY = -dFdy(vViewPosition), vn = normal, R1 = cross(sY, vn), R2 = cross(vn, sX); float det = dot(sX, R1) * faceDirection; vec3 gr = sign(det) * (dH.x * R1 + dH.y * R2); normal = normalize(abs(det) * vn + gr);
+      vec3 vn = normal, R1 = cross(sY, vn), R2 = cross(vn, sX); float det = dot(sX, R1) * faceDirection; vec3 gr = sign(det) * (dH.x * R1 + dH.y * R2); gr = abs(det) * vn + gr; if (dot(gr, gr) > 1e-24) normal = normalize(gr);
       roughnessFactor = clamp(roughnessFactor + near * ((bl - .45) * .34 + (d1.a - .5) * .1 + d1.b * .16), .05, 1.); diffuseColor.rgb *= 1. + near * ((d1.a - .45) * .16 + (d2.a - .45) * .14 * cl); } }
 #endif`;
 
@@ -69,14 +70,18 @@ function install() { if (!ON) return;
 ` + C.shadowmap_pars_fragment.slice(b); } }
 
   // ---------- light through thin things (OPSSS: its colour and how much gets through; thru() sets it), and rough things catching the sun along their edge
-  if (!NO.includes('t')) { swap('lights_physical_pars_fragment', 'reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );', `reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );
+  if (!NO.includes('t')) { /* once, for the sun only, after the lamps have been gone through: written into RE_Direct it was copied out for every lamp in the country and made the game nine seconds slower to start */
+  { const end = C.lights_fragment_begin.indexOf('#if ( NUM_RECT_AREA_LIGHTS > 0 )'); if (end < 0 || !C.lights_fragment_begin.includes('directionalLight = directionalLights[ i ];')) console.warn('optics: the end of the sun was not found'); else C.lights_fragment_begin = C.lights_fragment_begin.slice(0, end) + `#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )
 	#if defined(OPT) && !defined(OPCOAT)
 	 { float nl = dot(geometryNormal, directLight.direction), nv = saturate(dot(geometryNormal, geometryViewDir)), back = saturate(-dot(geometryViewDir, directLight.direction));
 	  #ifdef OPSSS
 	   vec4 sc = OPSSS; float wrap = saturate((nl + .45) / 2.1025) - saturate(nl) * .4756; reflectedLight.directDiffuse += directLight.color * sc.rgb * material.diffuseColor * RECIPROCAL_PI * (max(wrap, 0.) * .8 + sc.a * (saturate(-nl) * .75 + pow(back, 5.) * 1.5));
 	  #endif
 	   float ed = 1. - nv; reflectedLight.directSpecular += directLight.color * RECIPROCAL_PI * opA.w * (1. - material.metalness) * smoothstep(.35, .85, material.roughness) * ed * ed * ed * (.25 + 1.6 * pow(back, 3.)) * smoothstep(-.35, .25, nl) * mix(vec3(.5), material.diffuseColor, .6) * .5; }
-	#endif`);
+	#endif
+#endif
+
+` + C.lights_fragment_begin.slice(end); }
   swap('lights_physical_pars_fragment', 'reflectedLight.indirectSpecular += indirectSpecular;', `reflectedLight.indirectSpecular += indirectSpecular;
 	#if defined(OPT) && !defined(OPCOAT)
 	 { float ed = 1. - saturate(dot(geometryNormal, geometryViewDir)); ed *= ed; reflectedLight.indirectSpecular += cosineWeightedIrradiance * opA.w * (1. - material.metalness) * smoothstep(.4, .9, material.roughness) * ed * ed * mix(vec3(.22), material.diffuseColor, .5) * .75; }
@@ -90,7 +95,7 @@ function install() { if (!ON) return;
   // ---------- under water
   if (!NO.includes('w')) C.aomap_fragment += `
 #if defined(OPT) && !defined(OPDRY)
-  { float dep = opDepth(vFogW); if (dep > -2.6) { float str = opSea.w * smoothstep(38., 16., length(vViewPosition)); vec3 lace = str > .01 ? opNet(dep > 0. ? vFogW.xz + dep * .3 : vFogW.xz * .8 + vec2(vFogW.y * .7, -vFogW.y * .5), max(dep, 0.)) : vec3(0.);
+  { float dep = opDepth(vFogW); vec2 wgx = dFdx(vFogW.xz), wgy = dFdy(vFogW.xz); if (dep > -2.6) { float str = opSea.w * smoothstep(38., 16., length(vViewPosition)); vec3 lace = str > .01 ? opNet(dep > 0. ? vFogW.xz + dep * .3 : vFogW.xz * .8 + vec2(vFogW.y * .7, -vFogW.y * .5), max(dep, 0.), wgx, wgy) : vec3(0.);
       if (dep > 0.) { vec3 tk = exp(-dep * vec3(1.25, .62, .8)) * mix(1., .55, smoothstep(0., .1, dep)), nt = lace - .42; float fo = smoothstep(0., .22, dep) * exp(-dep * .35) * str; reflectedLight.directDiffuse *= max(1. + nt * 2.6 * fo, .25) * tk; reflectedLight.indirectDiffuse *= max(1. + nt * .85 * fo, .4) * tk; reflectedLight.directSpecular *= 0.; reflectedLight.indirectSpecular *= .15; }
       #if NUM_DIR_LIGHTS > 0
       else { float up = inverseTransformDirection(normal, viewMatrix).y; reflectedLight.indirectDiffuse += lace * directionalLights[0].color * BRDF_Lambert(material.diffuseContribution) * smoothstep(.75, -.35, up) * smoothstep(-2.6, -.05, dep) * str * .5; }

@@ -20,6 +20,7 @@ function weather(dt) { G.wxT -= dt; if (G.wxT < 0) { G.wxT = rr(240, 460); const
   // the sun: almost nothing gets through heavy cloud, a low warm disc at dusk, a cold moon at night
   const thru = sstep(0.95, 0.25, wx.cloud), sI = el > 0 ? day * (0.22 + (OPTICS ? 5.4 : 2.6) * thru) * (0.35 + 0.65 * sstep(0, 0.35, el)) : 0.05 + 0.12 * thru;
   sun.intensity = sI + G.flash * 6; if (el > 0) sun.color.setRGB(1, 0.93 - 0.3 * dusk, 0.84 - 0.52 * dusk); else sun.color.setRGB(0.5, 0.62, 0.85); skyU.sunCol.value.copy(sun.color);
+  if (OPTICS && !G.north) scene.environmentIntensity = 1 - 0.3 * thru * day;   // under an open sky the sun does more of it and the sky less: that is what makes a shadow a shadow
   hemi.intensity = G.flash * 5; light.sun = sI; light.el = el; light.shafts = el > 0 ? day * thru * (0.35 + 0.65 * wx.fog) * (0.5 + 0.5 * dusk) : 0;
   // fog lies in the low ground: near = how thick, far = how fast it thins with height
   scene.fog.color.copy(skyInfo.fog).multiplyScalar(1 + G.flash * 2); G.inside = (G.inside || 0) + ((G.indoor ? 1 : 0) - (G.inside || 0)) * Math.min(1, dt * 3); scene.fog.near = (0.0035 + wx.fog * wx.fog * 0.03 + wx.rain * 0.006 + snow * 0.008) * (1 - 0.7 * G.inside); scene.fog.far = 0.035 + wx.fog * 0.06; if (G.dark) { scene.fog.near *= G.dark.fog; scene.fog.color.multiply(G.dark.tint); }

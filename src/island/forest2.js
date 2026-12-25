@@ -3,6 +3,7 @@
 // lit day and night. In a clearing there is a cold ring of stones with five worn places round it.
 // The trees are grown here, as the mainland's are (flora.js), from limbs with scanned bark and cards with real leaf outlines: the made ones came with blades for buttresses and holes in their crowns
 // (docs/island/models-in.md). The insects round the lamps, the small fungi and the fire ring are the made models.
+import { water as opWater, WATERS } from '../world/optics.js';
 import { thru } from '../world/optics.js';
 import { lampMoths } from '../game/moths.js';
 import { inWood as lampPosts } from '../north/posts.js';
@@ -318,7 +319,7 @@ function clearing(g) { const m = model('fire_ring_island', [3.25, 0.44, 3.34]); 
   for (const s of SEATS) { const geo = new THREE.PlaneGeometry(1.35, 1.15, 5, 5).rotateX(-Math.PI / 2).rotateY(s.a), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const X = p.getX(i) + s.x, Z = p.getZ(i) + s.z; p.setXYZ(i, X, floorY(X, Z) + 0.02, Z); } const w = new THREE.Mesh(geo, mat); w.receiveShadow = !LOW; g.add(w); } }
 
 // ---------- standing water
-function water(g) { const mat = shade(wavy(new THREE.MeshStandardMaterial({ color: 0x070a08, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.86 }), { name: 'forest', noise: NOISE, rings: RINGS, slope: 's+=vec2(gn(p*4.+gt*.12)-.5,gn(p*4.-gt*.1+7.)-.5)*.014; s+=rings(p*.55,gt*.6,.16+rainAmt*.3);' }), { name: 'pool' }); for (const p of FO.pools) { const m = new THREE.Mesh(new THREE.CircleGeometry(p.r * 1.36, 30).rotateX(-Math.PI / 2), mat); m.position.set(p.x, p.y, p.z); m.renderOrder = 2; g.add(m); addObj({ name: 'standing water', mat: 'earth', size: 1, pos: new V3(p.x, p.y, p.z), r: p.r, water: 1, verbs: 's', far: 3.2, isle: 'standing water' }); } }
+function water(g) { const mat = shade(wavy(new THREE.MeshStandardMaterial({ color: 0x070a08, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.86 }), { name: 'forest', noise: NOISE, rings: RINGS, slope: 's+=vec2(gn(p*4.+gt*.12)-.5,gn(p*4.-gt*.1+7.)-.5)*.014; s+=rings(p*.55,gt*.6,.16+rainAmt*.3);' }), { name: 'pool' }); for (const p of FO.pools) { const m = new THREE.Mesh(new THREE.CircleGeometry(p.r * 1.36, 30).rotateX(-Math.PI / 2), mat); m.position.set(p.x, p.y, p.z); m.renderOrder = 2; g.add(m); if (!WATERS.some(w => w.x === p.x && w.z === p.z)) opWater({ x: p.x, z: p.z, r: p.r * 1.2, y: p.y }); addObj({ name: 'standing water', mat: 'earth', size: 1, pos: new V3(p.x, p.y, p.z), r: p.r, water: 1, verbs: 's', far: 3.2, isle: 'standing water' }); } }
 
 // ---------- the drip. Whatever the weather, drops come off the leaves high up near the walker, one here and one there. Each falls, and what it strikes is told: emit('drop', { x, y, z, on: 'leaf' | 'water' | 'ground' | 'trunk', v })
 const DN = LOW ? 34 : 60, DR = { l: [], t: 0, m: null, near: 0 };

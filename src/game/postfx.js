@@ -57,7 +57,7 @@ const FS = `uniform sampler2D tD, tZ, tAO, tB, tSh, tH; uniform float time, shim
     // the dream: the whole picture leaning slowly, three pixels in a thousand at most. Under water: more, and quicker
     if (hazeD > .001) uv += vec2(sin(uv.y * 5.3 + time * .55) + .5 * sin(uv.y * 11. - time * .37), cos(uv.x * 4.1 - time * .43) + .5 * cos(uv.x * 9. + time * .29)) * hazeD * .0019;
     if (deep > .001) uv += vec2(sin(uv.y * 14. + time * 1.1), cos(uv.x * 11. - time * .9)) * deep * .0032;
-    vec2 c = uv - .5; float r2 = dot(c, c), ab = .0009 + shimmer * .006 + r2 * .0035 + hazeD * .0028 + deep * .002; vec2 pr = c * ab + bend * shimmer * .004;
+    vec2 c = uv - .5; float r2 = dot(c, c), ab = .0003 + shimmer * .006 + r2 * .0013 + hazeD * .0028 + deep * .002; vec2 pr = c * ab + bend * shimmer * .004;
     vec3 col = vec3(raw(uv + pr).r, raw(uv).g, raw(uv - pr).b); float z = lin(texture2D(tZ, uv).r);
 // tape>
     // the tape, on the island only: the picture's place wanders a fraction of a pixel, the light resampled by a windowed sinc so that it stays sharp, one faint skewed band now and then;
@@ -88,10 +88,10 @@ const FS = `uniform sampler2D tD, tZ, tAO, tB, tSh, tH; uniform float time, shim
     if (haze > .001) { float hz = haze * (1. - exp(-z * .16)); col = mix(col, vec3(1.1, .86, .58) * (.34 + .8 * dot(col, vec3(.33))), clamp(hz * .78, 0., .96)); col += texture2D(tB, uv).rgb * min(haze, 1.) * .8; }
     if (deep > .001) { col = mix(col, col * vec3(.5, .95, 1.08), deep * .75); col += texture2D(tB, uv).rgb * deep * .7; }
     col += texture2D(tB, uv).rgb * bloomAmt + texture2D(tSh, uv).rgb * shOn; col *= 1. - veil;
-    col = pow(film(max(col, 0.) * expo * 2.45), vec3(.4545));
+    col = max(col, 0.) * expo * 2.6; { vec3 f = film(col); float lu = dot(col, vec3(.2126, .7152, .0722)), fl = film(vec3(lu)).g; vec3 k = col * fl / max(lu, 1e-4); f = mix(f, k / max(1., max(k.r, max(k.g, k.b))), .45); col = pow(f, vec3(.4545)); }
     float l = dot(col, vec3(.3, .59, .11));
     if (shimmer > .002) { float edge = clamp(length(vec2(dFdx(l), dFdy(l))) * res.y * .02, 0., 1.); vec3 rb = .5 + .5 * cos(6.283 * (uv.x * 1.3 + uv.y * .8 + l * 2. + dot(bend, vec2(3.)) + time * .04 + vec3(0., .33, .67))); col += shimmer * rb * (.035 * smoothstep(.15, .8, l) + .1 * edge * edge); }
-    col = mix(vec3(l), col, 1.08) * vec3(.975, 1., .99); col = mix(col, col * col * (3. - 2. * col), .1);
+    col = mix(vec3(l), col, 1.04) * vec3(.975, 1., .99); col = mix(col, col * col * (3. - 2. * col), .2);
 // tape>
     // the tape's colour, as remembered: blacks lifted a little toward a cool brown-violet (a dark colour carried up with them, mostly, so the shade is not greyed), whites rolled off early, warm orange-pink in the light and violet in the shade, greens yellowed and dulled, and all of it a few percent less colour than before (the factor above 1 only gives back part of what the warming of a blue-grey fog and the lift take)
     float TG = (h(uv * res + fract(time) * 91.) - .5) * .05;

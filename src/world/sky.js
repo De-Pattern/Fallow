@@ -1,5 +1,6 @@
 // The sky is six scanned overcast, misty, broken, dusk and night skies (CC0 HDRIs) blended by the hour and the weather.
 // It is both what you see and what lights the world: the blend is filtered into an environment map every couple of seconds.
+import { OPTICS } from './optics.js';
 import * as THREE from 'three';
 import { HDR } from './assets.js';
 import { scene, renderer } from './gfx.js';
@@ -25,6 +26,7 @@ const FRAG = `varying vec3 d; uniform sampler2D t0,t1,t2,t3,t4,t5; uniform float
     float sd=max(dot(v,sunDir),0.); c+=sunCol*(pow(sd,420.)*30.+pow(sd,24.)*1.2+pow(sd,5.)*.22)*sunVis*(1.-env);
     float st=step(.9986,h(floor(v.xz/(y+.3)*240.)))*night*smoothstep(.04,.4,v.y)*(1.-env)*(.3+.7*h(floor(v.xz*90.))); c+=st*.6;
     c=mix(c,fogC,(1.-env)*clamp(fogAmt*pow(1.-y,5.)+step(v.y,0.),0.,1.)); c=mix(c,fogC*.6,env*step(v.y,-.03)*.8);
+    ${OPTICS ? '{ float up=smoothstep(.02,.42,v.y)*(1.-env)*(1.-night); c=max(mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.+.75*up),0.)*(1.+.25*up); }' : ''}   // (the film the picture ends on is darker at the top than the old one: the open sky is given that back)
     gl_FragColor=vec4(c*(1.+flash*4.),1.); }`;
 const skyU = mkU(0), envU = mkU(1);
 const sky = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyU, vertexShader: VERT, fragmentShader: FRAG })); sky.frustumCulled = false; sky.renderOrder = -10; scene.add(sky);
