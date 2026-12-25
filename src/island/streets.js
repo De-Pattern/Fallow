@@ -7,7 +7,7 @@ import { tex, speck, SM } from '../world/gfx.js';
 import { wxPatch, U } from '../world/uniforms.js';
 import { HU, HT } from '../world/ground.js';
 import { addObj, colliders } from '../world/things.js';
-import { SEA_Y, ISLE, groundH, groundMix, kindHook, region } from '../world/land.js';
+import { SEA_Y, ISLE, groundH, groundMix, kindHook, region, rockAt } from '../world/land.js';
 import { G, P } from '../game/state.js';
 import { wx } from '../game/weather.js';
 import { part, model, node, flock, rest, isleMat } from './index.js';
@@ -19,8 +19,10 @@ import { worn } from '../world/worn.js';
 import { streetMaples, streetLight } from './forest2.js';
 import { SEAM } from './index.js';
 import { kit, KIT, poleWood, one1 } from './streetkit.js';
+import { swinger, swingerFrame } from './swinger.js';
 import { car } from './cars.js';
 import './yardkit.js';
+import { leaf, isAnswered } from './answer.js';
 
 const V3 = THREE.Vector3, low = () => Q.name === 'low';
 // ---------- materials
@@ -54,10 +56,12 @@ part({ name: 'streets', at: L.C, r: 270, async build(g) { mats(); LAMPS.length =
 await lay(g, M, await isleMat(), L.LOTS.filter(l => !L.TAKEN.has('lot' + l.n)).map(l => [front(l, L.SIZE[l.kind][1] / 2 + 0.2, L.SIZE[l.kind][0] * 0.33)[0], l.road + l.side * (3 + L.PAVE / 2)]), rest);
     flat(sheet(L.PARK, 0.06, 4, 12), M.park, g);
     // the houses, each with its drive, and the three big buildings
-    const HK = {}; for (const l of L.LOTS) { if (L.TAKEN.has('lot' + l.n)) continue; const sz = L.SIZE[l.kind]; stand(g, l, sz, 5.5, !l.enter); if (!l.enter) (HK[l.kind] || (HK[l.kind] = [])).push({ x: l.at[0], y: l.y, z: l.at[1], yaw: l.face }); const [dx, dz] = front(l, sz[1] / 2 + 0.2, sz[0] * 0.33), [rx, rz] = [dx, l.road + l.side * 3]; flat(drive([[rx, rz], [dx, dz]]), M.road, g);
-      const [wx0, wz0] = front(l, sz[1] / 2 + 0.05, -sz[0] * 0.2); addObj({ name: l.enter ? 'the wall of a house' : 'a house, shut up', mat: 'wood', size: 3, pos: new V3(wx0, l.y + 1.4, wz0), r: 2.2, verbs: 'sr', far: 3.2, isle: 'vinyl siding' }); const [fx, fz] = front(l, sz[1] / 2 - 0.9, 0); addObj({ name: 'a front door', mat: 'wood', size: 1.6, pos: new V3(fx, l.y + 1.3, fz), r: 0.6, verbs: 'sr', far: 2.8, isle: 'house door' }); await rest(); }
+    const HK = {}, AK = {}; for (const l of L.LOTS) { if (L.TAKEN.has('lot' + l.n)) continue; const sz = L.SIZE[l.kind]; stand(g, l, sz, 5.5, !l.enter); if (!l.enter) (isAnswered(l.n) ? AK : HK)[l.kind] = (isAnswered(l.n) ? AK : HK)[l.kind] || []; if (!l.enter) (isAnswered(l.n) ? AK : HK)[l.kind].push({ x: l.at[0], y: l.y, z: l.at[1], yaw: l.face }); const [dx, dz] = front(l, sz[1] / 2 + 0.2, sz[0] * 0.33), [rx, rz] = [dx, l.road + l.side * 3]; flat(drive([[rx, rz], [dx, dz]]), M.road, g);
+      const [wx0, wz0] = front(l, sz[1] / 2 + 0.05, -sz[0] * 0.2); addObj({ name: l.enter ? 'the wall of a house' : 'a house, shut up', mat: 'wood', size: 3, pos: new V3(wx0, l.y + 1.4, wz0), r: 2.2, verbs: 'sr', far: 3.2, isle: 'vinyl siding' }); const [fx, fz] = front(l, sz[1] / 2 - 0.9, 0); if (isAnswered(l.n)) leaf(g, l); else addObj({ name: 'a front door', mat: 'wood', size: 1.6, pos: new V3(fx, l.y + 1.3, fz), r: 0.6, verbs: 'sr', far: 2.8, isle: 'house door' }); await rest(); }
     // the shut houses of one kind are one thing to draw, however many there are
     for (const k in HK) g.add(flock(k, HK[k], { wx: 1, size: [L.SIZE[k][0], 5.5, L.SIZE[k][1]] }));
+    // the two where somebody answers (answer.js) are drawn without their front door, which is a real one
+    for (const k in AK) g.add(flock(k, AK[k], { wx: 1, size: [L.SIZE[k][0], 5.5, L.SIZE[k][1]], omit: /front_door/ }));
     // street trees on the verge before most lots: maples grown as the forest's are (forest2.js), some in leaf and some bare, none where a pole or a drive is, none before a house that can be gone into. One kind is one thing to draw
     { const TR = [[], []], RT = L.rng(8128); for (const l of L.LOTS) { const sz = L.SIZE[l.kind], q = RT(), side = -sz[0] * (0.34 + 0.12 * RT()); if (q < 0.14 || l.enter) continue; let p = null; for (let f = sz[1] / 2 + 1; f < sz[1] / 2 + 16; f += 0.4) { const c = front(l, f, side), d = L.roadDist(c[0], c[1]).d; if (d < L.PAVE + 1.25) { p = d > L.PAVE + 0.5 ? c : null; break; } } if (!p || L.POLES.some(o => Math.hypot(o.at[0] - p[0], o.at[1] - p[1]) < 4.5) || L.LOTS.some(o => o.enter && Math.hypot(o.at[0] - p[0], o.at[1] - p[1]) < 26)) continue; const bare = q > 0.7 ? 1 : 0, y = groundH(p[0], p[1]) - 0.3, s = 0.62 + 0.3 * RT();
         TR[bare].push({ x: p[0], y, z: p[1], yaw: RT() * 6.2832, lean: (RT() - 0.5) * 0.06, s }); colliders.push({ x: p[0], z: p[1], r: 0.3 * s }); addObj({ name: bare ? 'a bare maple' : 'a maple', mat: bare ? 'deadwood' : 'livewood', size: 1.7 * s, pos: new V3(p[0], y + 1.35, p[1]), r: 0.45, verbs: 'sr', far: 2.6, isle: bare ? 'trunk, dead' : 'trunk, living' }); }
@@ -82,7 +86,7 @@ await lay(g, M, await isleMat(), L.LOTS.filter(l => !L.TAKEN.has('lot' + l.n)).m
       const [bx, bz] = front(l, sz[1] / 2 - 1.5, -sz[0] / 2 - 0.7); many('yard_set', i % 2 ? 'wheelie_bin' : 'trash_can', [0.6, 1, 0.6], bx, bz, R() * 6, { obj: { name: i % 2 ? 'a bin on wheels' : 'a dustbin', mat: i % 2 ? 'plastic' : 'metal', size: 0.8, isle: i % 2 ? 'hollow plastic' : 'galvanised bin' } });
       if (i % 3 === 0) { const [cx, cz] = front(l, sz[1] / 2 + 4.2, sz[0] * 0.33), kind = ['car_sedan', 'car_wagon', 'car_pickup'][(i / 3) % 3 | 0], c = car(kind); c.position.set(cx, groundH(cx, cz) + 0.03, cz); c.rotation.y = l.face + (R() - 0.5) * 0.12; g.add(c); colliders.push({ x: cx, z: cz, r: 1.5 }); addObj({ name: 'a car, left', mat: 'metal', size: 2.2, pos: new V3(cx, groundH(cx, cz) + 0.9, cz), r: 1.6, verbs: 'sr', far: 3.2, isle: 'car body' }); }
       if (i % 5 === 1) { const [hx, hz] = front(l, sz[1] / 2 + 3, sz[0] * 0.33 + 2.2); thing(g, 'yard_set', 'hoop', [1.5, 3.6, 0.6], hx, hz, l.face + Math.PI, { obj: { name: 'a basketball hoop', mat: 'metal', size: 1.4, isle: 'steel hoop and board' } }); }
-      if (i % 7 === 3) { const [sx, sz2] = front(l, -sz[1] / 2 - 6, 0); thing(g, 'yard_set', 'swing_set', [3.4, 2.6, 1.8], sx, sz2, l.face, { obj: { name: 'a swing', mat: 'chain', size: 1.2, isle: 'swing chain' } }); }
+      if (i % 7 === 3) { const [sx, sz2] = front(l, -sz[1] / 2 - 6, 0); thing(g, 'yard_set', 'swing_set', [3.4, 2.6, 1.8], sx, sz2, l.face, { obj: { name: 'a swing', mat: 'chain', size: 1.2, isle: 'swing chain' } }); swinger(g, sx, groundH(sx, sz2), sz2, l.face + Math.PI, one1('swing_seat'), Math.hypot(sx - 146, sz2 - 858) < 14); }
       if (i % 7 === 5) { const [sx, sz2] = front(l, -sz[1] / 2 - 5, 2); thing(g, 'yard_set', 'slide', [0.8, 2, 2.8], sx, sz2, l.face + 0.6, { obj: { name: 'a slide', mat: 'plastic', size: 1.6, isle: 'hollow plastic' } }); }
       let ff = sz[1] / 2 + 8.5; if (i % 4 === 2) { for (; ff > sz[1] / 2 + 1.5; ff -= 0.5) { let clear = 1; for (let k = -1; k <= 1; k++) { const [qx, qz] = front(l, ff, k * 2.4 - 3); if (L.roadDist(qx, qz).d < 3.2) clear = 0; } if (clear) break; } } if (i % 4 === 2 && ff > sz[1] / 2 + 1.5) for (let k = -1; k <= 1; k++) { const [px, pz] = front(l, ff, k * 2.4 - 3); many('yard_set', 'picket_panel', [2.4, 1.06, 0.1], px, pz, l.face, { lean: (R() - 0.5) * 0.12, obj: { name: 'a picket fence', mat: 'wood', size: 1.1 + 0.12 * k, r: 1.1, isle: 'picket' } }); }
       if (i === 4 || i === 15) { const [px, pz] = front(l, sz[1] / 2 + 5.5, -4); thing(g, 'bicycles', i === 4 ? 'bmx' : 'ten_speed', [1.2, 0.9, 0.5], px, pz, R() * 6, { obj: { name: 'a bicycle', mat: 'metal', size: 0.9, isle: 'bicycle frame' } }); } });
@@ -97,7 +101,7 @@ await lay(g, M, await isleMat(), L.LOTS.filter(l => !L.TAKEN.has('lot' + l.n)).m
     lamps.litAll(g); g.traverse(c => { if (c.ready) lamps.litAll(c); }); },
   wake() { this.off = kindHook(L.kindAt); }, sleep() { if (this.off) this.off(); this.off = null; for (const q of LAMPS) if (q.src) q.src.k = 0; },
   // lit at dusk, through the night, and by day when the fog is thick. One lamp is dead and a few falter
-  frame(dt, t) { const tod = G.tod, night = tod > 0.745 || tod < 0.235, dusk = Math.max(0, Math.min(1, tod > 0.5 ? (tod - 0.7) / 0.05 : (0.26 - tod) / 0.03)), on = Math.max(night ? 1 : dusk, wx.fog > 0.55 ? Math.min(1, (wx.fog - 0.55) * 5) : 0), fogK = 0.55 + 0.9 * wx.fog; let near = [];
+  frame(dt, t) { swingerFrame(dt, t); const tod = G.tod, night = tod > 0.745 || tod < 0.235, dusk = Math.max(0, Math.min(1, tod > 0.5 ? (tod - 0.7) / 0.05 : (0.26 - tod) / 0.03)), on = Math.max(night ? 1 : dusk, wx.fog > 0.55 ? Math.min(1, (wx.fog - 0.55) * 5) : 0), fogK = 0.55 + 0.9 * wx.fog; let near = [];
     for (const [k, v] of [['road', 0.95], ['park', 0.95], ['pave', 0.4]]) if (Q.ssr && M[k].userData.worn) M[k].userData.worn.wnMir.value = v * U.wet.value * (1 - U.snow.value);
     for (const q of LAMPS) { q.k = q.lamp.step(dt, t, on); LAMPS.bowls.set(q.n, q.lamp); const d = Math.hypot(P.x - q.x, P.z - q.z), far = Math.max(0.15, Math.min(1, 1.5 - d / 240)), v = q.k > 0.01, vol = Q.taa && d < 80; q.sprite.visible = v; q.cone.visible = v && !vol; q.pool.visible = v && d > 60; q.src.col.copy(q.lamp.col); q.src.k = q.k; if (!v) continue;
       // near, the lit air and the ground are worked out (lightpass.js, lamps.js); far off, a cone and a pool of light stand for them. The bright spot spreads as the fog thickens
@@ -106,7 +110,7 @@ await lay(g, M, await isleMat(), L.LOTS.filter(l => !L.TAKEN.has('lot' + l.n)).m
 
 // ---------- the island's own map of how high the ground is and what may grow on it, read by the grass and the rain while the walker is over here
 let MAP = null;
-async function isleMap() { const W = 680, d = new Uint16Array(HT * HT * 4), hf = THREE.DataUtils.toHalfFloat; for (let j = 0; j < HT; j++) { for (let i = 0; i < HT; i++) { const x = ISLE.x + (i / (HT - 1) - 0.5) * W, z = ISLE.z + (j / (HT - 1) - 0.5) * W, h = groundH(x, z), k = (j * HT + i) * 4; let ok = region(x, z) === 'isle' && h > SEA_Y + 0.3 ? L.grow(x, z) : 0; if (ok > 0) { for (const [ox, oz] of [[1.8, 0], [-1.8, 0], [0, 1.8], [0, -1.8]]) if (L.grow(x + ox, z + oz) === 0) ok = 0; const m = groundMix(x, z); ok *= 1 - 0.5 * m.gravel; } d[k] = hf(h); d[k + 1] = hf(ok); d[k + 2] = hf(Math.hypot(x - L.C[0], z - L.C[1]) < L.FOREST.r ? 0.8 : 0.15); d[k + 3] = hf(0.1); } if (!(j % 24)) await rest(); }
+async function isleMap() { const W = 680, d = new Uint16Array(HT * HT * 4), hf = THREE.DataUtils.toHalfFloat; for (let j = 0; j < HT; j++) { for (let i = 0; i < HT; i++) { const x = ISLE.x + (i / (HT - 1) - 0.5) * W, z = ISLE.z + (j / (HT - 1) - 0.5) * W, h = groundH(x, z), k = (j * HT + i) * 4; let ok = region(x, z) === 'isle' && h > SEA_Y + 0.3 ? L.grow(x, z) : 0; if (ok > 0) { for (const [ox, oz] of [[1.8, 0], [-1.8, 0], [0, 1.8], [0, -1.8]]) if (L.grow(x + ox, z + oz) === 0) ok = 0; const m = groundMix(x, z); ok *= (1 - 0.5 * m.gravel) * (z > 980 ? 1 - 0.85 * rockAt(x, z) : 1); } d[k] = hf(h); d[k + 1] = hf(ok); d[k + 2] = hf(Math.hypot(x - L.C[0], z - L.C[1]) < L.FOREST.r ? 0.8 : 0.15); d[k + 3] = hf(0.1); } if (!(j % 24)) await rest(); }
   const tx = new THREE.DataTexture(d, HT, HT, THREE.RGBAFormat, THREE.HalfFloatType); tx.magFilter = tx.minFilter = THREE.LinearFilter; tx.needsUpdate = true; return { tx, W }; }
 const HOME = { tx: HU.hT.value, at: HU.hAt.value.clone() };
 let groundLit = null;

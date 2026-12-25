@@ -30,7 +30,9 @@ const onPark = (x, z) => inRect(PARK, x, z);
 // the word for the ground at a place the plan has laid something on, or nothing
 function kindAt(x, z) { if (onPark(x, z)) return 'tarmac'; const r = roadDist(x, z); if (r.d < 0) return 'tarmac'; if (r.d < PAVE && r.road.name !== 'the mall road') return 'pavement'; return null; }
 // how much may grow at a place: nothing on the roads, pavements, car park and under buildings; thin in the forest (its own plants are its own)
-function grow(x, z) { if (kindAt(x, z) || Math.hypot(x - CLEARING[0], z - CLEARING[1]) < 5.2 || (Math.abs(x - CAVE[0]) < 3.6 && z > CAVE[1] - 2.6 && z < CAVE[1] + 7)) return 0; if (inRect(SCHOOL.rect, x, z, 1) || inRect(OFFICE.rect, x, z, 1) || inRect(MALL.rect, x, z, 1) || lotAt(x, z, 1)) return 0; const f = Math.hypot(x - C[0], z - C[1]); return f < FOREST.r ? 0.3 : 1; }
+// (under a swing set the ground is worn bare by feet)
+const SWINGS = LOTS.filter((l, i) => i % 7 === 3).map(l => { const f = -SIZE[l.kind][1] / 2 - 6; return [l.at[0] - Math.sin(l.face) * f, l.at[1] - Math.cos(l.face) * f]; });
+function grow(x, z) { if (SWINGS.some(q => Math.hypot(x - q[0], z - q[1]) < 2.7) || kindAt(x, z) || Math.hypot(x - CLEARING[0], z - CLEARING[1]) < 5.2 || (Math.abs(x - CAVE[0]) < 3.6 && z > CAVE[1] - 2.6 && z < CAVE[1] + 7)) return 0; if (inRect(SCHOOL.rect, x, z, 1) || inRect(OFFICE.rect, x, z, 1) || inRect(MALL.rect, x, z, 1) || lotAt(x, z, 1)) return 0; const f = Math.hypot(x - C[0], z - C[1]); return f < FOREST.r ? 0.3 : 1; }
 const onLawn = (x, z) => grow(x, z) === 1 && Math.hypot(x - C[0], z - C[1]) > FOREST.r;
 const TAKEN = new Set();
 export { C, FOREST, CLEARING, CAVE, ROADS, PAVE, LOTS, POLES, SCHOOL, OFFICE, MALL, PARK, SIZE, roadDist, lotAt, kindAt, grow, onLawn, onPark, inRect, rect, rng, TAKEN };

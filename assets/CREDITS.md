@@ -1,6 +1,7 @@
 # Picture assets
 
 Every file under `public/scan/` is listed here. All of it comes from Poly Haven (https://polyhaven.com) and is licensed **CC0 1.0** (public domain): https://polyhaven.com/license
+The people at the two doors and on the porch swing (`grown/caller_woman.glb`, `caller_man.glb`, `swing_ghost.glb`, and the sheet from the copier, `copy.webp`, made from the first) are built on the base mesh, targets and rig of **MakeHuman** (https://github.com/makehumancommunity/makehuman), licensed **CC0 1.0** by Data Collection AB, Joel Palmius and Jonas Hauquier; the clothes, hair, skin pictures and everything done to the faces are this project's own.
 No sound is taken from anywhere: all sound is synthesized in `src/engine.js`.
 
 The files are produced by `node tools/assets.mjs` from `assets/manifest.json`.

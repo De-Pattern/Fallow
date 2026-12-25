@@ -2,6 +2,7 @@
 // engine, so a struck mailbox is thin sheet steel and a buttress is a hollow wooden wall. And what happens by itself is made to sound: drops in the forest, the cave and the mall, the
 // lamps' hum (only close to them, and low), the birds whose song is wrong, the frogs. The suburb is kept quiet: the wind's bed is turned well down there and no mainland bird calls.
 // Nobody heard any of this when it was written: every level here was set by measurement and by rule (low, soft, seldom, never the same twice), and is to be turned by ear.
+import { mech } from './officework.js';
 import { A, post } from '../core/audio.js';
 import { deepOn, deepSet, deepOff } from '../core/deep.js';
 import { objs, onAdd } from '../world/things.js';
@@ -57,7 +58,7 @@ const fmNote = (id, t, hz, dur, g, pos, p) => at(t, { type: 'deep', op: 'on', ki
 const tick = (t, key, mat, size, pos, vel, hard) => at(t, { type: 'strike', key, d: { mat, size, p: pos, rf: 4 }, vel, hard: hard === undefined ? 0.5 : hard });
 const BUZZ = { algo: 0, level1: 110, level2: 90, level3: 40, level4: 0, ratio1: 1, ratio2: 2, ratio3: 5, wave1: 'saw', feedbk: 30, atk: 0, dec: 20, sus: 110, rel: 6, cut: 78, res: 10 }, MOTOR = { algo: 0, level1: 120, level2: 60, level3: 0, level4: 0, ratio1: 1, ratio2: 3, feedbk: 20, atk: 20, dec: 60, sus: 110, rel: 30, cut: 50 }, BELL = { algo: 2, level1: 110, level2: 70, level3: 0, level4: 0, ratio1: 1, ratio2: 3.5, moddec: 50, atk: 0, dec: 70, sus: 0, rel: 60, cut: 96 };
 let mN = 0;
-function machine(e) { if (!A.ready || !e || !e.at || Math.hypot(e.at[0] - P.x, e.at[2] - P.z) > 40) return; const p = e.at, t = now() + 0.03, k = 'imach' + (mN++ % 4), w = e.what || '';
+function machine(e) { if (!A.ready || !e || !e.at || Math.hypot(e.at[0] - P.x, e.at[2] - P.z) > 40) return; const p = e.at, t = now() + 0.03, k = 'imach' + (mN++ % 4), w = e.what || ''; if (mech(w, e.kind, p, t, e.st)) return;
   if (w === 'line') { for (let i = 0; i < 14; i++) tick(t + i * 0.047 + Math.random() * 0.006, k + (i & 1), 'hplastic', 0.22, p, 0.05 + 0.04 * Math.random(), 0.7); fmNote(k, t, 372 + 20 * Math.random(), 0.66, 0.035, p, BUZZ); tick(t + 0.72, k + 'r', 'laminate', 0.7, p, 0.14, 0.4); tick(t + 0.9, k + 'p', 'hplastic', 0.3, p, 0.07, 0.6); }
   else if (w === 'send') { const f = [1171, 1907, 1489, 2233, 987]; let tt = t; for (let i = 0; i < 9; i++) { const d = 0.09 + 0.1 * Math.random(); fmNote(k + (i & 1), tt, f[(i * 2 + (Math.random() * 2 | 0)) % f.length] * (0.985 + 0.03 * Math.random()), d, 0.018, p, { algo: 0, level1: 110, level2: 0, level3: 0, level4: 0, atk: 0, dec: 10, sus: 120, rel: 4, cut: 90 }); tt += d + 0.02; } fmNote(k + 'm', tt + 0.1, 92, 1.4, 0.03, p, MOTOR); for (let i = 0; i < 6; i++) tick(tt + 0.2 + i * 0.21, k + 'g', 'hplastic', 0.25, p, 0.04, 0.5); }
   else if (/copy|scan|lamp/.test(w)) { fmNote(k, t, 140, 1.6, 0.03, p, MOTOR); at(t + 0.02, { type: 'deep', op: 'set', id: k, hz: 210 }); tick(t + 1.7, k + 'c', 'sheetal', 1.2, p, 0.12, 0.4); }

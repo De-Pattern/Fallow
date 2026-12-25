@@ -6,6 +6,8 @@
 // joins it to the next room or to the outside, and every cut is lined. So no ceiling can have a gap and no wall a slit of daylight. The models give the doors and the furniture.
 // No real lights: the daylight from each window is worked out once into the colour of the walls, floor and ceiling round it; the television is a lamp of lamps.js.
 import * as THREE from 'three';
+import { record, recordFrame } from './record.js';
+import { porchGhost } from './porchghost.js';
 import { Q } from '../core/quality.js';
 import { tex, speck, SM, MAT3 } from '../world/gfx.js';
 import { wxPatch } from '../world/uniforms.js';
@@ -422,13 +424,13 @@ function split(h, inner) { const R = h.R, lv = R('living'), kt = R('kitchen'), b
   // the den: the television showing snow, the video recorder on it, the stereo, the sofa facing them
   const tv = fit(h, inner, 'tv_console', dn.x1 - 0.32, LD, -1.0, YAW['x-'], { block: 1, obj: { name: 'the television', mat: 'glass', size: 1.1, isle: 'console television, snow' } }); tvOn(h, tv, dn.x1 - 0.6, -1.0, LD);
   fit(h, inner, 'vcr', dn.x1 - 0.34, LD + 0.735, -1.0, YAW['x-'] + 0.05, { obj: { name: 'the video recorder', mat: 'metal', size: 0.5, isle: 'video recorder' } });
-  const st = fit(h, inner, 'stereo_stack', dn.x1 - 0.26, LD, -2.8, YAW['x-'], { block: 1, obj: { name: 'the stereo', mat: 'wood', size: 0.8, isle: 'stereo stack and turntable' } }); opens(st.obj, hingeOf(h, st, 'lid', (g, k) => { g.rotation.x = k * 1.05; }), ['lift the lid', 'close the lid']);
+  const st = fit(h, inner, 'stereo_stack', dn.x1 - 0.26, LD, -2.8, YAW['x-'], { block: 1, obj: { name: 'the stereo', mat: 'wood', size: 0.8, isle: 'stereo stack and turntable' } }); opens(st.obj, hingeOf(h, st, 'lid', (g, k) => { g.rotation.x = k * 1.05; }), ['lift the lid', 'close the lid']); record(st.obj, st.obj.mv, node(st, 'platter'));
   fit(h, inner, 'sofa', dn.x0 + 0.47, LD, -1.0, YAW['x+'], { block: 1, obj: { name: 'a sofa', mat: 'wood', size: 2, isle: 'sofa, sprung' } }); fit(h, inner, 'armchair', 3.8, LD, 3.2, -0.6, { block: 1, obj: { name: 'an armchair', mat: 'wood', size: 1.2, isle: 'armchair, sprung' } });
   leaves(h, inner, h.outer, [[0.5, -4.9, 0.9, LM, 0], [-1.0, 4.9, 0.8, LM, 0.6]]); }
 
 // the two-storey: the porch with its swing, the front room with the piano, the kitchen with the phone that will ring, three rooms and a bathroom upstairs
 function twostorey(h, inner) { const R = h.R, fr = R('front'), kt = R('kitchen'), b1 = R('bed1'), b2 = R('bed2'), ch = R('child'), ub = R('ubath'), U = 2.95;
-  const pn = fit(h, inner, 'piano_upright', fr.x0 + 0.32, F, -2.4, YAW['x+'], { block: 1, obj: { name: 'the piano', mat: 'wire', size: 1.6, isle: 'upright, flat', keys: true, verbs: 'srp' } }); h.pianoLid = hingeOf(h, pn, 'lid', (g, k) => { g.rotation.x = k * 1.25; }); opens(pn.obj, h.pianoLid, ['lift the lid', 'close the lid']); h.piano = pn.obj;
+  const pn = fit(h, inner, 'piano_upright', fr.x0 + 0.32, F, -2.4, YAW['x+'], { block: 1, obj: { name: 'the piano', still: 1, mat: 'wire', size: 1.6, isle: 'upright, flat', keys: true, verbs: 'srp' } }); h.pianoLid = hingeOf(h, pn, 'lid', (g, k) => { g.rotation.x = k * 1.25; }); opens(pn.obj, h.pianoLid, ['lift the lid', 'close the lid']); h.piano = pn.obj;
   fit(h, inner, 'tv_console', -2.3, F, fr.z1 - 0.32, YAW['z-'], { block: 1, obj: { name: 'a television', mat: 'glass', size: 1.1, isle: 'console television' } }); fit(h, inner, 'sofa', -2.3, F, -3.35, YAW['z+'], { block: 1, obj: { name: 'a sofa', mat: 'wood', size: 2, isle: 'sofa, sprung' } }); fit(h, inner, 'armchair', -0.5, F, -0.9, -2.5, { block: 1, obj: { name: 'an armchair', mat: 'wood', size: 1.2, isle: 'armchair, sprung' } });
   fit(h, inner, 'coffee_table', -2.3, F, -1.9, 0.06, { block: 1, obj: { name: 'a low table', mat: 'wood', size: 1, isle: 'veneered chipboard table' } });
   fit(h, inner, 'kitchen_table', 2.62, F, 0.05, H2, { block: 1, obj: { name: 'the dining table', mat: 'wood', size: 1.3, isle: 'formica table on steel legs' } }); for (const [x, z, yaw] of [[2.0, -0.35, -H2 + 0.1], [2.05, 0.5, -H2 - 0.2], [3.25, -0.3, H2], [3.2, 0.55, H2 + 0.3]]) fit(h, inner, 'chair', x, F, z, yaw, { obj: { name: 'a chair', mat: 'wood', size: 0.6, isle: 'vinyl chair on steel legs' } });
@@ -473,7 +475,7 @@ for (const lot of LOTS) part({ name: 'house ' + lot.n, at: lot.at, r: 18, async 
     oddments(h, inner); lamps.litAll(out); for (const c of h.cols) { c.k = { x0: c.x0, x1: c.x1, z0: c.z0, z1: c.z1 }; colliders.push(c); }
     root.updateMatrixWorld(true); for (const o of h.things) if (o.mesh && !o.pos) o.pos = o.mesh.getWorldPosition(new V3()); restoreH(h); h.made = true; emit('houses', { type: 'made', kind: lot.kind }); },
   wake() { if (A.ready) post({ type: 'walls', list: walls }); }, sleep() { const h = HS[lot.kind]; if (h) { if (h.tv) h.tv.k = 0; power(h, false); h.made = false; } },
-  frame(dt, t) { const h = HS[lot.kind]; if (!h || !h.made) return; houseFrame(h, dt, t); } });
+  frame(dt, t) { const h = HS[lot.kind]; if (!h || !h.made) return; houseFrame(h, dt, t); if (h.kind === 'house_split' || h.record) recordFrame(dt, t); } });
 
 // ---------- walls that hold at any speed. The game's colliders are pushed out of by the nearest edge, and a wall is thin: a step of 0.2 m or more (walking on a slow frame,
 // running, loping) can come out on its far side. So each house also keeps the walker in the room they are in: they leave its floor only through an opening that is open,
@@ -508,7 +510,7 @@ function houseFrame(h, dt, t) { const lx = P.x - h.x, lz = P.z - h.z, near = Mat
   IU.hsK.value = 0.9 * (1 - 0.85 * (G.night || 0));
   if (h.fan) { h.fan.w += ((h.fan.on ? 0.55 : 0) - h.fan.w) * Math.min(1, dt * 0.3); h.fan.g.rotation.y += h.fan.w * dt; }
   if (h.tv) { TVN.t -= dt; if (TVN.t < 0) { TVN.t = 0.05; snow(); } h.tv.k = 0.6 + 0.16 * Math.random(); }
-  if (h.swing) { const s = h.swing; s.v += (-9.8 / 2.0 * Math.sin(s.a) - 0.25 * s.v) * dt; s.a += s.v * dt; s.g.rotation.x = s.a; s.peak = Math.max(s.peak || 0, Math.abs(s.a)); }
+  if (h.swing) { const s = h.swing; s.v += (-9.8 / 2.0 * Math.sin(s.a) - 0.25 * s.v) * dt; s.a += s.v * dt; s.g.rotation.x = s.a; s.peak = Math.max(s.peak || 0, Math.abs(s.a)); porchGhost(h, dt, t); }
   if (PHONE.h && PHONE.h.house === h) { if (PHONE.t > 0) { PHONE.t -= dt; PHONE.ph += dt; const on = (PHONE.ph % 6) < 2 && PHONE.h.mv.k < 0.1, f = on ? Math.random() * 2 - 1 : 0; PHONE.jx = f * 0.004; PHONE.jy = Math.abs(f) * 0.006; PHONE.jr = f * 0.05; } else PHONE.jx = PHONE.jy = PHONE.jr = 0; PHONE.h.mv.apply(); } }
 PHONE.jx = PHONE.jy = PHONE.jr = 0;
 
