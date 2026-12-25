@@ -3,6 +3,7 @@
 // day throw on the rock is worked out once, when the cave is made, and kept in the points of the rock. As in the mainland's cave (game/under.js) it is one floor and one roof, and the
 // walker is held to where the roof lets him stand; but here he walks in and out, and the ground above is put out of the picture while he is down.
 // For the other chunks: MOUTH, CHAMBER, hollow(), has(name), inChamber(), WALLGLOW, and the event 'drop'.
+import { rayGrid } from './raygrid.js';
 import * as THREE from 'three';
 import { Q } from '../core/quality.js';
 import { clamp, sstep } from '../core/util.js';
@@ -232,7 +233,7 @@ function bowl() { const pos = [], ix = [], n = 30, rs = [0, 0.3, 0.55, 0.78, 0.9
 // what the walker brings or takes in the cave has no light but the sky's, which is all but gone down here: the things of the cave carry a little of the crystal's in them
 const lit = g => g.traverse(c => { if (!c.isMesh) return; const a = [].concat(c.material).map(m => { const n = m.clone(); if (n.emissive) { n.emissive.setRGB(0.3, 0.36, 0.38); n.emissiveMap = m.map || null; n.emissiveIntensity = 0.35; } return n; }); c.material = Array.isArray(c.material) ? a : a[0]; });
 // the nearest face of a shape along a line
-function caster(geo) { const p = geo.attributes.position, m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), r = new THREE.Raycaster(); geo.computeBoundingSphere(); void p; return (o, d) => { r.set(o, d.normalize()); const h = r.intersectObject(m, false)[0]; if (!h) return null; const n = h.face.normal.clone(); if (n.dot(d) > 0) n.negate(); return { t: h.distance, p: h.point.clone(), n }; }; }
+const casts = new WeakMap(), caster = geo => { let f = casts.get(geo); if (!f) casts.set(geo, f = rayGrid(geo)); return f; };
 // the growths themselves, no two alike, gathered by the length of the cave they stand in, so that what is round two corners is not drawn. How bright each is lies in a strip of numbers they all read
 async function crystals(root, spots, ice, R, hit, mid) { const zones = [list(), list(), list()], N = spots.length, D = new Float32Array(N * 4), few = LOW ? 0.28 : HIGH ? 1 : 0.62, up = new V3(), X = new V3(), Z = new V3(), o = new V3(), r = new V3(), way = [0, 2, 6, 1, 5, 3, 0, 4, 6, 2, 5, 1, 3]; C.lvD = D; C.lvT = new THREE.DataTexture(D, N, 1, THREE.RGBAFormat, THREE.FloatType); C.lvT.needsUpdate = true; ice.uniforms.lvT.value = C.lvT; ice.uniforms.lvN.value = N;
   for (let i = 0; i < N; i++) { const c = spots[i]; c.i = i; c.kind = way[(i + (R() < 0.3 ? 5 : 0)) % way.length]; c.h = clamp(0.5 + 0.5 * Math.sin(i * 0.23 + 1) + (R() - 0.5) * 0.3, 0, 1); c.zone = c.s > 90 ? 2 : c.s < 29 ? 0 : 1; if (R() < 0.14) c.k *= 1.45; C.crystals.push(c); C.lv.push(0.3); D[i * 4] = 0.3; D[i * 4 + 1] = c.h; LAMPS.push({ x: c.p.x + c.n.x * 0.3 * c.k, y: c.p.y + c.n.y * 0.3 * c.k, z: c.p.z + c.n.z * 0.3 * c.k, k: 0.3 * c.k * c.k * (LOW ? 1.35 : 1), h: c.h });
