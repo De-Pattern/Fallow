@@ -321,3 +321,39 @@ The owner's words: more dimensional, more lifelike, real but mundane, the grey k
 - **In the wood**: an arch of lashed branches over the way in and, past the clearing, a figure of sticks with a beast's skull. Everything on it is tied to something: the antlers go down behind the skull and are bound to the neck.
 - **The one upstairs** (`src/island/upstairs.js`): in the tall house at lot 12 (about -37, 815) somebody comes to the lit window after dark, now and then, for five to fourteen seconds. No sound goes with it.
 - **The Pale** has ridges beyond ridges, wind-cut drifts, frost on what stands in the wind, and a station far off that cannot be reached. The way through it and everything that sounds are where they were.
+
+## The engine of touch (25 December 2026, branch `matter`)
+- On a branch of its own, not on `realism`: nobody has heard it, and the owner wants large changes to the sound to be easy to undo. It is not to be released before the owner has compared the two in F1 ("Things you touch").
+- It takes only what carries a recipe. The engine's own small strikes (twigs, claps, glass breaking, relays) stay as they were.
+- Rain and wind on things stay with the old voices, so that a storm never takes the places the hands need.
+- Its loudness follows the old voices by stuff and size, inside the engine itself. A table of my own that did the same was taken out again.
+- Models: copies of one model are now shaped one by one (`kin.js`) instead of new variants being made: it needs no download and the look follows the same numbers as the sound.
+- **The way back.** The version before it is the tag `v0.43.2` and the branch `realism`; neither is touched by this work. In the game, F1 has "Things you touch: as they were".
+
+## The contact microphone and the hydrophone (25 December 2026, branch `matter`)
+- 6 and 7, beside the other tools. They are always in the pocket: nothing has to be found or built first. The contact microphone soldered at the bench stays what it was, a thing left fixed to one object.
+- The disc is pressed on by the hand and then stays stuck there, wherever you look and whatever the hands do. It comes off only when you are close and press 6 again. Its lead is 5.2 m and holds you: you cannot leave without it. (The owner's change, the same day.)
+- While one is out, the recorder hears it and not its own two microphones, and you hear it too, with the world outside turned well down, whether or not the phones are on.
+- The hydrophone hears what sounds in the water, almost nothing of the air, and what lives in that water: insects and weeds in the pond, shrimps in the sea, stones in the rill, ice in the Pale, rain from below.
+- Under the water nothing of the air is heard at all, on the card or in the ears. The lows are kept, the water dulls the middle more the deeper it hangs, and over that lie ticks, crackle and falling chirps from above hearing, brought down.
+- The disc hears the high end run ahead along hard thin things, and soft ones dull with the distance between the blow and the disc.
+
+## Sticks, pipes and bones to strike with (25 December 2026, the owner's question)
+- What is picked up with F stays in the hand if the hand is free. 1 puts it in the bag, 2 takes out the next, C lays it down.
+- Each lands in its own way (HANDS 5, 6 and 7 in `src/matter.js`: how long it touches, how heavy it is) and rings a little itself. A pipe is light and very short in its contact: heavier ones only drove the lows. The bare hand stays the plain strike.
+- Thirty or so stand in the ground at the places of the mainland and four on the island: lying down they could not be seen in the grass.
+
+## What is heard can be seen (25 December 2026)
+- Each copy of a thing shows what its sound says of it: a crack where it buzzes, crust where it is dulled, a strap on one bolt or a long splinter where it rattles. Grown from the same numbers as the sound, so they agree. Not on a phone or at the low level.
+- The crust was first laid on as pieces of surface: they looked like stickers and took up to 0.7 s for one thing. It is now worked out in the material.
+- These are the made models altered, not new ones: the list of better models for the first and second batches is still open.
+
+## The growth moves in its shader (25 December 2026)
+
+The made growth had five blended shapes. The new one has none: it breathes, sways and draws in when struck by a formula of where each point is, so caps, brackets and threads go with what they sit on and nothing tears. `growth.userData.anim.state()` gives its breath and how far it has drawn in, for the tests.
+
+C with a striker in the hand lays it down, except while the found loudspeaker is carried: then C stands the loudspeaker, as it always did.
+
+## The office's stairs (25 December 2026)
+
+Between the end of a flight and its landing lay 3 cm with no floor in the arithmetic (1.5 cm at the foot). A slow machine stepped over it; at a smooth frame rate the walker stuck one step short. Walked in arithmetic at 928 step sizes and starts: 876 stuck before, none after. A test click must let go of the button: kept down, it is a hand left on the thing, which damps it.

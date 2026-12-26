@@ -2,6 +2,7 @@
 // orb webs whose spider is the playhead, a mycelium that passes pulses between buried stones, and loops of tape strung round pegs.
 // The arithmetic is in seqcore.js; the sound is in engine.js (at, shot, web, pluck, oloop). This is the things themselves and the hands on them.
 import { rootKnot } from '../world/mounds.js';
+import { PLACE } from '../world/places.js';
 import * as THREE from 'three';
 import { MODELS } from '../world/assets.js';
 import { clamp } from '../core/util.js';
@@ -141,7 +142,7 @@ function mycTap(n) { MY.tap(n, now() + LEAD + 0.02); post({ type: 'strike', key:
 
 // ---------- loops of tape round pegs
 G.kit = null; G.loops = []; const LOOPS = [], TV = 0.38, PH = 0.55, tapeMat = std(0x3b2617, 0.25, { metalness: 0.3 }), pegMat = MAT3.bark, HEADC = { rec: 0xa5281c, play: 0x8f9490, erase: 0x23262a }, HEADN = { rec: 'record head', play: 'play head', erase: 'erase head' };
-{ const k = new THREE.Group(); k.position.set(CAMP.x + 3.35, CAMP.y, CAMP.z - 5.1); scene.add(k); for (let i = 0; i < 6; i++) { const p = add(new THREE.CylinderGeometry(0.014, 0.02, 0.7, 5), pegMat, (i - 2.5) * 0.045, 0.04 + (i % 2) * 0.03, 0, k); p.rotation.z = Math.PI / 2 + 0.05 * i; } const reel = add(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 20), tapeMat, 0.05, 0.1, 0.16, k); reel.rotation.x = 0.2; add(new THREE.BoxGeometry(0.06, 0.05, 0.05), std(HEADC.rec, 0.5), -0.16, 0.05, 0.17, k); add(new THREE.BoxGeometry(0.06, 0.05, 0.05), std(HEADC.play, 0.4, { metalness: 0.7 }), -0.08, 0.05, 0.2, k);
+{ const k = new THREE.Group(); k.position.set(CAMP.x + 3.35, CAMP.y, CAMP.z - 5.1); scene.add(k); const kp = new THREE.Group(); k.add(kp); PLACE.pegs = kp; for (let i = 0; i < 6; i++) { const p = add(new THREE.CylinderGeometry(0.014, 0.02, 0.7, 5), pegMat, (i - 2.5) * 0.045, 0.04 + (i % 2) * 0.03, 0, kp); p.rotation.z = Math.PI / 2 + 0.05 * i; } const reel = add(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 20), tapeMat, 0.05, 0.1, 0.16, k); reel.rotation.x = 0.2; add(new THREE.BoxGeometry(0.06, 0.05, 0.05), std(HEADC.rec, 0.5), -0.16, 0.05, 0.17, k); add(new THREE.BoxGeometry(0.06, 0.05, 0.05), std(HEADC.play, 0.4, { metalness: 0.7 }), -0.08, 0.05, 0.2, k);
   const o = addObj({ name: 'pegs, a reel of tape, and heads', mat: 'wood', size: 0.5, pos: new THREE.Vector3(k.position.x, CAMP.y + 0.12, k.position.z), r: 0.4, dyn: 1, kitObj: 1, verbs: '', lookDown: 1, field: () => ['[F] take them'] }); o.grp = k; F.kitObj = o; }
 function takeKit() { if (G.kit) return; G.kit = { pegs: 9, heads: ['rec', 'play', 'erase', 'play', 'play', 'play'] }; F.kitObj.grp.visible = false; removeObj(F.kitObj); G.tool = 3; say('Pegs, tape and heads. 4 takes them in hand: C drives a peg where you look; the tape goes round the pegs. C on the tape sets a head against it.'); }
 function loopPts(lp) { const p = lp.pegs.map(g => [g.x, g.z]); if (p.length === 2) return [p[0], p[1], p[0]]; return p.concat([p[0]]); }
@@ -252,4 +253,6 @@ async function fieldTapes() { const out = {}; if (!A.ready) return out; for (con
 
 Object.assign(F, { bare, loopAt, tapeAt, mycOK, inRill, rillL, RILL, backwater, gate, RLEN });
 seedRill();
-export { webHit, liveStrand, F, DR, RV, WEBS, MY, LOOPS, LP, ROOT, updateField, fieldKey, fieldDown, fieldUp, fieldPrompt, fieldPlain, restoreField, fieldTapes, lookGround, addStroke, setRunner, strandAt, pluckWeb, hang, mycNode, mycLink, mycTap, addPeg, addHead, takeKit, rillW, settleAt, loopAt, syncStrokes, runDown, knock, liftStone };
+// whether there is water of the rill at a place: how high it stands and how full it runs
+function rillAt(x, z) { const [u, v] = rillL(x, z); return u > 0 && u < ROUT + 0.8 && Math.abs(v) < (u > ROUT - 0.6 ? 0.8 : RHALF * 0.8) ? { y: groundH(x, z), run: RV.cur } : null; }
+export { rillAt, webHit, liveStrand, F, DR, RV, WEBS, MY, LOOPS, LP, ROOT, updateField, fieldKey, fieldDown, fieldUp, fieldPrompt, fieldPlain, restoreField, fieldTapes, lookGround, addStroke, setRunner, strandAt, pluckWeb, hang, mycNode, mycLink, mycTap, addPeg, addHead, takeKit, rillW, settleAt, loopAt, syncStrokes, runDown, knock, liftStone };

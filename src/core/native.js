@@ -25,4 +25,6 @@ if (I) {
   HTMLAnchorElement.prototype.click = function () { if (this.download && /^(blob|data):/.test(this.href)) keepIOS(this.href, this.download); else click.call(this); };
   window.fallowAway = away => { if (away) { if (NAT.save && NAT.G && NAT.G.started) NAT.save(); A.away = 1; if (A.ac) A.ac.suspend(); } else { A.away = 0; if (A.ac) A.ac.resume(); } };
 }
+// how things stand, told to the app every few seconds, so that if the page is put out the log can say where, at what picture and how far on it was. NAT.state is main.js's
+if (I) { let last = ''; const tell = () => { try { const s = NAT.state ? NAT.state() : 'loading, ' + (localStorage.getItem('fallow.quality') || 'quality not chosen') + ', ' + ((document.getElementById('load') || {}).textContent || ''); if (s !== last) { last = s; I.postMessage({ op: 'state', s }); } } catch (e) { /* not ready */ } }; setInterval(tell, 2500); NAT.tell = tell; NAT.sendLog = () => { tell(); I.postMessage({ op: 'share' }); }; }
 export { NAT as NATIVE, keep };

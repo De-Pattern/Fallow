@@ -1,58 +1,60 @@
-// M41. How things are made at the table: G while sitting at it opens a list of things that can be built, and the one chosen is shown a step at a time,
-// each step ticked off by what is really on the stone. Nothing is done for you, and nothing waits for it.
+// How things are made at the table: G while sitting at it (or its button) opens the list of instruments. The one chosen says what to gather and where the nearest of it lies, whether you have it,
+// and then each step, ticked off by what is really on the stone; what the next step needs has a ring of light round it. Nothing is done for you, and nothing waits for it: with the list
+// shut, the next step stays as one line at the foot of the picture, and everything can be put together freely as ever.
 import { G, bag } from './state.js';
-import { T } from './table.js';
+import { T, TOOLS, tobj, partOf } from './table.js';
+import { objs } from '../world/things.js';
+import { small } from './caps.js';
 
-const kind = k => T.parts.filter(q => q.part.kind === k), onStick = () => kind('string').filter(q => q.on), CORDS = /^(sinew|tendon|gut|hair|wire|cable)$/;
-const stick = min => T.parts.find(q => q.part.kind === 'bar' && !q.part.lump && q.part.L >= min), tube = () => kind('tube')[0], have = f => bag.some(f) || T.parts.some(q => f(q.item));
-const cord = p => p.role === 'string' || CORDS.test(p.mat);
-// [what to do, is it done]
+const kind = k => T.parts.filter(q => q.part.kind === k && !(q.item && q.item.tool)), onStick = () => kind('string').filter(q => q.on), tubes = () => kind('tube'), neck = () => T.parts.find(q => q.neck);
+const bars = (min, m) => T.parts.filter(q => q.part.kind === 'bar' && !q.part.lump && !q.item.kit && !q.item.tool && q.part.mat !== 'stone' && q.part.L >= min && (!m || m.test(q.part.mat)));
+const shape = p => { try { return p.tool || p.role === 'comp' ? {} : partOf(p); } catch (e) { return {}; } };
+// the kinds of thing that are gathered: how to know one, and what it is called
+const cord = p => shape(p).kind === 'string', tube = p => shape(p).kind === 'tube', hide = p => shape(p).kind === 'skin', gourd = p => { const s = shape(p); return s.kind === 'vessel' && (s.body || s.mat === 'gourd'); }, hollow = p => shape(p).kind === 'vessel';
+const long = (min, m) => p => { const s = shape(p); return s.kind === 'bar' && !s.lump && !s.plate && s.L >= min && s.mat !== 'stone' && (!m || m.test(s.mat)); }, WB = /^(wood|bone|antler)$/;
+const rowOf = f => () => T.row.filter(r => f(r.it)).slice(0, 4).map(r => ({ x: r.x, z: r.z, r: 0.047 })), tool = id => () => { const t = TOOLS.find(t => t.id === id); return [{ x: t.x, z: t.z, r: t.r }]; };
+const part = f => () => { const q = f(); return q ? [q.part.kind === 'vessel' || q.part.kind === 'skin' ? { x: q.x, z: q.z, r: q.part.L / 2 + 0.02 } : { x: q.x, z: q.z, r: 0.05 }] : []; }, peg = f => () => { const q = f(); if (!q || !q.hook) return []; const c = Math.cos(q.rot), s = Math.sin(q.rot), u = q.hook.position.x; return [{ x: q.x + c * u, z: q.z + s * u, r: 0.028 }]; };
+const both = (a, b) => () => [...a(), ...b()], tight = () => T.joints.some(j => j.kind === 'lash' && j.turns > 3), winding = () => !!T.mode && T.mode.kind === 'lash', never = () => false, blew = f => () => { const q = f(); return !!q && (q.blew || (q.blew = T.blow === q)); };
+const drumBody = () => { const s = kind('skin').find(q => q.rim); return s && T.parts.find(q => q.id === s.rim); }, body = () => T.parts.find(q => q.part.kind === 'vessel'), wind = 'Hold B over it';
+// each: what it is; what to gather [what, how to know it, how many]; the steps [what to do, is it done, what to ring]
 const HOW = {
-  'a string': ['A stick with strings. Short and tight is high, long and slack is low.', [
-    ['Carry a cord: sinew or tendon from the carcass, gut, tail hair, or wire', () => have(cord)],
-    ['Drag a stick or a bar onto the stone, 16 cm or longer', () => !!stick(0.16)],
-    ['Drop the cord on it', () => onStick().length > 0],
-    ['Drag the peg at its end until you like the note. Past 100 % it snaps', () => onStick().some(q => q.part.T > 0.15)],
-    ['Slide a small stone or short bar under it: a bridge, and two notes', () => onStick().some(q => q.part.bridge > 0)],
-    ['Enter takes it up. In the world, click where you look; 3 and hold right to bow', () => false]]],
-  'a pipe': ['A tube with the breath across it. The longer it is, the lower it sounds.', [
-    ['Carry a tube: a reed from the pond, a hollow bone, a pipe, a horn', () => have(p => p.role === 'tube')],
-    ['Drag it onto the stone', () => !!tube()],
-    ['Hold B over it to blow. The wheel is breath: past 85 % it jumps up', () => !!(T.blow && T.blow.part.kind === 'tube') || (T.blew = T.blew || 0) > 0],
-    ['Drop a steel rod on it and circle the pointer: a hole. Click when it is right', () => kind('tube').some(q => q.part.holes && q.part.holes.length)],
-    ['While you blow, 1 to 6 hold the holes shut. K stops the far end', () => false],
-    ['Enter takes it up. In the world, hold B', () => false]]],
-  'a reed pipe': ['The same tube with something at its mouth. A reed buzzes, about an octave lower; lips in a cup climb the notes of the pipe.', [
-    ['Take a cane reed or the cup mouthpiece from the long bench by the camp', () => have(p => !!p.mouth) || T.parts.some(q => q.part.mouth)],
-    ['Drag a tube onto the stone', () => !!tube()],
-    ['Drop the reed or the cup on the tube', () => T.parts.some(q => q.part.mouth)],
-    ['Hold B. With the cup, the wheel chooses the note', () => !!(T.blow && T.blow.part.mouth)],
-    ['Delete over the pipe takes it off again. Enter takes the pipe up', () => false]]],
-  'a bow': ['One cord on one stick, and nothing else: that is a bow, not an instrument.', [
-    ['Drag a wooden or bone stick onto the stone, 25 cm or longer', () => !!T.parts.find(q => q.part.kind === 'bar' && /^(wood|bone)$/.test(q.part.mat) && q.part.L >= 0.25)],
-    ['Drop a cord on it. Tail hair from the cattle bones grips best', () => onStick().length > 0],
-    ['Drag the peg past 25 %', () => onStick().some(q => q.part.T > 0.25)],
-    ['Enter takes it up', () => G.hasBow],
-    ['Rosin: put resin from the pine stump on the stone and press Enter', () => !!G.rosin],
-    ['Then 3, look at a thing that rings, hold right: across is the stroke, down is harder, the wheel is where', () => false]]],
-  'a drum': ['A skin over something hollow.', [
-    ['Carry a hide, and a jug, a skull or a dried gourd', () => have(p => p.role === 'membrane') && have(p => p.role === 'vessel' || p.role === 'body')],
-    ['Drag the hollow thing onto the stone', () => kind('vessel').length > 0],
-    ['Drop the hide on it', () => kind('skin').some(q => q.rim)],
-    ['Drag each of the six pegs outward to tighten it there', () => kind('skin').some(q => q.part.pegs && q.part.pegs.some(p => p > 0.3))],
-    ['Enter takes it up', () => false]]],
-  'things joined': ['Two parts tied together pull on each other, so a string on a hollow body is louder and darker.', [
-    ['Lay two parts so that they cross or touch', () => T.parts.filter(q => q.part.kind !== 'string').length > 1],
-    ['Drop a cord where both are under it', () => T.joints.some(j => j.kind === 'lash') || !!(T.mode && T.mode.kind === 'lash')],
-    ['Circle the pointer to wind it: few turns rattle, many are tight. Click when done', () => T.joints.some(j => j.kind === 'lash' && j.turns > 3)],
-    ['Click either part to hear the other answer. Enter takes it all up', () => false]]] };
-const H = { on: 0, what: 'a string', el: null, last: '', t: 0 };
+  'bow': ['A stick bent by one cord. It is not an instrument but it plays most of them: strings, bars, glass, the edge of a tin.', [['a stick or a long bone, 25 cm or more', long(0.25, /^(wood|bone)$/)], ['a cord: tail hair grips best, sinew will do', cord]], [
+    ['Draw the stick onto the stone', () => bars(0.25, /^(wood|bone)$/).length > 0, rowOf(long(0.25, /^(wood|bone)$/))], ['Drop the cord on it', () => onStick().length > 0, both(rowOf(cord), part(() => bars(0.25)[0]))], ['Pull the peg at its end past 25 %: the stick bends', () => onStick().some(q => q.part.T > 0.25), peg(() => onStick()[0])],
+    ['Take it up: Enter over it', () => G.hasBow && !onStick().length, part(() => bars(0.25)[0])], ['Tap the rosin: it bites harder', () => !!G.rosin, tool('rosin')], ['In the world, 3 takes it in hand', never]]],
+  'banjo': ['A bone neck on a hollow body, strung with sinew and plucked. A hide over the body makes it louder and drier; without one it is a lute.', [['a hollow body: a dried gourd or a skull', gourd], ['a neck: a long bone or a stick, 30 cm or more', long(0.3, WB)], ['cords: sinew or gut, two to five', cord, 2], ['a hide, if you want the banjo and not the lute', hide]], [
+    ['Draw the body onto the stone, to the left', () => !!T.parts.find(q => q.part.kind === 'vessel' && (q.part.body || q.part.mat === 'gourd')), rowOf(gourd)], ['Drop the hide over it (or leave it bare)', () => !!drumBody() || !!neck(), both(rowOf(hide), part(body))], ['Drop the neck on the body: it is let in and tied', () => !!neck(), both(rowOf(long(0.3, WB)), part(body))],
+    ['Drop a cord on the neck', () => onStick().length > 0, both(rowOf(cord), part(neck))], ['And another beside it: up to five', () => onStick().length > 1, both(rowOf(cord), part(neck))], ['Pull each peg at the neck’s end until it sounds right', () => onStick().length > 1 && onStick().every(q => q.part.T > 0.15), peg(() => onStick().find(q => q.part.T <= 0.15))], ['Tap a string: that is a pluck. Take it up: Enter', never, part(neck)]]],
+  'joined pipes': ['Hollow tubes side by side, blown one after another. Longer is lower, shorter is higher; end to end, two make one long one.', [['hollow tubes: reeds, hollow bones, pipes, quills', tube, 3]], [
+    ['Draw a tube onto the stone', () => tubes().length > 0, rowOf(tube)], ['Another, let go close beside it: their mouths come level', () => tubes().length > 1, both(rowOf(tube), part(() => tubes()[0]))], ['A third. Saw one across for a higher note', () => tubes().length > 2, both(rowOf(tube), tool('saw'))], ['Drop lashing cord across them all', () => T.joints.some(j => j.band) || winding(), both(tool('coil'), part(() => tubes()[1]))], ['Wind it tight: more than three turns', tight, () => T.mode && T.mode.j ? [{ x: T.mode.j.x, z: T.mode.j.z, r: 0.06 }] : []],
+    [wind + ' and slide from tube to tube', blew(() => tubes().find(q => q === T.blow || q.blew)), part(() => tubes()[0])], ['Take them up: Enter', never, part(() => tubes()[0])]]],
+  'flute': ['One tube with the breath across it, and holes for the fingers.', [['a hollow tube: a reed, a hollow bone, a pipe, a horn', tube]], [
+    ['Draw it onto the stone', () => tubes().length > 0, rowOf(tube)], [wind + ': past 85 % of breath it jumps up', blew(() => tubes()[0]), part(() => tubes()[0])], ['Drop the awl on it and turn: a hole', () => tubes().some(q => q.part.holes.length > 0), both(tool('awl'), part(() => tubes()[0]))], ['More holes: each nearer the mouth is higher', () => tubes().some(q => q.part.holes.length > 2), both(tool('awl'), part(() => tubes()[0]))], ['Blow, and stop the holes with 1 to 6', () => !!(T.blow && T.shut && T.shut.some(Boolean)), part(() => tubes()[0])], ['Take it up: Enter. In the world, hold B', never, part(() => tubes()[0])]]],
+  'reed pipe': ['The same tube with something at its mouth. A reed buzzes, about an octave lower; lips in a cup climb the notes of the pipe.', [['a hollow tube', tube]], [
+    ['Draw a tube onto the stone', () => tubes().length > 0, rowOf(tube)], ['Drop the cane reed or the cup on it', () => T.parts.some(q => q.part.mouth), both(both(tool('reeds'), tool('cup')), part(() => tubes()[0]))], [wind + '. With the cup, more breath is a higher note', blew(() => tubes().find(q => q.part.mouth)), part(() => tubes()[0])], ['Longer? Drop another tube at its far end', () => tubes().some(q => q.part.segs), both(rowOf(tube), part(() => tubes()[0]))], ['Take it up: Enter', never, part(() => tubes()[0])]]],
+  'stick zither': ['Cords along a stick or a bar. Short and tight is high, long and slack is low.', [['a stick or a bar, 16 cm or more', long(0.16)], ['cords: one or more', cord]], [
+    ['Draw the stick onto the stone', () => bars(0.16).length > 0, rowOf(long(0.16))], ['Drop a cord on it', () => onStick().length > 0, both(rowOf(cord), part(() => bars(0.16)[0]))], ['Pull the peg until you like the note: past 100 % it snaps', () => onStick().some(q => q.part.T > 0.15), peg(() => onStick()[0])], ['Slide a bone bridge under it: two notes', () => onStick().some(q => q.part.bridge > 0), both(tool('bridges'), part(() => onStick()[0]))], ['Tie it to something hollow and it is louder', tight, both(tool('coil'), part(body))], ['Take it up: Enter', never, part(() => bars(0.16)[0])]]],
+  'drum': ['A hide over something hollow.', [['something hollow: a gourd, a jug, a skull, a pot', hollow], ['a hide or a bladder', hide]], [
+    ['Draw the hollow thing onto the stone', () => !!body(), rowOf(hollow)], ['Drop the hide on it', () => !!drumBody(), both(rowOf(hide), part(body))], ['Pull each of the six pegs outward', () => kind('skin').some(q => q.part.pegs && q.part.pegs.filter(p => p > 0.3).length > 2), part(drumBody)], ['Take it up: Enter', never, part(drumBody)]]],
+  'rattle': ['Something hollow with something loose in it.', [['something hollow', hollow]], [
+    ['Draw it onto the stone', () => !!body(), rowOf(hollow)], ['Fill it: F goes through water, sand, seeds, pebbles', () => T.parts.some(q => q.part.fill && /seeds|pebbles/.test(q.part.fill.what)), part(body)], ['Less in it is clearer: - and =', () => T.parts.some(q => q.part.fill && q.part.fill.amt < 0.4), part(body)], ['Tap it. Take it up: Enter', never, part(body)]]],
+  'mallet': ['A stick with a head on it. Bone or stone is hard and bright, hide is soft and round.', [['a stick or a long bone, 25 cm or more', long(0.25, /^(wood|bone)$/)], ['a head: a stone, a short bone, a hide', p => { const s = shape(p); return s.mat === 'stone' || s.kind === 'skin' || (s.mat === 'bone' && s.kind === 'bar'); }]], [
+    ['Draw the stick onto the stone', () => bars(0.25, /^(wood|bone)$/).length > 0, rowOf(long(0.25, /^(wood|bone)$/))], ['Lay the head across its end', () => T.parts.length > 1, rowOf(p => shape(p).mat === 'stone' || shape(p).kind === 'skin')], ['Drop lashing cord where they cross', () => winding() || T.joints.length > 0, both(tool('coil'), part(() => bars(0.25)[0]))], ['Wind it tight', tight, () => T.mode && T.mode.j ? [{ x: T.mode.j.x, z: T.mode.j.z, r: 0.05 }] : []], ['Take it up: Enter. 2 takes it in hand', never, part(() => bars(0.25)[0])]]] };
+// the nearest to the camp of a thing that gives one: what it is, how far and which way, and the place as the watch writes it
+const SEEN = {}, DIR = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+function whereIs(key, f) { const c = SEEN[key], t = performance.now(); if (c && t - c.t < 20000) return c.s; const X = tobj.pos.x, Z = tobj.pos.z; let best = null, bd = 1e9; for (const o of objs) { if (!o.pos || o.inst || o.table || o.bench || Math.abs(o.pos.x) > 400 || Math.abs(o.pos.z) > 400) continue; const g = [o.take, ...(Array.isArray(o.tear) ? o.tear : [])].filter(Boolean); if (!g.length || !g.some(p => { try { return f(p); } catch (e) { return false; } })) continue; const d = Math.hypot(o.pos.x - X, o.pos.z - Z); if (d < bd) { bd = d; best = o; } }
+  const s = best ? best.name + ', ' + Math.round(bd) + ' m ' + DIR[Math.round(Math.atan2(best.pos.x - X, -(best.pos.z - Z)) / 0.7854 + 8) % 8] + ' of the table: M ' + Math.round(best.pos.x) + ' ' + Math.round(best.pos.z) : 'not near here today'; SEEN[key] = { t, s }; return s; }
+const count = f => bag.filter(f).length + T.parts.filter(q => !q.item.kit && !q.item.tool && f(q.item)).length;
+const H = { on: 0, what: null, el: null, last: '', t: 0 }, esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const fingers = s => !G.touch ? s : s.replace(/: Enter over it/, ': its button').replace(/: Enter/, ': the button').replace(/Hold B over it/, 'Touch it, then hold "blow"').replace(/F goes through/, 'its button goes through').replace(/: - and =/, ': the buttons less and more').replace(/with 1 to 6/, 'with the hole buttons').replace(/In the world, 3 takes it in hand/, 'In the world, the round button has it').replace(/2 takes it in hand/, 'The round button has it').replace(/In the world, hold B/, 'In the world, hold its button');
+function state() { if (!H.what) return null; const [, , steps] = HOW[H.what], done = steps.map(s => { try { return !!s[1](); } catch (e) { return false; } }); let next = done.indexOf(false); for (let i = done.length - 1; i > next; i--) if (done[i] && i < done.length - 1) { next = done.indexOf(false, i); break; } return { steps, done, next }; }
+function click(e) { e.stopPropagation(); const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; if (k === 'shut') H.on = 0; else if (k === 'list') H.what = null; else { H.what = k; } H.last = ''; H.el.scrollTop = 0; draw(); }
 function draw() {
-  if (!H.el) { H.el = document.createElement('div'); H.el.id = 'howto'; document.body.append(H.el); for (const ev of ['mousedown', 'mouseup', 'click', 'pointerdown']) H.el.addEventListener(ev, e => { if (ev !== 'mouseup') e.stopPropagation(); if (ev === 'mousedown') { const b = e.target.closest('button'); if (b) { if (b.dataset.k) H.what = b.dataset.k; else H.on = 0; H.last = ''; draw(); } } }); }
-  const show = H.on && G.panel === 'table'; H.el.style.display = show ? 'block' : 'none'; if (!show) { H.last = ''; return; }
-  const [say, steps] = HOW[H.what], done = steps.map(s => { try { return !!s[1](); } catch (e) { return false; } }), next = done.indexOf(false); let h = '<div class="hw">'; for (const k in HOW) h += '<button data-k="' + k + '"' + (k === H.what ? ' class="on"' : '') + '>' + k + '</button>'; h += '<button>close  G</button></div><p>' + say + '</p>';
-  steps.forEach((s, i) => { h += '<div class="st' + (done[i] ? ' ok' : i === next ? ' nx' : '') + '"><i>' + (done[i] ? '×' : i + 1) + '</i>' + s[0] + '</div>'; }); if (h !== H.last) { H.last = h; H.el.innerHTML = h; }
-}
-G.howKey = e => { if (e.code !== 'KeyG') return false; H.on = H.on ? 0 : 1; draw(); return true; };
-function updateHow(dt) { H.t -= dt; if (H.t > 0) return; H.t = 0.15; if (T.blow && T.blow.part.kind === 'tube') T.blew = 1; if (H.on || (H.el && H.el.style.display !== 'none')) draw(); }
-export { H as HOWTO, HOW, updateHow };
+  if (!H.el) { H.el = document.createElement('div'); H.el.id = 'howto'; document.body.append(H.el); for (const ev of ['mousedown', 'pointerdown', 'touchstart', 'touchmove', 'wheel']) H.el.addEventListener(ev, e => e.stopPropagation(), { passive: true }); H.el.addEventListener('click', click); }
+  const show = !!H.on && G.panel === 'table'; H.el.style.display = show ? 'block' : 'none'; document.body.classList.toggle('guiding', show); T.guideW = show ? H.el.getBoundingClientRect().right + 10 : 0; const S = G.panel === 'table' ? state() : null; T.step = S && !H.on && S.next >= 0 ? fingers(S.steps[S.next][0]) : ''; T.marks = S && S.next >= 0 && S.steps[S.next][2] ? S.steps[S.next][2]() : []; if (!show) { H.last = ''; return; }
+  let h = '<div class="hw">' + (H.what ? '<button data-k="list">all of them</button>' : '<b>What can be made here</b>') + '<button data-k="shut">close' + (G.touch ? '' : '  G') + '</button></div>';
+  if (!H.what) for (const k in HOW) { const g = HOW[k][1], ok = g.filter(q => !/if you want/.test(q[0])).every(q => count(q[1]) >= (q[2] || 1)); h += '<div class="rc" data-k="' + k + '"><b>' + k + '</b><span class="' + (ok ? 'ok' : '') + '">' + (ok ? 'you have what it takes' : 'something to gather') + '</span><p>' + HOW[k][0] + '</p></div>'; }
+  else { const [say, gather] = HOW[H.what]; h += '<h3>' + H.what + '</h3><p>' + say + '</p><h4>To gather</h4>'; gather.forEach((g, i) => { const n = count(g[1]), need = g[2] || 1; h += '<div class="gt' + (n >= need ? ' ok' : '') + '"><i>' + (n >= need ? '×' : n + '/' + need) + '</i>' + esc(g[0]) + (n >= need ? '' : '<em>' + esc(whereIs(H.what + i, g[1])) + '</em>') + '</div>'; }); h += '<h4>To make it</h4>'; S.steps.forEach((s, i) => { h += '<div class="st' + (S.done[i] ? ' ok' : i === S.next ? ' nx' : '') + '"><i>' + (S.done[i] ? '×' : i + 1) + '</i>' + esc(fingers(s[0])) + '</div>'; }); }
+  if (h !== H.last) { H.last = h; const y = H.el.scrollTop; H.el.innerHTML = h; H.el.scrollTop = y; const nx = H.el.querySelector('.st.nx'), at = S && S.next; if (nx && at !== H.at) { const a = nx.offsetTop, v = H.el.clientHeight; if (a + nx.offsetHeight + 34 > H.el.scrollTop + v || a < H.el.scrollTop) H.el.scrollTop = a - v * 0.45; } H.at = nx ? at : null; } }
+G.howKey = e => { if (e.code === 'Escape' && H.on) { H.on = 0; H.last = ''; draw(); return true; } if (e.code !== 'KeyG') return false; H.on = H.on ? 0 : 1; H.last = ''; if (H.on && small()) T.near = 0; draw(); return true; };
+function updateHow(dt) { H.t -= dt; if (H.t > 0) return; H.t = 0.15; document.body.classList.toggle('tabled', G.panel === 'table'); if (G.panel === 'table') { if (T.blow) T.blow.blew = true; draw(); } else if (H.el && H.el.style.display !== 'none') draw(); }
+export { H as HOWTO, HOW, updateHow, whereIs };

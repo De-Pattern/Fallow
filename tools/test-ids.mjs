@@ -1,0 +1,8 @@
+// A kept game knows a counted thing by its number ('o' and a count), so a thing made earlier than before moves every number after it and old kept games come back wrong.
+// Two lists of things (written by the first form) are compared: what stood where in one must have the same number in the other.
+//   node tools/test-ids.mjs list <out.json> [low|medium|high]      then      node tools/test-ids.mjs same <a.json> <b.json>
+import fs from 'node:fs'; const [, , what, a, b] = process.argv;
+if (what === 'list') { const { open } = await import('./lib.mjs'), s = await open({ width: 480, height: 270, query: '?q=' + (b || 'low') }), pg = s.page; await pg.waitForFunction('window.fallow && fallow.objs', null, { timeout: 200000 }); await pg.waitForTimeout(1500);
+  const L = await pg.evaluate(() => fallow.objs.map(o => [o.id, o.name, o.d && o.d.sid, o.pos ? Math.round(o.pos.x * 10) / 10 + ',' + Math.round(o.pos.z * 10) / 10 : ''])); fs.writeFileSync(a, JSON.stringify(L)); console.log(L.length + ' things, ' + new Set(L.map(q => q[0])).size + ' different ids'); await s.close(); process.exit(new Set(L.map(q => q[0])).size === L.length ? 0 : 1); }
+const read = f => JSON.parse(fs.readFileSync(f, 'utf8')).filter(q => /^o\d+$/.test(q[0])), A = read(a), B = new Map(read(b).map(q => [q[0], q])), bad = A.filter(q => !B.has(q[0]) || B.get(q[0])[1] !== q[1]);
+console.log(A.length + ' counted things against ' + B.size + ': ' + bad.length + ' numbers mean something else' + (bad.length ? ': ' + bad.slice(0, 30).map(q => q[0] + ' ' + q[1] + ' / ' + (B.get(q[0]) || [0, 'nothing'])[1]).join(', ') : '')); process.exit(0);

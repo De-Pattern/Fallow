@@ -3,6 +3,8 @@
 import engineUrl from '../engine.js?url';
 import deepUrl from '../deep.js?url';
 import coldUrl from '../cold.js?url';
+import matterUrl from '../matter.js?url';
+import probeUrl from '../probe.js?url';
 import { Q } from './quality.js';
 import { specWork, specNow } from './specwork.js';
 
@@ -21,7 +23,7 @@ function onReply(d) { if (!d) return; if (d.type === 'viz') { seen(d.v); if (A.n
 // ask the engine for something and wait for the answer (tape contents, a kept space, a measurement)
 const ask = (m, transfer) => new Promise(res => { const rid = askId++; asks.set(rid, res); post(Object.assign({}, m, { rid }), transfer); });
 const loadScript = url => new Promise((res, rej) => { const s = document.createElement('script'); s.src = url; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
-const deepScript = async () => { if (!globalThis.FallowDeep) try { await loadScript(deepUrl); } catch (e) { console.warn('the deep engine did not load', e); } if (!globalThis.FallowCold) try { await loadScript(coldUrl); } catch (e) { console.warn('the cold engine did not load', e); } };
+const deepScript = async () => { if (!globalThis.FallowDeep) try { await loadScript(deepUrl); } catch (e) { console.warn('the deep engine did not load', e); } if (!globalThis.FallowCold) try { await loadScript(coldUrl); } catch (e) { console.warn('the cold engine did not load', e); } if (!globalThis.FallowMatter) try { await loadScript(matterUrl); } catch (e) { console.warn('the engine of touch did not load', e); } if (!globalThis.FallowProbe) try { await loadScript(probeUrl); } catch (e) { console.warn('the two microphones did not load', e); } };
 async function startAudio() {
   if (A.ac) return; A.ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
   // Asked for while the touch that started it still counts, not after the three files have come. On an iPhone in a browser the game is media, so the silent switch does not mute it.
@@ -30,7 +32,7 @@ async function startAudio() {
   // everything goes out through one gain, so that it can be shut off at a touch and tapped for a file
   A.out = A.ac.createGain(); A.out.gain.value = A.muted ? 0 : 1; A.out.connect(A.ac.destination);
   // the deep engine is there before the engine is made, or the engine goes on without it
-  try { try { await A.ac.audioWorklet.addModule(deepUrl); } catch (e) { console.warn('the deep engine did not load', e); } try { await A.ac.audioWorklet.addModule(coldUrl); } catch (e) { console.warn('the cold engine did not load', e); } await A.ac.audioWorklet.addModule(engineUrl); A.node = new AudioWorkletNode(A.ac, 'fallow', { numberOfInputs: 0, outputChannelCount: [2] }); A.node.port.onmessage = e => onReply(e.data); A.node.onprocessorerror = e => console.error('the engine stopped', e); A.node.connect(A.out); A.mode = 'worklet'; }
+  try { try { await A.ac.audioWorklet.addModule(deepUrl); } catch (e) { console.warn('the deep engine did not load', e); } try { await A.ac.audioWorklet.addModule(coldUrl); } catch (e) { console.warn('the cold engine did not load', e); } try { await A.ac.audioWorklet.addModule(matterUrl); } catch (e) { console.warn('the engine of touch did not load', e); } try { await A.ac.audioWorklet.addModule(probeUrl); } catch (e) { console.warn('the two microphones did not load', e); } await A.ac.audioWorklet.addModule(engineUrl); A.node = new AudioWorkletNode(A.ac, 'fallow', { numberOfInputs: 0, outputChannelCount: [2] }); A.node.port.onmessage = e => onReply(e.data); A.node.onprocessorerror = e => console.error('the engine stopped', e); A.node.connect(A.out); A.mode = 'worklet'; }
   catch (err) { await deepScript(); await loadScript(engineUrl); A.eng = new globalThis.FallowEngine(A.ac.sampleRate); const sp = A.ac.createScriptProcessor(1024, 0, 2); let c = 0; let ms = 0, fr = 0; sp.onaudioprocess = e => { const o = e.outputBuffer, t0 = performance.now(); A.eng.process(o.getChannelData(0), o.getChannelData(1), o.length); ms += performance.now() - t0; fr += o.length; if (fr >= A.ac.sampleRate) { A.eng.setLoad(ms / (fr / A.ac.sampleRate * 1000)); ms = 0; fr = 0; } if (++c % 2 === 0) seen(A.eng.viz()); }; sp.connect(A.out); A.sp = sp; A.mode = 'page'; }
   // the fine ears and the richer things (engine.js, 'hq'); less of it at once at low quality and on a phone
   A.ready = true; send({ type: 'hq', on: 1, lite: Q.name === 'low' || Q.phone ? 1 : 0 }); for (const [m, t] of queue.splice(0)) send(m, t);

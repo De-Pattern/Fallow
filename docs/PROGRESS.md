@@ -4,6 +4,7 @@ The job is not finished while any box below is empty. Do not end a turn while on
 
 Tick a box only when its check in `docs/PLAN.md` has been run and passed. Under each, write what was built, what was measured, and what was not checked by ear or on what hardware.
 
+- [x] 0.44: the engine of touch (`src/matter.js`), the contact microphone and hydrophone, strikers, wear that is seen and heard, the dead ox and the growth sculpted anew, the boat shed's posts
 - [x] M0. Project, tests, play link, saving
 - [x] M1. The picture
 - [x] M2. The recorder as an object
@@ -1135,3 +1136,4 @@ The job is `docs/island/PROPOSAL.md`; each part was built from a spec in `docs/i
 - [x] The audit of 23 December ported: branch `after-audit` cut from `island` at 0.29 with the audit's commits replayed (`docs/audit/HANDOFF.md`); the variation set to nothing by default until the owner has heard `listen/vary-*-was.wav` against `-is.wav`; `island` left at 0.29
 - [x] 0.29: the Quiet and the Pale named in the game (the boat's line, the first arrival at each)
 - [x] 0.28: the scattering tree and the braided tree (two kinds of module, each with a tree on a fifth ring; in `npm test`); the arranger's CLEAR, its three bands taken off the screen, the five performing only when asked after SAVE; the Congregation's reach; the version in the page itself
+- [x] Released as 0.44 (25 December 2026) from `matter`, now `main`: web, Windows, Mac, Android, iPhone, the store. The way back: tag `v0.43.2`, branch `realism`. Asked for next: `docs/NEXT.md`

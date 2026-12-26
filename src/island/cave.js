@@ -318,7 +318,9 @@ function frame(dt, t) { if (!C.made) return; let x = P.x - MOUTH[0], z = P.z - M
   if (C.in) { if (s > 10) { dripFrame(dt); } if (s > 33) fishFrame(dt, t); dogFrame(); if (s > FIRST + 1 && !C.told) { C.told = 1; say('The daylight stops at the turn.', 5); } if (s > SC + 1.5 && C.told < 2) { C.told = 2; say('Somebody dug back into the far wall.', 5); } } }
 part({ name: 'cave', at: [MOUTH[0] + CX / 2, MOUTH[1] + CZ / 2], r: 40, build, frame, wake() { if (A.ready) post({ type: 'walls', list: walls }); C.sent = A.ready ? 1 : 0; if (C.back) { P.x = C.back[0]; P.z = C.back[1]; P.vy = 0; enter(); P.y = floorAt(P.x, P.z); C.back = null; } emit('cave', { type: 'made' }); }, sleep() { if (C.in) leave(); C.k = 0; C.dirty = 1; } });
 keep('cave', () => ({ in: C.in || !!C.back, told: C.told, got: Object.assign({}, C.got) }), s => { if (!s) return; C.told = s.told || 0; C.got = Object.assign({}, s.got); if (s.in) { if (C.made && C.g && C.g.parent && C.g.parent.visible) { enter(); P.y = floorAt(P.x, P.z); } else C.back = [P.x, P.z]; } else if (C.in) leave(); });
+// put down inside by the watch: at once if the cave is there, else at its mouth, and in when it has been made
+function comeIn(x, z) { P.vy = 0; if (C.made && C.g && C.g.parent && C.g.parent.visible) { P.x = x; P.z = z; enter(); P.y = floorAt(x, z); } else { C.back = [x, z]; P.x = MOUTH[0]; P.z = MOUTH[1] - 1; P.y = groundH(P.x, P.z); } }
 // a place down the line, s metres along it and u to the side, in the world: for tests and for whoever puts something there
 const along = (s, u) => { const c = spot(s); u = u || 0; const x = c.x + c.tz * u, z = c.z - c.tx * u; return { x: MOUTH[0] + x, y: Y0 + floorL(x, z), z: MOUTH[1] + z, yaw: Math.atan2(-c.tx, -c.tz) }; };
 
-export { C as CAVE, MOUTH, CHAMBER, LEN, FIRST, WALLGLOW, BLOCKS, FOOT, hollow, mount, has, inChamber, floorAt, wetAt, hold, along, lit };
+export { C as CAVE, comeIn, leave as caveOut, MOUTH, CHAMBER, LEN, FIRST, WALLGLOW, BLOCKS, FOOT, hollow, mount, has, inChamber, floorAt, wetAt, hold, along, lit };

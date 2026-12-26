@@ -65,7 +65,7 @@ function install() { if (!ON) return;
           for (int i = 0; i < ${N2}; i++) { float r = sqrt((float(i) + .5) / ${N2}.), th = float(i) * 2.39996 + ph * 1.7 + 1.; lit += step(z0 - r * wide * .22, textureLod(shadowMap, shadowCoord.xy + vec2(cos(th), sin(th)) * r * wide, 0.).r); } shadow = lit / ${N2}.; }
         { vec2 ed = abs(shadowCoord.xy - .5); shadow = mix(shadow, 1., smoothstep(.42, .5, max(ed.x, ed.y))); }
       #else
-        shadow = step(shadowCoord.z, texture2D(shadowMap, shadowCoord.xy).r);
+        { /* the close views: a lamp near the thing, its edge as wide as the light says, sixteen looks turned a little from one dot of the picture to the next */ vec2 one = max(shadowRadius, 1.) / shadowMapSize; float ph = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(.06711056, .00583715)))) * 1.2, lit = 0.; for (int i = 0; i < 16; i++) { float r = sqrt((float(i) + .5) / 16.), th = float(i) * 2.39996 + ph; lit += step(shadowCoord.z, textureLod(shadowMap, shadowCoord.xy + vec2(cos(th), sin(th)) * r * one, 0.).r); } shadow = lit / 16.; }
       #endif
 ` + C.shadowmap_pars_fragment.slice(b); } }
 
