@@ -8,3 +8,10 @@ What the owner asked for after 0.44 was built. Take these first.
 ## Found while testing 0.45
 - The kettle by the fire, the first thing a new player strikes, is not offered by the recorder about one time in five (0.44: one in three), because the fire's crackle beside it can be as loud as the blow. After twelve seconds the line falls back to recording by hand.
 - The lyrist's two plucking checks fail on a slow machine since 0.44; not yet known whether it is the test or the figure.
+
+## Before the 0.47 builds (the owner, 26 December 2026), after the Fault and the church organ
+- [ ] Oliver's pant: breath, not plunk. No transient. A small dog, but not very high. Very subtle.
+- [ ] Footsteps a tiny bit louder everywhere. In mud: nothing tonal at all.
+- [ ] Stirring water: high pass off the very low noise (not all of it), a little off the top, a very slight resonance: rounded, under water.
+- [ ] Hydrophone: low passed, bubbles and gurgles, close, nothing of the surroundings. He has not heard it properly yet.
+- [ ] Contact microphone: the material's own vibration. The shutting out of wind and air is right; what is struck, blown, bowed and rubbed must sound like a real contact microphone on it.
