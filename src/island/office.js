@@ -173,13 +173,13 @@ function gline(s, ax, az, bx, bz) { const n = Math.ceil(Math.hypot(bx - ax, bz -
 // a rectangle marks the cells whose middles are in it (a thin wall marks every cell it touches, so that nothing slips through it)
 function grect(s, x0, z0, x1, z1) { const th = x1 - x0 < 0.25 || z1 - z0 < 0.25; if (th) { for (let x = x0; x <= x1 + 1e-6; x += GD * 0.5) for (let z = z0; z <= z1 + 1e-6; z += GD * 0.5) { const c = gcell(x, z); if (c >= 0) GRID[s][c] = 1; } return; }
   for (let i = Math.ceil((x0 - GX0) / GD - 0.5); (i + 0.5) * GD + GX0 <= x1; i++) for (let j = Math.ceil((z0 - GZ0) / GD - 0.5); (j + 0.5) * GD + GZ0 <= z1; j++) if (i >= 0 && j >= 0 && i < GNX && j < GNZ) GRID[s][j * GNX + i] = 1; }
-const inFlight = (x, z) => { const a = Math.abs(x); return a >= FLX[0] && a <= FLX[1] && z <= FZ[0] && z >= FZ[1]; };
+const inFlight = (x, z) => { const a = Math.abs(x); return a >= FLX[0] && a <= FLX[1] && z <= VZ[1] && z >= VZ[0]; }; // right up to the landings: a strip with no floor in it, however thin, stops a walker who takes short steps
 // every floor there is at a point (heights above the ground floor): the three floors, the two flights as even slopes, the bridges past the corridor's ends, the lift's car, the front steps
 const LIFT = { y: 0, at: 0, to: 0, open: 0, want: 0, phase: 'idle', hold: 0, q: [], v: 0 };
 function surfs(x, z, out) { out.length = 0; const a = Math.abs(x);
   if (a > 15 || z < -8 || z > 8) { const [wx0, wz0] = toW(x, z), gl = groundH(wx0, wz0) - OF.y0; if (a < 2.3 && z >= -10.06) out.push(z >= -9.7 ? 0 : -0.17); else out.push(gl); return out; }
   if (a < 1.05 && z >= 1.12 && z < 3.3) { out.push(LIFT.y); return out; } if (a < 2.9 && z > 1.11 && z < 3.42) return out;
-  if (a > HX) { if (inFlight(x, z)) { const t = (FZ[0] - z) / (FZ[0] - FZ[1]); out.push(t * FH, FH + t * FH); return out; } if (z > VZ[0] && z < VZ[1]) { out.push(0); if (a < FLX[0] && z > -CW - 0.03) out.push(FH, 2 * FH); return out; } }
+  if (a > HX) { if (inFlight(x, z)) { const t = Math.max(0, Math.min(1, (FZ[0] - z) / (FZ[0] - FZ[1]))); out.push(t * FH, FH + t * FH); return out; } if (z > VZ[0] && z < VZ[1]) { out.push(0); if (a < FLX[0] && z > -CW - 0.03) out.push(FH, 2 * FH); return out; } }
   out.push(0, FH, 2 * FH); return out; }
 const _S = [];
 // the floor under a point for someone whose feet are at y: the highest that is not more than a step above them, or the lowest

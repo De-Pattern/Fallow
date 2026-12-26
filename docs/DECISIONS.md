@@ -353,3 +353,7 @@ The owner's words: more dimensional, more lifelike, real but mundane, the grey k
 The made growth had five blended shapes. The new one has none: it breathes, sways and draws in when struck by a formula of where each point is, so caps, brackets and threads go with what they sit on and nothing tears. `growth.userData.anim.state()` gives its breath and how far it has drawn in, for the tests.
 
 C with a striker in the hand lays it down, except while the found loudspeaker is carried: then C stands the loudspeaker, as it always did.
+
+## The office's stairs (25 December 2026)
+
+Between the end of a flight and its landing lay 3 cm with no floor in the arithmetic (1.5 cm at the foot). A slow machine stepped over it; at a smooth frame rate the walker stuck one step short. Walked in arithmetic at 928 step sizes and starts: 876 stuck before, none after. A test click must let go of the button: kept down, it is a hand left on the thing, which damps it.

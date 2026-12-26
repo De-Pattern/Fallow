@@ -19,6 +19,6 @@ const drum = await E(() => fallow.objs.find(o => o.name === 'oil drum').id); awa
 // the switch
 await E(() => { fallow.SET.oldTouch = 1; fallow.G.applyTouch(); }); await wait(100); const c0 = (await st()).count.strike; await hit(id, 0, 0); await wait(100); const c1 = (await st()).count.strike; await E(() => { fallow.SET.oldTouch = 0; fallow.G.applyTouch(); }); await hit(id, 0, 0); await wait(100); const c2 = (await st()).count.strike; ok(c1 === c0 && c2 === c1 + 1, 'the switch gives the old voices back, and the new: ' + [c0, c1, c2]);
 // the recorder offers what was struck
-let off = 0; for (let i = 0; i < 3; i++) { await wait(900); await E('fallow.REC.offer = null'); await hit(id, 0.1 * i, 0); if (await until(pg, 'fallow.REC.offer', 9000)) off++; } ok(off === 3, 'the recorder offered the sound ' + off + ' of 3 times');
+let off = 0; for (let i = 0; i < 3; i++) { await wait(900); await E('fallow.REC.offer = null'); const h = await hit(id, 0.1 * i, 0); console.log('     struck for the recorder: ' + JSON.stringify(h)); if (await until(pg, 'fallow.REC.offer', 9000)) off++; } ok(off === 3, 'the recorder offered the sound ' + off + ' of 3 times');
 const V = await E('fallow.viz'); ok(!V.ill || V.ill[0] + V.ill[1] === 0, 'nothing went wrong in the engine: ' + JSON.stringify(V.ill)); console.log('     load ' + JSON.stringify(V.cpu)); ok(!s.errs.filter(e => !/^WARN/.test(e)).length, 'no errors: ' + s.errs.slice(0, 3));
 console.log(bad ? bad + ' FAILED' : 'ALL PASSED'); await s.close(); process.exit(bad ? 1 : 0);
