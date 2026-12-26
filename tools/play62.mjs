@@ -4,7 +4,7 @@
 import { open, enter } from './lib.mjs';
 const shots = process.argv.find(a => a.startsWith('--shots='))?.slice(8), fails = []; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails.push(m); };
 const W = 393, H = 760, s = await open({ width: W, height: H, touch: true, query: '?q=low&touch=1' }), pg = s.page; await enter(pg);
-const E = (f, a) => pg.evaluate(f, a), wait = ms => pg.waitForTimeout(ms), shot = async n => { if (shots) await pg.screenshot({ path: `${shots}-${n}.jpg`, type: 'jpeg', quality: 78 }); };
+const E = (f, a) => pg.evaluate(f, a), wait = async ms => { await pg.waitForTimeout(ms); await pg.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))); }, shot = async n => { if (shots) await pg.screenshot({ path: `${shots}-${n}.jpg`, type: 'jpeg', quality: 78 }); };
 const cdp = await s.ctx.newCDPSession(pg), touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(p => ({ x: p[0], y: p[1], id: p[2] || 0 })) });
 const hold = (x, z) => E(([x, z]) => { const P = fallow.P; P.x = x; P.z = -1500 + z; P.y = -55; }, [x, z]);
 try {
