@@ -347,3 +347,9 @@ The owner's words: more dimensional, more lifelike, real but mundane, the grey k
 - Each copy of a thing shows what its sound says of it: a crack where it buzzes, crust where it is dulled, a strap on one bolt or a long splinter where it rattles. Grown from the same numbers as the sound, so they agree. Not on a phone or at the low level.
 - The crust was first laid on as pieces of surface: they looked like stickers and took up to 0.7 s for one thing. It is now worked out in the material.
 - These are the made models altered, not new ones: the list of better models for the first and second batches is still open.
+
+## The growth moves in its shader (25 December 2026)
+
+The made growth had five blended shapes. The new one has none: it breathes, sways and draws in when struck by a formula of where each point is, so caps, brackets and threads go with what they sit on and nothing tears. `growth.userData.anim.state()` gives its breath and how far it has drawn in, for the tests.
+
+C with a striker in the hand lays it down, except while the found loudspeaker is carried: then C stands the loudspeaker, as it always did.

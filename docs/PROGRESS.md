@@ -4,6 +4,7 @@ The job is not finished while any box below is empty. Do not end a turn while on
 
 Tick a box only when its check in `docs/PLAN.md` has been run and passed. Under each, write what was built, what was measured, and what was not checked by ear or on what hardware.
 
+- [x] 0.44: the engine of touch (`src/matter.js`), the contact microphone and hydrophone, strikers, wear that is seen and heard, the dead ox and the growth sculpted anew, the boat shed's posts
 - [x] M0. Project, tests, play link, saving
 - [x] M1. The picture
 - [x] M2. The recorder as an object
