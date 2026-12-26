@@ -207,7 +207,7 @@ part({ name: 'lustres', at: CLEARING, r: 60,
   sleep() { for (const b of B) { hush(b); b.sent = false; } L.sounding.length = 0; },
   frame(dt, t) { if (!L.ready) return; L.t += dt; const T = L.t; plan(dt, T, P.x, P.z);
     // the hand: the left button held on one of them, where the eye meets it; let go quickly and it was a slap
-    const h = L.hold; if (h) { const b = B[h.i], on = G.target === b.obj && !G.panel; if (!on && !L.down) L.hold = null; else if (L.down && T - h.t0 > 0.2 && on) { if (aim(b)) pointer(b.i, b.u, b.v, true, Math.min(1, 0.35 + 0.65 * Math.min(1, (T - h.t0) / 1.5) - 0.35 * Math.min(1, b.speed))); else pointer(b.i, 0, 0, false); } else if (!L.down) { if (T - h.t0 <= 0.2) { aim(b); slap(b, Math.min(1, 0.45 + (h.sp || 0) / 700)); } pointer(b.i, 0, 0, false); L.hold = null; } }
+    const h = L.hold; if (h) { const b = B[h.i], on = G.target === b.obj && !G.panel; if (!on && !L.down) L.hold = null; else if (L.down && (h.n++, T - h.t0 > 0.2 && h.n > 4) && on) { h.laid = 1; if (aim(b)) pointer(b.i, b.u, b.v, true, Math.min(1, 0.35 + 0.65 * Math.min(1, (T - h.t0) / 1.5) - 0.35 * Math.min(1, b.speed))); else pointer(b.i, 0, 0, false); } else if (!L.down) { if (!h.laid && (T - h.t0 <= 0.2 || (h.w1 || performance.now()) - h.w0 <= 260)) { aim(b); slap(b, Math.min(1, 0.45 + (h.sp || 0) / 700)); } pointer(b.i, 0, 0, false); L.hold = null; } }
     for (const b of B) { if (!b.grp) continue; if (b.held && T - b.lastTouch > 0.3) pointer(b.i, 0, 0, false); if (b.slapT && T - b.slapT > 2.5) { b.slapT = 0; if (!b.on) hush(b); }
       face(b);
       if (b.mixer) { let lw = 0; if (b.act && b.act.k === 'lean') { const a = b.act, f = a.t < 6 ? ease(a.t / 6) : a.t > a.dur - 9 ? ease((a.dur - a.t) / 9) : 1; lw = f; } if (b.lean) { b.lean.time = 2 * lw; b.lean.setEffectiveWeight(lw > 0.001 ? 1 : 0); } if (b.idle) b.idle.setEffectiveWeight(1 - 0.75 * lw); if (Math.hypot(b.x - P.x, b.z - P.z) < 90) b.mixer.update(dt); }
@@ -217,8 +217,8 @@ part({ name: 'lustres', at: CLEARING, r: 60,
     // once a second the impressions move on, and the engine is given the whole block
     if (T - (L.flowT || 0) >= 1) { L.flowT = T; for (const b of B) { if (!any(b) && !b.acc[0] && !b.acc[1]) continue; const had = any(b); flow(b, 1); if (had && eng(b)) tablePatch(b.id, { x: 0, y: 0, w: GX, h: GY }, Array.from(b.d)); } }
     for (const b of B) if (b.dirty) { b.dirty = false; upload(b); } } });
-HOOKS.mouse.unshift(btn => { if (btn !== 0 || G.panel || !G.target || G.target.lustre === undefined || !L.ready) return false; const b = B[G.target.lustre]; L.down = true; L.hold = { i: b.i, t0: L.t, sp: G.mouseSp || 0 }; b.pT = L.t; return true; });
-addEventListener('mouseup', e => { if (e.button === 0) L.down = false; });
+HOOKS.mouse.unshift(btn => { if (btn !== 0 || G.panel || !G.target || G.target.lustre === undefined || !L.ready) return false; const b = B[G.target.lustre]; L.down = true; L.hold = { i: b.i, t0: L.t, w0: performance.now(), n: 0, sp: G.mouseSp || 0 }; b.pT = L.t; return true; });
+addEventListener('mouseup', e => { if (e.button === 0) { L.down = false; if (L.hold && !L.hold.w1) L.hold.w1 = performance.now(); } });
 // kept with the game: where each stands and faces, its marks as bytes, and how far they have slid
 keep('lustres', () => L.placed ? { b: B.map(b => ({ x: +b.x.toFixed(3), z: +b.z.toFixed(3), yaw: +b.yaw.toFixed(4), d: Array.from(b.d, v => Math.round(v * 255)), acc: b.acc.map(v => +v.toFixed(4)), away: b.away ? 1 : 0 })), seed: L.seed } : undefined,
   s => { if (!s || !s.b) return; s.b.forEach((k, i) => { const b = B[i]; if (!b || !k) return; b.x = k.x; b.z = k.z; b.yaw = k.yaw; for (let j = 0; j < N; j++) b.d[j] = (k.d[j] || 0) / 255; b.acc = (k.acc || [0, 0]).slice(); b.away = !!k.away; b.sent = false; b.dirty = true; b.tq = null; if (b.grp && b.obj && b.film) seat(b); }); L.placed = true; if (s.seed) L.seed = s.seed; });
