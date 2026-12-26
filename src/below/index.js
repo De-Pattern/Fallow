@@ -15,6 +15,7 @@ import * as play from './play.js';
 import * as stalk from './stalk.js';
 import * as heart from './heart.js';
 import * as way from './way.js';
+import * as works from './works.js';
 import { pu } from '../game/postfx.js';
 import { FAR } from '../world/far.js';
 
@@ -25,12 +26,12 @@ const toIn = (x, z) => [x - AT.x, z - AT.z], floorAt = (x, z) => AT.y + plan.flo
 // a rest: hands the frame back when this one has had its share
 function rester(ms) { let t0 = performance.now(); const f = () => new Promise(r => setTimeout(() => { B.worst = Math.max(B.worst, 0); t0 = performance.now(); r(); }, 0)); f.due = () => performance.now() - t0 > ms; return f; }
 let making = null; function make(fast) { if (making) return making; B.st = 1; const t = performance.now(), rest = rester(fast ? 60 : 8); making = (async () => { const g = B.g = new THREE.Group(); g.position.set(AT.x, AT.y, AT.z); g.name = 'burrow'; g.visible = false; g.updateMatrixWorld(true); scene.add(g);
-  B.rock = await makeRock(g, CELL, rest); const D = { few: FEW, fine: Q.name === 'high' }, F = B.roots = new growth.Field(g, rootMat()), id = await growth.longRoots(F, D, rest); await growth.threads(F, D, rest, id); B.strs = await growth.strings(F, rest); const h = B.heart = await growth.heart(F, D, rest); B.strs.push(...h.strs); await rest(); F.done(); play.start(g, AT, B.strs); await rest(); await heart.start(g, AT, FEW, rest); try { g.visible = true; await renderer.compileAsync(g, camera, scene); } catch (e) { console.warn('burrow, made ready', e); } g.visible = false; B.tris = B.rock.tris + F.tris; g.updateMatrixWorld(true); B.st = 2; B.ms = performance.now() - t; return B; })(); making.catch(e => { console.error('burrow', e); B.err = String(e && e.stack || e); }); return making; }
-function letGo() { if (B.st !== 2) return; heart.stop(); play.stop(); scene.remove(B.g); B.g.traverse(o => { if (o.isMesh && /^burrow/.test(o.name)) o.geometry.dispose(); }); dropSkins(); B.g = B.rock = B.roots = B.heart = null; B.strs = []; B.st = 0; making = null; }
+  B.rock = await makeRock(g, CELL, rest); const D = { few: FEW, fine: Q.name === 'high' }, F = B.roots = new growth.Field(g, rootMat()), id = await growth.longRoots(F, D, rest); await growth.threads(F, D, rest, id); B.strs = await growth.strings(F, rest); const h = B.heart = await growth.heart(F, D, rest); B.strs.push(...h.strs); await rest(); F.done(); play.start(g, AT, B.strs); await rest(); await heart.start(g, AT, FEW, rest); await works.start(g, AT, FEW, rest, h); try { g.visible = true; await renderer.compileAsync(g, camera, scene); } catch (e) { console.warn('burrow, made ready', e); } g.visible = false; B.tris = B.rock.tris + F.tris + works.WORKS.tris; g.updateMatrixWorld(true); B.st = 2; B.ms = performance.now() - t; return B; })(); making.catch(e => { console.error('burrow', e); B.err = String(e && e.stack || e); }); return making; }
+function letGo() { if (B.st !== 2) return; heart.stop(); works.stop(); play.stop(); scene.remove(B.g); B.g.traverse(o => { if (o.isMesh && /^burrow/.test(o.name)) o.geometry.dispose(); }); dropSkins(); B.g = B.rock = B.roots = B.heart = null; B.strs = []; B.st = 0; making = null; }
 
 const zone = { name: 'the tunnels', x0: AT.x - 26, z0: AT.z - 62, x1: AT.x + 44, z1: AT.z + 0.4, need: 'burrow', size: 0.42, damp: 0.6, wet: 0.35, h: 2.4, ground: 'mud', indoor: 1, y: AT.y }; zones.push(zone);
 function come(x, z) { G.inWoods = false; G.below = true; G.burrow = true; const h = plan.hold(x, z); P.x = AT.x + h[0]; P.z = AT.z + Math.min(h[1], -0.45); P.y = floorAt(P.x, P.z); P.vy = 0; }
-function leave() { G.burrow = false; G.below = false; stalk.stop(); if (G.dark) { G.dark.fog = 1; G.dark.tint.setRGB(1, 1, 1); } }
+function leave() { works.frame(0, 0, 99); G.burrow = false; G.below = false; stalk.stop(); if (G.dark) { G.dark.fog = 1; G.dark.tint.setRGB(1, 1, 1); } }
 // only what is near is drawn: past what the lamp reaches there is nothing to see
 const SEEN = 17, _s = new THREE.Vector3(); function sift() { const x = camera.position.x - AT.x, z = camera.position.z - AT.z; for (const l of [B.rock.list, B.roots.list]) for (const m of l) { const s = m.geometry.boundingSphere; _s.copy(s.center); m.visible = Math.hypot(_s.x - x, _s.z - z) - s.radius < SEEN; } }
 const V = { veil: 0, idle: 0 };
@@ -43,11 +44,11 @@ function update(dt, t) { way.frame(dt); const zn = P.zoneName; way.tick(dt, zn);
   if (!G.burrow) { if (B.g) { B.g.visible = seen && d.a > 0.02; if (B.g.visible) { sift(); GRIP.t.value = t; } } return; }
   if (B.st !== 2) { make(true); pu.veil.value = 1; V.veil = 1; P.vy = 0; return; } if (V.veil > 0) { V.veil = Math.max(0, V.veil - dt * 0.7); pu.veil.value = V.veil; }
   B.g.visible = true; GRIP.t.value = t; let x = x0, z = z0; if (!way.WAY.on) { const open = shown && d.a > 0.8; const h = plan.hold(x, Math.min(z, 0.3)); x = h[0]; z = open && z > -0.5 && Math.abs(x) < 0.3 ? Math.min(z, 0.3) : Math.min(h[1], -0.45); P.x = AT.x + x; P.z = AT.z + z; }
-  const st = plan.stone(x, z), dh = plan.inHeart(x, z); zone.y = floorAt(P.x, P.z); zone.ground = st > 0.5 ? 'stone' : 'mud'; zone.size = dh < plan.HEART.r ? 0.62 : 0.3 + 0.2 * st; zone.h = dh < plan.HEART.r ? 4.6 : 2.3; sift(); play.frame(dt); stalk.frame(dt, t, x, z); heart.frame(dt, t, dh); G.dark = G.dark || { fog: 1, tint: new THREE.Color(1, 1, 1) }; G.dark.fog = 2.6; G.dark.tint.setRGB(0.06, 0.055, 0.05); }
+  const st = plan.stone(x, z), dh = plan.inHeart(x, z); zone.y = floorAt(P.x, P.z); zone.ground = st > 0.5 ? 'stone' : 'mud'; zone.size = dh < plan.HEART.r ? 0.62 : 0.3 + 0.2 * st; zone.h = dh < plan.HEART.r ? 4.6 : 2.3; sift(); play.frame(dt); stalk.frame(dt, t, x, z); heart.frame(dt, t, dh); works.frame(dt, t, dh); G.dark = G.dark || { fog: 1, tint: new THREE.Color(1, 1, 1) }; G.dark.fog = 2.6 - 1.7 * plan.ss(plan.HEART.r + 5, plan.HEART.r - 1, dh); G.dark.tint.setRGB(0.06, 0.055, 0.05); }
 // the light: his lamp whatever the hour, and nothing from over the ground
 const before = scene.onBeforeRender; let was = 0; scene.onBeforeRender = function (...a) { if (before) before.apply(this, a); if (B.k > 0) { const k = B.k; sun.intensity *= 1 - k; hemi.intensity *= 1 - k; scene.environmentIntensity = 1 - 0.95 * k; lamp.intensity = lamp.intensity * (1 - k) + k * 30 * GRIP.lamp.value * (1 - 0.94 * (G.recLook || 0)) * (1 - 0.45 * (G.recRaise || 0)) * (1 - 0.985 * (G.watchK || 0)); was = 1; } else if (was) { was = 0; scene.environmentIntensity = 1; } };
 // what is not hidden down here: his own things, and what lies this deep
 FAR.own = o => { const y = o.matrixWorld.elements[13]; return y < AT.y + 7 && y > AT.y - 16; };
 way.HOOK.ready = () => B.st === 2; way.HOOK.gone = () => leave();
 const burrowPlain = () => ({ way: way.plain(), at: G.burrow ? [P.x - AT.x, P.z - AT.z] : null, settled: stalk.STALK.settled, told: stalk.STALK.told }), restoreBurrow = s => { leave(); way.restore(s && s.way); stalk.STALK.settled = (s && s.settled) || 0; stalk.STALK.told = (s && s.told) || 0; if (s && s.at) come(s.at[0], s.at[1]); };
-export { GRIP, play, stalk, heart, way, leave, burrowPlain, restoreBurrow, B as BURROW, AT, zone, make, letGo, come, update, floorAt, toIn, plan, renderer };
+export { GRIP, works, play, stalk, heart, way, leave, burrowPlain, restoreBurrow, B as BURROW, AT, zone, make, letGo, come, update, floorAt, toIn, plan, renderer };
