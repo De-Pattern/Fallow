@@ -70,6 +70,9 @@ const pixels = async url => { try { const im = await createImageBitmap(await (aw
   const mk = (data, srgb) => { const t = new THREE.DataArrayTexture(data, GS, GS, n); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = Q.aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
   GROUND.alb = mk(alb, 1); GROUND.nrm = mk(nrm, 0); }
 await Promise.all(jobs); GROUND.alb.needsUpdate = true; GROUND.nrm.needsUpdate = true;
+// the ground's layers and the skies are made of plain numbers, and those stayed in memory for good after the graphics card had its own copy (37 MB on low, 74 above it). Nothing reads them again once
+// they are up (sky.js takes its measurements first, as it loads; if the card's copies are lost the page is made again), so each lets its numbers go when it has been sent
+const SENT = { n: 0, mb: 0 }; for (const t of [GROUND.alb, GROUND.nrm, ...Object.values(HDR)]) t.onUpdate = () => { const im = t.image; if (!im || !im.data) return; SENT.n++; SENT.mb += im.data.byteLength / 1048576; im.data = null; t.onUpdate = null; };
 if (failed.length) console.warn('assets missing:', failed.join(', '));
 const LOADED = { n: total, at: typeof performance !== 'undefined' ? performance.now() : 0 }; if (bar) bar.textContent = 'loaded ' + String(total).padStart(3) + ' / ' + String(total).padStart(3) + '   wait: building the country';
 
@@ -97,4 +100,4 @@ function prop(id, pick, o) { o = o || {}; const key = id + '|' + (pick ? pick.so
 // the size of a scanned object as it comes
 function sizeOf(id) { const b = new THREE.Box3(); if (MODELS[id]) b.setFromObject(MODELS[id]); return b; }
 
-export { BITS, BSRC, SHARED, share, askModel, isIsle, PROPMISS, LOADED, LOADLOG, SHRUNK, LATE, lateModels, TEXS, MODELS, CLIPS, HDR, GROUND, pbr, model, parts, prop, sizeOf, wxOf, failed as assetsFailed };
+export { SENT, BITS, BSRC, SHARED, share, askModel, isIsle, PROPMISS, LOADED, LOADLOG, SHRUNK, LATE, lateModels, TEXS, MODELS, CLIPS, HDR, GROUND, pbr, model, parts, prop, sizeOf, wxOf, failed as assetsFailed };
