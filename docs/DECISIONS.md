@@ -332,6 +332,13 @@ The owner's words: more dimensional, more lifelike, real but mundane, the grey k
 
 ## The contact microphone and the hydrophone (25 December 2026, branch `matter`)
 - 6 and 7, beside the other tools. They are always in the pocket: nothing has to be found or built first. The contact microphone soldered at the bench stays what it was, a thing left fixed to one object.
-- The disc is pressed on by the hand and then stays on by itself, so that both hands are free to strike, scrape, bow or blow. It moves to another thing when that is looked at for half a second.
+- The disc is pressed on by the hand and then stays stuck there, wherever you look and whatever the hands do. It comes off only when you are close and press 6 again. Its lead is 5.2 m and holds you: you cannot leave without it. (The owner's change, the same day.)
 - While one is out, the recorder hears it and not its own two microphones, and you hear it too, with the world outside turned well down, whether or not the phones are on.
 - The hydrophone hears what sounds in the water, almost nothing of the air, and what lives in that water: insects and weeds in the pond, shrimps in the sea, stones in the rill, ice in the Pale, rain from below.
+- Under the water nothing of the air is heard at all, on the card or in the ears. The lows are kept, the water dulls the middle more the deeper it hangs, and over that lie ticks, crackle and falling chirps from above hearing, brought down.
+- The disc hears the high end run ahead along hard thin things, and soft ones dull with the distance between the blow and the disc.
+
+## Sticks, pipes and bones to strike with (25 December 2026, the owner's question)
+- What is picked up with F stays in the hand if the hand is free. 1 puts it in the bag, 2 takes out the next, C lays it down.
+- Each lands in its own way (HANDS 5, 6 and 7 in `src/matter.js`: how long it touches, how heavy it is) and rings a little itself. A pipe is light and very short in its contact: heavier ones only drove the lows. The bare hand stays the plain strike.
+- Thirty or so stand in the ground at the places of the mainland and four on the island: lying down they could not be seen in the grass.

@@ -124,7 +124,9 @@
   class Band { constructor() { this.a = this.b = 0; this.set(1000, 2, SR0); } set(f, q, sr) { const g = Math.tan(PI * clamp(f, 20, sr * .45) / sr), k = 1 / q; this.k = k; this.a1 = 1 / (1 + g * (g + k)); this.a2 = g * this.a1; this.a3 = g * this.a2; } run(x) { const v3 = x - this.b, v1 = this.a1 * this.a + this.a2 * v3, v2 = this.b + this.a2 * this.a + this.a3 * v3; this.a = 2 * v1 - this.a; this.b = 2 * v2 - this.b; return v1 * this.k; } calm() { if (Math.abs(this.a) + Math.abs(this.b) < 1e-15) this.a = this.b = 0; } }
   const F64 = n => new Float64Array(n), F32 = n => new Float32Array(n);
   // what is in the hand: contact time in seconds, weight against the thing, the hand left on it, the tool's own two bands and how much of them, slap
-  const HANDS = { 1: { t: .0034, m: .10, k: .45, f: [420, 1500], v: .10, slap: .05 }, 2: { t: .0010, m: .42, k: .95, f: [780, 2300], v: .12, slap: .06 }, 3: { t: .0075, m: .9, k: 1.15, f: [240, 900], v: .1, slap: .5, stay: .4 }, 4: { t: .00026, m: .03, k: .5, f: [2600, 5200], v: .2, slap: 0 } };
+  const HANDS = { 1: { t: .0034, m: .10, k: .45, f: [420, 1500], v: .10, slap: .05 }, 2: { t: .0010, m: .42, k: .95, f: [780, 2300], v: .12, slap: .06 }, 3: { t: .0075, m: .9, k: 1.15, f: [240, 900], v: .1, slap: .5, stay: .4 }, 4: { t: .00026, m: .03, k: .5, f: [2600, 5200], v: .2, slap: 0 },
+    // and what is held: 5 a stick, 6 a pipe, 7 a bone
+    5: { t: .00095, m: .24, k: 1, f: [1100, 2900], v: .15, slap: .03 }, 6: { t: .00012, m: .09, k: 1.2, f: [3100, 6900], v: .3, slap: 0 }, 7: { t: .00048, m: .13, k: .85, f: [1700, 4300], v: .17, slap: .015 } };
 
   // ---------- 5. a body
   class Body {

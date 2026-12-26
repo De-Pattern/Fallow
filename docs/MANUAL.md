@@ -66,7 +66,7 @@ If the sound is ever too much: the small mark under the clock, or the `0` key, s
 | `E` | use it; sit at it; lean in to it |
 | `1 2 3 4` | bare hands, stick, bow, pegs and tape |
 | `5` | the watch: where you are, places marked, places to go to |
-| `6` | the contact microphone, plugged into the recorder: look at a thing and it is pressed on. Then strike, scrape, bow or blow the thing, and hear and record it from inside. `6` again puts it away |
+| `6` | the contact microphone, plugged into the recorder: look at a thing and it is stuck on, and stays there. Strike, scrape, bow or blow the thing, and hear and record it from inside. The lead holds you, so go back and press `6` close by to take it off |
 | `7` | the hydrophone: look at water and it is let down. The wheel lowers and raises it. `7` again pulls it up |
 | `'` | hold the next thing from your bag: click strikes with it, hold and release throws it |
 | `` ` `` | play by keys: the keyboard becomes an instrument for what you look at (`Tab` switches melodic and percussive; `Z X` octave; `Enter` records; on something that can be blown, hold `B` or `Space` to blow, as often as you like, and the keys choose the pitch: it goes on for as long as you hold it) |
