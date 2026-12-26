@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Matter } from '../world/matter.js';
 import { Q } from '../core/quality.js';
+import { mark, crusted, MARKS } from './marks.js';
 
 const V3 = THREE.Vector3, KIN = { n: 0, verts: 0, ms: 0, worst: 0, by: {} }, MAXV = 26000;
 const dice = s => { let a = (s >>> 0) || 1; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -18,7 +19,7 @@ function bendOf(w, t, r, long, hang) { const [bend, twist, dents, deep, rough] =
 function makeKin(g, o) { if (!Matter || !o.d || !o.d.m || !o.d.sid) return false; const t = Matter.grow(o.d.m, 1), fam = (Matter.M[o.d.mat] || [])[3], w = WAYS[fam]; if (!w || /^(string|membrane|leaf|mesh|coil|cluster|soft)$/.test(t.form)) return false; let nv = 0; const ms = []; g.traverse(c => { if (c.isMesh && !c.isSkinnedMesh && !c.isInstancedMesh && c.geometry.attributes.position) { nv += c.geometry.attributes.position.count; ms.push(c); } }); if (!ms.length) return false;
   const t0 = performance.now(), r = dice(o.d.sid ^ 0x5bd1e995), hang = /hanging|on a string/.test(o.name);
   // colour: rustier, greyer, darker, by its crust
-  const k = w[5], cr = t.crust && t.crust[0] ? t.crust[0][1] : 0.3, dark = 1 - k * (0.1 + 0.55 * cr) * (0.4 + r()), warm = fam === 'metal' ? k * (cr - 0.35) * 0.7 : k * 0.3 * (r() - 0.5), mats = new Map(); for (const c of ms) { const one = m => { if (!m || !m.color) return m; if (!mats.has(m)) { const q = m.clone(); q.onBeforeCompile = m.onBeforeCompile; q.customProgramCacheKey = m.customProgramCacheKey; q.color.multiply(new THREE.Color(dark * (1 + warm), dark, dark * (1 - warm))); if (q.roughness !== undefined && fam !== 'glass') q.roughness = Math.min(1, q.roughness * (0.9 + 0.25 * cr)); mats.set(m, q); } return mats.get(m); }; c.material = Array.isArray(c.material) ? c.material.map(one) : one(c.material); }
+  const k = w[5], cr = t.crust && t.crust[0] ? t.crust[0][1] : 0.3, dark = 1 - k * (0.1 + 0.55 * cr) * (0.4 + r()), warm = fam === 'metal' ? k * (cr - 0.35) * 0.7 : k * 0.3 * (r() - 0.5), mats = new Map(); for (const c of ms) { const one = m => { if (!m || !m.color) return m; if (!mats.has(m)) { const q = m.clone(); q.onBeforeCompile = m.onBeforeCompile; q.customProgramCacheKey = m.customProgramCacheKey; q.color.multiply(new THREE.Color(dark * (1 + warm), dark, dark * (1 - warm))); if (q.roughness !== undefined && fam !== 'glass') q.roughness = Math.min(1, q.roughness * (0.9 + 0.25 * cr)); if (fam !== 'glass' && q.isMeshStandardMaterial) { c.updateWorldMatrix(true, false); crusted(q, t, new V3().setFromMatrixScale(c.matrixWorld).x, Math.min(1.2, Math.max(0.12, o.r || 0.4)), dice(o.d.sid ^ 0x31c7)); } mats.set(m, q); } return mats.get(m); }; c.material = Array.isArray(c.material) ? c.material.map(one) : one(c.material); }
   if (fam !== 'glass' && nv <= MAXV) { g.updateMatrixWorld(true); const box = new THREE.Box3(), inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), M = ms.map(c => new THREE.Matrix4().multiplyMatrices(inv, c.matrixWorld)), b = new THREE.Box3(); ms.forEach((c, i) => { if (!c.geometry.boundingBox) c.geometry.computeBoundingBox(); box.union(b.copy(c.geometry.boundingBox).applyMatrix4(M[i])); });
     // g is scaled by its fit: the longest way is judged after it
     const mid = box.getCenter(new V3()).toArray(), half = box.getSize(new V3()).toArray().map(v => Math.max(1e-5, v / 2)), real = half.map((v, i) => v * Math.abs(g.scale.getComponent(i))), up = hang ? 1 : real.indexOf(Math.max(...real)), F = bendOf(w, t, r, up, hang), thick = Math.max(real[(up + 1) % 3], real[(up + 2) % 3]), sc = [0, 1, 2].map(i => i === up ? 1 : thick / real[i]), q = [0, 0, 0], a = [0, 0, 0], P = new V3(), N = new V3(), T1 = new V3(), T2 = new V3(), A = new V3(), B1 = new V3(), B2 = new V3();
@@ -27,6 +28,7 @@ function makeKin(g, o) { if (!Matter || !o.d || !o.d.m || !o.d.sid) return false
     ms.forEach((c, j) => { const G0 = c.geometry, G = G0.clone(), ps = G0.attributes.position, ns = G0.attributes.normal, n = ps.count, np = new Float32Array(n * 3), nn = ns ? new Float32Array(n * 3) : null, m = M[j], mi = m.clone().invert(), nm = new THREE.Matrix3().getNormalMatrix(m), ni = new THREE.Matrix3().getNormalMatrix(mi), eps = Math.min(...half) * 0.02 + 1e-5;
       for (let i = 0; i < n; i++) { P.fromBufferAttribute(ps, i).applyMatrix4(m); put(P, A); if (nn) { N.fromBufferAttribute(ns, i).applyMatrix3(nm).normalize(); T1.set(Math.abs(N.x) < 0.8 ? 1 : 0, Math.abs(N.x) < 0.8 ? 0 : 1, 0).cross(N).normalize(); T2.crossVectors(N, T1); put(B1.copy(P).addScaledVector(T1, eps), B1); put(B2.copy(P).addScaledVector(T2, eps), B2); N.crossVectors(B1.sub(A), B2.sub(A)).normalize(); N.applyMatrix3(ni).normalize(); nn[i * 3] = N.x; nn[i * 3 + 1] = N.y; nn[i * 3 + 2] = N.z; } A.applyMatrix4(mi); np[i * 3] = A.x; np[i * 3 + 1] = A.y; np[i * 3 + 2] = A.z; }
       G.setAttribute('position', new THREE.BufferAttribute(np, 3)); if (nn) G.setAttribute('normal', new THREE.BufferAttribute(nn, 3)); G.computeBoundingBox(); G.computeBoundingSphere(); c.geometry = G; }); KIN.verts += nv; }
+  if (nv <= MAXV) try { mark(g, ms, t, fam, r); } catch (e) { console.warn('marks: ' + o.name, e); }
   KIN.n++; KIN.by[o.name] = (KIN.by[o.name] || 0) + 1; { const ms = performance.now() - t0; KIN.ms += ms; if (ms > KIN.worst) KIN.worst = ms; } return true; }
 
 // one at a time, between frames, so that forty ribs arriving together are not felt. Not on a phone or at low quality, where every copy sharing one shape is worth more
@@ -37,4 +39,5 @@ function kin(g, o) { if (Q.phone || Q.name === 'low') return; wait.push([g, o]);
 const BARE = new Set(['oil drum', 'bottle', 'small bottle', 'demijohn', 'wagon wheel', 'standing stone']);
 function kinBare(objs) { const n = {}; for (const o of objs) n[o.name] = (n[o.name] || 0) + 1; for (const o of objs) if (BARE.has(o.name) && n[o.name] > 1 && o.mesh && !o.mesh.isInstancedMesh && !o.mesh.userData.dressed && !o.dyn) kin(o.mesh, o); }
 
+KIN.marks = MARKS;
 export { KIN, kin, kinBare };

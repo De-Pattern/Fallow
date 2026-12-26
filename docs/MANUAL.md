@@ -64,7 +64,7 @@ If the sound is ever too much: the small mark under the clock, or the `0` key, s
 | `Q`, `U` | roll or shake it; crumple or crush it |
 | `G` | leave it to the weather: rain strikes it, wind bows it |
 | `E` | use it; sit at it; lean in to it |
-| `1 2 3 4` | bare hands, stick, bow, pegs and tape |
+| `1 2 3 4` | bare hands; what you strike with (a stick, a pipe or a bone you have picked up, or a mallet you have made: `2` again for the next, `C` lays it down); bow; pegs and tape |
 | `5` | the watch: where you are, places marked, places to go to |
 | `6` | the contact microphone, plugged into the recorder: look at a thing and it is stuck on, and stays there. Strike, scrape, bow or blow the thing, and hear and record it from inside. The lead holds you, so go back and press `6` close by to take it off |
 | `7` | the hydrophone: look at water and it is let down. The wheel lowers and raises it. `7` again pulls it up |
@@ -108,7 +108,7 @@ Nothing in Fallow is a recording of anything. Every sound is made as you go, fro
 
 - **Where you hit.** The point you look at on a thing is the point you strike. The middle wakes its lowest note; the edge wakes its upper ones.
 - **How hard.** The faster the view is moving when you click, the harder the blow.
-- **What with.** `2` takes the stick, which is harder than a hand and has a sound of its own. `'` holds whatever is next in your bag (a stone, a bone) to strike or throw with. Hard on hard chatters.
+- **What with.** `2` takes out what you strike with. Sticks, pipes and bones stand in the ground all over the country: `F` takes one and it stays in your hand, `2` goes to the next one you carry, `1` puts it away and `C` lays it down. A pipe is hard, light and bright, a bone dry and light, a stick in between, and each has a sound of its own. `'` holds whatever is next in your bag (a stone, a bone) to strike or throw with. Hard on hard chatters.
 - **Leaving your hand on it.** Keep the button down and the thing is stopped under your hand. Let go and it is free again.
 - **What is near.** Things within a few steps ring in sympathy, but only at the pitches they share with what you struck. Two bottles alike will sing to each other.
 
