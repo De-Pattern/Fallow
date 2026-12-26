@@ -357,3 +357,8 @@ C with a striker in the hand lays it down, except while the found loudspeaker is
 ## The office's stairs (25 December 2026)
 
 Between the end of a flight and its landing lay 3 cm with no floor in the arithmetic (1.5 cm at the foot). A slow machine stepped over it; at a smooth frame rate the walker stuck one step short. Walked in arithmetic at 928 step sizes and starts: 876 stuck before, none after. A test click must let go of the button: kept down, it is a hand left on the thing, which damps it.
+
+## The first start, and what a phone holds (26 December 2026, branch `lighter`)
+- The first frame used to be drawn before the sky had given its light. Without it every material's program was built one after another, the page standing still, and all of them were thrown away when the light came a frame later. Now nothing is drawn until the light is there (`premake` in `postfx.js`). Fresh start, nothing kept, on the same busy PC: medium 119 s to 56 s, low 79 s to 37 s; programs 456 to 299 and 418 to 277; the longest the page stood still 62 s to 6 s.
+- The ground's layers and the six skies let their numbers go once the graphics card has them (36 MB on low, 72 above). The whole browser weighs the same as before as Windows counts it, so this is not a cure for a phone short of memory.
+- Not known: whether the iPhone closed the page for want of memory or because it had stood still too long. The app's log says how much memory was free when the page went (`fallow-log.txt`).
