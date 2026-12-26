@@ -7,7 +7,7 @@ What the owner asked for on 26 December 2026 in ten parts, on the branch `table`
 - [x] 3. The tall one also stands in doorways and half behind a tree or a wall. The rest of M31 as it is.
 - [x] 4. Ropes join trees only, from the leaned-in view; hand patching at the iron rings (F) goes, in game and manual (the rings stay to look at). Cables join things only; a saved cable with a tree at one end is dropped on loading.
 - [x] 5. A cable carries sound both ways: whichever end is played drives the other as a resonator. A plucked web too. Decide on delay, chains, loops. Test after a save and a load.
-- [ ] 6. Models for the tall glass, loose floorboards, pegs, the two doors. New contact sheets with every kind in clear view.
+- [x] 6. Models for the tall glass, loose floorboards, pegs, the two doors. New contact sheets with every kind in clear view.
 - [x] 7. In every close-up view, whatever a key does has a small button on a phone. The table's guide button shows at once, with a prompt the first time. A test that fails when a key has none.
 - [ ] 8. iPhone: measure memory, trim, a better log (time, place code, quality, loading, memory; the last few starts kept; a button that shares it). Pictures carry a faint place code at the bottom left (switch), and in the file name; films in the name only.
 - [x] 9. One place code: M, Q, P, C, H before the numbers, a height when off the ground, a mark for under water. The watch goes to all of them. Numbers alone work as before; old marks load.
