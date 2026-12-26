@@ -252,4 +252,6 @@ async function fieldTapes() { const out = {}; if (!A.ready) return out; for (con
 
 Object.assign(F, { bare, loopAt, tapeAt, mycOK, inRill, rillL, RILL, backwater, gate, RLEN });
 seedRill();
-export { webHit, liveStrand, F, DR, RV, WEBS, MY, LOOPS, LP, ROOT, updateField, fieldKey, fieldDown, fieldUp, fieldPrompt, fieldPlain, restoreField, fieldTapes, lookGround, addStroke, setRunner, strandAt, pluckWeb, hang, mycNode, mycLink, mycTap, addPeg, addHead, takeKit, rillW, settleAt, loopAt, syncStrokes, runDown, knock, liftStone };
+// whether there is water of the rill at a place: how high it stands and how full it runs
+function rillAt(x, z) { const [u, v] = rillL(x, z); return u > 0 && u < ROUT + 0.8 && Math.abs(v) < (u > ROUT - 0.6 ? 0.8 : RHALF * 0.8) ? { y: groundH(x, z), run: RV.cur } : null; }
+export { rillAt, webHit, liveStrand, F, DR, RV, WEBS, MY, LOOPS, LP, ROOT, updateField, fieldKey, fieldDown, fieldUp, fieldPrompt, fieldPlain, restoreField, fieldTapes, lookGround, addStroke, setRunner, strandAt, pluckWeb, hang, mycNode, mycLink, mycTap, addPeg, addHead, takeKit, rillW, settleAt, loopAt, syncStrokes, runDown, knock, liftStone };

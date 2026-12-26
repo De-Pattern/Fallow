@@ -82,7 +82,7 @@ function drawScreen() {
   const v = A.viz, f = cur(), rec = recording(), pl = playing(), blink = (performance.now() / 400 | 0) % 2;
   cx.strokeStyle = INK; cx.lineWidth = 2; cx.fillStyle = INK;
   if (R.screen === 'home') {
-    const rf = rec ? fileById(R.recId) : f; cx.fillRect(0, 0, 320, 32); text((rf ? rf.name : 'NO TAKES').padEnd(12).slice(0, 12), 8, 23, 20, PAPER); text((rec ? v.recCh === 4 : R.ch === 4) ? '4 CHANNELS' : '    STEREO', 214, 22, 15, PAPER); rule(94); rule(188);
+    const rf = rec ? fileById(R.recId) : f; cx.fillRect(0, 0, 320, 32); text((rf ? rf.name : 'NO TAKES').padEnd(12).slice(0, 12), 8, 23, 20, PAPER); text((rec ? v.recCh === 4 : R.ch === 4) ? '4 CHANNELS' : (G.micName || 'STEREO').padStart(10), 214, 22, 15, PAPER); rule(94); rule(188);
     text(rec ? (blink ? '●' : ' ') + 'REC' : pl ? '▶   ' : '■   ', 8, 66, 30); text(fmtT(rec ? v.recLen : pl ? v.play[1] : f ? f.len : 0), 104, 66, 34); if (!rec && f) text('/' + fmtT(f.len), 104, 88, 16, DIM); text('CATCH ' + R.catch.toUpperCase().padEnd(4), 214, 88, 15, DIM);
     const m = v.mic || [0, 0, 0, 0, 0]; for (let c = 0; c < 2; c++) { const y = 100 + c * 30; text(c ? 'R' : 'L', 8, y + 19, 22); cx.fillStyle = DIM; cx.fillRect(30, y + 20, 246, 2); cx.fillStyle = INK; const w = Math.round(dbPos(m[c]) * 41); for (let k = 0; k < 41; k++) { cx.fillStyle = k < w ? INK : 'rgba(15,23,20,.13)'; cx.fillRect(30 + k * 6, y, 2.1, 19); cx.fillRect(33 + k * 6, y, 2.1, 19); } cx.fillStyle = INK; cx.fillRect(30 + Math.round(dbPos(m[2 + c]) * 246) - 2, y, 4, 20); }
     cx.fillStyle = INK; if (m[4]) { cx.fillRect(280, 100, 36, 50); text('CLIP', 282, 131, 13, PAPER); } else { cx.strokeRect(281, 101, 34, 48); text('CLIP', 283, 131, 12, DIM); }
@@ -115,7 +115,7 @@ function select(i) { if (!R.files.length) { R.sel = -1; return; } R.sel = (i + R
 function stopPlay() { post({ type: 'tapePlay', i: 4, on: 0 }); }
 // always listening: when a sound you made or met has rung out, the screen offers to keep it. J keeps it, trimmed to the sound; left alone, it goes.
 const CATCH = ['ask', 'keep', 'off'];
-A.hark = name => { if (R.catch === 'off' || recording() || !A.ready || !name) return; post({ type: 'hark', key: String(name) }); };
+A.hark = name => { if (R.catch === 'off' || recording() || !A.ready || !name) return; post({ type: 'hark', key: (G.micName ? G.micName.toLowerCase() + ', ' : '') + String(name) }); }; R.dev = dev;
 function catchName(n) { const hr = Math.floor(G.tod * 24), mn = Math.floor((G.tod * 24 % 1) * 60), base = n + ' D' + G.day + '-' + String(hr).padStart(2, '0') + String(mn).padStart(2, '0'); let nm = base, k = 0; while (R.files.some(f => f.name === nm)) nm = base + String.fromCharCode(98 + k++); return nm; }
 function keepOffer() { const o = R.offer; if (!o) return false; R.offer = null; if (A.viz.left !== undefined && A.viz.left < 1) { say('The card is full. Delete some takes.'); return true; } const f = newFile(catchName(o.name), 2); f.caught = 1; post({ type: 'keep', id: f.id, a: o.a, b: o.b }); R.last = f.id; if (R.sel < 0) R.sel = 0; R.kept = { name: f.name, until: performance.now() + 2500 }; wake(); say('Kept: ' + f.name + '.'); return true; }
 function catchCycle() { R.catch = CATCH[(CATCH.indexOf(R.catch) + 1) % 3]; R.offer = null; wake(); say({ ask: 'The recorder offers each sound once it has rung out: J keeps it.', keep: 'The recorder keeps every sound you make or meet, each as its own file.', off: 'The recorder offers nothing. It still listens: R records.' }[R.catch]); }

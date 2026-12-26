@@ -326,5 +326,12 @@ The owner's words: more dimensional, more lifelike, real but mundane, the grey k
 - On a branch of its own, not on `realism`: nobody has heard it, and the owner wants large changes to the sound to be easy to undo. It is not to be released before the owner has compared the two in F1 ("Things you touch").
 - It takes only what carries a recipe. The engine's own small strikes (twigs, claps, glass breaking, relays) stay as they were.
 - Rain and wind on things stay with the old voices, so that a storm never takes the places the hands need.
-- Its loudness was up to 19 dB over the old voices (rails, sheet steel, pipes). Each kind is now turned to the old loudness by a measured table, so that the comparison is of the sound and not of the level.
+- Its loudness follows the old voices by stuff and size, inside the engine itself. A table of my own that did the same was taken out again.
 - Models: copies of one model are now shaped one by one (`kin.js`) instead of new variants being made: it needs no download and the look follows the same numbers as the sound.
+- **The way back.** The version before it is the tag `v0.43.2` and the branch `realism`; neither is touched by this work. In the game, F1 has "Things you touch: as they were".
+
+## The contact microphone and the hydrophone (25 December 2026, branch `matter`)
+- 6 and 7, beside the other tools. They are always in the pocket: nothing has to be found or built first. The contact microphone soldered at the bench stays what it was, a thing left fixed to one object.
+- The disc is pressed on by the hand and then stays on by itself, so that both hands are free to strike, scrape, bow or blow. It moves to another thing when that is looked at for half a second.
+- While one is out, the recorder hears it and not its own two microphones, and you hear it too, with the world outside turned well down, whether or not the phones are on.
+- The hydrophone hears what sounds in the water, almost nothing of the air, and what lives in that water: insects and weeds in the pond, shrimps in the sea, stones in the rill, ice in the Pale, rain from below.

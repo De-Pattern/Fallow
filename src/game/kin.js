@@ -33,4 +33,8 @@ function makeKin(g, o) { if (!Matter || !o.d || !o.d.m || !o.d.sid) return false
 const wait = []; let going = 0; function next() { const q = wait.shift(); if (!q) { going = 0; return; } try { makeKin(...q); } catch (e) { console.warn('kin: ' + q[1].name, e); } setTimeout(next, 40); }
 function kin(g, o) { if (Q.phone || Q.name === 'low') return; wait.push([g, o]); if (!going) { going = 1; setTimeout(next, 40); } }
 
-export { KIN, kin };
+// what stands in the world as a scan or a shape of its own, and so is never dressed
+const BARE = new Set(['oil drum', 'bottle', 'small bottle', 'demijohn', 'wagon wheel', 'standing stone']);
+function kinBare(objs) { const n = {}; for (const o of objs) n[o.name] = (n[o.name] || 0) + 1; for (const o of objs) if (BARE.has(o.name) && n[o.name] > 1 && o.mesh && !o.mesh.isInstancedMesh && !o.mesh.userData.dressed && !o.dyn) kin(o.mesh, o); }
+
+export { KIN, kin, kinBare };

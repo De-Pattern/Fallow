@@ -7,7 +7,7 @@ const ACTIONS = [['KeyW', 'walk forward'], ['KeyS', 'walk back'], ['KeyA', 'step
   ['KeyF', 'take · tear · fill'], ['KeyE', 'use'], ['KeyG', 'leave to the weather'], ['KeyB', 'blow (hold)'], ['KeyZ', 'clap'], ['KeyX', 'snap fingers'], ['KeyQ', 'raise the recorder (hold) · roll, shake'], ['KeyU', 'crumple, crush'],
   ['KeyR', 'record / stop'], ['KeyP', 'play the take'], ['KeyJ', 'keep the offered sound'], ['KeyT', 'look at the recorder'], ['KeyV', 'set the recorder down'], ['KeyM', 'phones on / off'], ['KeyK', 'keep the room or the thing'],
   ['KeyI', 'use a soldered device'], ['KeyN', 'press a take into a stone · retie'], ['KeyY', 'next stone'], ['KeyL', 'loop what you do'], ['KeyO', 'remember a passage'],
-  ['Digit1', 'hands'], ['Digit2', 'stick'], ['Digit3', 'bow'], ['Digit4', 'pegs and tape'], ['Digit5', 'the watch'], ['Tab', 'bag'], ['KeyH', 'the list of controls'], ['F4', 'photo mode']];
+  ['Digit1', 'hands'], ['Digit2', 'stick'], ['Digit3', 'bow'], ['Digit4', 'pegs and tape'], ['Digit5', 'the watch'], ['Digit6', 'contact microphone'], ['Digit7', 'hydrophone'], ['Tab', 'bag'], ['KeyH', 'the list of controls'], ['F4', 'photo mode']];
 const FIXED = new Set(['Escape', 'ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight', 'F1', 'F5', 'F9', 'F10', 'F11', 'F12']);
 const SET = { sens: 1, invY: 0, plain: 0, oldTouch: 0, map: {}, wait: null };   // map: the action's own key -> the key that does it now (only where they differ)
 try { const s = JSON.parse(localStorage.getItem('fallow.set') || 'null'); if (s) { SET.sens = +s.sens || 1; SET.invY = s.invY ? 1 : 0; SET.plain = s.plain ? 1 : 0; SET.oldTouch = s.oldTouch ? 1 : 0; SET.map = s.map || {}; } } catch (e) { /* no storage */ }

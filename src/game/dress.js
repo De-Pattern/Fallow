@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { MODELS, lateModels, LATE } from '../world/assets.js'; import { scene } from '../world/gfx.js';
 import { objs, onAdd } from '../world/things.js';
-import { PLACE } from '../world/places.js'; import { kin } from './kin.js';
+import { PLACE } from '../world/places.js'; import { kin, kinBare } from './kin.js';
 
 const HID = new THREE.MeshBasicMaterial({ visible: false }), D = { done: 0, by: {}, skipped: {}, log: [] };
 // a thing's name, and the model that stands for it (a made model unless it starts with '=', which is one of the scans already in the manifest)
@@ -29,5 +29,5 @@ function swap(o, id) { const src = MODELS[key(id)], a = o.mesh; if (!src || !a |
   D.done++; D.by[id] = (D.by[id] || 0) + 1; return true; }
 function tryObj(o) { if (!o || !o.name || !o.mesh || NOT.has(o.name) || o.trunk) return; const id = idOf(o.name); if (MODELS[key(id)]) swap(o, id); }
 function arrived(id) { if (id === 'vine') { for (const v of PLACE.vines || []) swap({ name: 'vine', mesh: v }, id); for (const [x, y, z, ry, s, rz, rx] of (PLACE.climb || []).splice(0)) { const m = MODELS[key(id)].clone(true); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.scale.setScalar(s); m.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } }); scene.add(m); } } for (const o of objs) if (o.name && idOf(o.name) === id) tryObj(o); }
-function startDress() { for (const o of objs) tryObj(o); lateModels(arrived); onAdd.push(o => setTimeout(() => tryObj(o), 0)); }
+function startDress() { for (const o of objs) tryObj(o); kinBare(objs); lateModels(arrived); onAdd.push(o => setTimeout(() => tryObj(o), 0)); }
 export { D as DRESS, startDress, swap, LATE };
