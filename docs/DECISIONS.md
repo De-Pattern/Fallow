@@ -321,3 +321,10 @@ The owner's words: more dimensional, more lifelike, real but mundane, the grey k
 - **In the wood**: an arch of lashed branches over the way in and, past the clearing, a figure of sticks with a beast's skull. Everything on it is tied to something: the antlers go down behind the skull and are bound to the neck.
 - **The one upstairs** (`src/island/upstairs.js`): in the tall house at lot 12 (about -37, 815) somebody comes to the lit window after dark, now and then, for five to fourteen seconds. No sound goes with it.
 - **The Pale** has ridges beyond ridges, wind-cut drifts, frost on what stands in the wind, and a station far off that cannot be reached. The way through it and everything that sounds are where they were.
+
+## The engine of touch (25 December 2026, branch `matter`)
+- On a branch of its own, not on `realism`: nobody has heard it, and the owner wants large changes to the sound to be easy to undo. It is not to be released before the owner has compared the two in F1 ("Things you touch").
+- It takes only what carries a recipe. The engine's own small strikes (twigs, claps, glass breaking, relays) stay as they were.
+- Rain and wind on things stay with the old voices, so that a storm never takes the places the hands need.
+- Its loudness was up to 19 dB over the old voices (rails, sheet steel, pipes). Each kind is now turned to the old loudness by a measured table, so that the comparison is of the sound and not of the level.
+- Models: copies of one model are now shaped one by one (`kin.js`) instead of new variants being made: it needs no download and the look follows the same numbers as the sound.

@@ -36,7 +36,7 @@ function defOf(o, k, s) {
   const mat = (o.d && o.d.mat) || o.mat || 'wood', st = STUFF[mat] || [1, 0.35], size = o.size || (o.d && o.d.size) || 1, at = rel(o.pos), fill = o.fill || 0;
   if (k === 'sheet') return [20, Object.assign(sd(o), { bk: 2, bs: s, bn: st[0], retune: 1 })];
   if (k === 'wire') return [20, Object.assign(sd(o), { bk: 3, bs: s, bn: st[0] * 0.6, retune: 1 })];
-  const d = Object.assign({ body: mat, bsize: size, bmix: st[1], bn: st[0], bs: s, retune: 1 }, at);
+  const d = Object.assign({ body: mat, bsize: size, bmix: st[1], bn: st[0], bs: s, retune: 1, m: o.d && o.d.m, sid: o.d && o.d.sid, fill }, at);
   if (k === 'roar') return [20, Object.assign(d, { mat: 'airc', size: size * 1.7, bk: 1, bmix: Math.min(0.65, st[1] + 0.15), tune: 1 + fill * 0.8 })];
   if (k === 'spout') return [20, Object.assign(d, { mat: 'airc', size: size * 0.9, bk: 4, tune: BR.det })];
   if (k === 'lips') return [19, Object.assign(d, { mat: 'air', size: size * 1.4, lip: Math.min(4, Math.floor(s * 5)) }), 0.8];

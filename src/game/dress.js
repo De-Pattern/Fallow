@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { MODELS, lateModels, LATE } from '../world/assets.js'; import { scene } from '../world/gfx.js';
 import { objs, onAdd } from '../world/things.js';
-import { PLACE } from '../world/places.js';
+import { PLACE } from '../world/places.js'; import { kin } from './kin.js';
 
 const HID = new THREE.MeshBasicMaterial({ visible: false }), D = { done: 0, by: {}, skipped: {}, log: [] };
 // a thing's name, and the model that stands for it (a made model unless it starts with '=', which is one of the scans already in the manifest)
@@ -24,6 +24,8 @@ function swap(o, id) { const src = MODELS[key(id)], a = o.mesh; if (!src || !a |
   const sc = [0, 1, 2].map(k => { const want = cd[k] / md[p[k]]; return id === 'vine' ? u : Math.min(u * 1.5, Math.max(u / 1.5, want)); }); g.scale.set(sc[0], sc[1], sc[2]); g.updateMatrixWorld(true); const fb = new THREE.Box3().setFromObject(g), fc = fb.getCenter(new THREE.Vector3());
   g.position.set(cc.x - fc.x, HANG.test(o.name) ? cb.max.y - fb.max.y : cb.min.y - fb.min.y, cc.z - fc.z);
   a.traverse(c => { if (c.isMesh && !c.userData.made) { c.userData.mat0 = c.material; c.material = HID; c.castShadow = false; } }); a.add(g); a.userData.dressed = id; if (id === 'lamp_standard' && PLACE.subLamp) { const L = PLACE.subLamp, w = a.getWorldPosition(new THREE.Vector3()), bx = new THREE.Box3().setFromObject(g), ex = [bx.max.x - w.x, w.x - bx.min.x, bx.max.z - w.z, w.z - bx.min.z], k = ex.indexOf(Math.max(...ex)), r = ex[k] - 0.17; L.bulb.scale.setScalar(0.45); L.bulb.position.set(w.x + (k === 0 ? r : k === 1 ? -r : 0), bx.max.y - 0.49, w.z + (k === 2 ? r : k === 3 ? -r : 0)); L.bulb.material = new THREE.MeshBasicMaterial({ color: 0, fog: true }); L.caged = true; L.bowl.visible = false; const p = L.bulb.position; L.L.position.set(p.x, p.y - 0.12, p.z); Object.assign(L.src, { x: p.x, y: p.y - 0.1, z: p.z }); }   // its bulb goes into the cage the made lamp has for it, the light with it; the glass bowl of the drawn lamp, which hung in the air beside it, is put away
+  // when there is more than one of its name, this one is made itself
+  if (o.d && o.d.m) { let n = 0; for (const q of objs) if (q.name === o.name && ++n > 1) break; if (n > 1) kin(g, o); }
   D.done++; D.by[id] = (D.by[id] || 0) + 1; return true; }
 function tryObj(o) { if (!o || !o.name || !o.mesh || NOT.has(o.name) || o.trunk) return; const id = idOf(o.name); if (MODELS[key(id)]) swap(o, id); }
 function arrived(id) { if (id === 'vine') { for (const v of PLACE.vines || []) swap({ name: 'vine', mesh: v }, id); for (const [x, y, z, ry, s, rz, rx] of (PLACE.climb || []).splice(0)) { const m = MODELS[key(id)].clone(true); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.scale.setScalar(s); m.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } }); scene.add(m); } } for (const o of objs) if (o.name && idOf(o.name) === id) tryObj(o); }

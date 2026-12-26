@@ -34,7 +34,7 @@ function updateHold(dt) { bar(); const o = G.pin || (SL.on && SL.o) || G.target,
   const s = B.v > 0.05 ? 1 : B.v < -0.05 ? -1 : 0; if (s && s !== B.dir) { B.dir = s; B.strokes++; } }
 const grip = () => clamp(0.2 + (G.rosin ? 0.4 : 0) + 0.25 * ((G.bowGrip || 0.8) - 0.8) * 5, 0, 1);
 // what the engine is told of the stroke. A saw is bent by the pressing hand, which is its pitch
-function bowD(o, d) { d.bv = clamp(B.v * (G.rosin ? 1.1 : 1), -1.2, 1.2); d.bp = B.p; d.bx = B.x; d.gr = grip(); if (o.saw) { d.modes = sawModes(B.p); d.retune = 1; d.bp = 0.45; d.bx = 0.1; } return d; }
+function bowD(o, d) { delete d.hx;   /* the wheel says where along it the bow is */ d.bv = clamp(B.v * (G.rosin ? 1.1 : 1), -1.2, 1.2); d.bp = B.p; d.bx = B.x; d.gr = grip(); if (o.saw) { d.modes = sawModes(B.p); d.retune = 1; d.bp = 0.45; d.bx = 0.1; } return d; }
 const sawModes = bend => { const f = 210 * Math.pow(2, 1.75 * clamp(bend, 0, 1)); return { f: [f, f * 2.76, f * 5.4], t: [2.2, 0.5, 0.2], g: [1, 0.12, 0.04] }; };
 // the keys, with the bow in hand: each note is a stroke for as long as the key is down, the bow turning at every note
 function bowNote(o, semi, vel) { if (!bowing() || !canBow(o)) return false; const key = o.id + '#b' + semi, base = o.inst && o.inst.d ? Object.assign({}, o.inst.d, { p: [o.pos.x, o.pos.y, o.pos.z] }) : sd(o), d = Object.assign({}, base, { tune: (base.tune || 1) * Math.pow(2, semi / 12), gr: grip(), bp: 0.35 + 0.3 * vel, bx: 0.25 }); B.dir = -B.dir; d.bv = B.dir * (0.25 + 0.45 * vel); if (o.saw) d.modes = { f: [262 * Math.pow(2, semi / 12)], t: [2.2], g: [1] }; d.retune = 1; A.hark(o.name); post({ type: 'sus', key, d, kind: 17, amt: 1 }); touch(o.id, o); B.notes.set(semi, key); return true; }

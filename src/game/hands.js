@@ -4,10 +4,11 @@ import { removeObj, objs } from '../world/things.js';
 import { refreshEngineInsts } from './build.js';
 import { wt } from './weather.js';
 import { U } from '../world/uniforms.js';
+import { placeOn } from './grasp.js';
 import { G, P, fwd, eye, bag, carried, touched, say, rel, hasStick } from './state.js';
 import { post, A } from '../core/audio.js';
-function sd(o, extra) { const d = Object.assign({}, o.d, rel(o.pos), extra || {}); if (!G.indoor && U.wet.value > 0.05) d.wet = U.wet.value; if (o.fill) d.tune = (d.tune || 1) / (1 + o.fill * 0.55); return d; }
-function blowDef(o) { const tube = o.vessel || (o.take && o.take.role === 'vessel') ? 0 : 1; return Object.assign({ mat: tube ? 'air' : 'airc', size: tube ? o.size * 1.1 : o.size * 0.9, tune: tube ? 1 : 1 + (o.fill || 0) * 1.6, body: o.mat, bsize: o.size, bmix: 0.35 }, rel(o.pos)); }
+function sd(o, extra) { const d = Object.assign({}, o.d, rel(o.pos), extra || {}); if (!G.indoor && U.wet.value > 0.05) d.wet = U.wet.value; if (o.fill) d.tune = (d.tune || 1) / (1 + o.fill * 0.55); if (d.m) { if (o.fill) d.fill = o.fill; const q = placeOn(o); if (q) { d.hx = q[0]; d.hy = q[1]; } } return d; }
+function blowDef(o) { const tube = o.vessel || (o.take && o.take.role === 'vessel') ? 0 : 1; return Object.assign({ mat: tube ? 'air' : 'airc', size: tube ? o.size * 1.1 : o.size * 0.9, tune: tube ? 1 : 1 + (o.fill || 0) * 1.6, body: o.mat, bsize: o.size, bmix: 0.35, m: o.d && o.d.m, sid: o.d && o.d.sid }, rel(o.pos)); }
 const touch = (key, o) => touched.set(key, { o, t: performance.now() });
 
 // A blow is more than that it happened. Where on the thing the look meets it (the middle gives its lowest note, the edge its upper ones); how fast the look was
