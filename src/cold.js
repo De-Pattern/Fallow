@@ -54,6 +54,23 @@
         x[i] = y; } if (this.t > this.end) this.done = 1; } }
   KINDS.crust = Crust;
 
+  // ---------- glace: something grown of ice, as thin as glass, going all at once. A split runs through it (a crack with a little body under it), the pieces snap in a rush that thins
+  // out, and what is thrown comes down in splinters that ring, each once or twice more as it bounces, higher and shorter the smaller it is. Ends by itself. p: vel, size (1 = a clump at the knee), amt 0..1 how much of it is left to break
+  class Glace { constructor(C) { this.C = C; this.r = new Dice(C.r.bi() * 2e9); this.p = { vel: 0.7, size: 1, amt: 1 }; const N = this.N = 40; this.c = new Float64Array(N); this.y1 = new Float64Array(N); this.y2 = new Float64Array(N); this.rr = new Float64Array(N); this.lv = new Float64Array(N); this.j = 0; this.S = [new Svf(), new Svf(), new Svf()]; this.se = [0, 0, 0]; this.sk = [0, 0, 0]; this.H = new Svf(); this.E = []; this.i = this.t = this.done = 0; this.end = 1; }
+    ring(f, a, d) { const sr = this.C.sr; if (f > sr * 0.42) return; const j = this.j = (this.j + 1) % this.N, w = TAU * f / sr, r = Math.exp(-6.9 / (d * sr)); this.c[j] = 2 * r * Math.cos(w); this.rr[j] = r * r; this.y1[j] = 0; this.y2[j] = -a * Math.sin(w) / r; this.lv[j] = Math.ceil(d * 1.3 * sr); }
+    set(p) { Object.assign(this.p, p); const r = this.r, q = this.p, sr = this.C.sr, E = this.E, z = Math.sqrt(q.size), m = 0.3 + 0.7 * q.amt; E.length = 0; this.i = this.t = this.done = 0; const tilt = Math.pow(2, r.bi() * 0.3);
+      const cr = 1 + (r.uni() < 0.55 ? 1 : 0) + (r.uni() < 0.25 ? 1 : 0); for (let k = 0; k < cr; k++) E.push([(k ? 0.05 + 0.16 * r.uni() : 0) * sr, 0, k ? 0.6 : 1]);
+      const ns = Math.round((16 + 26 * q.vel) * m); for (let k = 0; k < ns; k++) { const u = r.uni(); E.push([(0.004 + 0.5 * u * u * u) * sr, 1, (0.25 + 0.75 * r.uni()) * (1 - 0.6 * u)]); }
+      const nr = Math.round((20 + 24 * q.vel) * m); let last = 0.5; for (let k = 0; k < nr; k++) { const u = r.uni(), f = 2500 * tilt / z * Math.pow(2, 2.1 * Math.pow(r.uni(), 0.8)), d = (0.05 + 0.26 * r.uni() * r.uni()) * Math.sqrt(4200 / f) * 1.3; let t = 0.012 + 0.95 * u * u, a = (0.3 + 0.7 * r.uni()) * (1 - 0.55 * u), gap = 0.05 + 0.09 * r.uni(); const b = r.uni() < 0.45 ? 1 + (r.uni() * 3 | 0) : 0; for (let h = 0; h <= b; h++) { E.push([t * sr, 2, a, f * (1 + 0.004 * r.bi()), d]); if (t > last) last = t; t += gap; gap *= 0.66; a *= 0.5; } }
+      E.sort((a, b) => a[0] - b[0]); this.end = (last + 0.7) * sr; this.H.set(420, 0.7, sr); }
+    tick(x, n) { const E = this.E, r = this.r, sr = this.C.sr, q = this.p, z = Math.sqrt(q.size), S = this.S, se = this.se, sk = this.sk, N = this.N, amp = 0.35 + 0.65 * q.vel;
+      for (let i = 0; i < n; i++) { while (this.i < E.length && E[this.i][0] <= this.t) { const e = E[this.i++]; if (e[1] === 0) { S[0].set(2600 / z * (0.8 + 0.5 * r.uni()), 0.8, sr); se[0] = 2.4 * e[2]; sk[0] = Math.exp(-1 / (0.0035 * sr)); const f = 520 / z * (0.85 + 0.4 * r.uni()); this.ring(f, 0.42 * e[2], 0.07); this.ring(f * 1.83, 0.34 * e[2], 0.055); this.ring(f * 3.1, 0.24 * e[2], 0.04); }
+          else if (e[1] === 1) { const k = 1 + (this.i & 1); S[k].set(2800 * Math.pow(2, 1.6 * r.uni()), 1.6, sr); se[k] = 1.5 * e[2]; sk[k] = Math.exp(-1 / ((0.0006 + 0.0022 * r.uni()) * sr)); } else { this.ring(e[3], 0.17 * e[2], e[4]); this.ring(e[3] * 2.71, 0.055 * e[2], e[4] * 0.45); } }
+        const w = r.bi(); let y = 0; for (let k = 0; k < 3; k++) if (se[k] > 1e-4) { S[k].run(w * se[k]); y += S[k].bp; se[k] *= sk[k]; } else { S[k].run(0); y += S[k].bp; }
+        for (let j = 0; j < N; j++) if (this.lv[j] > 0) { const v = this.c[j] * this.y1[j] - this.rr[j] * this.y2[j]; this.y2[j] = this.y1[j]; this.y1[j] = v; this.lv[j]--; y += v; }
+        this.H.run(y * amp * 0.5); x[i] = this.H.hp + 0.5 * this.H.bp; this.t++; } if (this.t > this.end) this.done = 1; } }
+  KINDS.glace = Glace;
+
   // ---------- arc: a fault in something that is lit by electricity. It comes and goes in ragged pieces; while it is on, a small spark at every half turn of the mains, no two alike, a thin buzz
   // under them, and a coil's whine that sags when the current is taken and comes back. Ends by itself. p: vel, dur seconds, hz (the mains), tone (where the sparks sit)
   class Arc { constructor(C) { this.C = C; this.r = new Dice(C.r.bi() * 2e9); this.a = new Svf(); this.b = new Svf(); this.h = new Svf(); this.p = { vel: 0.7, dur: 0.7, hz: 60, tone: 3100 }; this.t = 0; this.done = 0; }
@@ -252,7 +269,7 @@
         if (this.bst > 0) this.bst = Math.max(0, this.bst - 1 / (0.5 * sr)); y *= this.g; x[i] = y; const a = y < 0 ? -y : y; if (a > pk) pk = a; }
       this.lv = pk; if (this.mv || moved) { E.hear(this.s, this.pos, this.rf, 1.6); this.mv = 0; } E.emit(this.s, x, n); } }
 
-  const SHARP = { crust: 1, chirp: 1, clatter: 1, echo: 1, groan: 1 };
+  const SHARP = { glace: 1, crust: 1, chirp: 1, clatter: 1, echo: 1, groan: 1 };
   class Cold {
     constructor(E) { this.E = E; this.sr = E.sr; this.r = new Dice(0x51C0FFE); this.v = new Map(); this.x = new Float32Array(128); this.n = 0; this.ear = this.mic = this.wal = null; this.bus = new Map(); }
     rec(id) { return { k: 1, key: 'cold:' + id, rb: new Float32Array(128), ri: new Float32Array(32), wi: 0, zl: 0, zr: 0, ze: 0, zm: 0, cl: undefined, cr: 0, gp: 0 }; }
