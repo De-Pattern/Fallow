@@ -54,4 +54,4 @@ From 0.42 there is a Mac app as well (`docs/MAC.md`): `.github/workflows/mac.yml
 
 From 0.12 there is an Android app as well (`docs/ANDROID.md`). It is built by `.github/workflows/android.yml` and signed on the owner's machine: a tag leaves it unsigned on the pre-release android-unsigned; `node tools/android-sign.mjs sign` with the key makes the app and `android/signed/<version>.bin`, and pushing that file puts the app on the release.
 
-The next build is 0.45.
+The next build is 0.46.
