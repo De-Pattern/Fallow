@@ -2,24 +2,21 @@
 // the day and the hour, where you stand in the country's own numbers (x runs east, z runs south, so north is -z: the same numbers the code uses), and a list of
 // places you have marked, each with the day and hour it was marked. A place in the list can be gone to; so can two numbers typed or pasted in, which is how a
 // place is passed from one player to another. Going is not walking: the view goes dark for a moment and you are there. Marks are kept with the game.
+// What is written, saved, copied and typed is the place code (placecode.js): a letter for the area, x and z, and the height where there is one.
 // Nothing here is a maker's watch: the case, strap, keys and glass are built from boxes, and the glass is drawn.
 import * as THREE from 'three';
 import { clamp } from '../core/util.js';
-import { groundH } from '../world/land.js'; import { region } from '../world/land.js';
+import { groundH } from '../world/land.js';
+import { WAYS, here, code, parse, heading, leaveInner, enterInner } from './placecode.js';
 import { camera } from '../world/gfx.js';
 import { G, P, say } from './state.js';
 import { HOOKS } from './input.js';
 import { pu } from './postfx.js';
 
 const MAX = 9, LIM = 255, W = { k: 0, sel: 0, top: 0, marks: [], entry: '', note: '', noteT: 0, jump: null, dirty: true, drawn: 0, goes: 0 };
-const fmt = v => String(Math.round(v)).padStart(4, ' '), hm = tod => { const h = Math.floor(tod * 24) % 24, m = Math.floor((tod * 24 % 1) * 60); return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); };
-const heading = yaw => ((Math.round(-yaw * 180 / Math.PI) % 360) + 360) % 360, CARD = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], card = h => CARD[Math.round(h / 45) % 8];
-// what is passed about: "46 -100", or with the way you face as a third number, in degrees from north. Anything with two numbers in it is read
-const code = m => Math.round(m.x) + ' ' + Math.round(m.z) + (m.h === undefined ? '' : ' ' + m.h);
-function parse(s) { const n = String(s || '').replace(/[−–]/g, '-').match(/-?\d+(?:\.\d+)?/g); if (!n || n.length < 2) return null; const x = +n[0], z = +n[1], h = n.length > 2 ? ((+n[2] % 360) + 360) % 360 : undefined; if (!(dryAt(x, z))) return null; return { x, z, h }; }
-const away = () => G.below || G.inWoods || G.dreaming || G.under || G.rapt || G.photo || G.afloat;
-// a place can be marked and gone to wherever there is ground to stand on: the old country, its shore, and the island across the water
-const dryAt = (x, z) => Math.abs(x) <= 1300 && z >= -1300 && z <= 2300 && region(x, z) !== 'sea';
+const num = (m, k) => String(/[CHK]/.test(m.a || '') ? (+m[k]).toFixed(1) : Math.round(m[k])), fmt = v => String(v).padStart(5, ' '), hm = tod => { const h = Math.floor(tod * 24) % 24, m = Math.floor((tod * 24 % 1) * 60); return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); };
+const CARD = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], card = h => CARD[Math.round(h / 45) % 8];
+const away = () => G.dreaming || G.under || G.rapt || G.photo || G.afloat;
 // ---------- the thing itself, in the camera's space: forearm along x (elbow to the left), the glass toward the eye
 const rig = new THREE.Group(); rig.visible = false; rig.scale.setScalar(1.8); camera.add(rig);
 const M = (c, r, m) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m || 0 }), resin = M(0x17181a, 0.5), plate = M(0x232629, 0.38), steel = M(0x8d9093, 0.35, 0.8), cloth = M(0x30332f, 0.95), glove = M(0x2a2b2c, 0.9);
@@ -46,48 +43,48 @@ const TONE = []; rig.traverse(c => { if (c.isMesh && c.material !== lcdM && !TON
 const INK = '#161b17', F = px => 'bold ' + px + 'px ui-monospace, Consolas, "Courier New", monospace';
 function draw() { const g = cv.getContext('2d'); g.fillStyle = '#93a08c'; g.fillRect(0, 0, 640, 480); g.fillStyle = INK; g.textBaseline = 'alphabetic';
   g.font = 'italic ' + F(92); g.textAlign = 'left'; g.fillText(hm(G.tod || 0), 18, 88); g.font = F(34); g.textAlign = 'right'; g.fillText('DAY ' + (G.day || 1), 622, 44); const h = heading(P.yaw); g.fillText(card(h).padStart(2, ' ') + ' ' + String(h).padStart(3, '0'), 622, 86);
-  g.fillRect(14, 102, 612, 4); g.font = F(40); g.textAlign = 'left'; g.fillText('X' + fmt(P.x) + '   Z' + fmt(P.z), 18, 148); g.fillRect(14, 162, 612, 2);
+  g.fillRect(14, 102, 612, 4); g.font = F(40); g.textAlign = 'left'; { const m = here(); g.fillText(m.a + ' X' + fmt(num(m, 'x')) + ' Z' + fmt(num(m, 'z')) + (m.y ? ' +' + m.y : ''), 18, 148); } g.fillRect(14, 162, 612, 2);
   // the list: five at a time
   if (W.sel < W.top) W.top = W.sel; if (W.sel > W.top + 4) W.top = W.sel - 4; W.top = clamp(W.top, 0, Math.max(0, W.marks.length - 5)); g.font = F(34);
   for (let r = 0; r < 5; r++) { const i = W.top + r, m = W.marks[i], y = 202 + r * 42; if (!m) { if (!W.marks.length && (r === 1 || r === 2)) { g.textAlign = 'center'; g.fillText(r === 1 ? 'NO PLACES SAVED YET' : 'PRESS M TO SAVE THIS ONE', 320, y); g.textAlign = 'left'; } continue; }
-    const on = i === W.sel && !W.entry; if (on) { g.fillStyle = INK; g.fillRect(10, y - 33, 620, 41); g.fillStyle = '#93a08c'; } g.fillText((i + 1) + ' D' + String(m.d).padStart(2, ' ') + ' ' + hm(m.t) + ' ' + fmt(m.x) + ' ' + fmt(m.z), 18, y); g.fillStyle = INK; }
+    const on = i === W.sel && !W.entry; if (on) { g.fillStyle = INK; g.fillRect(10, y - 33, 620, 41); g.fillStyle = '#93a08c'; } g.fillText((i + 1) + ' D' + String(m.d).padStart(2, ' ') + ' ' + hm(m.t) + ' ' + (m.a || ' ') + fmt(num(m, 'x')) + fmt(num(m, 'z')) + (m.y ? ' +' + m.y : ''), 18, y); g.fillStyle = INK; }
   g.fillRect(14, 380, 612, 2); g.font = F(30);
   if (W.entry) { g.fillStyle = INK; g.fillRect(10, 388, 620, 40); g.fillStyle = '#93a08c'; g.fillText('GO> ' + W.entry + (Math.floor(performance.now() / 400) % 2 ? '_' : ' '), 18, 418); g.fillStyle = INK; g.font = F(24); g.fillText('ENTER: GO THERE    ESC: CANCEL', 18, 462); }
   else if (W.noteT > 0) { g.fillText(W.note, 18, 418); }
-  else { g.font = F(27); g.fillText(W.marks.length ? 'M: SAVE HERE     ENTER: GO THERE' : 'M: SAVE WHERE YOU STAND', 18, 420); g.fillText('OR TYPE X Z, THEN ENTER', 18, 460); }
+  else { g.font = F(27); g.fillText(W.marks.length ? 'M: SAVE HERE     ENTER: GO THERE' : 'M: SAVE WHERE YOU STAND', 18, 420); g.fillText('OR TYPE X Z (AND AREA), ENTER', 18, 460); }
   lcdT.needsUpdate = true; W.drawn++; }
 const note = s => { W.note = s; W.noteT = 2.6; W.dirty = true; };
 // ---------- what it does
-function mark() { if (away()) return note('NOT FROM HERE'); if (W.marks.length >= MAX) return note('FULL: FORGET ONE'); W.marks.push({ x: Math.round(P.x), z: Math.round(P.z), h: heading(P.yaw), d: G.day || 1, t: G.tod || 0 }); W.sel = W.marks.length - 1; note('SAVED ' + W.marks.length + ': ' + code(W.marks[W.sel])); return true; }
+function mark() { if (away()) return note('NOT FROM HERE'); if (W.marks.length >= MAX) return note('FULL: FORGET ONE'); W.marks.push(Object.assign(here(), { d: G.day || 1, t: G.tod || 0 })); W.sel = W.marks.length - 1; note('SAVED ' + W.marks.length + ': ' + code(W.marks[W.sel])); return true; }
 function forget() { if (!W.marks[W.sel]) return; W.marks.splice(W.sel, 1); W.sel = clamp(W.sel, 0, Math.max(0, W.marks.length - 1)); note('FORGOTTEN'); }
-function go(m) { if (!m) return false; if (away()) { note('NOT FROM HERE'); return false; } W.jump = { x: m.x, z: m.z, h: m.h, t: 0, done: false }; W.entry = ''; close(); return true; }
-function copy() { const m = W.marks[W.sel], s = code(m || { x: P.x, z: P.z, h: heading(P.yaw) }); try { navigator.clipboard.writeText(s).then(() => note('COPIED ' + s), () => note(s)); } catch (e) { note(s); } return s; }
+function go(m) { if (!m) return false; if (away()) { note('NOT FROM HERE'); return false; } W.jump = { m, h: m.h, t: 0, done: false }; W.entry = ''; close(); return true; }
+function copy() { const m = W.marks[W.sel], s = code(m || here()); try { navigator.clipboard.writeText(s).then(() => note('COPIED ' + s), () => note(s)); } catch (e) { note(s); } return s; }
 function paste(text) { const m = parse(text); if (!m) { note('NO PLACE IN THAT'); return false; } W.entry = code(m); W.dirty = true; return true; }
 function open() { if (G.panel === 'watch') return close(); if (G.panel || !G.started || G.rapt || G.photo) return false; G.panel = 'watch'; W.entry = ''; W.noteT = 0; W.dirty = true; return true; }
 function close() { if (G.panel === 'watch') G.panel = null; return true; }
 HOOKS.key.push(e => { if (e.code !== 'Digit5' || G.panel) return false; open(); return true; });
 HOOKS.watch = e => { const c = e.code; if (c === 'Escape') { if (W.entry) { W.entry = ''; W.dirty = true; return true; } return false; } W.dirty = true; if (e.ctrlKey || e.metaKey) return c !== 'KeyV';   // the paste itself comes as its own event
-  if (c === 'Digit5' && !W.entry) { close(); return true; } if (e.key && e.key.length === 1 && /[0-9\-., ]/.test(e.key) && W.entry.length < 16) { if (e.key === ' ' && !W.entry) return true; W.entry += e.key; e.preventDefault(); return true; }
+  if (c === 'Digit5' && !W.entry) { close(); return true; } if (e.key && e.key.length === 1 && (/[0-9\-., +~]/.test(e.key) || (/[mqpchk]/i.test(e.key) && (W.entry || /[qphk]/i.test(e.key)))) && W.entry.length < 24) { if (e.key === ' ' && !W.entry) return true; W.entry += e.key.toUpperCase(); e.preventDefault(); return true; }
   if (c === 'Backspace') { W.entry = W.entry.slice(0, -1); e.preventDefault(); return true; }
-  if (c === 'Enter' || c === 'NumpadEnter') { if (W.entry) { const m = parse(W.entry); if (m) go(m); else note('TWO NUMBERS: X Z'); } else if (W.marks[W.sel]) go(W.marks[W.sel]); return true; }
+  if (c === 'Enter' || c === 'NumpadEnter') { if (W.entry) { const m = parse(W.entry); if (m) go(m); else note('NOWHERE TO STAND THERE'); } else if (W.marks[W.sel]) go(W.marks[W.sel]); return true; }
   if (W.entry) return true; if (c === 'ArrowUp') W.sel = Math.max(0, W.sel - 1); else if (c === 'ArrowDown') W.sel = Math.min(Math.max(0, W.marks.length - 1), W.sel + 1); else if (c === 'KeyM') mark(); else if (c === 'Delete' || c === 'KeyX') forget(); else if (c === 'KeyC') copy();
   else if (c === 'KeyV') { try { navigator.clipboard.readText().then(paste, () => note('PRESS CTRL+V')); } catch (err) { note('PRESS CTRL+V'); } } return true; };
 addEventListener('paste', e => { if (G.panel !== 'watch') return; const t = e.clipboardData && e.clipboardData.getData('text'); if (t) { paste(t); e.preventDefault(); } });
 addEventListener('wheel', e => { if (G.panel !== 'watch' || W.entry) return; W.sel = clamp(W.sel + (e.deltaY > 0 ? 1 : -1), 0, Math.max(0, W.marks.length - 1)); W.dirty = true; }, { passive: true });
 // with no keyboard (a phone, a tablet) the same things are buttons under the watch
 const bar = document.createElement('div'); bar.id = 'watchkeys'; bar.style.cssText = 'position:fixed;left:0;right:0;bottom:6%;z-index:7;display:none;text-align:center;font:13px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em';
-for (const [name, fn] of [['up', () => { W.sel = Math.max(0, W.sel - 1); }], ['down', () => { W.sel = Math.min(Math.max(0, W.marks.length - 1), W.sel + 1); }], ['go there', () => go(W.marks[W.sel])], ['save here', mark], ['forget', forget], ['copy', copy], ['numbers', () => { const ask = () => { const t = window.prompt('X Z'); if (t) { const m = parse(t); if (m) go(m); else note('TWO NUMBERS: X Z'); } }; try { navigator.clipboard.readText().then(t => { const m = parse(t); if (m) go(m); else ask(); }, ask); } catch (e) { ask(); } }], ['close', close]]) { const b = document.createElement('button'); b.textContent = name; b.style.cssText = 'margin:3px;padding:10px 12px;background:rgba(10,12,12,.72);color:#cfd3d0;border:1px solid #5a2a24;font:inherit;letter-spacing:inherit'; const act = e => { e.preventDefault(); e.stopPropagation(); fn(); W.dirty = true; }; b.addEventListener('touchstart', act, { passive: false }); b.addEventListener('mousedown', act); bar.append(b); } document.body.append(bar);
+for (const [name, fn] of [['up', () => { W.sel = Math.max(0, W.sel - 1); }], ['down', () => { W.sel = Math.min(Math.max(0, W.marks.length - 1), W.sel + 1); }], ['go there', () => go(W.marks[W.sel])], ['save here', mark], ['forget', forget], ['copy', copy], ['type a place', () => { const ask = () => { const t = window.prompt('A place code, as M 46 -100'); if (t) { const m = parse(t); if (m) go(m); else note('NOWHERE TO STAND THERE'); } }; try { navigator.clipboard.readText().then(t => { const m = parse(t); if (m) go(m); else ask(); }, ask); } catch (e) { ask(); } }], ['close', close]]) { const b = document.createElement('button'); b.textContent = name; b.style.cssText = 'margin:3px;padding:10px 12px;background:rgba(10,12,12,.72);color:#cfd3d0;border:1px solid #5a2a24;font:inherit;letter-spacing:inherit'; const act = e => { e.preventDefault(); e.stopPropagation(); fn(); W.dirty = true; }; b.addEventListener('touchstart', act, { passive: false }); b.addEventListener('mousedown', act); bar.append(b); } document.body.append(bar);
 const LOW = [-0.16, -0.5, -0.2, 0.2, -0.3, 0.7], UP = [0.062, 0.016, -0.156, 0.03, 0, 0.035];
 let tick = 0;
 function updateWatch(dt) { const on = G.panel === 'watch', keysOn = on && document.body.classList.contains('touch'); if (keysOn !== W.bar) { W.bar = keysOn; bar.style.display = keysOn ? 'block' : 'none'; } W.k += ((on ? 1 : 0) - W.k) * Math.min(1, dt * 9); if (W.noteT > 0) { W.noteT -= dt; if (W.noteT <= 0) W.dirty = true; }
   // going: dark, there, light again
-  const J = W.jump; if (J) { J.t += dt; pu.veil.value = J.t < 0.3 ? J.t / 0.3 : Math.max(0, 1 - (J.t - 0.3) / 0.45); if (!J.done && J.t >= 0.3) { J.done = true; P.x = J.x; P.z = J.z; P.y = groundH(J.x, J.z); P.vy = 0; if (J.h !== undefined) P.yaw = -J.h * Math.PI / 180; P.pitch = 0; W.goes++; say('X ' + Math.round(J.x) + '   Z ' + Math.round(J.z), 3); } if (J.t >= 0.75) { W.jump = null; pu.veil.value = 0; } }
+  const J = W.jump; if (J) { J.t += dt; if (J.up && J.t > 0.3) { /* an upper floor: it stays dark until the building is there to be stood in (it is made when somebody comes near), eight seconds at the most */ const y = groundH(P.x, P.z) + J.m.y; if (P.vy === 0 && Math.abs(P.y - y) < 0.7 && P.y - groundH(P.x, P.z) > 0.5 || (J.wait += dt) > 8) J.up = 0; else { P.y = y + 0.12; P.vy = 0; J.t = 0.31; } } if (J.shut && J.t > 0.3) { /* a cave that is made when somebody comes near: the same, until he is in it */ if (!J.shut() || (J.wait += dt) > 8) J.shut = null; else J.t = 0.31; } pu.veil.value = J.t < 0.3 ? J.t / 0.3 : Math.max(0, 1 - (J.t - 0.3) / 0.45); if (!J.done && J.t >= 0.3) { J.done = true; const m = J.m; leaveInner(); if (enterInner(m)) { J.shut = WAYS[m.a].shut; J.wait = 0; } else { P.x = m.x; P.z = m.z; P.y = groundH(m.x, m.z); P.vy = 0; if (m.y) { J.up = 1; J.wait = 0; } } if (J.h !== undefined) P.yaw = -J.h * Math.PI / 180; P.pitch = 0; W.goes++; say(code({ a: here().a, x: m.x, z: m.z, y: m.y }), 3); } if (J.t >= 0.75) { W.jump = null; pu.veil.value = 0; } }
   rig.visible = W.k > 0.012; G.watchUp = W.k > 0.25; G.watchK = W.k; if (!rig.visible) return; const k = W.k * W.k * (3 - 2 * W.k), L = i => LOW[i] + (UP[i] - LOW[i]) * k, nar = clamp(camera.aspect / 0.95, 0.5, 1);
   // on an upright screen it is made smaller where it is, not held further off: further off it leaves the plane that is in focus and goes as dark as the country behind it
   rig.scale.setScalar(1.8 * nar); rig.position.set(L(0) * nar, L(1) * nar, L(2)); rig.rotation.set(L(3), L(4), L(5)); G.watchZ = -(L(2) + 0.038 * 1.8 * nar); const night = G.night || 0; if (Math.abs(night - W.nk) > 0.01 || W.nk === undefined) { W.nk = night; for (const [m, c0] of TONE) m.color.copy(c0).multiplyScalar(1 - 0.3 * night); } lcdM.color.setScalar(0.62 + 0.3 * (1 - night)).multiply(_c.setRGB(1 - 0.18 * night, 1, 1 - 0.3 * night));
   tick -= dt; if (on && (W.dirty || tick <= 0)) { tick = 0.4; W.dirty = false; draw(); } }
 const _c = new THREE.Color();
 // what to do, said in the line of options under it while it is up
-const prompt = () => G.panel !== 'watch' ? '' : W.entry ? 'the watch\n[Enter] go to ' + W.entry + '   [Backspace] take a figure back   [Esc] leave it' : 'the watch\n[M] save where you stand' + (W.marks.length ? '   [Up] [Down] choose a saved place   [Enter] go to it\n[Del] forget it   [C] copy its numbers' : '') + '\nto go by numbers: type x and z (as 61 -74), then [Enter]   [Ctrl+V] paste them   [5] put it away';
+const prompt = () => G.panel !== 'watch' ? '' : W.entry ? 'the watch\n[Enter] go to ' + W.entry + '   [Backspace] take a figure back   [Esc] leave it' : 'the watch\n[M] save where you stand' + (W.marks.length ? '   [Up] [Down] choose a saved place   [Enter] go to it\n[Del] forget it   [C] copy its code' : '') + '\nto go by numbers: type x and z (as 61 -74; for elsewhere a letter too, 20 900 Q), then [Enter]   [Ctrl+V] paste them   [5] put it away';
 const watchPlain = () => ({ marks: W.marks.map(m => Object.assign({}, m)), sel: W.sel }), restoreWatch = s => { W.marks = ((s && s.marks) || []).slice(0, MAX).map(m => Object.assign({}, m)); W.sel = clamp((s && s.sel) || 0, 0, Math.max(0, W.marks.length - 1)); W.entry = ''; W.jump = null; W.dirty = true; if (G.panel === 'watch') G.panel = null; };
 export { prompt as watchPrompt, W as WATCH, updateWatch, watchPlain, restoreWatch, open as watchOpen, close as watchClose, mark as watchMark, go as watchGo, paste as watchPaste, parse as watchParse, code as watchCode, copy as watchCopy, heading as watchHeading, draw as watchDraw, cv as watchGlass };

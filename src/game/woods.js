@@ -6,10 +6,12 @@ import { groundH } from '../world/land.js';
 import { scene, MAT3, mesh, box, cyl, sph, still } from '../world/gfx.js';
 import { zones, colliders, addObj, part } from '../world/things.js';
 import { A, post } from '../core/audio.js';
+import { hinge, updateDoors, doorsPlain, restoreDoors } from './doors.js';
 import { G, P, fwd, say, rel } from './state.js';
 import { sd, blowDef, touch } from './hands.js';
 import { HOOKS } from './input.js';
 import { pbr } from '../world/assets.js';
+import { PLACE } from '../world/places.js';
 import { worn, room } from '../world/worn.js';
 import { wallpaper, WIDE } from '../world/paper.js';
 import { Kit, PROF, leaves, papers, web, strip, dice } from '../world/trim.js';
@@ -30,10 +32,11 @@ for (const [ax, az, bx, bz] of [[-HWX, -HWZ, HWX, -HWZ], [HWX, -HWZ, HWX, HWZ], 
 // the roof: two slopes that have sagged, one with a hole a tree has come through
 for (const s of [-1, 1]) for (let i = 0; i < 16; i++) { const x = -HWX - 0.3 + (i + 0.5) * (HWX * 2 + 0.6) / 16, hole = s > 0 && Math.abs(x + 0.9) < 0.6; if (hole || R() < 0.08) continue; const sag = 0.22 * Math.sin((i + 0.5) / 16 * Math.PI), p = mesh(box((HWX * 2 + 0.6) / 16 - 0.01, 0.03, 2.6), plank, x, WH + 0.75 - sag, s * 1.05, out); p.rotation.x = s * 0.52 + RR(-0.05, 0.05); }
 { const tr = mesh(cyl(0.11, 0.2, 7.5, 8), MAT3.bark || MAT3.wood, -0.9, 3.7, 0.7, out); tr.rotation.z = 0.06; for (let i = 0; i < 7; i++) { const b = mesh(cyl(0.015, 0.05, RR(1, 2.3), 5), MAT3.bark || MAT3.wood, -0.9 + RR(-0.5, 0.5), RR(3.6, 7), 0.7 + RR(-0.5, 0.5), out); b.rotation.z = RR(-1.3, 1.3); b.rotation.x = RR(-1, 1); } }
-const doorM = mesh(box(0.8, 1.95, 0.04), plank2, 0.6 + 0.3, 1.07, HWZ + 0.33, out); doorM.rotation.y = -1.05; mesh(box(1.6, 0.12, 0.9), plank, 0.6, 0.06, HWZ + 0.5, out);
+// the door hangs from the right-hand post by what is left of its hinges and stands open
+const doorP = new THREE.Group(); doorP.position.set(1.04, 0.1, HWZ + 0.03); out.add(doorP); const doorM = mesh(box(0.8, 1.95, 0.04), plank2, -0.41, 0.985, 0, doorP); doorM.rotation.set(0, Math.PI, 0.012); mesh(box(1.6, 0.12, 0.9), plank, 0.6, 0.06, HWZ + 0.5, out);
 { const c = Math.cos(0.3), s = Math.sin(0.3), w = (lx, lz) => [WX + lx * c + lz * s, WZ - lx * s + lz * c]; for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, [x, z] = w(Math.cos(a) * HWX * 0.86, Math.sin(a) * HWZ * 0.86); colliders.push({ x, z, r: 0.75 }); } }
 const doorPos = (() => { const c = Math.cos(0.3), s = Math.sin(0.3), lx = 0.6, lz = HWZ + 0.9; return new V3(WX + lx * c + lz * s, WY + 1.1, WZ - lx * s + lz * c); })();
-const doorOut = addObj({ name: 'a door, off one hinge', mat: 'wood', size: 1.6, pos: doorPos.clone(), r: 0.9, verbs: 'sr', far: 3.2, world: 1, field: () => ['[E] go in', '[LMB] knock'] }); doorOut.id = 'wdoor';
+const doorOut = addObj({ name: 'a door, off one hinge', mat: 'wood', size: 1.6, pos: doorPos.clone(), r: 0.75, verbs: 'sr', far: 3.2, world: 1, field: () => ['[E] go in', '[LMB] knock, push', '[F] push it slowly'] }); doorOut.id = 'wdoor'; hinge({ pivot: doorP, obj: doorOut, w: 0.8, dir: -1, lo: 0.03, hi: 2.1, a: 1.05, hand: 1.3, when: () => !G.inWoods && Math.hypot(P.x - WX, P.z - WZ) < 40 });
 // ---------- what hangs in the trees round it: bottles, bones, lids, and things tied out of sticks. The wind has them already.
 const HUNG = []; for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283 + RR(-0.2, 0.2), r = RR(5.5, 11), x = WX + Math.cos(a) * r, z = WZ + Math.sin(a) * r, y = groundH(x, z), g = new THREE.Group(); g.position.set(x, y, z); scene.add(g); const lean = RR(-0.16, 0.16), H = RR(3, 3.8);
   const pole = mesh(cyl(0.025, 0.05, H, 5), MAT3.bark || MAT3.wood, 0, H / 2, 0, g); pole.rotation.z = lean; const arm = mesh(cyl(0.012, 0.02, 1.1, 4), MAT3.bark || MAT3.wood, 0.35 - Math.sin(lean) * H, H - 0.25, 0, g); arm.rotation.z = Math.PI / 2 - 0.2; const hx = 0.75 - Math.sin(lean) * H, hy = H - 0.42, L = RR(0.5, 1.2), kind = i % 4;
@@ -76,7 +79,8 @@ const RECTS = [[-CW, -CL, CW, 0.2], [CW - 0.1, -9.5, 5.2, -5.5], [-3.2, -CL - 5.
   { const g = new THREE.PlaneGeometry(0.5, 1.15, 14, 12), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / 0.25, y = 0.5 - p.getY(i) / 1.15, w = 0.28 + 0.75 * Math.min(1, y * 2.2) - 0.18 * y; p.setX(i, x * 0.25 * w); p.setZ(i, 0.07 * (1 - x * x) * (0.4 + y) + 0.022 * Math.sin(x * 9 + y * 2) * y); } g.computeVertexNormals(); const c = mesh(g, worn(new THREE.MeshStandardMaterial({ color: 0x23211c, roughness: 1, side: THREE.DoubleSide }), { grime: 0.2, dust: 0.5, wear: 0 }), CW - 0.03, 1.2, -13.1, inn, false); c.rotation.y = -Math.PI / 2; for (let i = 0; i < 7; i++) mesh(cyl(0.004, 0.004, 0.07, 5), MAT3.steel, CW - 0.03, 1.78, -12.2 - i * 0.3, inn, false).rotation.z = 1.4; }
   for (const [x, z, sx, sz, q] of [[-CW, 0.2, 1, -1, 0.5], [CW, -12, -1, -1, 0.5], [-CW, -17, 1, 1, 0.6], [5.24, -9.48, -1, 1, 0.8], [5.24, -5.52, -1, -1, 0.5], [-3.24, -CL - 5.68, 1, 1, 0.9], [3.24, -CL - 0.05, -1, -1, 0.7]]) web(x, IH - 0.03, z, sx, sz, q, inn);
   mesh(box(12, 0.1, 40), black, 0, -0.1, -15, inn, false); }
-const doorIn = addObj({ name: 'the door you came in by', mat: 'wood', size: 1.6, pos: new V3(IX, IY + 1.1, IZ + 0.15), r: 0.8, verbs: 'sr', far: 3, world: 1, field: () => ['[E] go out'] }); doorIn.id = 'wdoorin'; mesh(box(0.8, 1.95, 0.04), plank2, 0, 1.0, 0.2, inn);
+const doorIn = addObj({ name: 'the door you came in by', mat: 'wood', size: 1.6, pos: new V3(IX, IY + 1.3, IZ + 0.15), r: 1, verbs: 'sr', far: 3, world: 1, field: () => ['[E] go out', '[LMB] knock, push', '[F] push it slowly'] }); doorIn.id = 'wdoorin'; const doorQ = new THREE.Group(); doorQ.position.set(-0.41, 0.02, 0.19); inn.add(doorQ); const doorN = mesh(box(0.8, 1.95, 0.04), plank2, 0.41, 0.985, 0, doorQ); mesh(new THREE.PlaneGeometry(0.86, 2.02), new THREE.MeshBasicMaterial({ color: 0x010101 }), 0, 1.0, 0.226, inn, false).rotation.y = Math.PI;   // behind it, when it is drawn open, there is nothing at all
+hinge({ pivot: doorQ, obj: doorIn, w: 0.8, dir: 1, lo: 0, hi: 1.75, a: 0, hand: 1.3, when: () => !!G.inWoods }); PLACE.woodDoors = [doorM, doorN];
 // the side room: a table laid for one, a chair pulled out, jars on a shelf
 { mesh(box(1.1, 0.04, 0.7), plank2, 3.2, 0.74, -7.6, inn); for (const [x, z] of [[2.72, -7.9], [3.68, -7.9], [2.72, -7.3], [3.68, -7.3]]) mesh(box(0.05, 0.74, 0.05), plank, x, 0.37, z, inn); mesh(box(0.42, 0.04, 0.42), plank, 3.1, 0.45, -6.7, inn).rotation.y = 0.5; mesh(box(0.42, 0.5, 0.04), plank, 3.0, 0.7, -6.52, inn).rotation.y = 0.5;
   const pl = mesh(cyl(0.11, 0.09, 0.015, 14), new THREE.MeshStandardMaterial({ color: 0xb9b4a6, roughness: 0.4 }), 3.2, 0.77, -7.6, inn); addObj({ name: 'a plate, set', mat: 'tile', size: 0.3, mesh: pl, r: 0.25, verbs: 'sr', world: 1, take: part('plate', 'tile', 0.3, 'bar') }).id = 'wplate';
@@ -87,13 +91,13 @@ const WIRES = []; { mesh(box(1.5, 1.3, 0.05), MAT3.steel, 0, 0.95, -CL - 5.5, in
 // someone at the end of the passage
 const fig = new THREE.Group(), figIn = new THREE.Group(); figIn.rotation.y = -Math.PI / 2; fig.add(figIn); let FM = null; if (MODELS.made_figure_mirror) { figIn.rotation.y = 0; const m = skClone(MODELS.made_figure_mirror); m.scale.setScalar(0.88); figIn.add(m); hide(m, 'figure_mirror'); const own = new Map(); m.traverse(c => { if (!c.isMesh) return; c.frustumCulled = false; if (!own.has(c.material)) { const o = c.material, k = o.clone(); k.onBeforeCompile = o.onBeforeCompile; k.customProgramCacheKey = o.customProgramCacheKey; k.color.setScalar(0.5); own.set(o, k); } c.material = own.get(c.material); }); const mx = new THREE.AnimationMixer(m), st = (CLIPS.made_figure_mirror || []).find(c => c.name === 'stand'); if (st) mx.clipAction(st).play(); FM = { mx, ly: layer(m, ['Head', 'Neck', 'Chest']), q: new THREE.Quaternion() }; } else figures.push(humanModel(figIn, shadowMat(), { tall: 1.14, lean: 0.03, arm: 0.04, head: [0.3, 0] })); fig.position.set(0, 0, -CL + 1.2); inn.add(fig); fig.traverse(o => { o.castShadow = false; });
 zones.push({ x0: IX - 3.6, z0: IZ - CL - 6, x1: IX + 5.6, z1: IZ + 0.6, indoor: 1, need: 'inWoods', y: IY + 0.03, ground: 'wood', size: 0.5, damp: 0.42, wet: 0.42, h: IH, name: 'the house in the woods' });
-still(out); still(inn, [fig], [figIn]);
+still(out, [doorP]); still(inn, [fig, doorQ], [figIn]);
 const H = { told: 0, inT: 0, far: 0, behind: 0, knock: 30, knocks: 0, lx: 0, lz: -0.5, sent: 0, seen: 0 };
 function goIn() { G.inWoods = true; P.x = IX; P.z = IZ - 0.6; P.y = -1e4; P.vy = 0; P.yaw = 0; H.lx = 0; H.lz = -0.6; H.inT = 0; H.behind = 0; fig.position.set(0, 0, -CL + 1.2); fig.rotation.y = 0; fig.visible = true; say(H.told ? 'In.' : 'It is one passage, and it goes on. The house was not this long.', 6); H.told = 1; }
 function goOut() { G.inWoods = false; P.x = doorPos.x + 0.4; P.z = doorPos.z + 0.6; P.y = -50; say('Outside it is the same small house.', 5); }
 HOOKS.key.push(e => { if (e.code !== 'KeyE' || !G.target) return false; if (G.target === doorOut) { goIn(); return true; } if (G.target === doorIn) { goOut(); return true; } return false; });
 const inside = (x, z) => RECTS.some(r => x > r[0] + 0.28 && x < r[2] - 0.28 && z > r[1] + 0.28 && z < r[3] - 0.28);
-function updateWoods(dt, t) {
+function updateWoods(dt, t) { updateDoors(dt);
   // the wind has the hung things from the start
   if (!H.sent && A.ready && G.started) { H.sent = 1; for (const h of HUNG) if (h.o.auto && h.o.d) { const d = sd(h.o); post({ type: 'sus', key: h.o.id, d, kind: 4, amt: 1 }); post({ type: 'sus', key: h.o.id + '~', d: Object.assign({}, h.o.verbs.includes('w') ? blowDef(h.o) : d), kind: 5, amt: 1 }); touch(h.o.id, h.o); touch(h.o.id + '~', h.o); } }
   const dO = Math.hypot(P.x - WX, P.z - WZ), see = dO < 160 && !G.inWoods; if (see !== H.see) { H.see = see; out.visible = see; for (const h of HUNG) h.g.visible = see; } if (dO < 60 && !G.inWoods) { const w = G.windNow === undefined ? 0.4 : G.windNow; for (const h of HUNG) { h.sw.rotation.z = Math.sin(t * 1.1 * h.k + h.ph) * 0.16 * (0.4 + w); h.sw.rotation.x = Math.sin(t * 0.83 * h.k + h.ph * 2) * 0.12 * (0.4 + w); } if (!H.seen && dO < 16) { H.seen = 1; say('A house. Nothing leads to it. There are things in the trees.', 6); } }
@@ -107,7 +111,7 @@ function updateWoods(dt, t) {
   else if (H.behind === 2 && fig.visible && df < 7 && facing) { fig.visible = false; H.behind = 3; say('There was someone between you and the door.', 5); }
   // knocking, in the wall, three and then nothing
   H.knock -= dt; if (H.knock < 0) { H.knock = rr(26, 55); H.knocks++; const kx = IX + (Math.random() < 0.5 ? -1.4 : 1.4), kz = IZ - clamp(-z + rr(-5, 5), 1, CL), r = rel(new V3(kx, IY + 1.3, kz)); for (let i = 0; i < 3; i++) setTimeout(() => post({ type: 'strike', key: 'wknock', d: Object.assign({ mat: 'wood', size: 1.6, ring: 0.3 }, r), vel: 0.5, hard: 0.6 }), i * 330); }
-  void doorM; void sph; }
-const woodsPlain = () => ({ inside: !!G.inWoods, told: H.told, seen: H.seen, behind: H.behind }), restoreWoods = s => { if (!s) return; H.told = s.told; H.seen = s.seen; if (s.inside) goIn(); };
+  void sph; }
+const woodsPlain = () => ({ inside: !!G.inWoods, told: H.told, seen: H.seen, behind: H.behind, doors: doorsPlain() }), restoreWoods = s => { if (!s) return; H.told = s.told; H.seen = s.seen; restoreDoors(s.doors); if (s.inside) goIn(); };
 
 export { H as WOODS, WX, WZ, HUNG, WIRES, fig as woodsFig, goIn, goOut, updateWoods, woodsPlain, restoreWoods };

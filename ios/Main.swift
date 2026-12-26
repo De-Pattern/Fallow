@@ -4,16 +4,35 @@
 import UIKit
 import WebKit
 import AVFoundation
+import os
 
 let SCHEME = "fallow", HOME = "fallow://app/index.html"
 let DOCS = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 let TESTING = ProcessInfo.processInfo.arguments.contains("-fallowTest")
 
-// what is said, kept in a small file beside the documents: the test reads it, and so can anyone looking for what went wrong
+// what is said, kept in a small file beside the documents: the test reads it, and so can anyone looking for what went wrong. Every line has the hour, and after it what the page last said of itself (the place,
+// the picture's quality, how far the loading was, what the picture weighs) and the memory the phone still allows. The last five starts are kept. The page's word is also written down by itself as it comes,
+// so that if the app itself is put out, the next start can say where that was.
 final class Journal {
     let url = DOCS.appendingPathComponent("fallow-log.txt"); var n = 0
-    init() { try? "".write(to: url, atomically: true, encoding: .utf8) }
-    func say(_ s: String) { n += s.utf8.count; if n > 400_000 { return }; NSLog("Fallow: %@", s); if let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write((s + "\n").data(using: .utf8)!); try? h.close() } }
+    let seenAt = DOCS.appendingPathComponent(".fallow-last.txt"), clock = DateFormatter(); var state = ""
+    static let mark = "=== "
+    init() {
+        clock.dateFormat = "yyyy-MM-dd HH:mm:ss"; clock.locale = Locale(identifier: "en_US_POSIX")
+        let old = (try? String(contentsOf: url, encoding: .utf8)) ?? "", starts = old.components(separatedBy: "\n" + Journal.mark).filter { !$0.isEmpty }
+        let kept = starts.suffix(4).map { s -> String in let t = s.hasPrefix(Journal.mark) ? s : Journal.mark + s; return t.count > 60_000 ? String(t.prefix(8_000)) + "\n...\n" + String(t.suffix(50_000)) : t }.joined(separator: "\n")
+        try? (kept + (kept.isEmpty ? "" : "\n") + Journal.mark + clock.string(from: Date()) + "\n").write(to: url, atomically: true, encoding: .utf8)
+        if let l = try? String(contentsOf: seenAt, encoding: .utf8), !l.isEmpty, !TESTING { say("the app was put out last time while it was in use, last seen " + l) }
+        try? FileManager.default.removeItem(at: seenAt)
+    }
+    // the page's word on how things stand. Rubbed out when the app is left in the ordinary way
+    func stands(_ s: String) { state = s; try? (clock.string(from: Date()) + "  " + s).write(to: seenAt, atomically: true, encoding: .utf8) }
+    func leaves() { try? FileManager.default.removeItem(at: seenAt) }
+    // the app's own share, and what it may still take before the phone puts it out. The page is a process of its own and the phone will not say what that one holds: the page works that out itself
+    var memory: String { var i = task_vm_info_data_t(), c = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let ok = withUnsafeMutablePointer(to: &i) { $0.withMemoryRebound(to: integer_t.self, capacity: Int(c)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &c) } } == KERN_SUCCESS
+        return (ok ? "app " + String(i.phys_footprint / 1_048_576) + " MB, " : "") + "free to it " + String(os_proc_available_memory() / 1_048_576) + " MB of " + String(ProcessInfo.processInfo.physicalMemory / 1_048_576) }
+    func say(_ t: String) { let s = String(clock.string(from: Date()).suffix(8)) + "  " + t + (state.isEmpty ? "" : "   [" + state + "]") + "   (" + memory + ")"; n += s.utf8.count; if n > 400_000 { return }; NSLog("Fallow: %@", s); if let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write((s + "\n").data(using: .utf8)!); try? h.close() } }
 }
 let journal = Journal()
 
@@ -91,13 +110,15 @@ final class Main: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
     func viewForZooming(in scrollView: UIScrollView) -> UIView? { nil }
     func scrollViewWillBeginZooming(_ scrollView: UIScrollView, with view: UIView?) { scrollView.pinchGestureRecognizer?.isEnabled = false }
 
-    @objc func away() { web.evaluateJavaScript("window.fallowAway && fallowAway(true)", completionHandler: nil) }
+    @objc func away() { journal.leaves(); web.evaluateJavaScript("window.fallowAway && fallowAway(true)", completionHandler: nil) }
     @objc func back() { try? AVAudioSession.sharedInstance().setActive(true); web.evaluateJavaScript("window.fallowAway && fallowAway(false)", completionHandler: nil) }
 
     // ---- what the page says to the app: a line for the journal, or a file in pieces
     func userContentController(_ u: WKUserContentController, didReceive m: WKScriptMessage) {
         guard let d = m.body as? [String: Any], let op = d["op"] as? String else { return }
         if op == "log" { journal.say("page: " + (d["s"] as? String ?? "")); return }
+        if op == "state" { journal.stands(String((d["s"] as? String ?? "").prefix(200))); return }
+        if op == "share" { offer(journal.url); return }
         guard let id = d["id"] as? Int else { return }
         if op == "begin" {
             var name = ((d["name"] as? String) ?? "fallow").replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-"); if name.isEmpty || name.hasPrefix(".") { name = "fallow" }
@@ -108,10 +129,14 @@ final class Main: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         else if op == "end", let p = parts[id] {
             try? p.0.close(); parts[id] = nil; journal.say("kept " + p.1.lastPathComponent)
             if TESTING { return }
-            let s = UIActivityViewController(activityItems: [p.1], applicationActivities: nil)
+            offer(p.1)
+        }
+    }
+    // the phone's own sheet for sending a file on
+    func offer(_ url: URL) {
+            let s = UIActivityViewController(activityItems: [url], applicationActivities: nil)
             if let pop = s.popoverPresentationController { pop.sourceView = view; pop.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1); pop.permittedArrowDirections = [] }
             present(s, animated: true)
-        }
     }
 
     // ---- the page stays the page; a link to the world opens in the phone's browser

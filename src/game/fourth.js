@@ -66,9 +66,9 @@ const SHARDS = [];
 function cycleShape() { if (G.tool !== 0) { G.tool = 0; return; } G.shape = F4.shape = (G.shape + 1) % SHAPES.length; say(['The hand, as it comes.', 'A fingertip: light and short.  Held: scrape.', 'A knuckle: a knock.  Held: lean on it.', 'The palm: wide, and it damps.  Held: rub.', 'A fingernail: a click.  Held: scratch.'][G.shape], 4); }
 const brushy = () => G.hand && /leaf|leaves|branch|fern|reed|twig|feather|grass/.test((G.hand.name || '') + ' ' + (G.hand.mat || ''));
 function heldKind() { if (G.tool !== 0) return 1; if (brushy()) return 15; return [1, 1, 16, 14, 13][G.shape | 0] || 1; }
-const heldName = () => G.tool !== 0 ? 'scrape' : brushy() ? 'brush' : HELD[G.shape | 0], toolName = () => G.tool === 0 && G.shape ? 'hands: ' + SHAPES[G.shape] : '';
+const heldName = () => G.tool === 1 && G.heldHand && G.heldHand() ? (G.heldHand() > 7 && G.heldHand() < 11 ? 'drag its side along' : 'drag it along') : G.tool !== 0 ? 'scrape' : brushy() ? 'brush' : HELD[G.shape | 0], toolName = () => G.tool === 0 && G.shape ? 'hands: ' + SHAPES[G.shape] : '';
 // what the hand's speed and way along the thing are, for the ridges it meets
-function heldD(d) { d.sp = clamp((G.mouseSp || 0) * 0.0013, 0.012, 1.6); d.dir = (G.mdx || 0) < 0 ? -1 : 1; return d; }
+function heldD(d) { d.sp = clamp((G.mouseSp || 0) * 0.0013, 0.012, 1.6); d.dir = (G.mdx || 0) < 0 ? -1 : 1; if (G.tool === 1 && G.heldHand) d.hand = G.heldHand(); return d; }
 
 // ---- breaking. A small glass thing struck hard with something hard goes, one time in six.
 function struck(o, vel, hard) { if (!o || !o.frag || o.broken || !(hard > 0.8) || !(vel > 0.7) || Math.random() > 1 / 6) return false; o.broken = 1; F4.breaks++; post({ type: 'smash', p: [o.pos.x, o.pos.y, o.pos.z], n: 70, span: 1.2, size: clamp(o.d.size * 0.5, 0.2, 0.6), vel: 0.8 }); removeObj(o); SHARDS.push({ x0: o.pos.x - 0.7, x1: o.pos.x + 0.7, z0: o.pos.z - 0.7, z1: o.pos.z + 0.7, y: o.pos.y - 1 }); say('It goes. There is nothing to put back.', 4); return true; }

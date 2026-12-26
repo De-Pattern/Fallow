@@ -28,7 +28,7 @@ const FLAT = { map: grey(128, 128, 128), nor: grey(128, 128, 255), arm: grey(255
 const setup = (t, srgb) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Q.aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
 
 const TEXS = {}, MODELS = {}, HDR = {}, jobs = [];
-for (const id of MAN.textures) { TEXS[id] = Object.assign({}, FLAT); for (const [m, srgb] of [['map', 1], ['nor', 0], ['arm', 0]]) jobs.push(track(lim(() => tl.loadAsync(`${BASE}tex/${id}_${m === 'map' ? 'diff' : m}.webp`)), id + ' ' + m).then(t => { if (t) TEXS[id][m] = setup(shrink(t, Q.phone && Q.tex < 1024 ? Q.tex : 0), srgb); })); }
+for (const id of MAN.textures) { TEXS[id] = Object.assign({}, FLAT); for (const [m, srgb] of [['map', 1], ['nor', 0], ['arm', 0]]) jobs.push(track(lim(() => tl.loadAsync(`${BASE}tex/${id}_${m === 'map' ? 'diff' : m}.webp`)), id + ' ' + m).then(t => { if (t) TEXS[id][m] = setup(shrink(t, !Q.phone ? 0 : Q.tex < 1024 ? Q.tex : m === 'map' ? 0 : 512), srgb); })); }
 // glass in the scans asks for a second drawing of the whole world behind it; plain see-through is enough here
 // what many things in the world share (the pictures, the scans, the materials made from them): the island's sleeping parts give their memory back, but never any of these
 // every picture that came with a model, so that its unpacked copy in ordinary memory can be let go once the graphics card has it (far.js: letGo)

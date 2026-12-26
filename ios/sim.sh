@@ -18,7 +18,7 @@ for i in $(seq 1 60); do sleep 10
   if [ -f "$L" ] && grep -q '"started":true' "$L" && grep -q '"kept":1' "$L"; then OK=0; sleep 15; break; fi
 done
 xcrun simctl io "$U" screenshot "$SH/end.png" > /dev/null 2>&1
-[ -f "$L" ] && { grep -v '^test ' "$L" | head -60; grep '^test ' "$L" | tail -4; } | tee -a "$SH/log.txt"
+[ -f "$L" ] && { grep -vE '^[0-9:]+  test ' "$L" | head -60; grep -E '^[0-9:]+  test ' "$L" | tail -4; } | tee -a "$SH/log.txt"
 ls -l "$DATA/Documents" 2>/dev/null | tee -a "$SH/log.txt"
 [ "$OK" = 0 ] && echo "PASSED: the game began on the simulated phone and a file from the page reached the app's documents" | tee -a "$SH/log.txt" || echo "FAILED: the game did not begin within ten minutes" | tee -a "$SH/log.txt"
 exit "$OK"
