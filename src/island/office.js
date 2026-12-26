@@ -178,7 +178,7 @@ const inFlight = (x, z) => { const a = Math.abs(x); return a >= FLX[0] && a <= F
 const LIFT = { y: 0, at: 0, to: 0, open: 0, want: 0, phase: 'idle', hold: 0, q: [], v: 0 };
 function surfs(x, z, out) { out.length = 0; const a = Math.abs(x);
   if (a > 15 || z < -8 || z > 8) { const [wx0, wz0] = toW(x, z), gl = groundH(wx0, wz0) - OF.y0; if (a < 2.3 && z >= -10.06) out.push(z >= -9.7 ? 0 : -0.17); else out.push(gl); return out; }
-  if (a < 1.05 && z >= 1.12 && z < 3.3) { out.push(LIFT.y); return out; } if (a < 2.9 && z > 1.11 && z < 3.42) return out;
+  if (a < 1.05 && z >= 1.12 && z < 3.3) { out.push(LIFT.y); return out; } if (a < 2.9 && z >= (a < 1.05 ? 1.12 : 1.11) && z < 3.42) return out;
   if (a > HX) { if (inFlight(x, z)) { const t = Math.max(0, Math.min(1, (FZ[0] - z) / (FZ[0] - FZ[1]))); out.push(t * FH, FH + t * FH); return out; } if (z > VZ[0] && z < VZ[1]) { out.push(0); if (a < FLX[0] && z > -CW - 0.03) out.push(FH, 2 * FH); return out; } }
   out.push(0, FH, 2 * FH); return out; }
 const _S = [];
