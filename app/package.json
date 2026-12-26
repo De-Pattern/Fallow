@@ -1,1 +1,1 @@
-{ "name": "fallow", "productName": "Fallow", "version": "0.43.2", "description": "Fallow: a field recording game", "main": "main.js", "author": "De-Pattern", "license": "UNLICENSED", "private": true }
+{ "name": "fallow", "productName": "Fallow", "version": "0.44.0", "description": "Fallow: a field recording game", "main": "main.js", "author": "De-Pattern", "license": "UNLICENSED", "private": true }

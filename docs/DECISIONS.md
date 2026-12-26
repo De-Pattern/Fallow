@@ -342,3 +342,8 @@ The owner's words: more dimensional, more lifelike, real but mundane, the grey k
 - What is picked up with F stays in the hand if the hand is free. 1 puts it in the bag, 2 takes out the next, C lays it down.
 - Each lands in its own way (HANDS 5, 6 and 7 in `src/matter.js`: how long it touches, how heavy it is) and rings a little itself. A pipe is light and very short in its contact: heavier ones only drove the lows. The bare hand stays the plain strike.
 - Thirty or so stand in the ground at the places of the mainland and four on the island: lying down they could not be seen in the grass.
+
+## What is heard can be seen (25 December 2026)
+- Each copy of a thing shows what its sound says of it: a crack where it buzzes, crust where it is dulled, a strap on one bolt or a long splinter where it rattles. Grown from the same numbers as the sound, so they agree. Not on a phone or at the low level.
+- The crust was first laid on as pieces of surface: they looked like stickers and took up to 0.7 s for one thing. It is now worked out in the material.
+- These are the made models altered, not new ones: the list of better models for the first and second batches is still open.
