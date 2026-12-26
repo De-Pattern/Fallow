@@ -114,4 +114,4 @@ function updateWoods(dt, t) { updateDoors(dt);
   void sph; }
 const woodsPlain = () => ({ inside: !!G.inWoods, told: H.told, seen: H.seen, behind: H.behind, doors: doorsPlain() }), restoreWoods = s => { if (!s) return; H.told = s.told; H.seen = s.seen; restoreDoors(s.doors); if (s.inside) goIn(); };
 
-export { H as WOODS, WX, WZ, HUNG, WIRES, fig as woodsFig, goIn, goOut, updateWoods, woodsPlain, restoreWoods };
+export { H as WOODS, WX, WY, WZ, HUNG, WIRES, fig as woodsFig, goIn, goOut, updateWoods, woodsPlain, restoreWoods };
