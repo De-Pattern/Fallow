@@ -1137,3 +1137,9 @@ The job is `docs/island/PROPOSAL.md`; each part was built from a spec in `docs/i
 - [x] 0.29: the Quiet and the Pale named in the game (the boat's line, the first arrival at each)
 - [x] 0.28: the scattering tree and the braided tree (two kinds of module, each with a tree on a fifth ring; in `npm test`); the arranger's CLEAR, its three bands taken off the screen, the five performing only when asked after SAVE; the Congregation's reach; the version in the page itself
 - [x] Released as 0.44 (25 December 2026) from `matter`, now `main`: web, Windows, Mac, Android, iPhone, the store. The way back: tag `v0.43.2`, branch `realism`. Asked for next: `docs/NEXT.md`
+
+## The Fault, the organ and five sounds (0.47, 26 December 2026)
+- [x] The tunnels, their three dead ends, the knot, its engine and panel, the climb, the church's floor and the way back down
+- [x] The church's organ as a real one
+- [x] Oliver's breath, footsteps, stirred water, hydrophone, contact microphone (measured before and after; not heard)
+- [ ] Judged by the owner from pictures, then released everywhere
