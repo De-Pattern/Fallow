@@ -3,7 +3,7 @@ import { open, enter, until } from './lib.mjs';
 const shots = process.argv.find(a => a.startsWith('--shots='))?.slice(8);
 const fails = []; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails.push(m); };
 const s = await open({}), pg = s.page; await enter(pg);
-const E = (f, a) => pg.evaluate(f, a), wait = ms => pg.waitForTimeout(ms), key = k => pg.keyboard.press(k), V = () => E('fallow.viz');
+const E = (f, a) => pg.evaluate(f, a), wait = async ms => { await pg.waitForTimeout(ms); await pg.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))); }, key = k => pg.keyboard.press(k), V = () => E('fallow.viz');
 await E(() => { fallow.G.first = 9; for (const k of ['rain', 'wind']) fallow.wx[k] = fallow.wt[k] = 0; fallow.G.wxT = 9999; fallow.rec.catch = 'off'; });
 const msg = () => E("document.getElementById('msg').textContent"), prompt = () => E("document.getElementById('prompt').textContent");
 const look = async (id, d = 1.3) => { await E(([id, d]) => { const o = fallow.objs.find(o => o.id === id), P = fallow.P; P.x = o.pos.x + d * 0.7; P.z = o.pos.z + d * 0.7; P.y = -50; P.yaw = Math.atan2(-(o.pos.x - P.x), -(o.pos.z - P.z)); window.__o = o; }, [id, d]); await wait(1100); await E(() => { const o = window.__o, P = fallow.P, ey = fallow.camera.getWorldPosition(new (fallow.camera.position.constructor)()).y; P.pitch = Math.atan2(o.pos.y - ey, Math.hypot(o.pos.x - P.x, o.pos.z - P.z)); }); return until(pg, `fallow.target && fallow.target.id === ${JSON.stringify(id)}`, 3000); };

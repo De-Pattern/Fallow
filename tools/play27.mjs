@@ -2,7 +2,7 @@
 import { open, enter, until } from './lib.mjs';
 const shots = process.argv.find(a => a.startsWith('--shots='))?.slice(8);
 const fails = []; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails.push(m); };
-const s = await open({}), pg = s.page; await enter(pg); const E = (f, a) => pg.evaluate(f, a), wait = ms => pg.waitForTimeout(ms), key = async k => { await pg.keyboard.press(k); await wait(70); };
+const s = await open({}), pg = s.page; await enter(pg); const E = (f, a) => pg.evaluate(f, a), wait = async ms => { await pg.waitForTimeout(ms); await pg.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))); }, key = async k => { await pg.keyboard.press(k); await wait(70); };
 const shot = async n => { if (shots) await pg.screenshot({ path: `${shots}-${n}.jpg`, type: 'jpeg', quality: 88 }); };
 const prompt = async () => (await E("document.getElementById('prompt').textContent")).replace(/\s+/g, ' ').slice(0, 110);
 await E(() => { fallow.G.first = 9; for (const k of ['rain', 'wind', 'snow']) fallow.wx[k] = fallow.wt[k] = 0; fallow.wx.fog = fallow.wt.fog = 0.12; fallow.G.wxT = 9999; fallow.G.tod = 0.5; fallow.post({ type: 'uncanny', p: 0 }); fallow.fourth.F4.unFix = 1; });
