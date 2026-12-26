@@ -1,0 +1,16 @@
+simulator: 06AAB959-2B6C-4DF0-98E2-359877513300 iPhone 16 iOS-26-2
+io.github.depattern.fallow: 7033
+=== 2026-12-26 12:30:19
+12:30:19  start 0.45 ios 26.2 iPhone testing   (app 15 MB, free to it 0 MB of 7168)
+12:30:26  page loaded   (app 19 MB, free to it 0 MB of 7168)
+12:33:13  page loaded   [at the title, low, models 129 of 129, pictures 521.5 MB, shapes 226.8 MB, buffers 6.3 MB]   (app 19 MB, free to it 0 MB of 7168)
+12:35:35  kept test.txt   [M 3 7 340, low, models 129 of 129, pictures 487.4 MB, shapes 227.8 MB, buffers 6.3 MB]   (app 19 MB, free to it 0 MB of 7168)
+12:35:44  test 65 {"secure":true,"door":false,"started":true,"sound":[true,"worklet","running"],"level":0.0319,"ms":144,"tris":10345387,"quality":"low","phone":true,"touch":true,"size":[393,793,3],"gl":"webgl2","store":true,"kept":1}   [M 3 7 340, low, models 129 of 129, pictures 465.7 MB, shapes 227.8 MB, buffers 6.3 MB]   (app 19 MB, free to it 0 MB of 7168)
+12:35:49  test 66 {"secure":true,"door":false,"started":true,"sound":[true,"worklet","running"],"level":0.0326,"ms":123.4,"tris":10333987,"quality":"low","phone":true,"touch":true,"size":[393,793,3],"gl":"webgl2","store":true,"kept":1}   [M 3 7 340, low, models 129 of 129, pictures 465.7 MB, shapes 227.8 MB, buffers 6.3 MB]   (app 19 MB, free to it 0 MB of 7168)
+12:35:54  test 67 {"secure":true,"door":false,"started":true,"sound":[true,"worklet","running"],"level":0.0293,"ms":140.7,"tris":5461391,"quality":"low","phone":true,"touch":true,"size":[393,793,3],"gl":"webgl2","store":true,"kept":1}   [M 3 7 340, low, models 129 of 129, pictures 465.7 MB, shapes 227.8 MB, buffers 6.3 MB]   (app 19 MB, free to it 0 MB of 7168)
+12:35:59  test 68 {"secure":true,"door":false,"started":true,"sound":[true,"worklet","running"],"level":0.0485,"ms":135.3,"tris":5461391,"quality":"low","phone":true,"touch":true,"size":[393,793,3],"gl":"webgl2","store":true,"kept":1}   [M 3 7 340, low, models 129 of 129, pictures 465.7 MB, shapes 227.8 MB, buffers 6.3 MB]   (app 19 MB, free to it 0 MB of 7168)
+total 56
+-rw-r--r--@ 1 runner  staff  23587 Dec 26 12:35 fallow-log.txt
+-rw-r--r--  1 runner  staff     20 Dec 26 12:35 test.txt
+PASSED: the game began on the simulated phone and a file from the page reached the app's documents
+simulator: success
