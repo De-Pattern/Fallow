@@ -16,6 +16,7 @@ import * as stalk from './stalk.js';
 import * as heart from './heart.js';
 import * as way from './way.js';
 import * as works from './works.js';
+import * as tangle from './tangle.js';
 import { pu } from '../game/postfx.js';
 import { FAR } from '../world/far.js';
 
@@ -26,7 +27,7 @@ const toIn = (x, z) => [x - AT.x, z - AT.z], floorAt = (x, z) => AT.y + plan.flo
 // a rest: hands the frame back when this one has had its share
 function rester(ms) { let t0 = performance.now(); const f = () => new Promise(r => setTimeout(() => { B.worst = Math.max(B.worst, 0); t0 = performance.now(); r(); }, 0)); f.due = () => performance.now() - t0 > ms; return f; }
 let making = null; function make(fast) { if (making) return making; B.st = 1; const t = performance.now(), rest = rester(fast ? 60 : 8); making = (async () => { const g = B.g = new THREE.Group(); g.position.set(AT.x, AT.y, AT.z); g.name = 'burrow'; g.visible = false; g.updateMatrixWorld(true); scene.add(g);
-  B.rock = await makeRock(g, CELL, rest); const D = { few: FEW, fine: Q.name === 'high' }, F = B.roots = new growth.Field(g, rootMat()), id = await growth.longRoots(F, D, rest); await growth.threads(F, D, rest, id); B.strs = await growth.strings(F, rest); const h = B.heart = await growth.heart(F, D, rest); B.strs.push(...h.strs); await rest(); F.done(); play.start(g, AT, B.strs); await rest(); await heart.start(g, AT, FEW, rest); await works.start(g, AT, FEW, rest, h); try { g.visible = true; await renderer.compileAsync(g, camera, scene); } catch (e) { console.warn('burrow, made ready', e); } g.visible = false; B.tris = B.rock.tris + F.tris + works.WORKS.tris; g.updateMatrixWorld(true); B.st = 2; B.ms = performance.now() - t; return B; })(); making.catch(e => { console.error('burrow', e); B.err = String(e && e.stack || e); }); return making; }
+  B.rock = await makeRock(g, CELL, rest); const D = { few: FEW, fine: Q.name === 'high' }, F = B.roots = new growth.Field(g, rootMat()), id = await growth.longRoots(F, D, rest); await growth.threads(F, D, rest, id); B.strs = await growth.strings(F, rest); const h = B.heart = await growth.heart(F, D, rest); B.strs.push(...h.strs); await rest(); F.done(); play.start(g, AT, B.strs); await rest(); await heart.start(g, AT, FEW, rest); h.gear = (await tangle.start(g, AT, FEW, Q.name === 'high', rest, h)).gear; await works.start(g, AT, FEW, rest, h); try { g.visible = true; await renderer.compileAsync(g, camera, scene); } catch (e) { console.warn('burrow, made ready', e); } g.visible = false; B.tris = B.rock.tris + F.tris + works.WORKS.tris + tangle.TANGLE.tris; g.updateMatrixWorld(true); B.st = 2; B.ms = performance.now() - t; return B; })(); making.catch(e => { console.error('burrow', e); B.err = String(e && e.stack || e); }); return making; }
 function letGo() { if (B.st !== 2) return; heart.stop(); works.stop(); play.stop(); scene.remove(B.g); B.g.traverse(o => { if (o.isMesh && /^burrow/.test(o.name)) o.geometry.dispose(); }); dropSkins(); B.g = B.rock = B.roots = B.heart = null; B.strs = []; B.st = 0; making = null; }
 
 const zone = { name: 'the tunnels', x0: AT.x - 26, z0: AT.z - 62, x1: AT.x + 44, z1: AT.z + 0.4, need: 'burrow', size: 0.42, damp: 0.6, wet: 0.35, h: 2.4, ground: 'mud', indoor: 1, y: AT.y }; zones.push(zone);
