@@ -1,14 +1,15 @@
-// The water in a breathing hole. It is fitted to the hole it stands in: rays are sent out from the middle at many heights to find the ice all round, and the sheet reaches just into it at whatever
+// The water in a breathing hole. It is fitted to the hole it stands in: the ice all round is found at many heights (slice.js), and the sheet reaches just into it at whatever
 // height it stands, so no edge of it shows and none comes through the cone. It lies well under the rim, rises and falls a little by itself, and a breath does to it what a breath does: dents it
 // in the middle, drives rings out to the ice that come back, breaks it into foam when it is hard, and never lifts it out of its hole.
 import * as THREE from 'three';
 import { Q } from '../core/quality.js';
 import { clamp } from '../core/util.js';
+import { slices } from './slice.js';
 
-const LOW = Q.name === 'low', NA = LOW ? 28 : 56, NR = LOW ? 8 : 18, LV = 9, RC = new THREE.Raycaster(), V3 = THREE.Vector3;
+const LOW = Q.name === 'low', NA = LOW ? 28 : 56, NR = LOW ? 8 : 18, LV = 9;
 // m: the model; cx, cz: the middle; top: the rim's height; R: about how wide; deep: how far under the rim to look
-function well(g, m, water, cx, cz, top, R, mat) { m.updateMatrixWorld(true); const walls = []; m.traverse(c => { if (!c.isMesh) return; for (let q = c; q && q !== m; q = q.parent) if (q === water) return; walls.push(c); }); const side = new Map(); for (const w of walls) for (const k of [].concat(w.material)) if (!side.has(k)) { side.set(k, k.side); k.side = THREE.DoubleSide; }
-  const deep = Math.min(0.9, R * 0.95), prof = [], full = []; for (let l = 0; l < LV; l++) { const y = top - 0.05 - deep * (1 - l / (LV - 1)), row = new Float32Array(NA); let n = 0; for (let a = 0; a < NA; a++) { const t = a / NA * 6.28318; RC.set(new V3(cx, y, cz), new V3(Math.cos(t), 0, Math.sin(t))); RC.far = R * 1.6; const h = RC.intersectObjects(walls, false)[0]; row[a] = h ? h.distance : -1; if (h) n++; } prof.push(row); full.push(n / NA); } for (const [k, s] of side) k.side = s;
+function well(g, m, water, cx, cz, top, R, mat) { m.updateMatrixWorld(true); const walls = []; m.traverse(c => { if (!c.isMesh) return; for (let q = c; q && q !== m; q = q.parent) if (q === water) return; walls.push(c); });
+  const deep = Math.min(0.9, R * 0.95), prof = slices(walls, cx, cz, Array.from({ length: LV }, (_, l) => top - 0.05 - deep * (1 - l / (LV - 1))), NA, R * 1.6), full = prof.map(r => r.reduce((n, d) => n + (d >= 0 ? 1 : 0), 0) / NA);
   // where there is no ice at a height, what was found nearest above or below stands for it
   for (let a = 0; a < NA; a++) for (let l = 0; l < LV; l++) if (prof[l][a] < 0) { let b = -1; for (let d = 1; d < LV && b < 0; d++) { if (l + d < LV && prof[l + d][a] > 0) b = prof[l + d][a]; else if (l - d >= 0 && prof[l - d][a] > 0) b = prof[l - d][a]; } prof[l][a] = b < 0 ? R * 0.8 : -b; } for (const r of prof) for (let a = 0; a < NA; a++) r[a] = Math.abs(r[a]);
   let hi = LV - 1; while (hi > 1 && full[hi] < 0.97) hi--; const yOf = l => top - 0.05 - deep * (1 - l / (LV - 1)), cap = yOf(hi) - 0.05, rest = Math.max(yOf(0), Math.min(cap - 0.12, top - 0.05 - deep * 0.52));

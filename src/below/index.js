@@ -42,7 +42,7 @@ function come(x, z) { G.inWoods = false; G.below = true; G.burrow = true; const 
 function leave() { if (!sky.visible && G.burrow) sky.visible = true; works.frame(0, 0, 99); panel.frame(0, 0, 99); mains.quiet(); G.burrow = false; G.below = false; stalk.stop(); if (G.dark) { G.dark.fog = 1; G.dark.tint.setRGB(1, 1, 1); } }
 // only what is near is drawn: past what the lamp reaches there is nothing to see
 const SEEN = 17, _s = new THREE.Vector3(); function sift() { const x = camera.position.x - AT.x, z = camera.position.z - AT.z; for (const l of [B.rock.list, B.roots.list]) for (const m of l) { const s = m.geometry.boundingSphere; _s.copy(s.center); m.visible = Math.hypot(_s.x - x, _s.z - z) - s.radius < SEEN; } }
-const V = { veil: 0, idle: 0 };
+const V = { veil: 0, idle: 0 }, toHole = () => Math.hypot(P.x - way.CX, P.z - way.CZ);
 // where the roof is low he bends: how far his eyes must come down so that there is a hand's breadth of air over and before them
 function clear(x, z) { let low = 1.68; const f = [-Math.sin(P.yaw), -Math.cos(P.yaw)]; for (const [a, b] of [[0, 0], [f[0] * 0.3, f[1] * 0.3], [-f[1] * 0.16, f[0] * 0.16], [f[1] * 0.16, -f[0] * 0.16]]) { let v = 1.0; while (v < low && plan.field(x + a, v + 0.05, z + b) > 0.19) v += 0.05; low = Math.min(low, v); } return Math.min(0.6, 1.68 - low); }
 function update(dt, t) { way.frame(dt); const zn = P.zoneName; way.tick(dt, zn); const d = way.door(), shown = !!(d && d.shown), z0 = P.z - AT.z, x0 = P.x - AT.x;
@@ -50,7 +50,7 @@ function update(dt, t) { way.frame(dt); const zn = P.zoneName; way.tick(dt, zn);
   if (G.inWoods && shown && z0 < -0.12 && B.st === 2) { G.inWoods = false; G.below = G.burrow = true; } else if (G.burrow && !way.WAY.on && z0 > 0.12 && shown) { mains.quiet(); G.burrow = G.below = false; sky.visible = true; G.inWoods = true; stalk.stop(); if (G.dark) G.dark.woods = 1; }
   const seen = shown && G.inWoods && z0 < 14 && B.st === 2; B.k = G.burrow ? 1 : seen ? plan.ss(2.2, -0.1, z0) : 0;
   // it is made as he comes up to the house, and let go when he has been away from it for a while
-  if (B.st === 0 && way.WAY.been && !G.burrow && (G.inWoods || Math.hypot(P.x - WX, P.z - WZ) < 95) && G.started) make(); if (B.st === 2 && !G.burrow && !G.inWoods && !way.WAY.on && Math.hypot(P.x - WX, P.z - WZ) > 125) { V.idle += dt; if (V.idle > 20) { V.idle = 0; letGo(); } } else V.idle = 0;
+  if (B.st === 0 && way.WAY.been && !G.burrow && (G.inWoods || Math.hypot(P.x - WX, P.z - WZ) < 95 || (way.WAY.out && !Q.phone && toHole() < 22)) && G.started) make(); if (B.st === 2 && !G.burrow && !G.inWoods && !way.WAY.on && Math.hypot(P.x - WX, P.z - WZ) > 125 && (Q.phone || !way.WAY.out || toHole() > 45)) { V.idle += dt; if (V.idle > 20) { V.idle = 0; letGo(); } } else V.idle = 0;
   if (!G.burrow) { B.air = 0; if (G.stoop) G.stoop = G.stoop < 0.01 ? 0 : G.stoop * Math.exp(-dt * 7); if (B.g) { B.g.visible = seen && d.a > 0.02; if (B.g.visible) { sift(); GRIP.t.value = t; } } return; }
   if (B.st !== 2) { make(true); pu.veil.value = 1; V.veil = 1; P.vy = 0; return; } if (V.veil > 0) { V.veil = Math.max(0, V.veil - dt * 0.7); pu.veil.value = V.veil; }
   B.g.visible = true; sky.visible = false; GRIP.t.value = t; let x = x0, z = z0; if (!way.WAY.on) { const open = shown && d.a > 0.8; const h = plan.hold(x, Math.min(z, 0.3)); x = h[0]; z = open && z > -0.5 && Math.abs(x) < 0.3 ? Math.min(z, 0.3) : Math.min(h[1], -0.45); P.x = AT.x + x; P.z = AT.z + z; }
@@ -59,7 +59,7 @@ function update(dt, t) { way.frame(dt); const zn = P.zoneName; way.tick(dt, zn);
 const before = scene.onBeforeRender; let was = 0; scene.onBeforeRender = function (...a) { if (before) before.apply(this, a); if (B.k > 0) { const k = B.k; sun.intensity *= 1 - k; hemi.intensity *= 1 - k; scene.environmentIntensity = 1 - 0.95 * k; lamp.intensity = lamp.intensity * (1 - k) + k * 30 * GRIP.lamp.value * (1 - 0.94 * (G.recLook || 0)) * (1 - 0.45 * (G.recRaise || 0)) * (1 - 0.985 * (G.watchK || 0)); was = 1; } else if (was) { was = 0; scene.environmentIntensity = 1; } };
 // what is not hidden down here: his own things, and what lies this deep
 FAR.own = o => { const y = o.matrixWorld.elements[13]; return y < AT.y + 7 && y > AT.y - 16; };
-way.HOOK.ready = () => B.st === 2; way.HOOK.gone = () => leave();
+way.HOOK.ready = () => B.st === 2; way.HOOK.gone = () => leave(); way.HOOK.down = () => { come(plan.SHAFT.x - 1.6, plan.SHAFT.z + 0.4); P.yaw = Math.atan2(P.x - AT.x - plan.HEART.x, P.z - AT.z - plan.HEART.z); P.pitch = 0; };
 const burrowPlain = () => ({ way: way.plain(), at: G.burrow ? [P.x - AT.x, P.z - AT.z] : null, settled: stalk.STALK.settled, told: stalk.STALK.told, named: V.named || 0, panel: panel.plain() }), restoreBurrow = s => { leave(); way.restore(s && s.way); stalk.STALK.settled = (s && s.settled) || 0; stalk.STALK.told = (s && s.told) || 0; V.named = (s && s.named) || 0; panel.restore(s && s.panel); if (s && s.at) come(s.at[0], s.at[1]); };
 const drawPanel = () => panel.draw();
 const lookAt = (eye, dir) => { play.look(eye, dir); if (G.burrow) mains.look(eye, dir); else if (mains.MAINS.o) mains.MAINS.o.pos.y = -9999; };
