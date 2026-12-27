@@ -1155,5 +1155,5 @@ The job is `docs/island/PROPOSAL.md`; each part was built from a spec in `docs/i
 - [x] The heap by the workshop: stops of up to 5.7 s while walking round it, striking it and taking from it; now 0.27 s once and under 0.07 s otherwise (`tools/play77.mjs`)
 - [x] The pale tower over the mainland: `north floor, near`, the fine ground that goes with the walker in the Pale, was visible from the moment the Pale was made ahead of time (north of z -150, within 110 m of the middle). It is drawn only in the Pale now (`place.js` `air`)
 - [x] The sea: swells, waves at the shore, a clear edge with froth, the dark beneath; the boat rides the same swells (`src/island/swell.js`, `src/world/shoreline.js`)
-- [ ] Every place photographed and gone through (`tools/sweep.mjs`), what is wrong put right
-- [ ] Play-throughs, then released everywhere as 0.49
+- [x] Every place photographed and gone through (`tools/sweep.mjs`: by day, the mainland also by night, in snow and in rain; the Pale's ice; the office, mall and cave), what is wrong put right
+- [x] Play-throughs (all but the two known lines about the lyrist's plucking), then released everywhere as 0.49

@@ -137,7 +137,7 @@ function layer(geoMats, o) { const n = o.at ? o.at.length : Math.max(8, Math.flo
         .replace('#include <beginnormal_vertex>', 'float vc = cos(rn.x), vs = sin(rn.x); vec3 objectNormal = normalize(mix(vec3(normal.x * vc - normal.z * vs, normal.y, normal.x * vs + normal.z * vc), vec3(0., 1., 0.), .5));')
         .replace('#include <begin_vertex>', `vec2 vw = ${o.at ? 'off' : 'mod(off - vcam.xz, vp.x) - vp.x * .5 + vcam.xz'}; vec4 hh = H(vw); float vd = length(vw - vcam.xz);
           float pch = gn(vw * vk.x + vk.w) + .3 * gn(vw * vk.x * 4.3 + 9. + vk.w); float keep = smoothstep(vk.y, vk.z, pch + (hh.b - .5) * vf.x + (hh.a - .5) * vf.y);
-          float sc = rn.y * (1. - smoothstep(vp.y, vp.x * .5, vd)) * step(rn.z, hh.g * keep * 1.6) ; for (int ci = 0; ci < 19; ci++) sc *= smoothstep(vclear[ci].z * .6, vclear[ci].z, length(vw - vclear[ci].xy)); ${o.at ? 'sc = rn.y;' : ''}
+          float sc = rn.y * (1. - smoothstep(vp.y, vp.x * .5, vd)) * step(rn.z, hh.g * keep * 1.6) ; float tarnRag = (gn(vw * .33 + 7.) - .5) * 5.2 + (gn(vw * 1.1) - .5) * 1.6; for (int ci = 0; ci < 19; ci++) sc *= smoothstep(vclear[ci].z * .6, vclear[ci].z, length(vw - vclear[ci].xy) + (ci == 12 ? tarnRag : 0.)); ${o.at ? 'sc = rn.y;' : ''}
           vec3 transformed = vec3(position.x * vc - position.z * vs, position.y, position.x * vs + position.z * vc) * sc;
           float gust = vwind * (.5 + .5 * sin(vtime * .7 + vw.x * .11 + vw.y * .07));
           { float wv = gn(vw * .05 - normalize(vec2(1., .3)) * vtime * (.5 + vwind * 1.6)); gust *= .45 + 1.35 * wv * wv * 1.6; }
