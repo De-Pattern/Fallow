@@ -51,6 +51,7 @@ function landing(h, x, z, pad, s, e) { const c = Math.hypot((x - pad.x) / pad.rx
 // Where the edge is low already the fall begins further out, so that a low shore is as wide as a high one
 function mainH(x, z, q) { q = q || shoreAt(x, z); const t = q.e / q.S; let h; if (t >= 1) h = under(x, z, q.e - q.S); else { const c = EDGE / Math.max(Math.abs(x), Math.abs(z)), H = landH(x * c, z * c), low = 1 - sstep(1.4, 3.4, H - SEA_Y);
     h = lerp(landH(x, z), H, sstep(0, 2, q.e)) + 0.17 * (fbm(x * 0.13, z * 0.13 + 60, 3) - 0.44) * sstep(0, 0.2, t) * (1 - sstep(0.6, 1, t)); h = lerp(h, SEA_Y - 0.6, sstep(0.42 * low, 1, t)); }
+  { const u = h - SEA_Y; if (u > -1.7 && u < 1.3 && q.e > 2) h += (0.5 * (fbm(x * 0.075 + 9, z * 0.075 + 31, 2) - 0.44) + 0.26 * (fbm(x * 0.24 + 3, z * 0.24 + 70, 2) - 0.44)) * sstep(-1.7, -0.7, u) * (1 - sstep(0.4, 1.3, u)) * sstep(2, 6, q.e); }   // the water's edge goes in and out by a few metres: small bays, nicks, a bar here and there
   return z > EDGE && x > -30 && x < 30 ? landing(h, x, z, PADS.main, z - DOCKS.main[1], q.e) : h; }
 // The island: a beach, a ring one to three metres above the sea where the suburb goes, and a slow rise of six metres to the middle of the forest
 // The hills of the island's far side: from east of the mall round to the southeast, between the forest and the sea. Four tops along a broken ridge, the highest some twenty-four metres over the

@@ -201,6 +201,7 @@ function leave() { if (!NP.in) return; NP.in = false; G.north = false; if (KEPT.
 // ---------- the air of the place, each frame after the weather has had its say: no sun, the sky's light, the haze, the snow held
 const _c = new THREE.Color(), _c2 = new THREE.Color(), _d = new V3(), _e = new THREE.Euler();
 function air(dt) { if (!G.started) return; LANE.clk += Math.min(dt, 0.1) * 1000; if (NP.logFrame) NP.logFrame(dt); way(dt); const here = inNorth(P); if (here && !NP.in) arrive(); else if (!here && NP.in) leave();
+  if (NP.near) NP.near.visible = here && !!SN.on;   // and its fine ground goes with the walker: made ahead of time while he is still on the mainland, it stood there stretched into a pale tower with no top
   if (NP.skyG) NP.skyG.visible = here;   // its sky is a dome with an outside: from the mainland's north shore a ring of it stood over the sea
   if (!here) { if (NP.murk > 0.004) { scene.fog.near *= 1 + NP.murk * 40; scene.fog.color.lerp(_c.setRGB(0.012, 0.022, 0.026), NP.murk); } return; }
   NP.t += dt; const t = NP.t, B = 0.86 + 0.1 * Math.sin(t * 0.013) + 0.06 * Math.sin(t * 0.031 + 1) + (NP.lurch || 0) * 0.1, vio = 0.5 + 0.5 * Math.sin(t * 0.0071 + 2 + (NP.yaw || 0) * 1.3); NP.B = B; NP.vio = vio;

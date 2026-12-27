@@ -9,7 +9,8 @@ import { wavy, drop, splash } from '../world/ripples.js';
 import { addObj } from '../world/things.js';
 import { SEA_Y, EDGE, ISLE, DOCKS, groundH, region, depth } from '../world/land.js';
 import { P } from '../game/state.js';
-import { part, model, node } from './index.js';
+import { part, model, node, rest } from './index.js';
+import { beds, BED, GLSL, VERT, sheet } from './swell.js';
 
 // ---------- the clear places: [x, z, how far across]
 const CLEAR = [[-60, 420, 70], [45, 520, 76], [-20, 615, 66]], TREES = [['drowned_tree_a', 38], ['drowned_tree_b', 30], ['drowned_tree_c', 46]];
@@ -22,13 +23,23 @@ function clearAt(x, z) { let c = 0; for (const [cx, cz, w] of CLEAR) c = Math.ma
 // The boat keeps the sea out: the surface is one flat sheet, and stood in her like bilge up to Oliver's knees. hull: where she is and which way she lies; hullH: how high the water is on
 // her at her middle, and how she tips along and across. Her breadth at that height was measured from the model
 const SEAU = { hull: { value: new THREE.Vector4(1e6, 1e6, 0, 1) }, hullH: { value: new THREE.Vector3(0.16, 0, 0) }, clr: { value: CLEAR.map(c => new THREE.Vector3(c[0], c[1], c[2] / 2)) } };
-const SWELL = `if(max(abs(p.x),abs(p.y))<${(EDGE - 3).toFixed(1)}) discard; { vec2 bd=p-hull.xy; if(dot(bd,bd)<9.){ float bz=bd.x*hull.z+bd.y*hull.w, bx=bd.x*hull.w-bd.y*hull.z, bh=hullH.x+bz*hullH.y-bx*hullH.z; if(abs(bx)<.41*max(0.,1.-bz*bz/4.6)+1.4*(bh-.16)) discard; } } float cl=0.; for(int i=0;i<3;i++) cl=max(cl,1.-smoothstep(clr[i].z-15.,clr[i].z,length(p-clr[i].xy)));
+const SWELL = `if(max(abs(p.x),abs(p.y))<${(EDGE - 3).toFixed(1)}) discard; { vec2 bd=p-hull.xy; if(dot(bd,bd)<9.){ float bz=bd.x*hull.z+bd.y*hull.w, bx=bd.x*hull.w-bd.y*hull.z, bh=hullH.x+bz*hullH.y-bx*hullH.z; if(abs(bx)<.41*max(0.,1.-bz*bz/4.6)+1.4*(bh-.16)) discard; } }
+  float cl=clearK(p), b=bed(p), far=length(cameraPosition-vWp), dl=b+vWp.y-(${SEA_Y.toFixed(1)})+.03*(gn(p*2.6)-.5); if(dl<=0.) discard;
   s+=rings(p,gt,rainAmt*.6); float a=(.028+windAmt*.085)*(1.-.8*cl);
-  vec2 q=p*.31+vec2(gt*.2,gt*.08); s+=vec2(gn(q)-gn(q+vec2(.2,0.)),gn(q)-gn(q+vec2(0.,.2)))*a*7.5;
-  q=p*1.6+vec2(-gt*.46,gt*.31); s+=vec2(gn(q)-gn(q+vec2(.15,0.)),gn(q)-gn(q+vec2(0.,.15)))*a*4.2;
-  s+=vec2(gn(p*9.-gt*.7)-.5,gn(p*9.+gt*.6+4.)-.5)*a*.8;
+  mat2 m1=mat2(.848,.53,-.53,.848), m2=mat2(.485,-.875,.875,.485); vec2 q=m1*p*.31+vec2(gt*.2,gt*.08); s+=(vec2(gn(q)-gn(q+vec2(.2,0.)),gn(q)-gn(q+vec2(0.,.2)))*m1)*a*5.;
+  q=m2*p*1.6+vec2(-gt*.46,gt*.31); s+=(vec2(gn(q)-gn(q+vec2(.15,0.)),gn(q)-gn(q+vec2(0.,.15)))*m2)*a*4.2;
+  s+=vec2(gn(m1*p*9.-gt*.7)-.5,gn(m2*p*7.7+gt*.6+4.)-.5)*a*.8;
+  s-=openSea(p,b,cl,gt,windAmt,far).yz; float froth=0.;
+  if(b<1.7&&far<140.){ vec2 h0=shoreSea(p,b,gt,windAmt); float hx=shoreSea(p+vec2(.35,0.),bed(p+vec2(.35,0.)),gt,windAmt).x, hz=shoreSea(p+vec2(0.,.35),bed(p+vec2(0.,.35)),gt,windAmt).x; s-=clamp(vec2(hx-h0.x,hz-h0.x)/.35,-.35,.35)*(1.-smoothstep(60.,140.,far));
+    /* froth: a broken lace where the wash ends, and some along a crest as it goes over */ vec2 w=p*3.4+vec2(gn(p*1.3+gt*.13),gn(p*1.3+7.-gt*.11))*1.8; float lace=gn(w)*.6+gn(w*2.7+3.)*.4, thin=.35+.65*gn(p*.21+3.);
+    froth=smoothstep(.13,.015,dl)*smoothstep(0.,.012,dl)*smoothstep(.46,.68,lace)*thin+smoothstep(.62,.95,h0.y)*smoothstep(.75,.3,b)*smoothstep(.45,.75,lace)*.75*thin; froth*=1.-smoothstep(70.,140.,far); }
+  float gz=pow(1.-clamp((cameraPosition.y-vWp.y)/max(far,.01),0.,1.),4.); diffuseColor.rgb=mix(vec3(.040,.047,.040),diffuseColor.rgb,smoothstep(0.,1.5,dl)); diffuseColor.a=mix(1.-exp(-max(dl,0.)*2.1),1.,gz*.92)*.99*smoothstep(0.,.035,dl);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.43,.41),froth*.8); diffuseColor.a=max(diffuseColor.a,froth*.75); roughnessFactor=mix(roughnessFactor,.75,froth);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.05,.052),cl); diffuseColor.a=mix(diffuseColor.a,.4,cl); roughnessFactor=mix(roughnessFactor,.02,cl);`;
-const seaMat = () => wavy(new THREE.MeshStandardMaterial({ color: 0x0c1213, roughness: 0.05, metalness: 0.15, transparent: true, opacity: 0.93 }), { name: 'sea', noise: NOISE, rings: RINGS, pars: 'uniform vec3 clr[3]; uniform vec4 hull; uniform vec3 hullH;', u: SEAU, slope: SWELL });
+const seaMat = () => wavy(new THREE.MeshStandardMaterial({ color: 0x0c1213, roughness: 0.05, metalness: 0.15, transparent: true, opacity: 0.93 }), { name: 'sea', noise: NOISE, rings: RINGS, pars: GLSL + ' uniform vec4 hull; uniform vec3 hullH;', vpars: 'uniform float gt,windAmt;' + GLSL + '\n', vert: VERT, u: Object.assign(SEAU, BED), slope: SWELL });
+
+// What is under it where the ground has gone down out of sight: the dark. Without it the eye went through the thin water by the shore, over the edge of the shelf and out into the sky beneath the world
+const darkMat = () => { const m = new THREE.MeshBasicMaterial({ color: 0x0b1413 }); m.onBeforeCompile = sh => { Object.assign(sh.uniforms, BED, { clr: SEAU.clr }); sh.vertexShader = 'varying vec2 vXZ;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vXZ=(modelMatrix*vec4(transformed,1.)).xz;'); sh.fragmentShader = 'varying vec2 vXZ;\n' + GLSL + '\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n if(max(abs(vXZ.x),abs(vXZ.y))<${(EDGE - 3).toFixed(1)}||clearK(vXZ)>.0) discard;`); }; m.customProgramCacheKey = () => 'isle-dark'; return m; };
 
 // ---------- what is under a clear place. The tree is lit by nothing and hidden by no fog: it is the colour of the depth it stands in, paler toward the surface, lost toward its foot
 const DEEP = new THREE.Color(0x030909), SHOAL = new THREE.Color(0x2c4644);
@@ -46,10 +57,10 @@ function underClear(gg) { UNDER.length = 0;
 
 // ---------- the sea itself, and a thing to touch where the walker can reach it
 const SEA = { mesh: null, obj: null }, _v = new THREE.Vector3();
-part({ name: 'sea', at: [0, 485], r: 1500, build(g) { const m = new THREE.Mesh(new THREE.PlaneGeometry(4200, 4200, 1, 1).rotateX(-Math.PI / 2), seaMat()); m.position.set(0, SEA_Y, 485); m.renderOrder = 2; m.receiveShadow = true; g.add(m); SEA.mesh = m; underClear(g);
+part({ name: 'sea', at: [0, 485], r: 1500, build(g) { const m = new THREE.Mesh(sheet(Q.name === 'low'), seaMat()); m.position.set(P.x, SEA_Y, P.z); m.frustumCulled = false; m.farKeep = 1; m.raycast = () => {}; beds(rest, Q.name === 'low'); m.renderOrder = 2; m.receiveShadow = true; g.add(m); SEA.mesh = m; { const q = SEA.dark = new THREE.Mesh(new THREE.CircleGeometry(2600, 48).rotateX(-Math.PI / 2), darkMat()); q.frustumCulled = false; q.farKeep = 1; q.raycast = () => {}; q.name = 'the dark under the sea'; g.add(q); } underClear(g);
     SEA.obj = addObj({ name: 'the sea', mat: 'earth', size: 1, pos: new THREE.Vector3(0, SEA_Y, 300), r: 1.6, water: 1, verbs: 's', far: 3.2, lookDown: 1, dyn: 1, isle: 'sea' }); },
   // the thing to touch is kept at the nearest water in front of the walker, when there is any within a pace or two
-  frame() { for (const u of UNDER) { const k = 1 - sm(u.w * 0.42, u.w * 0.62, Math.hypot(P.x - u.x, P.z - u.z)); u.g.visible = k > 0.01; for (const m of u.mats) m.opacity = k; } const o = SEA.obj; if (!o) return; let best = null; for (let k = 0; k < 6 && !best; k++) { const d = 0.6 + k * 0.45, x = P.x - Math.sin(P.yaw) * d, z = P.z - Math.cos(P.yaw) * d; if (depth(x, z) > 0.04) best = [x, z]; } if (best) o.pos.set(best[0], SEA_Y, best[1]); else o.pos.set(P.x, SEA_Y - 60, P.z); } });
+  frame() { if (SEA.mesh) { SEA.mesh.position.set(P.x, SEA_Y, P.z); SEA.dark.position.set(P.x, SEA_Y - 3.4, P.z); SEA.dark.visible = SEA.mesh.visible && P.y > SEA_Y - 1.7; } for (const u of UNDER) { const k = 1 - sm(u.w * 0.42, u.w * 0.62, Math.hypot(P.x - u.x, P.z - u.z)); u.g.visible = k > 0.01; for (const m of u.mats) m.opacity = k; } const o = SEA.obj; if (!o) return; let best = null; for (let k = 0; k < 6 && !best; k++) { const d = 0.6 + k * 0.45, x = P.x - Math.sin(P.yaw) * d, z = P.z - Math.cos(P.yaw) * d; if (depth(x, z) > 0.04) best = [x, z]; } if (best) o.pos.set(best[0], SEA_Y, best[1]); else o.pos.set(P.x, SEA_Y - 60, P.z); } });
 // a blow on the sea at a place: its ring, and drops if it was hard. For oars, stones, and whatever falls in
 function ring(x, z, size, hard) { if (region(x, z) !== 'sea') return false; drop(x, SEA_Y, z, size || 0.8, hard === undefined ? 0.6 : hard); if ((hard || 0) > 0.45) splash(x, SEA_Y, z, hard, size > 0.9); return true; }
 
