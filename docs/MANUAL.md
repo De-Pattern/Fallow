@@ -324,6 +324,9 @@ Both sound from the desk, so the recorder hears them like anything else.
 
 A small dog who goes where you go. He trots to keep up, runs if left behind, swims where it is deep for him, and tilts his head at sounds. Look at him and press `E`: he sits, looks up at you, and pants until you walk off.
 
+### The finch
+A small finch keeps to the thorn bushes: grey head, rust cheeks, red bill. He is silent most of the time, sings his one song now and then by day, less in rain, and sleeps at night. Stand still and he stays; walk at him, or make a noise close by, and he is off to another bush. The recorder offers his song like any other sound.
+
 ### Further out
 
 **Power.** The substation (far to the north, a fenced yard with a lamp on a post) and the transmitter hut under the mast want power. It comes by itself at dusk on most nights, for about five minutes. You can also make it: by the downed telephone pole east of the fire lies a dead engine. Clip a cable (`;`) from the stripped end of the line to the engine and it turns over and goes on turning, and while it turns there is power wherever the wires go. Then the yard's lamp lights and moths come to it, the transformer hums, the switchgear's switch (`E`) cuts and restores it, and in the transmitter hut the rack's switches (`E`) send what the recorder last heard up the mast and back down the wires. Unclip the cable (`Shift` + `;`) and it runs down.
