@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Q } from '../core/quality.js';
 import { scene, SM, MAT3, tex } from './gfx.js';
 import { worn } from './worn.js';
-import { Kit, leaves, papers, many, web, dice } from './trim.js';
+import { Kit, leaves, papers, flakes, many, web, dice } from './trim.js';
 
 const V3 = THREE.Vector3, LOW = Q.name === 'low';
 function print(w, h, f, rough) { return worn(SM({ map: tex(w, h, f), roughness: rough || 0.8 }), { grime: 0.45, wear: 0.2, dust: 0.3, stain: 0.35 }); }
@@ -41,7 +41,7 @@ function fit(hx, hz, y, scan, IN, paint) { const K = new Kit(), R = dice(4471), 
   const warn = print(256, 160, (c, w, h) => { c.fillStyle = '#b89632'; c.fillRect(0, 0, w, h); c.strokeStyle = '#1d1a16'; c.lineWidth = 7; c.strokeRect(9, 9, w - 18, h - 18); c.fillStyle = '#1d1a16'; c.textAlign = 'center'; c.font = 'bold 35px Arial, sans-serif'; c.fillText('DANGER', w / 2, 62); c.font = 'bold 19px Arial, sans-serif'; c.fillText('HIGH FREQUENCY', w / 2, 96); c.fillText('DO NOT LISTEN', w / 2, 124); }, 0.35); { const m = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.16, 0.256), [warn, warn, M.rust, M.rust, M.rust, M.rust]); m.position.set(E - 0.004, y + 1.55, hz + 0.72); m.rotation.x = 0.02; m.receiveShadow = true; g.add(m); }
   // brought in, fallen down
   const lv = []; for (let i = 0; i < (LOW ? 12 : 60); i++) { const k = Math.pow(R(), 1.8); lv.push([W + 0.15 + k * 2.5, f, i % 3 ? r(N + 0.1, S - 0.1) : (R() < 0.5 ? N + 0.05 + R() * 0.12 : S - 0.05 - R() * 0.12)]); } leaves(lv, g); papers(Array.from({ length: LOW ? 3 : 9 }, () => [r(hx - 1.1, hx + 0.4), f, r(hz - 0.7, hz + 0.9), 0.95]), g); papers([[bx + 0.02, y + 0.927, bz + 0.33, 0.7], [bx - 0.08, y + 0.928, bz + 0.36, 0.7]], g);
-  many(new THREE.BoxGeometry(1, 1, 1), M.conc, Array.from({ length: LOW ? 10 : 70 }, () => { const s = R() < 0.6; return [s ? r(W, E) : E - R() * 0.25, f + 0.005, s ? (R() < 0.5 ? N + R() * 0.18 : S - R() * 0.18) : r(N, S), R() * 6, [r(0.008, 0.05), r(0.004, 0.016), r(0.008, 0.04)], 0.25]; }), g, 'spall');
+  flakes(M.conc, Array.from({ length: LOW ? 10 : 70 }, () => { const s = R() < 0.6; return [s ? r(W, E) : E - R() * 0.25, f + 0.005, s ? (R() < 0.5 ? N + R() * 0.18 : S - R() * 0.18) : r(N, S), R() * 6, [r(0.008, 0.05), r(0.004, 0.016), r(0.008, 0.04)], 0.25]; }), g, 'spall');
   web(E - 0.01, top - 0.01, N + 0.01, -1, 1, 0.5, g); web(W + 0.12, top - 0.09, S - 0.08, 1, -1, 0.4, g); web(E - 0.01, top - 0.01, S - 0.01, -1, -1, 0.36, g); web(hx - 0.55, sy - 0.02, S - 0.01, 1, -1, 0.16, g);
   scan('painted_wooden_chair_02', hx - 0.42, f, hz - 0.42, 3.02, 0.92, IN); scan('hanging_industrial_lamp', hx - 0.36, top - 0.62, hz - 0.1, 0.4, 0.42, IN); scan('metal_jerrycan', hx + 0.95, f, hz + 0.86, 0.5, 0.85, IN); scan('wooden_crate_02', hx - 0.02, f, hz + 0.95, 0.12, 0.55, IN); return g; }
 export { fit };

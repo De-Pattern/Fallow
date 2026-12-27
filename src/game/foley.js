@@ -141,15 +141,29 @@ for (const o of MTH) o.field = () => ['[F] take one: it goes on the end of a pip
   FO.saw = thing('saw', { name: 'a saw, stuck fast in a stump', mat: 'tine', size: 0.9, mesh: h.g, pos: B.hand, r: 0.32, verbs: 'srb', saw: 1, d: { ring: 0.6 } }); FO.sawH = h; }
 
 // ---- the tarn
-const ICE = { y: TARN.y + 0.035, n: 0, N: 2600, q: [], strain: 0, groan: 6, after: 0 }, TX = TARN.x, TZ = TARN.z; U.clear.value[12].set(TX, TZ, TARN.r + 2);
-{ const S = 1024, t = tex(S, S, (g, w, h) => {
-    const gr = g.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, w / 2); gr.addColorStop(0, '#3f4c50'); gr.addColorStop(0.65, '#66757a'); gr.addColorStop(0.93, '#8d9a9c'); gr.addColorStop(1, '#c3cbcb'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 900; i++) { const r = 4 + 60 * hash(i, 3) ** 3; g.fillStyle = 'rgba(' + (hash(i, 4) < 0.5 ? '225,236,238' : '58,82,90') + ',' + (0.03 + 0.06 * hash(i, 5)) + ')'; g.beginPath(); g.ellipse(hash(i, 1) * w, hash(i, 2) * h, r, r * (0.4 + 0.6 * hash(i, 6)), hash(i, 7) * 3, 0, 7); g.fill(); }
-    for (let i = 0; i < 700; i++) { g.fillStyle = 'rgba(240,248,250,' + (0.15 + 0.5 * hash(i, 8)) + ')'; g.beginPath(); g.arc(hash(i, 9) * w, hash(i, 10) * h, 0.6 + 2.2 * hash(i, 11) ** 2, 0, 7); g.fill(); }
-    for (let i = 0; i < 16; i++) { let x = hash(i, 12) * w, y = hash(i, 13) * h, a = hash(i, 14) * 6.3; g.strokeStyle = 'rgba(232,243,246,' + (0.2 + 0.35 * hash(i, 15)) + ')'; g.lineWidth = 0.7 + 1.6 * hash(i, 16); g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 14; k++) { a += (hash(i, k + 20) - 0.5) * 0.9; x += Math.cos(a) * 34; y += Math.sin(a) * 34; g.lineTo(x, y); } g.stroke(); } });
-  t.colorSpace = THREE.SRGBColorSpace;
-  const geo = new THREE.CircleGeometry(1, 72), p = geo.attributes.position; for (let i = 1; i < p.count; i++) { const a = Math.atan2(p.getY(i), p.getX(i)), r = TARN.r * (1 + 0.03 * Math.sin(a * 5 + 1) + 0.02 * Math.sin(a * 11) + 0.012 * Math.sin(a * 23 + 2)); p.setXY(i, Math.cos(a) * r, Math.sin(a) * r); } geo.rotateX(-Math.PI / 2);
-  ICE.mesh = mesh(geo, SM({ map: t, color: 0xb9c0c0, roughness: 0.3, metalness: 0, envMapIntensity: 0.55 }), TX, ICE.y, TZ, scene, false);
+const ICE = { y: TARN.y + 0.035, n: 0, N: 2600, q: [], strain: 0, groan: 6, after: 0 }, TX = TARN.x, TZ = TARN.z; U.clear.value[12].set(TX, TZ, TARN.r + 0.5);
+// The ice runs in under the bank, so its edge is wherever the earth happens to come up through it. What is seen is inside it: dark clear ice with the bed gone from sight, old cracks standing
+// down through it as pale sheets (each looked for at several depths, so they lean as one walks), strings of bubbles stopped where they rose, cloudy ice toward the rim, scoured snow on top
+const ICEM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2, metalness: 0, envMapIntensity: 0.9 });
+ICEM.onBeforeCompile = sh => { sh.uniforms.snowAmt = U.snow; sh.vertexShader = 'varying vec3 vIw;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vIw=(modelMatrix*vec4(transformed,1.)).xyz;');
+  sh.fragmentShader = `varying vec3 vIw; uniform float snowAmt; float iR=.2, iMir=.5; vec3 iN=vec3(0.,1.,0.);
+    float ih(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+    float in2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(ih(i),ih(i+vec2(1.,0.)),f.x),mix(ih(i+vec2(0.,1.)),ih(i+1.),f.x),f.y); }
+    float iff(vec2 p){ return in2(p)*.5+in2(p*2.03+7.1)*.25+in2(p*4.1+3.7)*.125+in2(p*8.3+1.9)*.0625; }
+    // how near the nearest crack is: the line between two cells whose walls wander
+    float crk(vec2 p, float w){ p+=.5*(vec2(iff(p*.9),iff(p*.9+31.))-.47); vec2 g=floor(p),f=fract(p); float a=9.,b=9.; for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 o=vec2(float(i),float(j)), c=o+vec2(ih(g+o),ih(g+o+57.))-f; float d=dot(c,c); if(d<a){ b=a; a=d; } else if(d<b) b=d; } return 1.-smoothstep(0.,w,sqrt(b)-sqrt(a)); }
+    ` + sh.fragmentShader.replace('#include <map_fragment>', `{
+      vec2 p=vIw.xz, c=p-vec2(${TX.toFixed(2)},${TZ.toFixed(2)}); vec3 V=normalize(cameraPosition-vIw); vec2 lean=V.xz/max(V.y,.3); float gd=length(cameraPosition-vIw), px=clamp(gd*.004,.0,.08);
+      float rim=smoothstep(4.2,8.4,length(c)+(iff(p*.8+4.)-.47)*3.6), cloud=iff(p*.55+9.);
+      vec3 deepc=mix(vec3(.012,.022,.024),vec3(.03,.052,.054),cloud*1.2);
+      float sheets=0., fine2=0.; for(int k=0;k<5;k++){ float z=float(k)*.045; vec2 q=p-lean*z+vec2(z*.35,-z*.2); float s=1.-float(k)*.17; sheets+=crk(q*.34,.012+px*.34+.01*float(k))*s*.24*smoothstep(.25,.6,iff(q*1.3+2.)); } fine2=crk(p*1.25+17.,.012+px*1.2)*smoothstep(.42,.66,iff(p*.7+51.));
+      float bub=0.; for(int k=0;k<4;k++){ float z=.03+float(k)*.05; vec2 q=(p-lean*z)*(7.+float(k)*2.); vec2 i=floor(q); float r=ih(i+float(k)*13.); vec2 o=fract(q)-.5-.5*(vec2(ih(i+3.),ih(i+8.))-.5); float R=.05+.2*r*r; bub+=step(.72,r)*smoothstep(.46,.62,iff(i*.13))*(1.-smoothstep(R*.75,R,length(o)))*(.35+.5*smoothstep(R*.3,R,length(o)))*(1.-float(k)*.2); }
+      float scour=smoothstep(.5,.62,iff(p*vec2(1.1,2.3)+19.)+.16*iff(p*9.)+rim*.12-.03), frost=in2(p*170.)*.5+in2(p*61.)*.5; float snow=clamp(max(scour*.62*(.55+.6*frost),smoothstep(.3,.75,snowAmt*1.25+iff(p*.9+70.)*.5-.1)*snowAmt*1.2),0.,1.);
+      vec3 col=deepc; col=mix(col,vec3(.17,.215,.22)*(.75+.5*cloud),rim*.72); col+=vec3(.42,.5,.51)*sheets*(1.-rim*.4); col=mix(col,vec3(.4,.47,.48),bub*.6*(1.-rim*.5)); col=mix(col,vec3(.5,.56,.57),fine2*.5); col=mix(col,vec3(.56,.6,.61)*(.8+.3*frost),snow);
+      float silt=smoothstep(.55,.9,rim+iff(p*3.1+5.)*.5-.2); col=mix(col,col*vec3(.62,.55,.45),silt*.55);
+      vec2 nx=(vec2(in2(p*2.1),in2(p*2.1+9.))-.5)*.05+(vec2(in2(p*26.),in2(p*26.+5.))-.5)*(.03+.3*snow)*(1.-smoothstep(4.,14.,gd)); iN=normalize(vec3(nx.x,1.,nx.y)); iR=mix(mix(.07,.3,rim),.85,snow); iR=max(iR,fine2*.4); iMir=(1.-snow)*mix(.85,.35,rim); diffuseColor.rgb=col; }`)
+    .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=iR;').replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(iN,0.)).xyz);').replace('#include <opaque_fragment>', '#include <opaque_fragment>\n gl_FragColor.a=1.-iMir*.9;'); };
+{ ICE.mesh = mesh(new THREE.CircleGeometry(TARN.r + 2.2, 48).rotateX(-Math.PI / 2), ICEM, TX, ICE.y, TZ, scene, false);
   const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(ICE.N * 6), 3).setUsage(THREE.DynamicDrawUsage)); cg.setDrawRange(0, 0); ICE.lines = new THREE.LineSegments(cg, new THREE.LineBasicMaterial({ color: 0xa9bcc2, transparent: true, opacity: 0.4, depthWrite: false })); ICE.lines.frustumCulled = false; scene.add(ICE.lines);
   for (let i = 0; i < 9; i++) { const a = i * 0.7 + 0.35 * hash(i, 3), r = TARN.r + 0.1 + 0.5 * hash(i, 4), x = TX + Math.cos(a) * r, z = TZ + Math.sin(a) * r, big = i % 3 === 0, h = holder(big ? 'ice_slab' : 'ice_shard_0' + (1 + i % 4), x, groundH(x, z) - 0.01, z, hash(i, 5) * 6.3, big ? 1.2 : 1.3); h.g.rotation.x = 0.18 * (hash(i, 8) - 0.5);
     if (!big) thing('shard' + i, { name: 'a shard of ice', mat: 'ice', size: 0.5 + 0.4 * hash(i, 6), mesh: h.g, dyn: 0, pos: new V3(x, groundH(x, z) + 0.08, z), r: 0.18, verbs: 'srb', take: { name: 'shard of ice', mat: 'ice', size: 0.4, role: 'bar' } }); } }

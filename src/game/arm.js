@@ -62,7 +62,25 @@ function flesh(dt, t, holding) { const A0 = AR, a = A0.cur || 'idle', c = A0.cur
   // the other hand, when it has nothing to hold: it cups with the first at the mouth, steadies what is tied or taken, scoops
   const free = !REC.held, two = (a === 'carry' && G.carryB && G.carryB.size > 0.42 && free) || free && (a === 'blow' || a === 'tie' || a === 'scoop' || a === 'plunge' || (a === 'take' && o0() && (o0().size || 0) > 0.7)); A0.two = (A0.two || 0) + ((two ? 1 : 0) - (A0.two || 0)) * (1 - Math.exp(-dt * 14)); LH.g.visible = A0.two > 0.03; if (LH.g.visible) { const k = A0.two; P1.copy(RH.wrist); P1.x = a === 'blow' ? -P1.x + 0.02 : a === 'carry' && A0.carW ? 2 * A0.carW.x - P1.x : P1.x - 0.17; P1.y -= 0.01; P2.set(-0.3, -0.52, -0.3).lerp(P1, k); _q.copy(RH.q); _q.y *= -1; _q.z *= -1; LH.aim(P2, _q, EL); LH.set(a === 'tie' ? 'pinch' : a === 'take' ? 'open' : 'cup', 'wide', a === 'take' ? clamp((u - 0.26) / 0.14, 0, 1) : 0); LH.update(dt, t); } }
 const X1 = new V3(1, 0, 0), o0 = () => G.target;
-function updateArm(dt, t) { if (G.armSlow) dt *= G.armSlow; SF.t += dt; const A0 = AR, tool = G.tool, o = G.target, holding = tool === 1 && (hasStick() || G.mallet || (G.beater && G.beater())) ? 1 : tool === 2 && G.hasBow ? 2 : 0; stick.visible = holding === 1; bow.visible = holding === 2; if (G.panel || G.photo || G.handsBusy || !G.started) { arm.visible = false; A0.act = 'idle'; return; }
+// ---------- the lighter. It is held as one is held over a candle: lying across the fingers with the palm down, its nozzle toward the wick and a little below the level, the thumb on the
+// wheel. dream.js says what is wanted in G.flint: { at: the wick, far: how far the hand has come to it (0 to 1), lift: metres above, grip: how closed, press: the thumb come down, obj: the
+// lighter, held: how much it is in the hand (0: where it lies, lp and lq) }. The lighter's own up is the hand's -x, its lever side is toward the wrist.
+const LT = { p: new V3(-0.0053, -0.0533, -0.1133), q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new V3(0, 0, 1), new V3(-1, 0, 0), new V3(0, -1, 0))), s: new V3(-0.006, 0.078, 0), dip: 0.3, roll: 0.62 }, LF = new V3(), LR = new V3(), LQ = new THREE.Quaternion(), LQ2 = new THREE.Quaternion(), LW = new V3(), LC = new V3(), LCQ = new THREE.Quaternion();
+function flint(dt, t) { const f = G.flint, A0 = AR; hand.visible = false; arm.visible = true; A0.act = 'idle'; A0.cur = 'light'; A0.t = 9;
+  // the way in: level, from the walker to the wick, turned a little so that the arm comes in from the right
+  if (!f.set) { f.set = 1; LF.set(f.at.x - P.x, 0, f.at.z - P.z).normalize(); f.fwd = LF.clone(); } LF.copy(f.fwd).applyAxisAngle(_up, 0.24); LR.crossVectors(LF, _up).normalize();
+  const cd = Math.cos(LT.dip), sd = Math.sin(LT.dip), n = LC.copy(LR).multiplyScalar(-cd).addScaledVector(_up, -sd), y = LW.copy(_up).multiplyScalar(cd).addScaledVector(LR, -sd); _m.makeBasis(n.negate(), y, LF.negate()); LQ.setFromRotationMatrix(_m); n.negate(); LQ.multiply(LQ2.setFromAxisAngle(X1, LT.roll));   // and rolled over, the back of the hand away, so that the thumb is where he can see it
+  // the nozzle beside the wick, just clear of the wax
+  P1.copy(f.at).addScaledVector(n, -0.011 - (f.back || 0)); P1.addScaledVector(f.fwd, -0.004); P1.y += 0.006 + (f.lift || 0); if (f.lay > 0) { LW.copy(LT.s).applyQuaternion(f.lq).add(f.lp); LW.y += 0.016; LW.y -= P1.y; LW.x -= P1.x; LW.z -= P1.z; P1.addScaledVector(LW, f.lay); } camera.worldToLocal(P1); Q1.copy(camera.quaternion).invert().multiply(LQ);
+  P2.copy(LT.s).applyQuaternion(LT.q).add(LT.p).applyQuaternion(Q1); P1.sub(P2); { const L = P1.length(); if (L > 0.74) P1.multiplyScalar(0.74 / L); }
+  const k = f.far; P2.copy(REST).lerp(P1, k); P2.y += 0.05 * Math.sin(k * Math.PI); P2.x += 0.0008 * Math.sin(t * 2.1); P2.y += 0.0007 * Math.sin(t * 1.7 + 1); if (f.press) P2.y -= 0.0015 * f.press; Q2.setFromEuler(_eu.set(0.5, 0.15, -0.25)).slerp(Q1, ease(clamp(k * 1.5, 0, 1)));
+  const nar = G.narrow === undefined ? 1 : G.narrow; RH.aim(P2, Q2, P1.set(ELBOW.x * (0.5 + 0.5 * nar), ELBOW.y, ELBOW.z)); if (f.grip < 1) RH.set('open', 'light', f.grip); else RH.set('light', 'lit', f.press || 0); RH.update(dt, t); A0.palm = RH.palm; G.palm = null; A0.pos.copy(P2); A0.rot.setFromQuaternion(Q2, 'YXZ'); A0.curl = 0.8; if (LH.g.visible) LH.g.visible = false; A0.two = 0;
+  // and what is in it: from where it lay into the fingers
+  const o = f.obj; if (o) { if (o.parent !== arm) arm.add(o); LC.copy(LT.p).applyQuaternion(RH.q).add(RH.wrist); LCQ.copy(RH.q).multiply(LT.q); if (f.held < 1) { LW.copy(f.lp); camera.worldToLocal(LW); LQ2.copy(camera.quaternion).invert().multiply(f.lq); LC.lerpVectors(LW, LC, f.held); LCQ.copy(LQ2.slerp(LCQ, f.held)); } o.position.copy(LC); o.quaternion.copy(LCQ); }
+  A0.tip.copy(RH.tip); camera.localToWorld(A0.tip); }
+const _eu = new THREE.Euler(0, 0, 0, 'YXZ');
+function updateArm(dt, t) { if (G.armSlow) dt *= G.armSlow; SF.t += dt;
+  if (G.flint && AR.real && !G.photo) { const f = G.flint, go = f.far > 0 && f.want ? 1 : 0; camera.getWorldDirection(_e); LC.copy(f.at).sub(camera.position); const d = LC.length(), to = LC.dot(_e) / d, need = go && to > 0.75 ? clamp(d + AR.lean - 0.6, 0, 1.3) : 0; AR.lean += (need - AR.lean) * (1 - Math.exp(-dt * (need > AR.lean ? 7 : 5))); if (AR.lean < 0.002) AR.lean = 0; G.lean = AR.lean; AR.leanN = AR.lean; stick.visible = bow.visible = false; return flint(dt, t); } if (!hand.visible) hand.visible = true; const A0 = AR, tool = G.tool, o = G.target, holding = tool === 1 && (hasStick() || G.mallet || (G.beater && G.beater())) ? 1 : tool === 2 && G.hasBow ? 2 : 0; stick.visible = holding === 1; bow.visible = holding === 2; if (G.panel || G.photo || G.handsBusy || !G.started) { arm.visible = false; A0.act = 'idle'; return; }
   A0.t += dt; const u = A0.dur ? clamp(A0.t / A0.dur, 0, 1) : 1, W = A0.want, R = A0.wantR; let curl = holding ? 0.95 : 0.25, show = holding > 0, k;
   W.copy(holding ? HELD : REST); R.set(holding ? 0.25 : 0.5, 0.15, -0.25);
   // the body goes with the hand: what is too far for an arm is leaned to
@@ -105,6 +123,6 @@ function updateArm(dt, t) { if (G.armSlow) dt *= G.armSlow; SF.t += dt; const A0
   // where the finger ends are, in the world, for whoever wants to know
   A0.tip.set(0, 0, -0.14).applyQuaternion(_q).add(A0.pos); camera.localToWorld(A0.tip); }
 
-AR.stick = stick;
+AR.stick = stick; AR.LT = LT;
 const lookAt = o => { if (o) surface(o); };
-export { AR as ARM, arm as armGroup, updateArm, start as armDo, lookAt };
+export { LT as LIGHTER_IN_HAND, AR as ARM, arm as armGroup, updateArm, start as armDo, lookAt };

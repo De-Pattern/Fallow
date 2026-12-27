@@ -14,7 +14,7 @@ import { wxPatch } from '../world/uniforms.js';
 import { share } from '../world/assets.js';
 import { worn } from '../world/worn.js';
 import { pictures } from '../world/paper.js';
-import { leaves as fallen, papers, web, many, strip as peel, Kit } from '../world/trim.js';
+import { leaves as fallen, papers, web, many, strip as peel, Kit, flakes } from '../world/trim.js';
 import { addObj, colliders, zones, walls } from '../world/things.js';
 import { groundH, STEP_AS } from '../world/land.js';
 import { sstep, fbm } from '../core/util.js';
@@ -451,7 +451,7 @@ function oddments(h, inner) { const M = oddMats(), R = L.rng(3300 + h.n), q = (a
       if (r.wl === 'paper') for (let i = 0; i < (low() ? 1 : 4); i++) { const u = q(sd0.u0 + 0.2, sd0.u1 - 0.2), y = r.f + (i === 0 ? r.c - r.f - q(0.02, 0.3) : q(1, 2.2)); if (!free(u) || hs.some(o => u > o.u0 - 0.4 && u < o.u1 + 0.4)) continue; const p = PT(sd0.ax, sd0.at + sd0.n * 0.004, u, y), sw = q(0.08, 0.3), sl = q(0.15, 0.55), sc = Math.min(q(0.3, 1.2), 0.17 / sl); if ((r.pics || []).some(o => o[0] === s && Math.abs(o[1] - u) < o[2] + sw / 2 + 0.03)) continue; peel(K, 'strip', 'back', p[0], p[1], p[2], sd0.ax === 'x' ? sd0.n : 0, sd0.ax === 'x' ? 0 : sd0.n, sw, sl, sc, US.paper); } }
     if (!low()) for (const [x, z, sx, sz] of [[r.x0, r.z0, 1, 1], [r.x1, r.z1, -1, -1], [r.x1, r.z0, -1, 1]]) if (R() < 0.6) { const w = web(x + sx * 0.004, r.c - 0.006, z + sz * 0.004, sx, sz, q(0.25, 0.6), g); w.material = M.web || (M.web = share(indoor(w.material.clone()))); }
     if (/front|living|den|bed|child/.test(r.id)) for (let i = 0; i < 5; i++) pp.push([q(r.x0 + 0.3, r.x1 - 0.3), r.f + 0.005, q(r.z0 + 0.3, r.z1 - 0.3), 0.8]); }
-  K.done({ strip: M.strip, back: M.back, plate: M.plate, flex: M.flex }, g, { noShadow: 1 }); const l = fallen(lv, g, M.leaf), p = papers(pp, g, M.sheet); void l; void p; many(new THREE.BoxGeometry(1, 1, 1), M.white, cr, g, 'plaster'); many(wool(), M.wool, wo, g, 'wool'); many(new THREE.SphereGeometry(0.031, 12, 9), M.bulb, bulbs, g, 'bulbs'); }
+  K.done({ strip: M.strip, back: M.back, plate: M.plate, flex: M.flex }, g, { noShadow: 1 }); const l = fallen(lv, g, M.leaf), p = papers(pp, g, M.sheet); void l; void p; flakes(M.white, cr, g, 'plaster'); many(wool(), M.wool, wo, g, 'wool'); many(new THREE.SphereGeometry(0.031, 12, 9), M.bulb, bulbs, g, 'bulbs'); }
 
 // ---------- the parts
 const LOTS = L.LOTS.filter(l => l.enter); for (const l of LOTS) L.TAKEN.add('lot' + l.n);
