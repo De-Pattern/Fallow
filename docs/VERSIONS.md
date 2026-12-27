@@ -56,4 +56,12 @@ From 0.42 there is a Mac app as well (`docs/MAC.md`): `.github/workflows/mac.yml
 
 From 0.12 there is an Android app as well (`docs/ANDROID.md`). It is built by `.github/workflows/android.yml` and signed on the owner's machine: a tag leaves it unsigned on the pre-release android-unsigned; `node tools/android-sign.mjs sign` with the key makes the app and `android/signed/<version>.bin`, and pushing that file puts the app on the release.
 
+## Going back from 0.47 to 0.45
+
+0.45 is the version before this one that people had. It is kept as the tag `v0.45`, the branch `table`, its files on the release `v0.45` (Windows, Mac, Android), and all five files, with Gumroad's page as it was, in a folder on the owner's machine (`Documents/Fallow-way-back/0.45`; the iPhone and browser files are kept nowhere else).
+
+- For one person: put the 0.45 file in place of the new one. On Android the older app does not install over the newer: the newer has to be taken off first, and its kept game goes with it, so take the game out as a file from the Esc menu before.
+- For everybody: do not move `main` backwards. Put 0.45's files on top of it as a new commit with a higher number (0.47.1 in both `package.json` files and a line above), then tag it as any other release: `git checkout main`, `git rm -rq .`, `git checkout v0.45 -- .`, the number, `git commit`. The browser page, the Android app (which installs over 0.47 because its number is higher) and the stores follow as always.
+- A game kept in 0.45 opens in 0.47. So does one kept in 0.47, even one kept down in the tunnels, open in 0.45: the walker comes out on the ground above with the day and everything in the bag (tried, 26 December 2026).
+
 The next build is 0.48.
