@@ -110,7 +110,7 @@ function broadleaf() { const geos = [], leaves = [], H = RR(9, 13);
 
 // a plant for further off: a blade of grass as one long triangle, anything else simplified by collapsing its edges
 const THIN = new Map();
-function thinned(g) { if (THIN.has(g)) return THIN.get(g); let out = g; if (g.userData.far) { out = new THREE.BufferGeometry(); for (const k in g.attributes) out.setAttribute(k, g.attributes[k]); out.setIndex(g.userData.far); }
+function thinned(g) { if (THIN.has(g)) return THIN.get(g); let out = g; if (g.userData.farGeo) out = thinned(g.userData.farGeo); else if (g.userData.far) { out = new THREE.BufferGeometry(); for (const k in g.attributes) out.setAttribute(k, g.attributes[k]); out.setIndex(g.userData.far); }
   else { const ix = g.index ? Uint32Array.from(g.index.array) : Uint32Array.from({ length: g.attributes.position.count }, (_, i) => i), P = g.attributes.position, xyz = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { xyz[i * 3] = P.getX(i); xyz[i * 3 + 1] = P.getY(i); xyz[i * 3 + 2] = P.getZ(i); }
     try { const want = Math.max(36, Math.floor(ix.length * 0.16 / 3) * 3); let [r] = MeshoptSimplifier.simplify(ix, xyz, 3, want, 0.25, ['Prune']); if (r.length > ix.length * 0.45) [r] = MeshoptSimplifier.simplify(ix, xyz, 3, want, 1, ['Prune']); if (r.length >= 12 && r.length < ix.length) { out = new THREE.BufferGeometry(); for (const k in g.attributes) out.setAttribute(k, g.attributes[k]); out.setIndex(new THREE.BufferAttribute(new Uint32Array(r), 1)); } } catch (e) { console.warn('not simplified', e); } }
   THIN.set(g, out); return out; }
@@ -216,7 +216,9 @@ const leafSkin = () => { const W = 256, H = 256, D = new Uint8ClampedArray(W * H
   // grass: dry and tall in the open, short and green everywhere, and a coarse ring further out so the edge is never seen
   for (let v = 0; v < 2; v++) layer(G1(tuft(11, 0.8, 0.014, 0.2, 0.5, 0x5a5230, 0xb9a878, 0.35)), { n: 15000, win: W * 1.1, sc: [0.6, 1.3], freq: 0.06, lo: 0.34, hi: 0.6, wood: -0.25, marsh: 0.1, seedOff: 3, t0: 0x8f8f78, t1: 0xfff2d0, snow: 1.6 });
   for (let v = 0; v < 2; v++) layer(G1(tuft(14, 0.3, 0.02, 0.17, 0.6, 0x222c14, 0x71803e, 0)), { n: 19000, win: W * 0.9, sc: [0.6, 1.4], freq: 0.11, lo: 0.16, hi: 0.4, wood: 0.1, seedOff: 11 + v * 23, t0: 0x8a9a80, t1: 0xe8e6b8, snow: 3 });
-  layer(G1(tuft(8, 0.75, 0.035, 0.5, 0.5, 0x4c4628, 0xa89868, 0)), { n: 26000, win: 130, fade: 0.4, sc: [0.9, 1.5], freq: 0.06, lo: 0.34, hi: 0.6, wood: -0.25, marsh: 0.1, seedOff: 3, t0: 0x8f8f78, t1: 0xf2e6c4, snow: 1.6 });
+  // the grass that carries the eye: broad blades far off, where nothing finer would be seen; close by, three times as many and as narrow as grass is
+  const wide = tuft(8, 0.75, 0.035, 0.5, 0.5, 0x4c4628, 0xa89868, 0), fine = tuft(Q.name === 'low' ? 12 : 26, 0.75, 0.0105, 0.42, 0.55, 0x4c4628, 0xa89868, Q.name === 'low' ? 0 : 0.14); fine.userData.farGeo = wide;
+  layer(G1(fine), { n: 26000, win: 130, fade: 0.4, sc: [0.9, 1.5], freq: 0.06, lo: 0.34, hi: 0.6, wood: -0.25, marsh: 0.1, seedOff: 3, t0: 0x8f8f78, t1: 0xf2e6c4, snow: 1.6 });
   // reeds where water stands
   layer(G1(tuft(9, 1.9, 0.03, 0.3, 0.16, 0x3a4022, 0x9c9462, 0.7)), { n: 9000, win: 90, sc: [0.7, 1.25], freq: 0.2, lo: 0.75, hi: 0.95, marsh: 1.25, seedOff: 71, bend: 0.5, t0: 0x9a9a80, t1: 0xfff0c8, snow: 0.6 });
   { const [cane, leaf] = bramble(); layer([[cane, blade], [leaf, leafSkin()]], { n: 1500, win: 100, sc: [0.8, 1.7], freq: 0.05, lo: 0.6, hi: 0.72, wood: 0.5, seedOff: 130, bend: 0.25, snow: 2 }); }

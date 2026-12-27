@@ -9,6 +9,7 @@ import MAN from '../../assets/manifest.json';
 import { Q } from '../core/quality.js';
 import { wxPatch } from './uniforms.js'; import { drape } from './cloth.js';
 import { worn, lite } from './worn.js';
+import { plume } from './plume.js';
 
 const BASE = import.meta.env.BASE_URL + 'scan/', bar = typeof document !== 'undefined' ? document.getElementById('load') : null;
 let done = 0, total = 0; const failed = [];
@@ -57,7 +58,7 @@ function lateModels(fn) { LATE.fns.push(fn); for (const id of MAN.props || []) i
 // the island's models (listed under "isle" in the manifest) are never fetched until something asks for them by name; so may any other made model be asked for early. Resolves to the model, or to null if there is no such file listed
 const ASKED = new Map(), isIsle = id => (MAN.isle || []).includes(id), listed = id => ['isle', 'props', 'made', 'whole', 'site'].some(k => (MAN[k] || []).includes(id));
 function askModel(id, tries = 2) { const k = 'made_' + id; if (MODELS[k] || !listed(id)) return Promise.resolve(MODELS[k] || null); if (ASKED.has(id)) return ASKED.get(id); const i = LATE.list.indexOf(id); if (i >= 0) LATE.list.splice(i, 1);
-  const p = lim(() => gl.loadAsync(fileOf(id))).then(g => { if (MODELS[k]) return MODELS[k]; MODELS[k] = tame(g, id); if (g.animations && g.animations.length) CLIPS[k] = g.animations; if (i >= 0) { LATE.got++; for (const f of LATE.fns) { try { f(id); } catch (e) { console.warn('made ' + id, e); } } } return MODELS[k]; }).catch(async e => { if (tries > 0) { await new Promise(r => setTimeout(r, 1500)); ASKED.delete(id); return askModel(id, tries - 1); } console.warn('made ' + id + ' did not come', e); return null; }); ASKED.set(id, p); return p; }
+  const p = lim(() => gl.loadAsync(fileOf(id))).then(g => { if (MODELS[k]) return MODELS[k]; MODELS[k] = plume(tame(g, id), id); if (g.animations && g.animations.length) CLIPS[k] = g.animations; if (i >= 0) { LATE.got++; for (const f of LATE.fns) { try { f(id); } catch (e) { console.warn('made ' + id, e); } } } return MODELS[k]; }).catch(async e => { if (tries > 0) { await new Promise(r => setTimeout(r, 1500)); ASKED.delete(id); return askModel(id, tries - 1); } console.warn('made ' + id + ' did not come', e); return null; }); ASKED.set(id, p); return p; }
 for (const id of MAN.hdris) jobs.push(track(lim(() => hl.loadAsync(`${BASE}hdr/${id}.hdr`)), id).then(t => { if (t) { t.mapping = THREE.EquirectangularReflectionMapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = THREE.RepeatWrapping; HDR[id] = t; } }));
 // ground layers are packed into two array textures: colour with height in alpha, and normal.xy with roughness and occlusion
 const GS = Q.tex, GROUND = { n: MAN.ground.length, ids: MAN.ground, alb: null, nrm: null };

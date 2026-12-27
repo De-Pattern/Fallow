@@ -1,5 +1,6 @@
 // The sea: one sheet of the game's own water all round the country and the island, tilted by wind and rain and by whatever touches it, as the pond is. Three places on the
 // crossing where it is suddenly clear, and far down in each a dead tree bigger than any on land. Near both shores, things that stand out of the shallows.
+import { stakes, pole, sign, crown } from '../world/finds.js';
 import { reedIsland } from './reeds.js';
 import * as THREE from 'three';
 import { Q } from '../core/quality.js';
@@ -9,7 +10,7 @@ import { wavy, drop, splash } from '../world/ripples.js';
 import { addObj } from '../world/things.js';
 import { SEA_Y, EDGE, ISLE, DOCKS, groundH, region, depth } from '../world/land.js';
 import { P } from '../game/state.js';
-import { part, model, node, rest } from './index.js';
+import { part, model, rest } from './index.js';
 import { beds, BED, GLSL, VERT, sheet } from './swell.js';
 
 // ---------- the clear places: [x, z, how far across]
@@ -66,11 +67,13 @@ function ring(x, z, size, hard) { if (region(x, z) !== 'sea') return false; drop
 
 // ---------- things standing out of the shallows near each shore: fence posts with a strand of wire, the top of a road sign, a pole's crossarm, a hump of reeds, the crown of a dead tree
 const KINDS = [['stake_row', [2.6, 1.1, 0.3], 'wood', 0.7, 'fence posts in the water', 1.6, 2.6], ['sign_top', [0.7, 0.9, 0.1], 'metal', 0.5, 'a road sign, drowned', 1.2, 4], ['pole_top', [2.2, 3.1, 0.4], 'wood', 1.6, 'a pole standing in the sea', 2, 9], ['reed_island', [2.2, 1.5, 2.2], 'reed', 1.2, 'reeds on a hump of mud', 0.2, 1.2], ['dead_crown', [3.4, 4.2, 3.4], 'wood', 1.4, 'the top of a dead tree', 2.5, 7]];
+// each kind is made three times over and shared out, turned each its own way
+const MADE = {}; function standing(kind, n) { const L = MADE[kind] || (MADE[kind] = []), i = n % (kind === 'sign_top' ? 1 : 3); if (!L[i]) L[i] = kind === 'stake_row' ? stakes(i) : kind === 'pole_top' ? pole(i) : kind === 'dead_crown' ? crown(i) : 1; if (kind === 'sign_top') return sign(model('road_sign', [0.78, 0.7, null])); return L[i].clone(); }
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // places round a shore where the water is as deep as a kind wants: walked outward along rays from the land until the depth fits
 function scatter(g, n, seed, cx, cz, r0, r1, keepOff) { const R = rng(seed); let made = 0; for (let tries = 0; tries < n * 14 && made < n; tries++) { const k = KINDS[Math.floor(R() * KINDS.length)], a = R() * 6.2832, want = k[5] + R() * (k[6] - k[5]); let hit = null;
     for (let r = r0; r < r1; r += 1.5) { const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, d = depth(x, z); if (d >= want) { if (d < want + 3) hit = [x, z]; break; } } if (!hit) continue;
-    if (keepOff.some(([x, z, d]) => Math.hypot(hit[0] - x, hit[1] - z) < d)) continue; const m = k[0] === 'reed_island' ? reedIsland(tries) : node('water_stakes', k[0], k[1]); m.position.set(hit[0], SEA_Y - 0.12, hit[1]); m.rotation.y = R() * 6.2832; m.rotation.z = (R() - 0.5) * (k[0] === 'reed_island' ? 0.02 : 0.16); g.add(m);
+    if (keepOff.some(([x, z, d]) => Math.hypot(hit[0] - x, hit[1] - z) < d)) continue; const m = k[0] === 'reed_island' ? reedIsland(tries) : standing(k[0], made); m.position.set(hit[0], SEA_Y - 0.12, hit[1]); m.rotation.y = R() * 6.2832; m.rotation.z = (R() - 0.5) * (k[0] === 'reed_island' ? 0.02 : 0.16); g.add(m);
     addObj({ name: k[4], mat: k[2], size: k[3], pos: new THREE.Vector3(hit[0], SEA_Y + k[1][1] * 0.5, hit[1]), r: Math.max(0.5, k[1][0] * 0.4), verbs: k[2] === 'reed' ? 'srk' : 'sr', far: 3.4, mesh: m, isle: k[0] === 'reed_island' ? 'reed' : k[0] === 'sign_top' ? 'sheet steel sign' : 'stake' }); made++; } return made; }
 const few = () => Q.name === 'low' ? 0.45 : 1;
 part({ name: 'shallows-main', at: [0, 0], r: 330, build(g) { scatter(g, Math.round(60 * few()), 4101, 0, 0, 250, 450, [[DOCKS.main[0], DOCKS.main[1] + 6, 16]]); } });

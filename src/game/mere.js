@@ -1,6 +1,7 @@
 // M11: water you walk into. The mere: knee-deep, and in it things that belong a mile down. Jellyfish that light when sound reaches them, pale
 // fish with lanterns and too many teeth. Water drummed with the hands (a slap, a cupped hand driven under, a scoop), and a small people of the
 // water who drum on it together in parts that lock: twelve pulses, a bell line, a low part that turns the beat round, a part eight long against them.
+import { bowlOf, bowlTrim } from '../world/finds.js';
 import * as THREE from 'three';
 import { rr, clamp } from '../core/util.js';
 import { MERE, SITES, POND_Y, groundH } from '../world/land.js';
@@ -52,9 +53,9 @@ HOOKS.mouse.push(b => { const o = G.target; if (b !== 0 || !o || !o.water || ove
 HOOKS.key.push(e => (e.code === 'KeyQ' && overWater()) ? stroke({ cup: 0.3, pull: 1 }) : false);
 // ---------- things afloat. A stroke goes out across the water at a walking pace and each thing afloat answers when it gets there: near ones soon, far ones late.
 // So where they float is a rhythm, and pushing them about (walk into them, or E) rewrites it. Upturned, each holds a pocket of air and has a note of its own to strike.
-const WS = 3.1, FLOATS = [], bowl = (r, h, n) => { const pts = []; for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI / 2; pts.push(new THREE.Vector2(Math.max(0.001, Math.sin(a) * r), Math.cos(a) * h)); } return new THREE.LatheGeometry(pts, n || 20); };
-[['an upturned basin', 0.3, 0.14, 'rusty_metal_02', 'metal', 1.5, 0.9], ['an upturned clay bowl', 0.2, 0.12, 'mossy_rock', 'clay', 1.0, 1], ['half a gourd', 0.16, 0.11, 'bark_willow', 'wood', 0.72, 1.1], ['an upturned pail', 0.15, 0.2, 'green_metal_rust', 'iron', 0.9, 0.7], ['an upturned dish', 0.24, 0.06, 'corrugated_iron_02', 'metal', 1.2, 1.3]].forEach(([name, r, h, tex, body, size, tune], i) => {
-  const a = 5.3 + i * 0.52, d = MERE.r * (0.3 + 0.09 * i), x = MERE.x + Math.cos(a) * d, z = MERE.z + Math.sin(a) * d, m = new THREE.Mesh(bowl(r, h), pbr(tex, { rough: 0.8, metal: body === 'metal' || body === 'iron' ? 0.5 : 0, side: THREE.DoubleSide })); m.castShadow = true; m.position.set(x, MERE.y - 0.01, z); scene.add(m);
+const WS = 3.1, FLOATS = [], SHAPE = ['basin', 'clay', 'gourd', 'pail', 'dish'];
+[['an upturned basin', 0.3, 0.14, 'rusty_metal_02', 'metal', 1.5, 0.9], ['an upturned clay bowl', 0.2, 0.12, 'mossy_rock', 'clay', 1.0, 1], ['half a gourd', 0.16, 0.11, 'bark_willow', 'wood', 0.72, 1.1], ['an upturned pail', 0.15, 0.2, 'green_metal_rust', 'iron', 0.9, 0.7], ['an upturned dish', 0.24, 0.06, 'rusty_metal_02', 'metal', 1.2, 1.3]].forEach(([name, r, h, tex, body, size, tune], i) => {
+  const a = 5.3 + i * 0.52, d = MERE.r * (0.3 + 0.09 * i), x = MERE.x + Math.cos(a) * d, z = MERE.z + Math.sin(a) * d, m = new THREE.Mesh(bowlOf(SHAPE[i], r, h), pbr(tex, { rough: 0.8, metal: body === 'metal' || body === 'iron' ? 0.5 : 0, side: THREE.DoubleSide })); m.castShadow = true; bowlTrim(SHAPE[i], m, r, h); m.position.set(x, MERE.y - 0.01, z); scene.add(m);
   const o = addObj({ name, mat: 'water', size, mesh: m, r: r + 0.08, verbs: 's', far: 3.2, world: 1, d: { mat: 'water', size, tune, body, bsize: size * 0.6, bmix: 0.5, ring: 0.8 } }); o.id = 'float' + i; o.pos = m.position;
   const F = { o, m, r, x, z, vx: 0, vz: 0, bob: 0, ph: i * 1.7, seen: 0, heard: 0 }; o.float = F; o.field = () => { const dd = Math.hypot(F.x - P.x, F.z - P.z); return ['[LMB] strike it: it has a note   [E] push it away over the water', (dd.toFixed(2) + ' m').padStart(8) + '  it answers your hand ' + (dd / WS).toFixed(2).padStart(5) + ' s after']; }; FLOATS.push(F); });
 const postMsg = m => post(m);

@@ -121,4 +121,6 @@ function thorn(seed) { const R = dice(seed), p = [], c = [], ix = [], perches = 
       if (R() < 0.75) { const o = out(); spike(a, unit([o[0] + f[0] * 0.35, o[1] + f[1] * 0.35, o[2] + f[2] * 0.35]), 0.008 + 0.012 * R(), max(0.0009, rad * 0.3)); } if (lev === 2 && R() < 0.05) lump(a, 0.0045 + 0.0015 * R()); else if (lev && R() < 0.05) leaf(a, unit([f[0] * 0.5 + (R() - 0.5), -0.4, f[2] * 0.5 + (R() - 0.5)])); } };
   const K = LOW ? 9 : 11; for (let i = 0; i < K; i++) { const a = i * 2.4 + R() * 0.6, l = i % 3 === 2 ? 0.08 + 0.12 * R() : 0.3 + 0.45 * R(); grow([cos(a) * 0.05, -0.08, sin(a) * 0.05], unit([cos(a) * l, 1, sin(a) * l]), 1.55 + 0.6 * R(), 0.011 + 0.006 * R(), 0); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(ix); g.computeVertexNormals(); g.computeBoundingSphere(); return { g, perches }; }
-export { build, thorn, HC };
+// the tools a feathered thing is made with, for the owls (owlbody.js)
+const KIT = { LOW, FINE, mix, cl, ss, dice, lin, blend, atlas, CELLS, grain, MOTT, SHADE, FM, FUZZ, SKIN, Coat, Hairs, tint, cross, unit, flat, tube, ball, norm, onto, smin };
+export { build, thorn, HC, KIT };

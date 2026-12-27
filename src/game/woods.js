@@ -1,5 +1,6 @@
 // M12: a house in the middle of the woods, with no path to it. Splintered, leaning, a tree up through its roof, things hung in the trees
 // round it that the wind plays. Inside it does not agree with its outside: one passage, far longer than the house, and someone at the end of it.
+import { glassy, turned, lid, twigs, cord } from '../world/finds.js';
 import * as THREE from 'three';
 import { rr, clamp } from '../core/util.js';
 import { groundH } from '../world/land.js';
@@ -40,12 +41,12 @@ const doorOut = addObj({ name: 'a door, off one hinge', mat: 'wood', size: 1.6, 
 // ---------- what hangs in the trees round it: bottles, bones, lids, and things tied out of sticks. The wind has them already.
 const HUNG = []; for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283 + RR(-0.2, 0.2), r = RR(5.5, 11), x = WX + Math.cos(a) * r, z = WZ + Math.sin(a) * r, y = groundH(x, z), g = new THREE.Group(); g.position.set(x, y, z); scene.add(g); const lean = RR(-0.16, 0.16), H = RR(3, 3.8);
   const pole = mesh(cyl(0.025, 0.05, H, 5), MAT3.bark || MAT3.wood, 0, H / 2, 0, g); pole.rotation.z = lean; const arm = mesh(cyl(0.012, 0.02, 1.1, 4), MAT3.bark || MAT3.wood, 0.35 - Math.sin(lean) * H, H - 0.25, 0, g); arm.rotation.z = Math.PI / 2 - 0.2; const hx = 0.75 - Math.sin(lean) * H, hy = H - 0.42, L = RR(0.5, 1.2), kind = i % 4;
-  mesh(cyl(0.003, 0.003, L, 3), plank, hx, hy - L / 2, 0, g, false); const sw = new THREE.Group(); sw.position.set(hx, hy - L, 0); g.add(sw); let o = null;
-  if (kind === 0) { const m = mesh(cyl(0.035, 0.04, 0.2, 8), glassM, 0, -0.1, 0, sw, false); mesh(cyl(0.012, 0.014, 0.08, 6), glassM, 0, 0.03, 0, sw, false); o = { name: 'a bottle on a string', mat: 'glass', size: RR(0.3, 0.6), mesh: m, verbs: 'srw' }; }
-  else if (kind === 1) { const b = new THREE.Group(); b.rotation.z = Math.PI / 2; b.position.y = -0.2; sw.add(b); longBone(b, RR(0.28, 0.4), 0.012); o = { name: 'a bone on a string', mat: 'bone', size: RR(0.6, 1), mesh: b.children[0], verbs: 'srw' }; }
-  else if (kind === 2) { const m = mesh(cyl(0.07, 0.07, 0.006, 12), MAT3.steel, 0, -0.07, 0, sw, false); m.rotation.x = Math.PI / 2; o = { name: 'a tin lid on a string', mat: 'metal', size: RR(0.25, 0.45), mesh: m, verbs: 'sr' }; }
+  const sw = new THREE.Group(); sw.position.set(hx, hy - L, 0); g.add(sw); let o = null;
+  if (kind === 0) { const m = mesh(turned('bottle', new THREE.Box3(new V3(-0.037, -0.21, -0.037), new V3(0.037, 0.04, 0.037))), glassy(glassM), 0, 0, 0, sw, false); cord(sw, L, 4, 0.0145, 0.012); o = { name: 'a bottle on a string', mat: 'glass', size: RR(0.3, 0.6), mesh: m, verbs: 'srw' }; }
+  else if (kind === 1) { const b = new THREE.Group(); b.rotation.z = Math.PI / 2; b.position.y = -0.2; sw.add(b); longBone(b, RR(0.28, 0.4), 0.012); cord(sw, L, 5, 0.017, -0.03); o = { name: 'a bone on a string', mat: 'bone', size: RR(0.6, 1), mesh: b.children[0], verbs: 'srw' }; }
+  else if (kind === 2) { const m = mesh(lid(0.07), MAT3.rustflat, 0, -0.07, 0, sw, false); m.rotation.x = Math.PI / 2; cord(sw, L, 2, 0.004, -0.008); o = { name: 'a tin lid on a string', mat: 'metal', size: RR(0.25, 0.45), mesh: m, verbs: 'sr' }; }
   else { // a thing tied out of sticks: three in a triangle, one down the middle, two across
-    const st = (x1, y1, x2, y2) => { const l = Math.hypot(x2 - x1, y2 - y1), m = mesh(cyl(0.006, 0.006, l, 4), MAT3.bark || MAT3.wood, (x1 + x2) / 2, (y1 + y2) / 2, 0, sw, false); m.rotation.z = Math.atan2(y2 - y1, x2 - x1) - Math.PI / 2; return m; }; st(-0.16, -0.36, 0.16, -0.36); st(-0.16, -0.36, 0, -0.02); const m = st(0.16, -0.36, 0, -0.02); st(0, -0.02, 0, -0.5); st(-0.13, -0.2, 0.13, -0.22); o = { name: 'a thing tied out of sticks', mat: 'wood', size: 0.4, mesh: m, verbs: 'sr' }; }
+    const m = twigs(sw, i); cord(sw, L, 3, 0.012, 0.01); o = { name: 'a thing tied out of sticks', mat: 'wood', size: 0.4, mesh: m, verbs: 'sr' }; }
   const ob = addObj(Object.assign({ r: 0.35, far: 3.4, pos: new V3(x + hx * 1, y + hy - L - 0.15, z), world: 1 }, o)); ob.id = 'whang' + i; ob.auto = kind !== 3; HUNG.push({ sw, g, o: ob, ph: R() * 6, k: RR(0.7, 1.3) }); still(g, [sw]); }
 // ---------- inside: far below, so that none of it is the house you saw
 const IY = WY - 45, IX = WX, IZ = WZ, inn = new THREE.Group(); inn.position.set(IX, IY, IZ); scene.add(inn); const CL = 26, CW = 0.85, IH = 2.35;

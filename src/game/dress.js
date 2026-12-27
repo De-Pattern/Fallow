@@ -8,7 +8,7 @@ import { PLACE } from '../world/places.js'; import { kin, kinBare } from './kin.
 
 const HID = new THREE.MeshBasicMaterial({ visible: false }), D = { done: 0, by: {}, skipped: {}, log: [] };
 // a thing's name, and the model that stands for it (a made model unless it starts with '=', which is one of the scans already in the manifest)
-const ALIAS = { 'the fallen bell': 'fallen_bell', 'shell in the silt': 'shell', 'buzzer on the wall': 'buzzer', 'transistor in the rack': 'transistor', 'resin on a pine stump': 'resin_stump', 'a jar': 'jar', 'a plate, set': 'plate', 'thigh bone': 'long_bone',
+const ALIAS = { 'the fallen bell': 'fallen_bell', 'shell in the silt': 'shell', 'buzzer on the wall': 'buzzer', 'transistor in the rack': 'transistor', 'resin on a pine stump': 'resin_stump', 'a jar': 'jar', 'a plate, set': 'plate', 'thigh bone': 'long_bone', 'a bone on a string': 'long_bone',
   'cassette player': '=cassette_player', 'bed frame': '=old_bed_frame', 'wheel rim': '=rusted_wheel_rim_01', dustbin: '=metal_trash_can', 'tin can': '=can_rusted' };
 // not these: the four-track keeps its own; stones and the tall glass are made elsewhere; a thing with no shape of its own has nothing to fit to
 const NOT = new Set(['organ pipe', 'boulder', 'piano string', 'horned skull', 'loose bone', 'washing machine', 'four-track', 'stone', 'flat stone', 'a tall glass', 'loose floorboard', 'pegs, a reel of tape, and heads']);

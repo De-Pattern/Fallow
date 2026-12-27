@@ -30,7 +30,7 @@ vec4 scal(vec3 p){ vec3 i=floor(p),f=p-i,T=vec3(0.); float W=0.,a=9.; for(int x=
 float bub(vec3 p,vec3 v){ vec3 q=p*vec3(23.,31.,23.); q.xz+=vec2(sin(p.y*4.1),cos(p.y*3.3))*.7; vec3 c=floor(q); float k=ih(vec3(c.x,floor(c.y/11.),c.z)); if(k<.80) return 0.; float h=ih(c+5.); if(h<.35) return 0.; vec3 r=c+.5+(vec3(ih(c+9.),h,ih(c+27.))-.5)*.35-q; r-=v*dot(r,v); float R=.09+.20*fract(k*37.)*h, d=length(r); return smoothstep(R,R*.72,d)*(.35+.65*smoothstep(R*.35,R*.85,d)); }
 // a fine grain with no grid to be seen in it: the same noise at two turns
 float grn(vec3 p){ return iv(vec3(p.x*.8-p.z*.6,p.y*.9+p.x*.31,p.x*.6+p.z*.8))*.5+iv(vec3(p.y*.7+p.z*.7,p.x*.84-p.y*.42,p.z*.68-p.y*.61)*2.17+5.)*.32+iv(vec3(p.z,p.x*.53+p.y*.85,p.y*.53-p.x*.85)*4.1+9.)*.18; }
-float iceH(vec3 p,float near){ float a=iv(p*vec3(.55,.9,.55))*.6+iv(p*vec3(1.7,2.6,1.7))*.28; if(near>.01) a+=near*(iv(p*vec3(5.,8.,5.))*.1+iv(p*17.)*.025+iv(p*46.)*.007); return a; }`;
+float iceH(vec3 p,float near){ float a=iv(p*vec3(.55,.9,.55))*.6+iv(p*vec3(1.7,2.6,1.7))*.28; if(near>.01) a+=near*(iv(p*vec3(2.6,1.1,2.6))*.2+iv(p*vec3(5.,8.,5.))*.17+iv(p*17.)*.055+iv(p*46.)*.012); return a; }`;
 function iceMat(near) { const m = thru(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.46, metalness: 0, envMapIntensity: 0.9 }), [0.45, 0.85, 1], 0.55);
   m.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 vIw, vIn;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n { vec4 iq=vec4(transformed,1.); vec3 iv0=objectNormal;\n#ifdef USE_INSTANCING\n iq=instanceMatrix*iq; iv0=mat3(instanceMatrix)*iv0;\n#endif\n vIw=(modelMatrix*iq).xyz; vIn=mat3(modelMatrix)*iv0; }');
     sh.uniforms.rIn = RIN; sh.fragmentShader = 'uniform float rIn; varying vec3 vIw, vIn;\n' + ICE + '\n' + sh.fragmentShader
@@ -42,6 +42,9 @@ function iceMat(near) { const m = thru(new THREE.MeshStandardMaterial({ vertexCo
 vec3 q=vIw+vec3(iv(vIw*1.3),iv(vIw*1.3+9.),iv(vIw*1.3+23.))*.55; float c1=abs(iv(vec3(q.x+q.z*.6,q.y*.16,q.z-q.x*.6)*.42+11.)-.5), c2=abs(iv(vec3(q.x,q.y*.3+q.x*.5,q.z)*1.1+31.)-.5), w1=max(.0035,fwidth(c1)*.8), w2=max(.004,fwidth(c2)*.8); iCr=.8*(1.-smoothstep(0.,w1*1.6,c1))+.5*iN*(1.-smoothstep(0.,w2*1.6,c2)); iCr*=iF*smoothstep(.46,.7,iv(vIw*.17+7.));
    vec3 deep=diffuseColor.rgb*vec3(.62,.84,.92), pale=min(vec3(1.),diffuseColor.rgb*1.08+.04); diffuseColor.rgb=mix(diffuseColor.rgb,mix(deep,pale,smoothstep(.28,.72,b*.55+cl*.45)),.8*max(iF,.35)); diffuseColor.rgb*=1.-.38*clamp(iCr,0.,1.);
    iSn=smoothstep(.5,.82,iG.y+(iv(vIw*.8)-.5)*.42+(iv(vIw*3.1)-.5)*.16*iN); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.86,.89),iSn*.85); }
+if(iN>.01){ float g1=grn(vIw*2.7), g2=grn(vIw*9.3+4.), gu=grn(vIw*vec3(2.6,.8,2.6)+7.), mid=iN*(1.-.6*iQ)*LOWK; vec3 mc=diffuseColor.rgb; float up=iG.y+iT.y*.8;
+  mc*=mix(.66,1.22,smoothstep(.28,.72,g1*.62+g2*.38)); mc=mix(mc,mc*vec3(.42,.58,.68),smoothstep(.46,.26,gu)*.7*(1.-iSn)); mc=mix(mc,vec3(.78,.84,.87)*(.74+.42*g2),smoothstep(.36,.60,up*.62+(g1-.5)*.7+(g2-.5)*.35)*.7);
+  float yb=vIw.y*.9+iv(vIw*vec3(.2,.1,.2))*5., yk=floor(yb); mc*=1.-.34*step(.62,ih(vec3(yk,7.,2.)))*(1.-smoothstep(.02,.10,abs(yb-yk-.5)+(g2-.5)*.09))*smoothstep(.3,.6,g1)*(1.-iSn); diffuseColor.rgb=mix(diffuseColor.rgb,mc,mid); }
 #ifdef NEARICE
  if(iQ>.01){ vec3 jw=vec3(iv(vIw*2.3),iv(vIw*2.3+9.),iv(vIw*2.3+23.))-.5, p=vIw+jw*.16; vec4 s1=scal(p*vec3(4.1,3.1,4.1)), s2=scal(p*vec3(9.7,7.9,9.7)+13.); float big=smoothstep(.30,.62,iv(vIw*.7+2.)), rim=smoothstep(.30,.72,s1.w); iU=s1.xyz*(.45+.65*big)+s2.xyz*.38*(1.-.5*big)+jw*.55; iU-=iG*dot(iU,iG);
   // what is in the ice, each thing at its own depth, so that it slides behind the surface as one goes past: white planes where it cracked and closed, bubbles
@@ -58,7 +61,7 @@ vec3 q=vIw+vec3(iv(vIw*1.3),iv(vIw*1.3+9.),iv(vIw*1.3+23.))*.55; float c1=abs(iv
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
  roughnessFactor=mix(mix(.2,.62,iv(vIw*vec3(.8,1.5,.8)+19.)),.93,iSn); roughnessFactor=mix(roughnessFactor,.13+.12*iv(vIw*29.),iWet*iQ*.85);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
- if(iF>.01){ float e=mix(.22,.05,iN), h0=iceH(vIw,iN); vec3 g=vec3(iceH(vIw+vec3(e,0,0),iN)-h0,iceH(vIw+vec3(0,e,0),iN)-h0,iceH(vIw+vec3(0,0,e),iN)-h0)/e; g-=iG*dot(g,iG); normal=normalize(normal-(viewMatrix*vec4(g,0.)).xyz*mix(.55,.25,iSn)*iF+(viewMatrix*vec4(iT,0.)).xyz*mix(1.15,.12,iSn)); }
+ if(iF>.01){ float e=mix(.22,.05,iN), h0=iceH(vIw,iN); vec3 g=vec3(iceH(vIw+vec3(e,0,0),iN)-h0,iceH(vIw+vec3(0,e,0),iN)-h0,iceH(vIw+vec3(0,0,e),iN)-h0)/e; g-=iG*dot(g,iG); normal=normalize(normal-(viewMatrix*vec4(g,0.)).xyz*mix(.62,.34,iSn)*iF+(viewMatrix*vec4(iT,0.)).xyz*mix(1.15,.12,iSn)); }
  if(iQ>.01) normal=normalize(normal+(viewMatrix*vec4(iU,0.)).xyz*iQ*mix(.95,.38,iSn));`).replace(/LOWK/g, Q.name === 'low' ? '0.' : '1.'); };
   m.customProgramCacheKey = () => 'glacier-ice' + (near ? '-near' : ''); m.userData.ice = 1; if (near) m.defines = Object.assign({}, m.defines, { NEARICE: '' }); return lamps.lit(m); }
 

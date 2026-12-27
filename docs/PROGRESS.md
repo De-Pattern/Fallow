@@ -1157,3 +1157,12 @@ The job is `docs/island/PROPOSAL.md`; each part was built from a spec in `docs/i
 - [x] The sea: swells, waves at the shore, a clear edge with froth, the dark beneath; the boat rides the same swells (`src/island/swell.js`, `src/world/shoreline.js`)
 - [x] Every place photographed and gone through (`tools/sweep.mjs`: by day, the mainland also by night, in snow and in rain; the Pale's ice; the office, mall and cave), what is wrong put right
 - [x] Play-throughs (all but the two known lines about the lyrist's plucking), then released everywhere as 0.49
+
+## Owls, and one level of detail everywhere (0.50, branch `finch`)
+The owner's rule since 27 December 2026: everything in the world has the same high detail, heavy texture and realism as the newest models. The inside of the water tower is the yardstick.
+- [x] The large owl to the owner's picture (a great horned owl): `src/game/owlbody.js`; on the lamp standard of the power station first and 45 times in a hundred; its head follows
+- [x] Its call: `hoot` in `src/engine.js` (a 228 Hz note, dulled, more valley than voice, about 6 s dying away), sounded from places round the walker so that it is far off however near the bird is
+- [x] Three chicks in the corner of the wagon at the rail yard, by night only: `src/game/owlets.js`, their hiss `Throat` in the engine (6560 Hz half way; the real one about 6700)
+- [x] The fawns' answer to being stroked: `Throat`, knocks 30.8 ms apart (the real one 30.5)
+- [x] The water tower inside: `src/world/tank.js`
+- [x] `src/world/fine.js` (every plain material), worn edges in `box` and round rims in `cyl` (`gfx.js`), `src/world/timber.js`, `src/world/finds.js`; `tools/closeup.mjs` photographs every kind of thing close to

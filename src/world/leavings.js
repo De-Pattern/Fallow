@@ -23,7 +23,7 @@ const PUDV = 'varying vec2 pL; varying vec3 pW; attribute float pS; varying floa
   float pn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(ph(i), ph(i + vec2(1., 0.)), f.x), mix(ph(i + vec2(0., 1.)), ph(i + 1.), f.x), f.y); }
   float pf(vec2 p){ return pn(p) * .5 + pn(p * 2.03 + 7.1) * .25 + pn(p * 4.1 + 3.7) * .125 + pn(p * 8.3 + 1.9) * .0625; }
   // how deep the water is here: below nought the floor stands clear of it
-  float deep(vec2 l, vec2 w){ vec2 s = vec2(pK * 13.7, pK * 7.3); vec2 b = l + .34 * (vec2(pf(w * 1.5 + s), pf(w * 1.5 + s + 19.)) - .47); float r = length(b); return .52 - r + .85 * (pf(w * 2.1 + s + 40.) - .47) + .1 * (pn(w * 17. + s) - .5) - 1.5 * smoothstep(.7, .98, max(abs(l.x), abs(l.y))); }`;
+  float deep(vec2 l, vec2 w){ vec2 s = vec2(pK * 13.7, pK * 7.3); vec2 b = l + .34 * (vec2(pf(w * 1.5 + s), pf(w * 1.5 + s + 19.)) - .47); float r = length(b); return .52 - r + .85 * (pn(w * 2.1 + s + 40.) * .5 + pn(w * 4.26 + s + 87.1) * .25 + pn(mat2(.8, .6, -.6, .8) * w * 8.6 + s) * .09 + .05 - .47) + .02 * (pn(mat2(.6, .8, -.8, .6) * w * 21. + s) - .5) - 1.5 * smoothstep(.7, .98, max(abs(l.x), abs(l.y))); }`;
 let PW = null, PM = null; function puddles(list, y, parent) { if (!PM) {
     PW = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
       vertexShader: PUDV + ' void main(){ pL = position.xz * 2.; pK = pS; vec4 q = modelMatrix * instanceMatrix * vec4(position, 1.); pW = q.xyz; gl_Position = projectionMatrix * viewMatrix * q; }',

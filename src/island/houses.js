@@ -5,6 +5,7 @@
 // The shells are built here, not taken from the house models (those came without ceilings): every room is a closed box of its own, cut only where a door, an arch or a window
 // joins it to the next room or to the outside, and every cut is lined. So no ceiling can have a gap and no wall a slit of daylight. The models give the doors and the furniture.
 // No real lights: the daylight from each window is worked out once into the colour of the walls, floor and ceiling round it; the television is a lamp of lamps.js.
+import { Timber } from '../world/timber.js';
 import * as THREE from 'three';
 import { record, recordFrame } from './record.js';
 import { porchGhost } from './porchghost.js';
@@ -356,6 +357,16 @@ function leaves(h, inner, outer, at) { const n = low() ? 40 : 110, mi = new THRE
   const [fx0, fz0] = h.d.leafOut || [at[0][0], at[0][1] - 1.4], pz = h.d.porch; for (let i = 0; i < mo.count; i++) { const a = rnd() * 6.28, d = Math.pow(rnd(), 0.6) * 1.6, x = fx0 + Math.cos(a) * d, z = fz0 + Math.sin(a) * d * 0.6, w = l2w(h, x, 0, z), y = pz && z > pz[1] && z < pz[3] ? F : groundH(w.x, w.z) - h.y0; place(mo, i, x, y + 0.008, z); }
   for (const im of [mi, mo]) { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.receiveShadow = true; im.frustumCulled = false; } inner.add(mi); outer.add(mo); }
 
+// the porch swing, slat by slat: seven to the seat, five bent back, two arms on their posts, the frame under it, and four chains of links from its corners to two hooks. Its seat is 0.06 over nothing, its hooks at 2
+let LINK = null, LINKM = null; function porchSwing() { const T = new Timber(88), g = new THREE.Group(), W = 1.78, K = { kind: 'grey', wear: 0.7 }, y0 = 0.06;
+  for (let i = 0; i < 7; i++) T.board([0, y0 - 0.011 - (i === 0 ? 0.006 : 0), -0.262 + i * 0.079], [0, 0, 0], [W, 0.022, 0.07], K);
+  for (const x of [-0.78, 0, 0.78]) { T.board([x, y0 - 0.052, -0.02], [0, Math.PI / 2, 0], [0.54, 0.055, 0.04], K); T.board([x, y0 + 0.26, 0.292], [0, Math.PI / 2, Math.PI / 2 - 0.12], [0.6, 0.03, 0.045], K); for (let i = 0; i < 7; i++) T.nail([x, y0 + 0.001, -0.262 + i * 0.079], [0, 1, 0], 0.005); }
+  for (let i = 0; i < 5; i++) { const h = 0.12 + i * 0.105; T.board([0, y0 + h, 0.243 + h * 0.12], [Math.PI / 2 + 0.12, 0, 0], [W, 0.018, 0.084], K); for (const x of [-0.78, 0, 0.78]) T.nail([x, y0 + h, 0.231 + h * 0.12], [0, 0, -1], 0.005); }
+  for (const s of [-1, 1]) { T.board([s * 0.86, y0 + 0.235, -0.01], [0, Math.PI / 2, 0], [0.56, 0.024, 0.085], K); T.board([s * 0.86, y0 + 0.1, -0.235], [0, 0, Math.PI / 2], [0.27, 0.04, 0.045], K); T.nail([s * 0.86, y0 + 0.248, -0.235], [0, 1, 0], 0.006); T.strap([[s * 0.885, y0 + 0.02, -0.262], [s * 0.89, y0 - 0.05, -0.262], [s * 0.89, y0 - 0.052, 0.24]], [0, 0, 1], 0.02, 0.003); }
+  T.done(g); if (!LINK) { LINK = new THREE.TorusGeometry(0.0125, 0.0032, 7, 18); LINK.scale(1, 1.5, 1); } const pts = [], P = (a, b) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), n = Math.round(d.length() / 0.0305); d.normalize(); for (let i = 0; i <= n; i++) pts.push([A.clone().lerp(B, i / n), d, i & 1]); };
+  for (const s of [-1, 1]) { P([s * 0.875, y0 + 0.02, -0.25], [s * 0.875, 1.12, 0.0]); P([s * 0.875, y0 + 0.02, 0.25], [s * 0.875, 1.12, 0.0]); P([s * 0.875, 1.15, 0], [s * 0.875, 1.97, 0]); }
+  if (!LINKM) { LINKM = MAT3.rustflat.clone(); LINKM.color.multiplyScalar(0.5); LINKM.metalness = 0.5; } const im = new THREE.InstancedMesh(LINK, LINKM, pts.length), q = new THREE.Quaternion(), r = new THREE.Quaternion(), m = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1); pts.forEach(([p, d, o], i) => { q.setFromUnitVectors(up, d); r.setFromAxisAngle(up, o ? Math.PI / 2 : 0); im.setMatrixAt(i, m.compose(p, q.multiply(r), one)); }); im.castShadow = true; im.computeBoundingSphere(); im.raycast = () => {}; g.add(im);
+  for (const s of [-1, 1]) { const h = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.0045, 8, 24, 4.6), im.material); h.position.set(s * 0.875, 1.985, 0); g.add(h); const e = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.004, 8, 24), im.material); e.position.set(s * 0.875, 1.135, 0); g.add(e); } return g; }
 // ---------- what each house has in it
 const HS = {}, ON = { fridge: true, tv: true }, TVN = { tex: null, d: null, t: 0 };
 const PHONE = { h: null, t: 0, ph: 0 };
@@ -431,7 +442,7 @@ function twostorey(h, inner) { const R = h.R, fr = R('front'), kt = R('kitchen')
   fit(h, inner, 'bed_single', 3.5, U, 4.4, YAW['x-'], { block: 1, obj: { name: 'a small bed', mat: 'wood', size: 1.4, isle: 'sprung mattress on a frame' } }); const tk = fit(h, inner, 'toy_keyboard', 0.6, U, 4.5, 0.35, { obj: { name: 'a toy keyboard', mat: 'hollow', size: 0.45, isle: 'toy keys', keys: true, verbs: 'srp' } }); h.toy = tk.obj;
   h.tub = bathroom(h, inner, ub, 'z1', [-2.3, 4.0, H2], [-4.4, 2.3]);
   // the swing on the porch, hung from the ceiling: E sets it going
-  { const pv = new THREE.Group(); pv.position.set(-3.0, C, -5.5); h.outer.add(pv); const sw = node('house_twostorey', 'porch_swing', [1.85, 2.0, 0.6]); sw.position.y = -2.0; pv.add(sw); lamps.litAll(sw); const o = addObj({ name: 'the porch swing', mat: 'wood', size: 1.3, pos: l2w(h, -3.0, F + 0.5, -5.5), r: 0.75, verbs: 'sr', far: 3, isle: 'slatted swing on chains', house: h.kind, mesh: sw }); o.pos.copy(l2w(h, -3.0, F + 0.5, -5.5)); h.things.push(o);
+  { const pv = new THREE.Group(); pv.position.set(-3.0, C, -5.5); h.outer.add(pv); const sw = porchSwing(); sw.position.y = -2.0; pv.add(sw); lamps.litAll(sw); const o = addObj({ name: 'the porch swing', mat: 'wood', size: 1.3, pos: l2w(h, -3.0, F + 0.5, -5.5), r: 0.75, verbs: 'sr', far: 3, isle: 'slatted swing on chains', house: h.kind, mesh: sw }); o.pos.copy(l2w(h, -3.0, F + 0.5, -5.5)); h.things.push(o);
     h.swing = { g: pv, a: 0, v: 0 }; o.use = () => { h.swing.v += 0.9; h.swing.peak = 0; strike(o, 0.2, 0.3); }; o.useName = 'set it swinging'; h.cols.push(Object.assign(rectW(h, -3.95, -5.8, -2.05, -5.2), { y0: -99, y1: 99 })); }
   leaves(h, inner, h.outer, [[2.0, -3.4, 1.0, F, 0], [-2.8, -5.2, 1.5, F, 0.55]]); void b2; void ch; }
 

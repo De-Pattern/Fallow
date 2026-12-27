@@ -4,6 +4,7 @@
 // on its floor that crunch underfoot; the small things break, rarely, when struck hard with something hard. The bare hand has shapes (1 again and again):
 // the hand as it was, a fingertip, a knuckle, the palm, a fingernail; each strikes its own way and holds on its own way (scrape, scrape, lean, rub, scratch),
 // and leaves or a branch in the hand brush. And the edge: how often a struck thing does something a little wrong, by the hour, the fog, the growth and the day.
+import { glassy, goblet, lightbulb } from '../world/finds.js';
 import * as THREE from 'three';
 import { clamp } from '../core/util.js';
 import { groundH, SITES } from '../world/land.js';
@@ -41,9 +42,9 @@ function trees(dt) { scanT -= dt; if (scanT <= 0) { scanT = 0.25; const cx = Mat
   for (const [T, o] of LIVE) { const g = groundH(T.x, T.z); o.pos.y = T.kind === 't' ? clamp(eye.y + Math.sin(P.pitch) * Math.hypot(T.x - eye.x, T.z - eye.z), g + 0.35, g + 2.1) : g + (T.kind === 's' ? 0.3 : T.r); } }
 
 // ---- glass, and a few more pieces of wood
-const glassM = SM({ color: 0xb4c9c2, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.3, side: THREE.DoubleSide, envMapIntensity: 1.7 }), FRAG = [];
-function stem(x, y, z, s) { const pts = [[0.03, 0], [0.004, 0.004], [0.004, 0.07], [0.012, 0.078], [0.036, 0.1], [0.042, 0.135], [0.038, 0.17]].map(p => new THREE.Vector2(p[0] * s, p[1] * s)), m = mesh(new THREE.LatheGeometry(pts, 14), glassM, x, y, z, scene, false); return m; }
-function bulb(x, y, z) { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.z = 1.45; scene.add(g); mesh(sph(0.03, 10, 8), glassM, 0, 0.03, 0, g, false); mesh(cyl(0.013, 0.013, 0.028, 8), MAT3.steel || MAT3.dark, 0, -0.008, 0, g, false); return g; }
+const glassM = glassy(SM({ color: 0xb4c9c2, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.2, side: THREE.DoubleSide, envMapIntensity: 1.7 })), FRAG = [];
+function stem(x, y, z, s) { return mesh(goblet(s), glassM, x, y, z, scene, false); }
+function bulb(x, y, z) { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.z = 1.45; scene.add(g); lightbulb(g, glassM).position.y = 0.03; return g; }
 (function glassTable() { const [cx, cz] = SITES.manor, y0 = (SITES.manor[3] !== undefined ? SITES.manor[3] : groundH(cx, cz)) + 0.18, tx = cx + 1.0, tz = cz - 2.2, top = y0 + 0.72; mesh(box(0.42, 0.035, 0.95), MAT3.wood, tx, top - 0.018, tz); for (const [a, b] of [[-0.17, -0.42], [0.17, -0.42], [-0.17, 0.42], [0.17, 0.42]]) mesh(box(0.04, 0.7, 0.04), MAT3.wood, tx + a, y0 + 0.35, tz + b); colliders.push({ x0: tx - 0.3, z0: tz - 0.55, x1: tx + 0.3, z1: tz + 0.55 });
   [0.9, 1.15, 1.45].forEach((s, i) => { const m = stem(tx - 0.05 + i * 0.03, top, tz - 0.34 + i * 0.16, s); FRAG.push(addObj({ name: 'a stemmed glass', mat: 'glass', size: 0.85 + 0.25 * i, mesh: m, verbs: 'srq', r: 0.16, frag: 1, pos: new V3(m.position.x, top + 0.13 * s, m.position.z), d: { ring: 1.7 } })); });
   [0, 1].forEach(i => { const g = bulb(tx + 0.1, top + 0.03, tz + 0.16 + i * 0.1); FRAG.push(addObj({ name: 'a dead bulb', mat: 'glass', size: 0.34 + i * 0.05, mesh: g, verbs: 's', r: 0.14, frag: 1, pos: new V3(tx + 0.1, top + 0.03, tz + 0.16 + i * 0.1), d: { ring: 0.35, buzz: 0.25 }, take: null })); });
