@@ -365,7 +365,7 @@ One root there goes up. `E` climbs it, and you come up through the church's floo
 
 The island is called the Quiet: the boat's line of directions names it, and you are told so the first time you step ashore.
 
-The country now ends in a shore, and past it is sea on every side. South of the mast a path runs down to a wooden dock, and a boat lies at it.
+The country now ends in a shore, and past it is sea on every side, with a low swell that grows with the wind. South of the mast a path runs down to a wooden dock, and a boat lies at it.
 
 **The boat.** Look at her and press `E` to step in. You row with the keys you walk with: `W` is a stroke ahead, `S` astern, `A` and `D` turn her, `Shift` rows harder. She has weight: she gathers way over a few strokes and carries it when the oars stop. The view is yours to turn; she does not turn it. `E` steps out, onto a dock if one is alongside or into the shallows ahead of her bow. She cannot sink and cannot be lost: left far behind, she is at the dock on your own shore. The dock is due south of the camp and the island is due south of the dock, so row with S at the middle of the compass; going home is due north. Oliver rides in the bow. The oars, the rowlocks, the hull and the water under her all sound, and the recorder takes them.
 

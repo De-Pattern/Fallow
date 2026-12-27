@@ -123,7 +123,7 @@ function putAway(p) { const names = new Set(), free = x => { if (x && x.dispose 
 function frame(dt, t) { S.t = t; let next = null, nd = 1e9, n = 0; const first = G.jumpTo ? p => p.r * 1.5 : () => 0;   // gone straight to by the watch: the smallest thing he stands in is made first (the cave, the building), then what is round it (distTo is less the deeper he is inside, so a big place would always win)
   for (const p of S.parts) { const d = distTo(p), no = p.stand && TAKEN.has(p.name); if (p.awake && (no || d > S.rest)) sleep(p); if (p.state === 'made' && !p.awake) { if (!no && d <= S.wake) wake(p); else if (no || t - p.since > S.away || (d > S.rest + 220 && t - p.since > 10)) putAway(p); } if (p.state === 'none' && !no && d <= S.wake && d + first(p) < nd) { nd = d + first(p); next = p; } if (p.awake) { n++; call(p, 'frame', dt, t); } }
   S.awake = n; if (next && !S.making) { build(next); if (next.state === 'made') wake(next); }
-  if (S.skirt) for (const m of S.skirt.children) { const [a, b] = m.userData.side; m.visible = TW / 2 - (P.x * a + P.z * b) < 200; }
+  if (S.skirt) for (const m of S.skirt.children) { const [a, b] = m.userData.side; m.visible = TW / 2 - (P.x * a + P.z * b) < 200 && Math.max(Math.abs(P.x), Math.abs(P.z)) < 640; }
   // the boat has been rowed by now: the eye goes where it is in this same picture, and nobody aboard walks, jumps or wades
   if (G.afloat) { if (S.boat) ride(); P.speed = 0; P.vy = 0; G.wading = 0; } }
 

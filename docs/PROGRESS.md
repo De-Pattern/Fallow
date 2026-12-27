@@ -1152,5 +1152,8 @@ The job is `docs/island/PROPOSAL.md`; each part was built from a spec in `docs/i
 - [x] Pond, drummers' water, quarry pool, puddles, the tarn's ice: natural shores and edges
 - [x] The lighter held by the hand; the watch's face; the mirror as one piece; the great stems; the slit beside the underpass
 - [x] The pale spire (26 December 2026, near M 44 -194): cause not found, not made to happen again in 636 struck things; `src/game/odd.js` hides and notes any such shape
+- [x] The heap by the workshop: stops of up to 5.7 s while walking round it, striking it and taking from it; now 0.27 s once and under 0.07 s otherwise (`tools/play77.mjs`)
+- [x] The pale tower over the mainland: `north floor, near`, the fine ground that goes with the walker in the Pale, was visible from the moment the Pale was made ahead of time (north of z -150, within 110 m of the middle). It is drawn only in the Pale now (`place.js` `air`)
+- [x] The sea: swells, waves at the shore, a clear edge with froth, the dark beneath; the boat rides the same swells (`src/island/swell.js`, `src/world/shoreline.js`)
 - [ ] Every place photographed and gone through (`tools/sweep.mjs`), what is wrong put right
 - [ ] Play-throughs, then released everywhere as 0.49
