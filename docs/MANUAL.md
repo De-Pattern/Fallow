@@ -197,7 +197,7 @@ It is in your left hand from the start, and it is always keeping the last thirty
 **The fire** is where takes are broken up and changed. `E` opens it. Every take on the recorder is listed, with four buttons:
 
 - **grains** breaks the take into small pieces and throws them up from the fire for as long as it is on. *Grains / s* is how many, *grain length* how long each is, *where in the take* the spot they come from and *wander* how far from it they stray, *pitch* their speed, *scatter* how unlike in pitch they are (and some go backwards). Eight takes can do this at once.
-- **teach starlings** gives the take to the nine starlings on the warehouse roof. About a third of what they sing is then bits of it, quicker and higher. You have to be near them to hear it. One take at a time.
+- **teach starlings** gives the take to the nine starlings that sit on the rail over the warehouse doors. About a third of what they sing is then bits of it, quicker and higher. You have to be near them to hear it. One take at a time.
 - **a swell** works the grains for you: forty seconds from a few, to many, to one mass, thinning, gone.
 - **work on it** makes a new take and leaves the old one: twice or four times as long at the same pitch; an octave down or a fifth up at the same length; blurred; one moment held for twelve seconds (the slider chooses which); half way to the other take; or in the other take's shape, which is this one's grain with the other one's tone. The button *the other take* chooses which that is.
 
