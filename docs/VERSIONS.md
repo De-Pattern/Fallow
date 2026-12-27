@@ -52,6 +52,7 @@ On GitHub a pushed tag makes the release: `git tag v0.6` then `git push origin v
 | 0.46 | 26 December 2026 | The first start takes about half as long, and the page no longer stands still for a minute while it loads. Nothing in the picture, the sound or the play is changed. Not published by itself: it went out inside 0.47. |
 | 0.47 | 26 December 2026 | The Fault: a new place under the country, in by a door in the house in the woods, out through the church's floor, with an instrument at the end of it. The church's organ is a real one. The first start takes about half as long. The contact microphone and the hydrophone hear more like the real things; steps, stirred water and Oliver's breath are mended. The long freeze by the church is gone. The ice flowers in the Pale stand to the knee and shatter. |
 | 0.48 | 27 December 2026 | Three finches, in thorn bushes: two on the mainland and one in the gardens of the Quiet. Each sits, looks about, sings one song now and then by day, and flies if walked at. The song is made by the engine, note by note, and the recorder offers it. The way back: tag `v0.47`, branch `house`. |
+| 0.49 | 27 December 2026 | Things put right. The house in the woods can be walked through from its front door to the tunnels, and a jump in a passage stops at its ceiling. The pond, the drummers' water and the quarry's pool end at natural shores; puddles are water with ragged edges. A hand holds the lighter to the candle. The watch's face, the mirror, the great fungus stems and the ground at the underpass are made again. A shape that grows to an absurd size is put out of sight and noted in the kept game. The way back: tag `v0.48`. |
 
 From 0.42 there is a Mac app as well (`docs/MAC.md`): `.github/workflows/mac.yml` builds it for every release tag, starts it once, and puts `Fallow-<version>-mac.zip` on the release; the log and picture of that start are on the pre-release mac-build. The store carries four files: Windows, Mac, Android, iPhone.
 
@@ -65,4 +66,4 @@ From 0.12 there is an Android app as well (`docs/ANDROID.md`). It is built by `.
 - For everybody: do not move `main` backwards. Put 0.45's files on top of it as a new commit with a higher number (0.47.1 in both `package.json` files and a line above), then tag it as any other release: `git checkout main`, `git rm -rq .`, `git checkout v0.45 -- .`, the number, `git commit`. The browser page, the Android app (which installs over 0.47 because its number is higher) and the stores follow as always.
 - A game kept in 0.45 opens in 0.47. So does one kept in 0.47, even one kept down in the tunnels, open in 0.45: the walker comes out on the ground above with the day and everything in the bag (tried, 26 December 2026).
 
-The next build is 0.49.
+The next build is 0.50.

@@ -1146,3 +1146,11 @@ The job is `docs/island/PROPOSAL.md`; each part was built from a spec in `docs/i
 
 ## After 0.47 (branch `finch`)
 - [x] A finch on the mainland, his song and his look worked out from a real bird the owner chose; nothing sampled. Heard and liked by the owner, who asked for finer detail and two more: feathers with frayed ends, loose strands, horn, scales, eyes; an eastern, a western and one in the Quiet. Released as 0.48
+
+## Things put right (0.49, branch `finch`)
+- [x] Stuck behind the front door of the house in the woods; jumping through its ceiling
+- [x] Pond, drummers' water, quarry pool, puddles, the tarn's ice: natural shores and edges
+- [x] The lighter held by the hand; the watch's face; the mirror as one piece; the great stems; the slit beside the underpass
+- [x] The pale spire (26 December 2026, near M 44 -194): cause not found, not made to happen again in 636 struck things; `src/game/odd.js` hides and notes any such shape
+- [ ] Every place photographed and gone through (`tools/sweep.mjs`), what is wrong put right
+- [ ] Play-throughs, then released everywhere as 0.49

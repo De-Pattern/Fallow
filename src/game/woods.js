@@ -14,7 +14,7 @@ import { pbr } from '../world/assets.js';
 import { PLACE } from '../world/places.js';
 import { worn, room } from '../world/worn.js';
 import { wallpaper, WIDE } from '../world/paper.js';
-import { Kit, PROF, leaves, papers, web, strip, dice } from '../world/trim.js';
+import { Kit, PROF, leaves, papers, pinned, web, strip, dice } from '../world/trim.js';
 import { humanModel, shadowMat, figures, longBone } from './creature.js';
 import { MODELS, CLIPS } from '../world/assets.js';
 import { hide } from './hides.js';
@@ -75,7 +75,7 @@ const RECTS = [[-CW, -CL, CW, 0.2], [CW - 0.1, -9.5, 5.2, -5.5], [-3.2, -CL - 5.
   room({ name: 'woods', box: [IX - 3.25, IZ - CL - 5.7, IX + 5.25, IZ + 0.25], y: IY, h: IH, wins, amb: 1.3, gain: 300 });
   // what has come in, and what somebody has kept: leaves along the walls, sheets of paper pinned in a row down the passage with nothing on them that can be read, a line of nails with one coat, webs
   const lv = []; for (let i = 0; i < 90; i++) { const z = -Rn() * CL; lv.push([(Rn() < 0.5 ? -1 : 1) * (CW - Rn() * Rn() * 0.5), 0.02, z]); } leaves(lv, inn); const pp = []; for (let i = 0; i < 22; i++) pp.push([rq(-2.8, 2.8), 0.02, -CL - rq(0.4, 5.2), 0.9]); papers(pp, inn);
-  const pn = papers(Array.from({ length: 34 }, (_, i) => [0, 0, 0, 1 + i * 0]), inn, null, 1), o = new THREE.Object3D(); for (let i = 0; i < 34; i++) { o.position.set(-CW + 0.012, 1.45 + rq(-0.14, 0.14), -10.6 - i * 0.44); o.rotation.set(0, 0, 0); o.rotateX(rq(-0.12, 0.12)); o.rotateZ(-Math.PI / 2); o.scale.setScalar(rq(0.55, 0.95)); o.updateMatrix(); pn.setMatrixAt(i, o.matrix); } pn.computeBoundingSphere();
+  const pn = [], o = new THREE.Object3D(); for (let i = 0; i < 34; i++) { o.position.set(-CW + 0.012, 1.45 + rq(-0.14, 0.14), -10.6 - i * 0.44); o.rotation.set(0, 0, 0); o.rotateX(rq(-0.12, 0.12)); o.rotateZ(-Math.PI / 2); o.scale.setScalar(rq(0.55, 0.95)); o.updateMatrix(); pn.push(o.matrix.clone()); } pinned(pn, inn);
   { const g = new THREE.PlaneGeometry(0.5, 1.15, 14, 12), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / 0.25, y = 0.5 - p.getY(i) / 1.15, w = 0.28 + 0.75 * Math.min(1, y * 2.2) - 0.18 * y; p.setX(i, x * 0.25 * w); p.setZ(i, 0.07 * (1 - x * x) * (0.4 + y) + 0.022 * Math.sin(x * 9 + y * 2) * y); } g.computeVertexNormals(); const c = mesh(g, worn(new THREE.MeshStandardMaterial({ color: 0x23211c, roughness: 1, side: THREE.DoubleSide }), { grime: 0.2, dust: 0.5, wear: 0 }), CW - 0.03, 1.2, -13.1, inn, false); c.rotation.y = -Math.PI / 2; for (let i = 0; i < 7; i++) mesh(cyl(0.004, 0.004, 0.07, 5), MAT3.steel, CW - 0.03, 1.78, -12.2 - i * 0.3, inn, false).rotation.z = 1.4; }
   for (const [x, z, sx, sz, q] of [[-CW, 0.2, 1, -1, 0.5], [CW, -12, -1, -1, 0.5], [-CW, -17, 1, 1, 0.6], [5.24, -9.48, -1, 1, 0.8], [5.24, -5.52, -1, -1, 0.5], [-3.24, -CL - 5.68, 1, 1, 0.9], [3.24, -CL - 0.05, -1, -1, 0.7]]) web(x, IH - 0.03, z, sx, sz, q, inn);
   mesh(box(12, 0.1, 40), black, 0, -0.1, -15, inn, false); }
