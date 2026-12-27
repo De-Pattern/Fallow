@@ -1145,4 +1145,4 @@ The job is `docs/island/PROPOSAL.md`; each part was built from a spec in `docs/i
 - [x] Judged by the owner, then released everywhere as 0.47 (26 December 2026) from `house`, now `main`. The way back: tag `v0.45`, branch `table` (`docs/VERSIONS.md`, "Going back")
 
 ## After 0.47 (branch `finch`)
-- [x] A finch on the mainland, his song and his look worked out from a real bird the owner chose; nothing sampled. Not yet heard by the owner; not released
+- [x] A finch on the mainland, his song and his look worked out from a real bird the owner chose; nothing sampled. Heard and liked by the owner, who asked for finer detail and two more: feathers with frayed ends, loose strands, horn, scales, eyes; an eastern, a western and one in the Quiet. Released as 0.48

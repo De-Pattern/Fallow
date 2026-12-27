@@ -324,8 +324,8 @@ Both sound from the desk, so the recorder hears them like anything else.
 
 A small dog who goes where you go. He trots to keep up, runs if left behind, swims where it is deep for him, and tilts his head at sounds. Look at him and press `E`: he sits, looks up at you, and pants until you walk off.
 
-### The finch
-A small finch keeps to the thorn bushes: grey head, rust cheeks, red bill. He is silent most of the time, sings his one song now and then by day, less in rain, and sleeps at night. Stand still and he stays; walk at him, or make a noise close by, and he is off to another bush. The recorder offers his song like any other sound.
+### The finches
+Three small finches keep to the thorn bushes: grey head, rust cheeks, red bill. One has the east of Fallow, one the west, and one the gardens of the Quiet. Each is silent most of the time, sings his one song now and then by day, less in rain, and sleeps at night. Stand still and he stays; walk at him, or make a noise close by, and he is off to another bush. The recorder offers the song like any other sound.
 
 ### Further out
 
