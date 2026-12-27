@@ -21,7 +21,7 @@ import { SEAM } from './index.js';
 import { kit, KIT, poleWood, one1 } from './streetkit.js';
 import { swinger, swingerFrame } from './swinger.js';
 import { upstairs, upstairsFrame } from './upstairs.js';
-import { car } from './cars.js';
+import { car } from './cars.js'; import * as hood from './hood/play.js';
 import './yardkit.js';
 import { leaf, isAnswered } from './answer.js';
 import { shut, facadeFrame } from './shut.js';
@@ -104,13 +104,13 @@ await lay(g, M, leafy(await isleMat()), L.LOTS.filter(l => !L.TAKEN.has('lot' + 
     for (const [x, z] of [[4.7, 742], [-104.8, 801], [60, 825.2]]) many('yard_set', 'fire_hydrant', [0.56, 0.92, 0.4], x, z, R() * 6, { obj: { name: 'a hydrant', mat: 'iron', size: 0.7, isle: 'cast iron hydrant' } });
     thing(g, 'yard_set', 'bus_shelter', [2.9, 2.4, 1.5], 7.2, 728, -Math.PI / 2, { obj: { name: 'a bus shelter', mat: 'glass', size: 2, isle: 'scratched acrylic' } }); many('yard_set', 'phone_booth', [0.5, 1.75, 0.5], -5.6, 734, Math.PI / 2, { obj: { name: 'a telephone', mat: 'metal', size: 0.6, isle: 'payphone' } });
     for (let k = 0; k < 7; k++) { const x = -160 + k * 3.02; many('yard_set', 'chainlink_panel', [3, 1.93, 0.1], x, 1003.2, 0, { obj: { name: 'a wire fence', mat: 'fence', size: 1.6 + 0.25 * k, r: 1.3, verbs: 'srb', isle: 'chain-link' } }); }
-    for (const [x, z, kind] of [[-176, 1030, 'car_wagon'], [-131, 1046, 'car_sedan']]) { const c = car(kind); c.position.set(x, groundH(x, z) + 0.07, z); c.rotation.y = R() * 6; g.add(c); colliders.push({ x, z, r: 1.5 }); addObj({ name: 'a car, left', mat: 'metal', size: 2.2, pos: new V3(x, groundH(x, z) + 0.9, z), r: 1.6, verbs: 'sr', far: 3.2, isle: 'car body' }); }
+    for (const [x, z, kind] of [[-176, 1030, 'car_wagon'], [-131, 1046, 'car_sedan']]) { const c = car(kind); c.position.set(x, groundH(x, z) + 0.07, z); c.rotation.y = R() * 6; g.add(c); if (kind === 'car_wagon') hood.attach(c, x, z); colliders.push({ x, z, r: 1.5 }); addObj({ name: 'a car, left', mat: 'metal', size: 2.2, pos: new V3(x, groundH(x, z) + 0.9, z), r: 1.6, verbs: 'sr', far: 3.2, isle: 'car body' }); }
     for (const k in MANY) { const q = MANY[k]; g.add(KIT.has(q.name) ? kit(q.name, q.list) : flock(q.set, q.list, { part: q.name, size: q.size, wx: 1 })); }
     // all of it takes the lamps' light
     lamps.litAll(g); g.traverse(c => { if (c.ready) lamps.litAll(c); }); },
-  wake() { this.off = kindHook(L.kindAt); }, sleep() { if (this.off) this.off(); this.off = null; for (const q of LAMPS) if (q.src) q.src.k = 0; },
+  wake() { this.off = kindHook(L.kindAt); }, sleep() { hood.rest(); if (this.off) this.off(); this.off = null; for (const q of LAMPS) if (q.src) q.src.k = 0; },
   // lit at dusk, through the night, and by day when the fog is thick. One lamp is dead and a few falter
-  frame(dt, t) { swingerFrame(dt, t); facadeFrame(); yardsFrame(); upstairsFrame(dt); const tod = G.tod, night = tod > 0.745 || tod < 0.235, dusk = Math.max(0, Math.min(1, tod > 0.5 ? (tod - 0.7) / 0.05 : (0.26 - tod) / 0.03)), on = Math.max(night ? 1 : dusk, wx.fog > 0.55 ? Math.min(1, (wx.fog - 0.55) * 5) : 0), fogK = 0.55 + 0.9 * wx.fog; let near = [];
+  frame(dt, t) { hood.frame(dt); swingerFrame(dt, t); facadeFrame(); yardsFrame(); upstairsFrame(dt); const tod = G.tod, night = tod > 0.745 || tod < 0.235, dusk = Math.max(0, Math.min(1, tod > 0.5 ? (tod - 0.7) / 0.05 : (0.26 - tod) / 0.03)), on = Math.max(night ? 1 : dusk, wx.fog > 0.55 ? Math.min(1, (wx.fog - 0.55) * 5) : 0), fogK = 0.55 + 0.9 * wx.fog; let near = [];
     for (const [k, v] of [['road', 0.95], ['park', 0.95], ['pave', 0.4]]) if (Q.ssr && M[k].userData.worn) M[k].userData.worn.wnMir.value = v * U.wet.value * (1 - U.snow.value);
     for (const q of LAMPS) { q.k = q.lamp.step(dt, t, on); LAMPS.bowls.set(q.n, q.lamp); const d = Math.hypot(P.x - q.x, P.z - q.z), far = Math.max(0.15, Math.min(1, 1.5 - d / 240)), v = q.k > 0.01, vol = Q.taa && d < 80; q.sprite.visible = v; q.cone.visible = v && !vol; q.pool.visible = v && d > 60; q.src.col.copy(q.lamp.col); q.src.k = q.k; if (!v) continue;
       // near, the lit air and the ground are worked out (lightpass.js, lamps.js); far off, a cone and a pool of light stand for them. The bright spot spreads as the fog thickens

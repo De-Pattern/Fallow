@@ -51,7 +51,7 @@ function grow(seed) { const R = rng(seed), W = { p: [], n: [], u: [], f: [], i: 
   return { wood: two(W, [['position', 'p', 3], ['normal', 'n', 3], ['uv', 'u', 2], ['fx', 'f', 1]]), twig: two(RB, [['position', 'p', 3], ['normal', 'd', 3], ['rk', 'k', 3]]), leaf: two(LF, [['position', 'p', 3], ['normal', 'n', 3], ['uv', 'u', 2], ['ls', 's', 4], ['lb', 'b', 4]]), tips: S.map(s => s[0]).filter((_, i) => i % 9 === 0), n: [W.i.length / 3, RB.i.length / 3, LF.i.length / 3, W.far.length / 3, RB.far.length / 3, LF.far.length / 3] }; }
 
 // ---------- materials
-const UN = { auT: U.time, auW: U.wind, auD: U.windDir, auK: AU.k, day: { value: 0.5 }, thin: { value: 1 } };
+const UN = { auT: U.time, auW: U.wind, auD: U.windDir, auK: AU.k, day: { value: 0.5 }, thin: { value: 0.0004 } }; // thin: the least a twig may be drawn, by how far off it is. It has to be right before the first frame: at 1 every twig is as wide as it is far away
 const give = (m, f, key) => { const prev = m.onBeforeCompile, k0 = m.customProgramCacheKey ? m.customProgramCacheKey() : ''; m.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r); Object.assign(sh.uniforms, UN, { fwet: U.wet, fsnow: U.snow }); f(sh); }; m.customProgramCacheKey = () => k0 + key; return m; };
 // which leaves are still up, and what they have come to. auL: how many this tree keeps at the end, how early it turns, its colour, its dice
 const LEFT = `attribute vec4 ls, lb, auL; uniform vec3 auK; float left(){ float keep=mix(1.,auL.x,smoothstep(.18,1.,auK.y)); if(auL.x<.05) keep=auL.x; float wear=fract(ls.x+auL.w)*.62+ls.z*.42; return smoothstep(0.,.05,keep*1.06-wear); }\n`;
