@@ -4,11 +4,11 @@
 import * as THREE from 'three';
 import { FRESH } from './still.js';
 import { renderer } from './gfx.js';
-const U = { on: true, built: new WeakMap(), busy: 0, wait: new Map(), q: [], held: 0, sent: 0, late: 0, turned: 0, live: false, gate: null }, WHEN = 20000;
+const U = { on: true, built: new WeakMap(), busy: 0, wait: new Map(), q: [], held: 0, sent: 0, late: 0, turned: 0, live: false, gate: null, dark: null }, WHEN = 20000;
 // has this material, as it now is, a program? Built is not enough: it may have been given other clothes since (version), and then it is as good as new
 const has = m => { if (U.built.get(m) === m.version) return true; if (!renderer.properties.has(m)) return false; const p = renderer.properties.get(m); return !!p.currentProgram && p.__version === m.version; };
-// three itself marks a glass seen from both sides as changed while it builds it: that is not a change of clothes
-{ const c = renderer.compile; renderer.compile = function (...a) { U.busy++; try { return c.apply(renderer, a); } finally { U.busy--; } }; }
+// three itself marks a glass seen from both sides as changed, twice at every drawing of it and while it builds it (its back and its front are two programs): that is not a change of clothes and must go through at once
+for (const k of ['compile', 'render']) { const c = renderer[k]; renderer[k] = function (...a) { U.busy++; try { return c.apply(renderer, a); } finally { U.busy--; } }; }
 function look(o) { if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material || o.newHid !== undefined) return; let mine = null; const M = Array.isArray(o.material) ? o.material : [o.material]; for (const m of M) if (m && !has(m)) { if (!mine) mine = []; mine.push(m); }
   if (!mine) return; o.newHid = o.layers.mask; o.layers.mask = 0; U.held++; const e = { o, n: mine.length }; for (const m of mine) { let w = U.wait.get(m); if (!w) { w = { m, o, v: m.version, l: [] }; U.wait.set(m, w); U.q.push(w); } w.l.push(e); } }
 function letIn(w) { U.built.set(w.m, w.v); U.wait.delete(w.m); for (const e of w.l) if (--e.n === 0 && e.o.newHid !== undefined) { if (e.o.layers.mask === 0) e.o.layers.mask = e.o.newHid; delete e.o.newHid; U.held--; } }
@@ -23,7 +23,10 @@ const kind = o => (o.isInstancedMesh ? 'i' + (o.instanceColor ? 1 : 0) : '') + (
 function turn(scene, cam, target) { const L = [...TURN], by = new Map(L.map(m => [m, new Map()])); TURN.clear(); scene.traverse(o => { if (!o.material) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) { const k = by.get(m); if (k && k.size < 6) { const q = kind(o); if (!k.has(q)) k.set(q, o); } } });
   const go = [], cp = []; for (const m of L) { const k = by.get(m); if (!k.size) { m.version++; continue; } let c; const ud = m.userData; try { m.userData = {}; c = m.clone(); } catch (e) { c = null; } finally { m.userData = ud; } if (!c) { m.version++; continue; } c.userData = ud; for (const f of ['onBeforeCompile', 'customProgramCacheKey']) if (Object.prototype.hasOwnProperty.call(m, f)) c[f] = m[f]; cp.push(c); go.push(m); for (const o of k.values()) { const x = Object.create(o); Object.defineProperty(x, 'material', { value: c }); cp.push(x); } }
   if (!go.length) return; const X = cp.filter(x => !x.isMaterial), was = renderer.getRenderTarget(); let pr, done = 0; const end = () => { if (done) return; done = 1; for (const m of go) { m.version++; U.built.set(m, m.version); } U.turned += go.length; setTimeout(() => { for (const c of cp) if (c.isMaterial) c.dispose(); }, 4000); }; renderer.setRenderTarget(target); try { pr = renderer.compileAsync({ traverse: f => X.forEach(f), traverseVisible() {} }, cam, scene); } catch (e) { pr = Promise.resolve(); } finally { renderer.setRenderTarget(was); } pr.then(end, end); setTimeout(end, WHEN); }
+// what stands nearest and could be seen is let in first; what is put away somewhere (a hidden place) comes last
+const _e = new THREE.Vector3(); function near(cam) { _e.setFromMatrixPosition(cam.matrixWorld); for (const w of U.q) { let b = 1e9; for (const { o } of w.l) { const e = o.matrixWorld.elements; let d = Math.hypot(e[12] - _e.x, e[13] - _e.y, e[14] - _e.z); if (d < b) { for (let p = o; p; p = p.parent) if (!p.visible) { d += 1e5; break; } if (d < b) { b = d; w.o = o; } } } w.d = b; } U.q.sort((a, b) => a.d - b.d); }
 function usher(scene, cam, target) { U.live = !!scene.environment; frames++; if (TURN.size) turn(scene, cam, target); if (!U.on || !scene.environment || (U.gate && !U.gate())) { FRESH.length = 0; return; }
   if (FRESH.length) { for (const o of FRESH) { let r = o; while (r.parent) r = r.parent; if (r === scene) o.traverse(look); } FRESH.length = 0; }
-  if (U.q.length) { const t = performance.now(); let n = 0; while (U.q.length && n < 6 && performance.now() - t < 5) { send(U.q.splice(0, 1), scene, cam, target); n++; } } }
+  if (U.q.length > 8 && !(frames % 20)) near(cam);
+  if (U.q.length) { const t = performance.now(); let n = 0; const dark = U.dark && U.dark(); while (U.q.length && n < (dark ? 40 : 6) && performance.now() - t < (dark ? 40 : 5)) { send(U.q.splice(0, 1), scene, cam, target); n++; } } }
 export { U as USHER, usher };
