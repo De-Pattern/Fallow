@@ -1,5 +1,6 @@
 // The chicks in the wagon at the rail yard: three of them, a few weeks old, near naked, standing up straight on a crate in the far corner. They are there only at night. They sway very slightly, each to
 // its own slow time with its feet where they are, and they look at whoever has come in and do not look away. A few times while he stays one of them asks for food, a long rasping breath (throat in engine.js).
+import { later } from '../core/later.js';
 import * as THREE from 'three';
 import { A } from '../core/audio.js';
 import { SITES } from '../world/land.js';
@@ -34,14 +35,14 @@ const [rx, rz, , ry] = SITES.rail, FLOOR = ry + 1.18, TOP = 0.62, AT = [rx + 6 +
   const n = 260, st = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.0016, 0.0011, 1, 5), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }), n), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), col = new THREE.Color(); for (let i = 0; i < n; i++) { const up = i < 120, bone = R() < 0.1, x = up ? rx + 6 + 2.94 + (R() - 0.5) * 0.92 : rx + 6 + 2.7 - R() * R() * 1.6, z = up ? rz - 0.84 + (R() - 0.5) * 0.74 : rz - 1.1 + R() * 1.7, L = bone ? 0.03 + 0.03 * R() : 0.05 + 0.16 * R(), w = bone ? 1.9 : 1; E.set(PI / 2 + (R() - 0.5) * 0.16, 0, R() * 6.3); Q.setFromEuler(new THREE.Euler(E.x, R() * 6.3, 0, 'YXZ')); M.compose(new THREE.Vector3(x, (up ? FLOOR + TOP : FLOOR) + 0.004 + 0.006 * R(), z), Q, new THREE.Vector3(w, L, w)); st.setMatrixAt(i, M); st.setColorAt(i, bone ? col.setRGB(0.6, 0.56, 0.47) : col.setHSL(0.1 + 0.02 * R(), 0.35, 0.16 + 0.16 * R())); } st.receiveShadow = true; box.add(st); }
 scene.add(box);
 // the three: the tall one nearest the wall, the smaller beside it, and the least behind them, between the two
-const K = [[-0.105, 0.03, 1, 0.05], [0.085, 0.0, 1.12, -0.04], [0.0, -0.13, 0.86, 0.1]].map(([side, fore, s, turn], i) => { const m = chick(), g = new THREE.Group(), Y = YAW + turn; g.add(m.g); m.g.scale.multiplyScalar(s); g.position.set(AT[0] + cos(YAW) * side + sin(YAW) * fore, AT[1] + 0.003, AT[2] - sin(YAW) * side + cos(YAW) * fore); g.rotation.y = Y; g.visible = false; scene.add(g); m.g.matrixAutoUpdate = false;
-  return { i, g, m, s, Y, sc: m.g.scale.x, y: 0, x: 0, ty: 0, tx: 0, t: 0, roll: 0, tr: 0, blink: rr(2, 7), o: 0, call: null, shy: 0, sd: i * 2.3 + 0.7 }; });
+const K = []; later(() => { [[-0.105, 0.03, 1, 0.05], [0.085, 0.0, 1.12, -0.04], [0.0, -0.13, 0.86, 0.1]].forEach(([side, fore, s, turn], i) => { const m = chick(), g = new THREE.Group(), Y = YAW + turn; g.add(m.g); m.g.scale.multiplyScalar(s); g.position.set(AT[0] + cos(YAW) * side + sin(YAW) * fore, AT[1] + 0.003, AT[2] - sin(YAW) * side + cos(YAW) * fore); g.rotation.y = Y; g.visible = false; scene.add(g); m.g.matrixAutoUpdate = false;
+  K.push({ i, g, m, s, Y, sc: m.g.scale.x, y: 0, x: 0, ty: 0, tx: 0, t: 0, roll: 0, tr: 0, blink: rr(2, 7), o: 0, call: null, shy: 0, sd: i * 2.3 + 0.7 }); }); });
 const O = { at: AT, yaw: YAW, kids: K, here: false, inside: false, wait: 3, asked: 0, last: -1, told: 0, force: 0, len: 1.55 };
 const M = new THREE.Matrix4();
 function ask(k) { const t0 = now() + 0.05, len = rr(0.88, 1.12), b = k.g.position; at(t0, { type: 'throat', kind: 'hiss', who: k.i, seed: (Math.random() * 1e6) | 0, tune: (k.i === 1 ? 0.96 : k.i ? 1.09 : 1) * rr(0.98, 1.02), len, gain: 0.34, p: [b.x, b.y + 0.42 * k.s, b.z] }); k.call = { t0, L: 1.55 * len }; O.asked++; O.last = k.i; A.hark('owl chicks'); }
 function updateOwlets(dt, t, w) { const d = hypot(P.x - AT[0], P.z - AT[2]), off = G.onIsle || G.north || G.below || G.burrow || G.inWoods || G.under || G.dreaming, night = O.force || w.night > 0.5;
   // they come and go with the dark, but never while he is near enough to see it
-  if (night !== O.here && (d > 9 || (O.force && !O.here))) { O.here = !!night; } const show = O.here && !off && d < 45; for (const k of K) k.g.visible = show; if (!show) { O.inside = false; return; }
+  if (night !== O.here && (d > 9 || (O.force && !O.here))) { O.here = !!night; } const show = O.here && !off && d < 45; for (const k of K) k.g.visible = show; if (!show || !K.length) { O.inside = false; return; }
   const inside = P.z < rz + 1.5 && P.z > rz - 1.6 && abs(P.x - rx - 6) < 3.6 && P.y > ry + 0.7; if (inside && !O.inside) O.wait = rr(1.8, 4); O.inside = inside; if (inside && !O.told) { O.told = 1; say('Three of them, in the corner. They were already looking.', 5); }
   if (A.ready && G.started && (inside || d < 5)) { O.wait -= dt; if (O.wait < 0 && !K.some(k => k.call)) { let i = (Math.random() * 3) | 0; if (i === O.last) i = (i + 1) % 3; ask(K[i]); O.wait = Math.random() < 0.25 ? rr(3, 5) : rr(11, 26); } }
   for (const k of K) { const T = k.call && A.ac ? now() - k.call.t0 : -1; if (k.call && T > k.call.L + 0.1) k.call = null; const open = k.call && T > 0 ? cl(T / 0.07) * cl((k.call.L - T) / 0.06) : 0; k.o += (open - k.o) * min(1, dt * 30);

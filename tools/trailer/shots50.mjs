@@ -1,4 +1,5 @@
 // The shots of the second trailer (0.50). As in shots.mjs, whose sets are not used here: nothing in this one was in the first. Every sound in them is the game's own at that moment (film.mjs).
+import { readFileSync } from 'node:fs';
 export const W = 1920, H = 804, FPS = 24;
 const go = async (c, x, z, ms, tod, w) => { await c.E(([x, z, tod, w]) => { body(); at(x, z); if (tod !== undefined) fallow.tod = tod; if (w) wx(...w); }, [x, z, tod, w]); await c.wait(ms || 4000); };
 const face = (c, name, i, d, dx = 0) => c.E(([n, i, d, dx]) => { const o = fallow.objs.filter(o => (o.name === n || o.id === n) && !o.gone)[i || 0], P = fallow.P; if (!o) return 'none: ' + n; at(o.pos.x + dx, o.pos.z + d); look2(o.pos.x, o.pos.y, o.pos.z); return o.name; }, [name, i, d, dx]);
@@ -70,4 +71,19 @@ const pale = [
   { n: 'tape', s: 8, prep: async c => { await enterPale(c); await c.E(() => { body(); const t = fallow.north.tapes, P = fallow.P; P.x = t.sp[0] + t.front[0] * 1.5; P.z = t.sp[2] + t.front[1] * 1.5; P.y = -1; P.y = gy(P.x, P.z); look2(t.sp[0], t.sp[1], t.sp[2]); }); await c.wait(4000); await c.E(() => { const t = fallow.north.tapes; for (const n of [8]) t.tapes[n - 1].o.use(); t.o.use(); }); await c.until('fallow.north.tapes.st === "play"', 30000); await c.wait(2500); c.log(await c.E('JSON.stringify([fallow.north.tapes.st, fallow.north.tapes.in])')); }, cam: 'const t = fallow.north.tapes, r = lerp(1.35, 0.62, ease(u)); eyeAt(t.sp[0] + t.front[0] * r, t.sp[1] + 0.1, t.sp[2] + t.front[1] * r, t.sp[0], t.sp[1], t.sp[2], 40);' },
   { n: 'under', s: 5, prep: async c => { await enterPale(c); await c.E(() => { body(); const F = fallow.north.fathom, N = fallow.north.floor.position; F.st = 'glide'; F.next = F.dartT = 999; F.reach = 1; F.reachT = 60; F.arm = 0.86; F.x = N.x + 12; F.z = N.z + 24; F.yaw = 0.4; F.depth = 0.12; at(F.x - 4, F.z - 3); }); await c.wait(3000); }, cam: 'const F = fallow.north.fathom, y = gy(F.x, F.z); eyeAt(F.x - 7 + 2 * u, y + 2.2, F.z - 7, F.x + 1, y, F.z + 1, 60);' },
 ];
-export const SETS = { main, fault, camp, isle, pale };
+// ---------- under the wagon's hood in the car park of the mall: lifted, and played by hand at its three depths
+const HW = JSON.parse(readFileSync(new URL('../../src/island/hood/where.json', import.meta.url))), PQ = HW.plates;
+const spot = (c, x, y, z) => c.E(([x, y, z]) => { const k = fallow.hood.S.st.cam, m = k.matrixWorldInverse.elements, p = k.projectionMatrix.elements, X = m[0] * x + m[4] * y + m[8] * z + m[12], Y = m[1] * x + m[5] * y + m[9] * z + m[13], w = -(m[2] * x + m[6] * y + m[10] * z + m[14]), b = document.querySelector('canvas').getBoundingClientRect(); return [b.left + (p[0] * X / w * 0.5 + 0.5) * b.width, b.top + (0.5 - p[5] * Y / w * 0.5) * b.height]; }, [x, y, z]);
+const byHood = async c => { await help(c); if (!await c.E('!!(fallow.hood.S.car && fallow.hood.S.L)')) { await c.E(() => { body(); fallow.tod = 0.71; wx(0.25, 0.2, 0.3, 0, 0.8); at(-170, 1024); }); await c.until('fallow.hood.S.car && fallow.hood.S.car.hood && fallow.hood.S.L', 240000); await c.wait(9000); }
+  await c.E(() => { const S = fallow.hood.S, f = S.front, k = S.at, dx = f.x - k.x, dz = f.z - k.z, l = Math.hypot(dx, dz); at(f.x + dx / l * 1.0, f.z + dz / l * 1.0); look2(k.x, k.y + 0.9, k.z); }); await c.wait(3000); };
+const depth = async (c, d) => { await byHood(c); if (!await c.E('fallow.hood.S.in')) { await c.E('fallow.hood.lift()'); if (!await c.until('fallow.hood.S.k >= 1', 25000)) { await c.E('fallow.hood.lean()'); await c.until('fallow.hood.S.k >= 1', 15000); } } for (let i = 0; i < 4; i++) { const n = await c.E('Math.round(fallow.hood.S.want)'); if (n === d) break; await c.E(k => fallow.hood.step(k, true), d > n ? 1 : -1); await c.wait(900); } await c.wait(1800); };
+// a hand along a path in the machine's own numbers, from one frame to another
+const along = (f0, f1, path) => Object.fromEntries(Array.from({ length: f1 - f0 + 1 }, (_, i) => [f0 + i, async c => { await c.pg.mouse.move(...await spot(c, ...path(i / (f1 - f0)))); if (!i) await c.pg.mouse.down(); if (i === f1 - f0) await c.pg.mouse.up(); }]));
+const plates = r => u => { const v = r ? 1 - u : u; return [PQ.x0 - 0.008 + (23 * PQ.dx + 0.016) * v, PQ.y + 0.02, PQ.z]; }, poke = (f, q) => ({ [f]: async c => { await c.pg.mouse.move(...await spot(c, ...q)); await c.pg.mouse.down(); }, [f + 3]: c => c.pg.mouse.up() });
+const hood = [
+  { n: 'hoodlift', s: 5, prep: async c => { await byHood(c); if (await c.E('fallow.hood.S.in')) { await c.key('Escape'); await c.wait(1500); } }, begin: c => c.E('fallow.hood.S.up < 0.5 && fallow.hood.lift()') },
+  { n: 'plates', s: 5, prep: c => depth(c, 0), on: { ...along(8, 40, plates(0)), ...along(52, 72, plates(1)), ...poke(84, HW.sights[5]) } },
+  { n: 'chain', s: 5, prep: c => depth(c, 1), on: along(6, 70, u => { const w = HW.wheel, r = HW.wheelR * 0.75, a = 1.9 * u * (0.5 + 0.5 * u) - 0.3; return [w[0] + r * Math.cos(a), w[1] + r * Math.sin(a), w[2] + 0.01]; }) },
+  { n: 'pins', s: 4, prep: c => depth(c, 2), on: { ...poke(8, HW.pins[2]), ...poke(30, HW.pins[5]), ...poke(52, HW.pins[3]) }, end: async c => { await c.key('Escape'); await c.wait(800); } },
+];
+export const SETS = { main, fault, camp, isle, pale, hood };

@@ -1,8 +1,8 @@
-// A ray (what is looked at, where a hand lands) used to be tried against every triangle of a thing: with models of half a million that stopped the picture. Here a big shape's triangles are taken in bundles of 96, in the order they are stored
+// A ray (what is looked at, where a hand lands) used to be tried against every triangle of a thing: with models of half a million that stopped the picture. Here a big shape's triangles are taken in bundles of 64, in the order they are stored
 // (neighbours lie together), each with the box it fits in; only the bundles whose box the ray goes through are looked into. The answers are the same ones, in the same order: three does the looking, a stretch of the list at a time.
 // Animals' skins are left out altogether: everything that asks throws their answers away, and each answer needed every point of the skin moved by its bones.
 import * as THREE from 'three';
-const N = 96, BIG = 2400, KEPT = new WeakMap(), RC = { built: 0, asked: 0, looked: 0 }, own = THREE.Mesh.prototype._computeIntersections;
+const N = 64, BIG = 300, KEPT = new WeakMap(), RC = { built: 0, asked: 0, looked: 0 }, own = THREE.Mesh.prototype._computeIntersections;
 function boxes(g, p, ix) { const n = ix ? ix.count : p.count, m = Math.ceil(n / (3 * N)), B = new Float32Array(m * 6), pl = !p.isInterleavedBufferAttribute && !p.normalized && p.itemSize === 3 ? p.array : null, il = ix ? ix.array : null; let o = 0;
   for (let c = 0; c < m; c++, o += 6) { let x0 = 1e30, y0 = 1e30, z0 = 1e30, x1 = -1e30, y1 = -1e30, z1 = -1e30; for (let i = c * 3 * N, e = Math.min(n, i + 3 * N); i < e; i++) { const v = il ? il[i] : i, x = pl ? pl[v * 3] : p.getX(v), y = pl ? pl[v * 3 + 1] : p.getY(v), z = pl ? pl[v * 3 + 2] : p.getZ(v); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
     const s = 1e-4 * (1 + Math.max(x1 - x0, y1 - y0, z1 - z0)); B[o] = x0 - s; B[o + 1] = y0 - s; B[o + 2] = z0 - s; B[o + 3] = x1 + s; B[o + 4] = y1 + s; B[o + 5] = z1 + s; } RC.built++; return { B, m, p, ix, pv: (p.isInterleavedBufferAttribute ? p.data : p).version, iv: ix ? ix.version : 0 }; }
