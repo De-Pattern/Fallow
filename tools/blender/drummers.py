@@ -20,6 +20,7 @@ def home(b):
     return 'head'
 c.home = home; ARM = 1.17
 class Drummer(c.Man):
+    half = True   # cut off below the knee, under the water
     def tall(s, w):   # longer in the arm than anybody: each place on it is moved on by how far down the arm it is
         def f(p):
             t, up, _ = s.arm(p.reshape(-1, 3)); q = p.reshape(-1, 3).copy()
@@ -54,7 +55,7 @@ class Drummer(c.Man):
         J = s.J; hz = J['neck03'][0][2] + .035; kz = J['lowerleg01.L'][0][2] - .02; F = []; U = []
         for f in s.g['body']:
             i = [a for a, _ in f]; q = s.calm[i].mean(0)
-            if q[2] > hz or q[2] < kz and abs(q[0]) < .32: continue
+            if q[2] > hz or s.half and q[2] < kz and abs(q[0]) < .32: continue
             F.append(i); U.append([s.vt[t] for _, t in f])
         F = np.array(F); U = np.array(U)
         # islands of the picture, put side by side again, the hands larger than the rest
@@ -67,7 +68,7 @@ class Drummer(c.Man):
             for k in f[1:]: par[find(k)] = r
         isl = np.array([find(f[0]) for f in inv]); t, up, _ = s.arm(s.calm); boxes = []
         for i in np.unique(isl):
-            m = isl == i; u = U[m].reshape(-1, 2); ar3 = np.linalg.norm(np.cross(s.calm[F[m]][:, 2] - s.calm[F[m]][:, 0], s.calm[F[m]][:, 3] - s.calm[F[m]][:, 1]), axis=1).sum() / 2; d = U[m]; ar2 = np.abs((d[:, 2, 0] - d[:, 0, 0]) * (d[:, 3, 1] - d[:, 1, 1]) - (d[:, 2, 1] - d[:, 0, 1]) * (d[:, 3, 0] - d[:, 1, 0])).sum() / 2; hand = (up[F[m]].mean() < .02); k = math.sqrt(ar3 / max(ar2, 1e-9)) * (1.7 if hand else .8 if s.calm[F[m]][..., 2].mean() < J['upperleg01.L'][0][2] else 1.); lo = u.min(0); sz = (u.max(0) - lo) * k; boxes.append([m, lo, k, sz, sz[1] > sz[0] * 1.0])
+            m = isl == i; u = U[m].reshape(-1, 2); ar3 = np.linalg.norm(np.cross(s.calm[F[m]][:, 2] - s.calm[F[m]][:, 0], s.calm[F[m]][:, 3] - s.calm[F[m]][:, 1]), axis=1).sum() / 2; d = U[m]; ar2 = np.abs((d[:, 2, 0] - d[:, 0, 0]) * (d[:, 3, 1] - d[:, 1, 1]) - (d[:, 2, 1] - d[:, 0, 1]) * (d[:, 3, 0] - d[:, 1, 0])).sum() / 2; hand = (up[F[m]].mean() < .02); k = math.sqrt(ar3 / max(ar2, 1e-9)) * (1.7 if hand else .8 if s.half and s.calm[F[m]][..., 2].mean() < J['upperleg01.L'][0][2] else 1.); lo = u.min(0); sz = (u.max(0) - lo) * k; boxes.append([m, lo, k, sz, sz[1] > sz[0] * 1.0])
         boxes.sort(key=lambda b: -max(b[3])); W = .2
         while True:
             x = y = h = 0; ok = True; at = []; pad = W * .006

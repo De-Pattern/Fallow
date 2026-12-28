@@ -8,8 +8,10 @@ from mathutils.bvhtree import BVHTree
 OUT = sys.argv[1]; WHO = sys.argv[2:] or ['skins', 'lyre', 'bow', 'reed', 'harp']; ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 SRC = os.environ.get('FALLOW_PLAYERS', os.path.join(ROOT, 'public', 'scan', 'models'))
 # how each wears it: mantle's reach, how ragged, how far the cowl stands, the tones of skirt, mantle, cowl over the cloth's own picture, and which way the mantle hangs
-WEAR = {'skins': (.66, .8, .2, (.62, .60, .58), (.50, .47, .44), (.40, .37, .34), .06), 'lyre': (.72, .5, .205, (.60, .60, .62), (.44, .46, .48), (.56, .52, .46), -.05), 'bow': (.6, 1., .175, (.52, .50, .47), (.58, .53, .45), (.36, .36, .37), .0),
-        'reed': (.76, .7, .165, (.58, .55, .50), (.42, .42, .40), (.48, .42, .36), .08), 'harp': (.68, .4, .2, (.66, .64, .60), (.54, .52, .50), (.44, .44, .46), -.08)}
+# (the owner's colours: pale undyed linen all over, one shade apart at most; what is under it is charcoal, smooth and dark, face and hands)
+WEAR = {'skins': (.50, .8, .2, (.93, .90, .84), (.97, .94, .88), (.95, .92, .86), .06), 'lyre': (.54, .5, .205, (.94, .92, .87), (.97, .95, .90), (.93, .90, .84), -.05), 'bow': (.48, 1., .175, (.90, .87, .81), (.95, .92, .86), (.96, .93, .87), .0),
+        'reed': (.55, .7, .165, (.92, .89, .83), (.94, .91, .85), (.97, .94, .88), .08), 'harp': (.52, .4, .2, (.96, .93, .88), (.93, .90, .85), (.95, .92, .87), -.08)}
+SKIN = (.060, .061, .066)
 def fb(p, f, s=0.): return noise.noise(V(p) * f + V((s, s * 1.7, s * .3))) * .6 + noise.noise(V(p) * f * 2.3 + V((s, 3, s))) * .4
 def sheet(name, pts, faces): me = bpy.data.meshes.new(name); me.from_pydata(pts, [], faces); me.update(); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); return o
 def tube(rings, seg, close=False):
@@ -32,6 +34,9 @@ def one(who):
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=os.path.join(SRC, 'made_player_%s.glb' % who)); random.seed(who); sd = random.random() * 40
     R, rag, cw, cS, cM, cC, lean = WEAR[who]; sc = bpy.context.scene
     arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]; body = [o for o in bpy.data.objects if o.type == 'MESH' and 'player' in o.name][0]
+    # (tools/players-skin.mjs: which points were dark in the file)
+    q = json.load(open(os.path.join(OUT, who + '.skin.json'))); at_ = body.data.attributes.new('bare', 'FLOAT', 'POINT'); assert len(q) == len(body.data.vertices)
+    for i, v in enumerate(q): at_.data[i].value = 1. if v[3] < .12 else 0.
     for t in arm.animation_data.nla_tracks: t.mute = True
     for k in (body.data.shape_keys.key_blocks if body.data.shape_keys else []): k.value = 0
     if body.data.shape_keys: body.data.shape_keys.animation_data_clear(); body.shape_key_clear()
@@ -64,7 +69,7 @@ def one(who):
         for k in range(3):
             d = L[k + 1] - L[k]; t = max(0, min(1, (p - L[k]).dot(d) / max(1e-9, d.length_squared))); c = L[k] + d * t; r = (p - c).length
             if best is None or r < best[0]: best = (r, k, t, c)
-        r, k, t, c = best; u = k + t; near = min(abs(u - j) for j in (0, 1, 2)); s = 1.5 - .16 * u + .34 * math.exp(-(near / .13) ** 2); v.co = mi @ (c + (p - c) * s)
+        r, k, t, c = best; u = k + t; near = min(abs(u - j) for j in (0, 1, 2)); s = 1.06 - .13 * u + .16 * math.exp(-(near / .13) ** 2); v.co = mi @ (c + (p - c) * s)
     # ---- where it sits: the body as it is posed, for the cloth to fall on
     dg = bpy.context.evaluated_depsgraph_get(); pm = bpy.data.meshes.new_from_object(body.evaluated_get(dg)); W = wts(body.data)
     def solidof(name, keep, vox):
@@ -98,6 +103,7 @@ def one(who):
             a = s / sg3 * math.tau; x, y = math.sin(a), math.cos(a); rr = cw + .02 * math.sin(k * 15 + 2 * math.sin(a + sd)) + .035 * k + .008 * fb((x * 6, y * 6, k * 8), 1., sd + 9); pts.append((ce.x * (1 - k) + nk.x * k + x * rr * 1.02, ce.y * (1 - k) + nk.y * k + y * rr * 1.04 - .025 + .02 * k, nk.z + .17 - .16 * k + .03 * y * (1 - k)))
     cl = sheet('cowl', pts, tube(rn3, sg3)); cloth(cl, [(s, .22) for s in range(sg3)], 34, up, .5, .5, .007); out.append((cl, cC, 'up'))
     # ---- everything on one skeleton: the new cloth takes the weights of the body under it, softened, and goes back to rest by them undone
+    bare = [d.value for d in pm.attributes['bare'].data]
     bv = BVHTree.FromPolygons([mw @ v.co for v in pm.vertices], [tuple(p.vertices) for p in pm.polygons]); P, N, C, T, WW, F = [], [], [], [], [], []
     def soft(o, w, n):
         nb = [[] for _ in w]
@@ -145,14 +151,14 @@ def one(who):
         for v in me.vertices:
             p = M @ v.co; n = (M.to_3x3() @ v.normal).normalized()
             if not keep(v.index, p): continue
-            idx[v.index] = len(P); q = body.data.vertices[v.index].co if isbody else rest(mi @ p, w[v.index]); a = min(ao(p, n), ao(p, -n) + .25) if not isbody else ao(p, n); a = max(.12, a) ** 1.35; hand = isbody and w[v.index] and ('Digit' in w[v.index][0][0] or 'Hand' in w[v.index][0][0]); c = (.50, .47, .45) if hand else col
-            mud = max(0, min(1, (.12 - p.z) / .12)) * .45 if not hand else 0; t = .9 + .22 * fb(p, 5., sd) + .12 * fb(p, 23., sd); P.append(q); N.append(n); C.append([max(0, x * a * t * (1 - mud) + mud * m * a) for x, m in zip(c, (.24, .20, .15))]); WW.append(w[v.index])
+            idx[v.index] = len(P); q = body.data.vertices[v.index].co if isbody else rest(mi @ p, w[v.index]); a = min(ao(p, n), ao(p, -n) + .25) if not isbody else ao(p, n); dk = isbody and bare[v.index] > .5; a = max(.12, a) ** 1.35 if not dk else .55 + .45 * a; hand = dk; c = SKIN if dk else col
+            mud = max(0, min(1, (.12 - p.z) / .12)) * .45 if not hand else 0; t = .9 + .22 * fb(p, 5., sd) + .12 * fb(p, 23., sd); P.append(q); N.append(n); C.append([max(0, x * a * t * (1 - mud) + mud * m * a) for x, m in zip(c, (.42, .37, .30))]); WW.append(w[v.index])
         for t in me.loop_triangles:
             if all(i in idx for i in t.vertices): F.append([idx[i] for i in t.vertices])
         return base
     # what is hidden under the skirt or in the ground is not kept
     hid = lambda i, p: not (p.z < .3 and is_(W[i], 'Hips', 'Hem', 'Spine_1')) and p.z > -.04
-    put(pm, mw, W, (.46, .44, .42), hid, 0, True)
+    put(pm, mw, W, WEAR[who][5], hid, 0, True)
     for (o, col, part), w in zip(out, allw): put(o.data, Matrix.Identity(4), w, col, lambda i, p: True, 0, False)
     # seat of the picture: laid over the rest by its own plane, 0.42 m to a tile
     pr = [mw @ p for p in P]; nr = [V((0, 0, 0)) for _ in P]
