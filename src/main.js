@@ -2,7 +2,7 @@
 import { LOG } from './core/log.js';
 import { version as PKG_V } from '../package.json';
 import * as THREE from 'three';
-import './world/assets.js'; import './world/gfx.js'; import './world/sky.js'; import './world/ground.js'; import './world/flora.js'; import './world/sites.js'; import './world/places.js'; import './world/precip.js';
+import './world/raychunks.js'; import './world/assets.js'; import './world/gfx.js'; import './world/sky.js'; import './world/ground.js'; import './world/flora.js'; import './world/sites.js'; import './world/places.js'; import './world/precip.js';
 import { A, post, ask, startAudio } from './core/audio.js';
 import { MORE, save, load, peek, wipe, autosave, snapshot, slots, saveSlot, loadSlot, pack, unpack, exportGame } from './game/save.js';
 import { $, clamp, sstep, rr } from './core/util.js';
