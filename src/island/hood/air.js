@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { renderer } from '../../world/gfx.js';
 import { WU } from '../../world/worn.js';
-import { pass, paint } from '../../game/close.js';
+import { pass, paint, ahead } from '../../game/close.js';
 import { HU, NL, LOW } from './skin.js';
 
 const HF = THREE.HalfFloatType, V3 = THREE.Vector3, NP = 6, BOX = [new V3(-0.36, -0.24, -0.34), new V3(0.36, 0.26, 0.07)];
@@ -32,6 +32,7 @@ function air(C, S) { if (!T) make(); const w = Math.max(4, C.w >> 1), h = Math.m
   paint(T.sh, T.shade); paint(T.fog, T.air); T.px.set(1 / w, 1 / h); void _m; void _s; void inv; return { air: T.air.texture, shade: T.shade.texture, px: T.px }; }
 let np = 0; function puff(at, dir, k) { const q = PUFFS[np = (np + 1) % NP]; q.p.fromArray(at); q.v.fromArray(dir); q.age = 0; q.k = k; }
 function airFrame(dt, mist, sky) { FU.fMist.value = mist; FU.fT.value = (FU.fT.value + dt) % 4096; FU.fSky.value.copy(sky); PUFFS.forEach((q, i) => { q.age += dt; const u = q.age, r = 0.012 + 0.075 * (1 - Math.exp(-u * 2.6)); q.p.addScaledVector(q.v, dt * Math.exp(-u * 3.2)); FU.fP.value[i].set(q.p.x, q.p.y, q.p.z, r); FU.fK.value[i] = u < 2.2 ? q.k * Math.min(1, u / 0.02) * Math.exp(-u * 2.1) : 0; }); }
+function airAhead() { if (!T) make(); return Promise.all([ahead(T.sh, T.shade), ahead(T.fog, T.air)]); }
 function dropAir() { if (!T) return; for (const k of ['air', 'shade']) T[k].dispose(); T.sh.dispose(); T.fog.dispose(); T = null; }
 
 // ---------- sheets: one draw for all steam, smoke and (on a weak machine) mist. kind 0 mist, 1 a jet, 2 smoke
@@ -56,4 +57,4 @@ function flecks() { const n = LOW ? 1100 : 5200, ns = 48, P = new Float32Array((
   const o = new THREE.Points(g, m); o.name = 'hood flecks'; o.frustumCulled = false; o.renderOrder = 7; const S = Array.from({ length: ns }, () => ({ a: 9, l: 1, p: [0, 0, 9], v: [0, 0, 0] })); let nx = 0;
   // a spark or two: pure white, a millimetre, a few hundredths of a second
   return { o, m, spark(at, v) { const k = 1 + (Math.random() * 2.4 | 0) + (v > 0.7 ? 2 : 0); for (let i = 0; i < k; i++) { const q = S[nx = (nx + 1) % ns], a = Math.random() * 6.283, e = 0.25 + 0.9 * Math.random(); q.a = 0; q.l = 0.03 + 0.055 * Math.random(); q.p = at.slice(); q.v = [Math.cos(a) * e, Math.sin(a) * e, 0.35 + 0.8 * Math.random()]; q.k = 0.5 + 0.5 * v; } }, frame(dt, t) { m.uniforms.t.value = t % 1000; for (let i = 0; i < ns; i++) { const q = S[i]; if (q.a > q.l + 0.1) continue; q.a += dt; for (let j = 0; j < 3; j++) q.p[j] += q.v[j] * dt; q.v[1] -= 3 * dt; pa.setXYZ(n + i, ...q.p); ka.setY(n + i, q.a < q.l ? q.k * (1 - 0.5 * q.a / q.l) : 0.0001); } pa.needsUpdate = ka.needsUpdate = true; } }; }
-export { air, puff, airFrame, dropAir, sheets, flecks, FU };
+export { airAhead, air, puff, airFrame, dropAir, sheets, flecks, FU };

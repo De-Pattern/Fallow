@@ -70,5 +70,6 @@ function drawStage(S, k, o) { o = o || {}; const t = performance.now() / 1000; l
   renderer.setClearColor(cc, ca); renderer.autoClear = ac; renderer.setRenderTarget(tg); }
 const _cc = new THREE.Color();
 // a stage's programs made before it is first wanted, a part at a time by the card's own driver, so that leaning in does not stop the picture
-function warm(S) { if (S.warmed) return; S.warmed = 1; try { const old = renderer.getRenderTarget(); if (FINE) { if (!C) make(); fit(); renderer.setRenderTarget(C.rt); } renderer.compileAsync(S.sc, S.cam).catch(() => {}); renderer.setRenderTarget(old); } catch (e) { /* made when it is seen, then */ } }
-export { pass, draw as paint, stage, aim, drawStage, holds, warm, room, FINE };
+function ahead(m, t) { const old = renderer.getRenderTarget(); quad.material = m; renderer.setRenderTarget(t); let p; try { p = renderer.compileAsync(pscene, pcam).catch(() => {}); } catch (e) { p = Promise.resolve(); } renderer.setRenderTarget(old); return p; }   // one pass's program, the same way
+function warm(S) { if (S.warmed) return S.warmed; S.warmed = Promise.resolve(); try { const old = renderer.getRenderTarget(); if (FINE) { if (!C) make(); fit(); renderer.setRenderTarget(C.rt); } S.warmed = Promise.all([renderer.compileAsync(S.sc, S.cam).catch(() => {})].concat(FINE ? [ahead(C.blur, C.b1), ahead(C.out, null)] : [])); renderer.setRenderTarget(old); } catch (e) { /* made when it is seen, then */ } return S.warmed; }
+export { pass, draw as paint, ahead, stage, aim, drawStage, holds, warm, room, FINE };

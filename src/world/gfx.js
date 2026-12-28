@@ -5,6 +5,7 @@ import { Q } from '../core/quality.js';
 import { pbr } from './assets.js';
 import { worn, lite } from './worn.js';
 import { OPTICS, install as opticsIn } from './optics.js';
+import './still.js';
 
 // ---------- fog that lies in the low ground. three's linear Fog is borrowed to carry two numbers: near = density, far = how fast it thins with height.
 // the walker's own light at night (the one with a reach of 16.25) is a wide shaded lamp, not a point: what is held up close to it is not burnt white while the ground stays dark
@@ -22,7 +23,7 @@ opticsIn();
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(Q.pr, Math.max(1, window.devicePixelRatio || 1) * Q.pr)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = OPTICS ? THREE.BasicShadowMap : THREE.PCFShadowMap; /* basic: the bare depths, which optics.js softens itself and the mist reads */ renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false;
 document.body.appendChild(renderer.domElement);
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(68, 1, 0.06, 900); camera.layers.enable(3); scene.fog = new THREE.Fog(0x6d7477, 0.02, 0.07);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(68, 1, 0.06, 900); scene.matrixWorldAutoUpdate = false; camera.layers.enable(3); scene.fog = new THREE.Fog(0x6d7477, 0.02, 0.07);
 // hemi only carries lightning now; the sky itself lights the world (see sky.js)
 const hemi = new THREE.HemisphereLight(0xcfd8e0, 0x30302c, 0), sun = new THREE.DirectionalLight(0xdfe6ea, 1); scene.add(hemi, sun, sun.target);
 sun.castShadow = true; sun.shadow.mapSize.set(Q.shadow, Q.shadow); { const sc = sun.shadow.camera; sc.left = sc.bottom = -42; sc.right = sc.top = 42; sc.near = 1; sc.far = 260; } sun.shadow.bias = OPTICS ? -0.00022 : -0.0006; sun.shadow.normalBias = OPTICS ? 0.045 : 0.06; sun.shadow.radius = 2.5;

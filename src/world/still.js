@@ -1,0 +1,14 @@
+// What has not moved is not worked out again. three composes the place of every object in the scene anew at every drawing of it, some fifteen thousand here, two or three times a frame, though nearly all of them never move.
+// Here an object's place is made again only when it has been moved, turned, resized or given to another parent since the last time; whatever hangs from it follows, as before. An object whose own `matrix` is written by hand must have
+// matrixAutoUpdate false, as three asks already. tools/play80.mjs holds the outcome against a full working out of everything.
+import * as THREE from 'three';
+const O = THREE.Object3D.prototype, STILL = { on: true, made: 0, seen: 0 }, FRESH = [];   // FRESH: what has come into the world, or been hung on something else, since it was last read (usher.js)
+function moved(o) { const w = o._was, p = o.position, q = o.quaternion, s = o.scale; if (w === undefined) { o._was = [p.x, p.y, p.z, q._x, q._y, q._z, q._w, s.x, s.y, s.z]; o._of = o.parent; if (o.material !== undefined) FRESH.push(o); return true; }
+  if (w[0] === p.x && w[1] === p.y && w[2] === p.z && w[3] === q._x && w[4] === q._y && w[5] === q._z && w[6] === q._w && w[7] === s.x && w[8] === s.y && w[9] === s.z && o._of === o.parent && o.pivot === null) return false;
+  w[0] = p.x; w[1] = p.y; w[2] = p.z; w[3] = q._x; w[4] = q._y; w[5] = q._z; w[6] = q._w; w[7] = s.x; w[8] = s.y; w[9] = s.z; if (o._of !== o.parent) { o._of = o.parent; FRESH.push(o); } return true; }
+O.updateMatrixWorld = function (force) { STILL.seen++; if (this.matrixAutoUpdate) { if (moved(this) || !STILL.on) this.updateMatrix(); } else if (this._of !== this.parent) { this._of = this.parent; this.matrixWorldNeedsUpdate = true; FRESH.push(this); }
+  if (this.matrixWorldNeedsUpdate || force) { STILL.made++; if (this.matrixWorldAutoUpdate === true) { if (this.parent === null) this.matrixWorld.copy(this.matrix); else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix); } this.matrixWorldNeedsUpdate = false; force = true; }
+  const c = this.children; for (let i = 0, l = c.length; i < l; i++) c[i].updateMatrixWorld(force); };
+// how far the scene as it stands is from the scene worked out from nothing: the objects that differ. For the tests
+function audit(root) { const out = [], M = new THREE.Matrix4(), go = (o, up) => { const m = new THREE.Matrix4(); if (o.matrixAutoUpdate) { M.copy(o.matrix); o.updateMatrix(); m.copy(o.matrix); } else m.copy(o.matrix); if (up) m.premultiply(up); if (o.matrixWorldAutoUpdate) { let d = 0; for (let i = 0; i < 16; i++) d = Math.max(d, Math.abs(m.elements[i] - o.matrixWorld.elements[i])); if (d > 1e-4) { let n = [], p = o; while (p) { n.push(p.name || p.type); p = p.parent; } out.push([d, n.join(' < ')]); } } else m.copy(o.matrixWorld); for (const c of o.children) go(c, m); }; root.updateMatrixWorld(); go(root, null); return out; }
+export { STILL, FRESH, audit };
