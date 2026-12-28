@@ -88,3 +88,4 @@ const hood = [
   { n: 'pins', s: 4, prep: c => depth(c, 2), on: { ...poke(8, HW.pins[2]), ...poke(30, HW.pins[5]), ...poke(52, HW.pins[3]) }, end: async c => { await c.key('Escape'); await c.wait(800); } },
 ];
 export const SETS = { main, fault, camp, isle, pale, hood };
+export { go, face, help, drag, tap, site, PATH, under, record, woken, enterPale, depth, byHood, along, poke, HW };

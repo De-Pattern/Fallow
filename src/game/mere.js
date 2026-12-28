@@ -5,21 +5,22 @@ import { bowlOf, bowlTrim } from '../world/finds.js';
 import * as THREE from 'three';
 import { rr, clamp } from '../core/util.js';
 import { MERE, SITES, POND_Y, groundH } from '../world/land.js';
-import { scene, camera, mesh, sph } from '../world/gfx.js';
+import { scene, camera } from '../world/gfx.js';
 import { objs, addObj } from '../world/things.js';
 import { A, post } from '../core/audio.js';
 import { drop, splash, updateRipples, RIPPLES } from '../world/ripples.js';
 import { G, P, eye, fwd, say, rel } from './state.js';
 import { postEvent } from './hands.js';
 import { now, at, LEAD } from './stones.js';
-import { pbr, MODELS, CLIPS } from '../world/assets.js';
+import { pbr, MODELS } from '../world/assets.js';
 import { light } from './weather.js';
 import { HOOKS } from './input.js';
 import { hide } from './hides.js';
 import { seen, own, layer, spring } from './alive.js';
 import { jelly } from './jelly.js';
+import { Drummer } from './drummers.js';
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { loft, eye as mkEye, humanModel, figures } from './creature.js';
+import { loft, eye as mkEye } from './creature.js';
 
 const _wd = new THREE.Vector3(), V3 = THREE.Vector3, M = { told: 0, met: 0, taught: 0, hits: [], drums: 0, wadeT: 0, rip: 0, pulses: 0 };
 // ---------- rings on the water
@@ -94,7 +95,7 @@ const FISH = []; for (let i = 0; i < 5; i++) { const M0 = madeFish(i); if (M0) {
   const a = rr(0, 6.28), d = Math.sqrt(Math.random()) * MERE.r * 0.55, x = MERE.x + Math.cos(a) * d, z = MERE.z + Math.sin(a) * d; g.position.set(x, MERE.y - 0.22, z); scene.add(g);
   const o = addObj({ name: 'lantern fish', mat: 'horn', size: 0.3, pos: g.position, r: 0.28, verbs: 's', dyn: 1, far: 2.4, lookDown: 1 }); o.id = 'lfish' + i; FISH.push({ g, lamp, jaw, fin, x, z, yaw: rr(0, 6), tx: x, tz: z, t: rr(0, 5), o, call: rr(4, 20), dart: 0 }); }
 // ---------- the drummers
-const skinMat = new THREE.MeshStandardMaterial({ color: 0x3b4743, roughness: 0.32, metalness: 0.05 }), PULSE = 0.165, CYCLE = 12;
+const PULSE = 0.165, CYCLE = 12;
 // the strokes they use, and for each part three ways to play it: as it is, busier, thinner
 const S_BELL = { cup: 0, depth: 0.1, f: 190 }, S_LOW = { cup: 1, depth: 0.85, two: 1, f: 118 }, S_PULL = { cup: 0.3, pull: 1, depth: 0.4, f: 150 }, S_MID = { cup: 1, depth: 0.3, f: 178 }, S_TICK = { cup: 0, depth: 0.05, f: 205 };
 const PARTS = [{ kind: 0, st: S_BELL, f: 0, vel: 0.5, pat: [1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1], alt: [[1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0], [1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1]], name: 'the bell line' }, { kind: 1, st: S_LOW, f: 92, vel: 0.9, pat: [1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0], alt: [[1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1], [1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0]], name: 'the low part' },
@@ -102,25 +103,20 @@ const PARTS = [{ kind: 0, st: S_BELL, f: 0, vel: 0.5, pat: [1, 0, 1, 0, 1, 1, 0,
 const CALL = [1, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0], ANSWER = [0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0];
 // The made drummers, where they are there: waist-deep, each with a two-second clip of four strokes (right, left, right, left, half a second apart). The clip is not left to run:
 // each stroke is played so that its palm meets the water at the moment that drummer's next blow falls in the pattern, so they play what is heard, at whatever tempo it has gone to.
-const WD = [1, 2, 3, 4].map(i => MODELS['made_water_drummer_0' + i]), NEWD = WD.every(Boolean), DSC = 0.78;
-function madeDrummer(p, i, a, x, z) { const g = new THREE.Group(), m = WD[i]; m.scale.setScalar(DSC); m.traverse(c => { if (c.isMesh) { c.castShadow = true; c.frustumCulled = false; } }); g.add(m); hide(m, 'water_drummer'); g.position.set(x, MERE.y, z); g.rotation.y = Math.atan2(MERE.x - x, MERE.z - z); scene.add(g); const mx = new THREE.AnimationMixer(m), clip = (CLIPS['made_water_drummer_0' + (i + 1)] || []).find(c => c.name === 'water_drum'); if (clip) mx.clipAction(clip).play(); const s0 = 0.075 + 0.125 * i; mx.setTime(s0 + 0.25);
-  return { g, J: null, mx, s0, k: 0, tau: s0 + 0.25, go: 0, con: [m.getObjectByName('R_contact'), m.getObjectByName('L_contact')], x, z, y0: MERE.y, part: Object.assign({}, p, { pat: p.pat.slice() }), hit: -9, side: 0, down: 0, pos: new V3(x, MERE.y, z) }; }
-const _cp = new THREE.Vector3(), DA = 2.2, DR0 = MERE.r * 0.46, DRUM = PARTS.map((p, i) => { const a = DA + (i - 1.5) * 0.24, x = MERE.x + Math.cos(a) * DR0, z = MERE.z + Math.sin(a) * DR0; if (NEWD) return madeDrummer(p, i, a, x, z); const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner); const J = humanModel(inner, skinMat, { tall: 0.6 + (i % 2) * 0.05, lean: 0.16, arm: 0.5, head: [0.08 * (i - 1.5), 0] }); figures.push(J);
-  // what is not a person about them: the head is too big for the body, the eyes are a fish's, and there is a frill at the throat
-  J.head.scale.setScalar(1.28); for (const s of [-1, 1]) { mkEye(J.head, 0.07, 0.12, 0.062 * s, 0.03, 0x0b0908, 'film', 0.5); const fr = new THREE.Mesh(sph(0.05, 8, 5).scale(0.3, 1, 1.5), skinMat); fr.position.set(-0.01, 0.02, 0.07 * s); fr.rotation.x = 0.5 * s; J.head.add(fr); }
-  g.position.set(x, groundH(x, z) - 0.02, z); g.rotation.y = Math.atan2(-(MERE.z - z), MERE.x - x); scene.add(g); J.arms.forEach(a2 => { a2.rotation.x *= 1; a2.userData.z0 = 0.5; });
-  return { g, J, x, z, y0: g.position.y, part: Object.assign({}, p, { pat: p.pat.slice() }), hit: -9, side: 0, down: 0, pos: new V3(x, MERE.y, z) }; });
+// Their bodies are in drummers.js; they are fetched when somebody comes near, and until then nobody is there.
+const _cp = new THREE.Vector3(), DA = 2.2, DR0 = MERE.r * 0.46, DRUM = PARTS.map((p, i) => { const a = DA + (i - 1.5) * 0.27, r = DR0 * [1, 1.12, 1.2, 1.02][i], x = MERE.x + Math.cos(a) * r, z = MERE.z + Math.sin(a) * r, g = new THREE.Group(); g.position.set(x, MERE.y, z); g.rotation.y = Math.atan2(MERE.x - x, MERE.z - z) + [0.16, 0, -0.05, -0.2][i]; scene.add(g);
+  return { g, fig: new Drummer(i, g), x, z, y0: MERE.y, part: Object.assign({}, p, { pat: p.pat.slice() }), hits: [], hit: -9, pos: new V3(x, MERE.y, z) }; });
 const D = { on: false, next: 0, n: 0, startle: 0, sunk: 0, heard: 0, pulse: PULSE, want: PULSE, led: -99, space: 0, vary: [0, 0, 0, 0], form: 'round', calls: 0 };
 // Eight rounds make a turn: six played through (each of them choosing, round by round, the plain way, the busy way or the thin way), then the bell calls alone
 // and they all answer together. While you are playing they leave room for you; if what you play is steady they come to your speed and onto your beat.
-function schedule(t) { const tn = now(); if (!D.on) { D.next = 0; return; } if (!D.next || D.next < tn - 0.5) { D.next = tn + 0.25; } while (D.next < tn + 0.22) { const n = D.n, step = n % CYCLE, round = Math.floor(n / CYCLE), turn = round % 8;
+function schedule(t) { const tn = now(); if (!D.on) { D.next = 0; return; } if (!D.next || D.next < tn - 0.5) { D.next = tn + 0.25; } while (D.next < tn + 0.36) { const n = D.n, step = n % CYCLE, round = Math.floor(n / CYCLE), turn = round % 8;
     if (step === 0) { const mine = M.hits.filter(h => tn - h.t < D.pulse * CYCLE * 2).length; D.space = clamp(mine / 9, 0, 1); D.form = turn === 6 ? 'call' : turn === 7 ? 'answer' : 'round'; if (D.form === 'call') D.calls++; for (let i = 0; i < 4; i++) D.vary[i] = D.space > 0.5 ? 2 : turn === 3 || turn === 5 ? (Math.random() < 0.6 ? 1 : 0) : Math.random() < 0.18 ? 1 : 0; if (tn - D.led > 8) D.want = PULSE; }
     D.pulse += (D.want - D.pulse) * 0.1;
     DRUM.forEach((dm, i) => { const p = dm.part, own = p.name === 'what you played', k = n % p.pat.length; let hit = p.pat[k], st = p.st;
       if (D.form === 'call') hit = i === 0 ? CALL[step] : i === 1 && step === 0 ? 1 : 0; else if (D.form === 'answer') { hit = ANSWER[step] || (i === 1 && step === 0 ? 1 : 0); } else if (!own && D.vary[i] && p.alt) hit = p.alt[D.vary[i] - 1][k];
       if (!hit) return; if (D.form === 'round' && D.space > 0.3 && i >= 2 && !own && k !== 0 && Math.random() < 0.6 * D.space) return; if (hit === 2 && p.st2) st = p.st2; if (own && p.stk && p.stk[k]) st = p.stk[k];
       const acc = k === 0 ? 1.15 : D.form === 'answer' ? 1.1 : 1, r = rel(dm.pos), hum = (Math.random() - 0.5) * 0.008;
-      at(D.next + hum, { type: 'water', p: r.p, vel: clamp(p.vel * acc * rr(0.88, 1.06), 0.1, 1), cup: st.cup, depth: st.depth, two: st.two || 0, pull: st.pull || 0, f: st.f * (1 + (i - 1.5) * 0.02) }); dm.hits = dm.hits || []; dm.hits.push(D.next + hum); dm.big = st.cup > 0.5; });
+      at(D.next + hum, { type: 'water', p: r.p, vel: clamp(p.vel * acc * rr(0.88, 1.06), 0.1, 1), cup: st.cup, depth: st.depth, two: st.two || 0, pull: st.pull || 0, f: st.f * (1 + (i - 1.5) * 0.02) }); dm.hits.push(D.next + hum); dm.fig.hit(D.next + hum, clamp(p.vel * acc, 0.1, 1), st); dm.big = st.cup > 0.5; });
     D.next += D.pulse; D.n++; M.pulses++; } void t; }
 // your strokes, if they are steady, set the speed: each gap is taken as one, two, three or four of their pulses, and if those agree the pulse moves to it and the beat leans onto your hand
 function entrain() { const tn = now(), hs = M.hits.filter(h => tn - h.t < 5); if (hs.length < 4 || !D.on || D.startle > 0) return; const c = []; for (let i = 1; i < hs.length; i++) { const d = hs[i].t - hs[i - 1].t, m = clamp(Math.round(d / D.pulse), 1, 4), q = d / m; if (q > 0.11 && q < 0.26) c.push(q); } if (c.length < 3) return; c.sort((a, b) => a - b); const med = c[c.length >> 1]; { const lo = c[Math.floor(c.length * 0.2)], hi = c[Math.ceil(c.length * 0.8) - 1]; if ((hi - lo) / med > 0.3) return; }
@@ -149,9 +145,10 @@ function updateMere(dt, t) { const dC = Math.hypot(P.x - MERE.x, P.z - MERE.z), 
   const dD = Math.hypot(P.x - DRUM[1].x, P.z - DRUM[1].z); if (dD < 4 || (dD < 10 && P.speed > 5)) { if (D.startle <= 0 && D.on) say('They stop, all at once, and go down to the eyes.', 5); D.startle = 16; } else if (D.startle > 0 && (dD > 6 || P.speed < 0.2)) D.startle -= dt;
   const play = dC < 95 && D.startle <= 0 && G.started; if (play && !D.on) { D.on = true; D.next = 0; D.n = 0; } else if (!play && D.on) D.on = false; if (D.on && !M.met && dC < 62) { M.met = 1; say('Drumming, on water. More than one pair of hands.', 5); }
   updateFloats(dt, t); if (M.hits.length && M.hits[M.hits.length - 1].t !== M.seenHit) { M.seenHit = M.hits[M.hits.length - 1].t; entrain(); } schedule(t); listen(); D.sunk += ((D.startle > 0 ? 1 : 0) - D.sunk) * Math.min(1, dt * 2.2); const tn = now();
-  for (const dm of DRUM) { while (dm.hits && dm.hits.length && dm.hits[0] <= tn) { dm.hits.shift(); dm.hit = t; dm.side ^= 1; if (dm.mx && dm.con[dm.k % 2]) { dm.con[dm.k % 2].getWorldPosition(_cp); ripple(_cp.x, MERE.y, _cp.z, dm.big ? 1.3 : 0.7, 0.5); splash(_cp.x, MERE.y, _cp.z, dm.big ? 0.9 : 0.5, 1); } else ripple(dm.x + Math.cos(dm.g.rotation.y) * 0.3, MERE.y, dm.z - Math.sin(dm.g.rotation.y) * 0.3, dm.big ? 1.3 : 0.7, 0.5); D.heard++; }
-    if (dm.mx) { const next = dm.hits && dm.hits.length ? dm.hits[0] - tn : 9, st = dm.s0 + 0.5 * dm.k; if (next < 0.22 && dm.hits[0] !== dm.aim) { dm.go = 1; dm.aim = dm.hits[0]; dm.k = (dm.k + 1) % 4; D.strokes = (D.strokes || 0) + 1; } if (dm.go) { const s1 = dm.s0 + 0.5 * dm.k; if (dm.hits && dm.hits[0] === dm.aim) dm.tau = s1 - Math.max(0, dm.aim - tn); else dm.tau = Math.max(dm.tau, s1) + dt; if (dm.tau > s1 + 0.24) dm.go = 0; } void st; dm.mx.setTime(((dm.tau % 2) + 2) % 2); dm.g.position.y = dm.y0 - 0.66 * DSC * D.sunk; continue; }
-    const k = clamp(1 - (t - dm.hit) / 0.16, 0, 1); dm.J.arms.forEach((a, i) => { const mine = i === dm.side ? k : 0; a.rotation.z = 0.5 + 0.75 * mine; }); dm.J.a0 = dm.J.arms.map(a => a.rotation.z); dm.g.position.y = dm.y0 - 0.42 * D.sunk; dm.g.rotation.x = 0; }
+  // one of them, now and then, has its face turned to whoever is there; all of them have, going down
+  for (let i = 0; i < 4; i++) { const dm = DRUM[i], F = dm.fig, dx = P.x - dm.x, dz = P.z - dm.z, d = Math.hypot(dx, dz); if (!F.ok) { if (dC < 90 && !F.making) F.build(MERE.y); while (dm.hits.length && dm.hits[0] <= tn) dm.hits.shift(); continue; } while (dm.hits.length && dm.hits[0] <= tn) { dm.hits.shift(); dm.hit = t; dm.due = 1; }
+    let lk = Math.atan2(dx, dz) - dm.g.rotation.y; lk = Math.atan2(Math.sin(lk), Math.cos(lk)); const at_ = D.startle > 0 || (d < 22 && Math.floor(t / 7) % 5 === i); F.frame(dt, tn, D.sunk, at_ ? lk || 0.001 : 0, d, dm.y0); dm.g.visible = near;
+    if (dm.due) { dm.due = 0; D.heard++; F.where(_cp); ripple(_cp.x, MERE.y, _cp.z, dm.big ? 1.3 : 0.8, 0.5); splash(_cp.x, MERE.y, _cp.z, dm.big ? 0.9 : 0.5, 1); } D.strokes = DRUM.reduce((a, q) => a + q.fig.strokes, 0); }
   void eye; }
 const merePlain = () => ({ told: M.told, met: M.met, taught: M.taught, pat: DRUM[3].part.pat, kind: DRUM[3].part.kind, stk: DRUM[3].part.stk || null, own: DRUM[3].part.name === 'what you played' ? 1 : 0, floats: FLOATS.map(F => [+F.x.toFixed(2), +F.z.toFixed(2)]) }), restoreMere = s => { if (!s) return; M.told = s.told; M.met = s.met; M.taught = s.taught || 0; if (s.pat) { DRUM[3].part.pat = s.pat; DRUM[3].part.kind = s.kind || 0; if (s.stk) DRUM[3].part.stk = s.stk; if (s.own || s.taught) DRUM[3].part.name = 'what you played'; } if (s.floats) s.floats.forEach((q, i) => { if (FLOATS[i]) { FLOATS[i].x = q[0]; FLOATS[i].z = q[1]; } }); };
 

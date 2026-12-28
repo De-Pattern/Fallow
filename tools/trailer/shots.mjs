@@ -85,3 +85,4 @@ const sea = [
   { n: 'boat', s: 6, prep: async c => { await go(c, 0, 298, 9000, 0.29, [0, 0.35, 0.42, 0, 0.35]); await c.E(() => fallow.boat.stepIn()); await c.wait(2500); await c.E(() => { const B = fallow.boat.BOAT; B.at = null; B.x = 0; B.z = 648; B.yaw = Math.PI; }); await c.E('body()'); await c.wait(9000); await c.down('KeyW'); await c.wait(3000); c.log(await c.E('[fallow.boat.BOAT.x, fallow.boat.BOAT.z, fallow.P.x, fallow.P.z].join()')); }, cam: 'fallow.P.yaw = Math.PI + 0.1 - 0.2 * u; fallow.P.pitch = -0.1 + 0.08 * u;', end: c => c.up('KeyW') },
 ];
 export const SETS = { main, hands, isle, pale, sea };
+export { intocave, inmall };

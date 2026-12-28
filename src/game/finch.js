@@ -11,15 +11,16 @@ import { organic } from '../world/organic.js';
 import { now, at } from './stones.js';
 import { heard } from './fauna.js';
 import { G, P, eye } from './state.js';
-import { build, thorn, HC } from './finchbody.js';
+import { build, thorn, HC, KIT } from './finchbody.js';
 import { finchSong, finchCall, gape, lasts } from './finchsong.js';
 
 const V3 = THREE.Vector3, { sin, cos, min, max, abs, PI, hypot, atan2 } = Math, cl = (x, a = 0, b = 1) => min(b, max(a, x)), rr = (a, b) => a + (b - a) * Math.random();
 // where the bushes stand: [x, z, turn]. Three birds: one keeps to the east of the mainland, one to the west, one to the gardens of the Quiet
 const EAST = [[24, -11, 0.3], [46, 34, 4.1], [30, -66, 5.2], [96, 20, 3.3], [122, -96, 1.1], [20, 142, 3.9], [112, 126, 0.2]], WEST = [[-24, 24, 1.7], [-44, -34, 2.6], [-72, 40, 0.9], [-52, -140, 2.1], [-122, -92, 4.7], [-88, 104, 5.8]], QUIET = [[7.7, 760.3, 1.2], [-30, 785.4, 3.6], [50.1, 760.1, 0.5], [124.9, 804.7, 2.4], [-70.8, 868.9, 5.1], [94, 868.2, 4.2], [-164.5, 870.8, 2.9]];
-const kinds = [thorn(511), thorn(1873)], mat = organic(new THREE.MeshStandardMaterial({ roughness: 0.88, vertexColors: true }), 'stalk'), ALL = [];
+// each bush twice: as it is from a few steps away and further, and as it is with the eye beside it (the same bush, every twig in its place)
+const kinds = [thorn(511), thorn(1873)], NEAR = [null, null], BUSH = [], mat = organic(new THREE.MeshStandardMaterial({ roughness: 0.88, vertexColors: true }), 'stalk'), ALL = [];
 function settle(spots, tag, isle) { const F = { who: ALL.length, isle, bird: null, bushes: [], b: 0, k: 0, st: 0, p: new V3(), from: new V3(), to: new V3(), t: 0, dur: 1, yaw: 0, want: 0, sing: rr(9, 20) + ALL.length * 14, call: rr(6, 16), song: null, t0: 0, songs: 0, calls: 0, flights: 0, far: 0, hop: rr(5, 12), look: { y: 0, x: 0, ty: 0, tx: 0, t: 0 }, bob: 0, seed: ALL.length * 1.7, now: null, night: null };
-  spots.forEach(([x, z, a], i) => { const k = kinds[i % 2], m = new THREE.Mesh(k.g, mat), y = groundH(x, z), s = 0.92 + 0.16 * ((i * 0.37) % 1); m.position.set(x, y, z); m.rotation.y = a; m.scale.setScalar(s); m.castShadow = m.receiveShadow = true; scene.add(m); m.updateMatrixWorld(true); m.matrixAutoUpdate = false;
+  spots.forEach(([x, z, a], i) => { const k = kinds[i % 2], m = new THREE.Mesh(k.g, mat), y = groundH(x, z), s = 0.92 + 0.16 * ((i * 0.37) % 1); m.position.set(x, y, z); m.rotation.y = a; m.scale.setScalar(s); m.castShadow = m.receiveShadow = true; scene.add(m); BUSH.push([m, x, z, i % 2]); m.updateMatrixWorld(true); m.matrixAutoUpdate = false;
     F.bushes.push({ x, y, z, m, perches: k.perches.map(q => { const v = new V3(q[0], q[1], q[2]).applyMatrix4(m.matrixWorld); return { p: v, yaw: q[3] + a }; }) }); addObj({ own: tag + i, name: 'thorn bush', mat: 'livewood', size: 0.7, r: 0.9, pos: new V3(x, y + 0.9, z), mesh: m, verbs: 'sr' }); });
   // made with the rest of the country, so that nothing has to wait when he is first come upon
   F.bird = build(); F.bird.g.position.copy(F.bushes[0].perches[0].p); F.bird.wings.forEach(w => { w.visible = false; }); scene.add(F.bird.g); ALL.push(F); return F; }
@@ -32,7 +33,8 @@ function fly(F, b, k) { const q = F.bushes[b].perches[k]; F.song = null; F.from.
 // another bush: not the one he is in, not near the walker, and rather a near one than a far
 function other(F, least) { let best = -1, m = 1e9; F.bushes.forEach((b, i) => { if (i === F.b) return; const w = hypot(b.x - P.x, b.z - P.z), d = hypot(b.x - F.p.x, b.z - F.p.z); if (w < least) return; const s = d + rr(0, 30); if (s < m) { m = s; best = i; } }); return best < 0 ? (F.b + 1) % F.bushes.length : best; }
 const pick = (F, b) => (Math.random() * F.bushes[b].perches.length) | 0;
-const updateFinch = (dt, t, w) => { for (const F of ALL) live(F, dt, t + F.seed, w); };
+let nb = 0; function dress(dt) { if (KIT.LOW || (nb -= dt) > 0) return; nb = 0.4; let one = 0; for (const [m, x, z, k] of BUSH) { const d = hypot(x - P.x, z - P.z), was = m.geometry === NEAR[k] && !!NEAR[k]; if (d < (was ? 13 : 10)) { if (!NEAR[k]) { if (one) continue; one = 1; NEAR[k] = thorn(k ? 1873 : 511, 1).g; } if (!was) m.geometry = NEAR[k]; } else if (was) m.geometry = kinds[k].g; } }
+const updateFinch = (dt, t, w) => { dress(dt); for (const F of ALL) live(F, dt, t + F.seed, w); };
 function live(F, dt, t, w) { if (!G.started) return; const night = F.night === null ? w.night : F.night, rain = w.rain; if (away(F)) { F.bird.g.visible = false; return; }
   const d = hypot(F.p.x - P.x, F.p.z - P.z); if (F.now === null) { F.now = 1; const n = F.bushes.map((b, i) => [hypot(b.x - P.x, b.z - P.z), i]).sort((a, b) => a[0] - b[0]); const i = (n.find(q => q[0] > 12) || n[0])[1]; sit(F, i, pick(F, i)); F.want = F.yaw = facing(F.bushes[F.b].perches[F.k]); return; }
   const B = F.bird, near = d < 75; B.g.visible = near;

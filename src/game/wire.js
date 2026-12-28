@@ -22,6 +22,7 @@ import { wx } from './weather.js';
 import { F as FIELD } from './field.js';
 import { R as REC, fileById } from './recorder.js';
 import { reelDeck } from './reeldeck.js';
+import { barrelWater } from './barrelwater.js';
 import { SET } from './settings.js';
 
 const V3 = THREE.Vector3, SPEED = 12, W = { nid: 1, lit: new Map(), n: 3, from: null, cables: [], pend: [], seen: new Map(), fires: 0, told: 0, eng: { on: false, ph: 0, turns: 0 }, reel: { id: -1, on: false, burn: 0, burnt: false, through: null }, rill: 0, wind: 0, fireT: 1, flash: 0 };
@@ -55,7 +56,7 @@ const DRESSED = []; { const put = (id, g, keep) => { const src = MODELS['made_' 
   { const m = put('engine', engine.g); if (m) { const fw = m.getObjectByName('flywheel'); if (fw) { engine.ax = thin(fw); engine.fly = fw; } engine.pulley = m.getObjectByName('pulley') || null; } }
   // the reel-to-reel is made in the game itself, tape and all (reeldeck.js): only its stump is kept of what is drawn above. The light it burns by stands over the burning pack
   { for (const c of reel.g.children) if (c !== reel.g.children[0]) c.visible = false; reel.deck = reelDeck(reel.g); reel.sp = []; const li = new THREE.PointLight(0xffa24a, 0, 5.5, 1.8); li.position.set(-0.06, 0.86, 0.02); reel.g.add(li); reel.flight = li; DRESSED.push('reel_to_reel'); }
-  put('barrel_water', barrel.g);
+  { const m = put('barrel_water', barrel.g); if (m) { const w = m.getObjectByName('water'), b = new THREE.Box3(), z = new V3(); let y = 0.78, r = 0.28; if (w) { barrel.g.updateMatrixWorld(true); b.setFromObject(w).getSize(z); const c = b.getCenter(new V3()); barrel.g.worldToLocal(c); y = c.y; r = Math.min(z.x, z.z) / 2; w.visible = false; } U.clear.value[19].set(barrel.g.position.x, barrel.g.position.z, 0.62); barrel.water = barrelWater(barrel.g, y, r + 0.004, v => r - 0.002 - 0.09 * Math.max(0, y - v)); HOOKS.mouse.push(q => { if (q === 0 && G.target === barrel && !G.panel) barrel.water.shake(0.55); return false; }); } }
   { const m = put('telephone_pole', pole.g); if (m) { const w = m.getObjectByName('wire_down'); if (w) { pole.g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(w), pos = w.geometry ? w.geometry.attributes.position : null; let low = null; if (pos) { const v = new V3(); let my = 1e9; for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(w.matrixWorld); if (v.y < my) { my = v.y; low = v.clone(); } } } const at = low || b.getCenter(new V3()); pole.pos.set(at.x, groundH(at.x, at.z) + 0.12, at.z); } } } }
 // two coils of cable to find
 for (const [i, x, z] of [[0, cx + 2.9, cz - 5.2], [1, cx + 15.3, cz - 10.2]]) { const y = gy(x, z), m = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.03, 6, 16), cableMat); m.rotation.x = Math.PI / 2; m.position.set(x, y + 0.04, z); scene.add(m); if (MODELS.made_cable_coil) { const c = MODELS.made_cable_coil.clone(true); c.rotation.x = -Math.PI / 2; c.position.z = 0.04; m.add(c); m.material = new THREE.MeshBasicMaterial({ visible: false }); } thing('wcoil' + i, { name: 'a coil of cable', mat: 'cable', size: 0.5, mesh: m, r: 0.3, verbs: 's', far: 3, lookDown: 1, coil: 1, take: part('cable', 'cable', 0.5, 'comp'), field: () => ['[F] take it: two more cables'] }); }
