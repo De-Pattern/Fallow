@@ -13,6 +13,7 @@ import { G, P, eye, say } from './state.js';
 import { pu } from './postfx.js';
 import { hide as cover } from './hides.js';
 import { shoal } from './shoal.js';
+import { jelly } from './jelly.js';
 
 const V3 = THREE.Vector3, LEN = 26, IN = 0.6, OUT = LEN - 0.6, BLOOM = pu.bloomAmt.value, sm = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 const QX = SITES.quarry[0] - 2.5, QZ = SITES.quarry[1] + 2, SPOTS = [{ id: 'quarry', x: QX, z: QZ, r: 0.9, name: 'the quarry pool' }, { id: 'pond', x: SITES.pond[0], z: SITES.pond[1], r: 1.3, name: 'the pond' }];
@@ -55,6 +56,8 @@ for (let n = 0; n < 6; n++) { const [id, sc, lc] = KINDS[n % 3], src0 = MODELS['
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: lc, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); halo.scale.setScalar(sc * (n < 3 ? 1.5 : 1.05)); halo.position.set(0, 0.05 * sc, 0.12 * sc); g.add(halo);
   fish.push({ g, mx, lights, lc, halo, t0: 0, from: new V3(), to: new V3(), sp: 1, ph: n * 1.7, p: new V3() }); }
 const SH = shoal(rig);
+// and two of the jellyfish of the standing water, grown to the size of a person: they hang in the way ahead, beating, and go up past you as you go down
+const JF = [[0.62, 0, 3.2, 3.6, -0.34, -2.7, 0.25], [0.46, 2, 9.5, 4.6, 0.52, -2.8, 0.27]].map(([r, i, t0, far, side, y0, up]) => { const J = jelly(r, i); J.g.visible = false; rig.add(J.g); const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: i ? 0x7f86ff : 0xff9a80, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); halo.scale.setScalar(r * 5.5); halo.position.y = -r * 0.3; J.g.add(halo); return { J, halo, r, t0, far, side, y0, up, ph: i * 2 }; });
 // each comes from out in the dark ahead of where you were looking, passes within arm's reach, and goes on behind
 function launch(yaw) { fish.forEach((f, n) => { const a = yaw + ((n * 2.1) % 2.4 - 1.2), d0 = 17 + (n % 3) * 2.5, side = (n % 2 ? 1 : -1) * (0.55 + (n % 3) * 0.4), hy = [-0.3, 0.5, -0.9, 0.9, 0.1, -0.5][n], fx = -Math.sin(a), fz = -Math.cos(a); f.from.set(fx * d0, hy + (n % 2 ? 2 : -2), fz * d0); f.to.set(-fx * 12 + fz * side * 2, hy * 0.4, -fz * 12 - fx * side * 2); f.t0 = 1.2 + n * 2.5; f.sp = [3.2, 4.0, 2.8, 3.6, 4.4, 3.0][n]; f.g.visible = false; }); }
 const _a = new V3(), _b = new V3();
@@ -71,6 +74,7 @@ function updateDepths(dt, t) {
   for (const s of shards) { s.u.t.value = t; s.u.run.value = depth * 0.45; s.u.yS.value = 2.2 + depth; s.u.amt.value = amt * s.k * (0.5 + 0.5 * Math.sin(t * 0.21 + s.u.sd.value)) * (0.35 + 0.65 * Math.exp(-depth / 16)); s.m.rotation.y = Math.atan2(-s.m.position.x, -s.m.position.z); }
   const vy = 15 / 8 * Math.exp(-u / 8) + 0.12, pa = pg.attributes.position; for (let i = 0; i < NP; i++) { let y = pp[i * 3 + 1] + vy * dt; if (y > 9) y -= 18; pp[i * 3 + 1] = y; pp[i * 3] += Math.sin(t * 0.7 + i) * dt * 0.03; } pa.needsUpdate = true;
   SH.step(u, dt, sm((u - 1.5) / 3.5) * sm((OUT - T) / 2.5));
+  for (const j of JF) { const k = u - j.t0, y = j.y0 + k * j.up + 0.12 * Math.sin(k * 1.2), on = k > 0 && y < 7; j.J.g.visible = on; if (!on) continue; const a = S.yaw + j.side + 0.02 * k, d = j.far - 0.05 * k, fade = sm(k / 2.5) * amt; j.ph += dt * 1.35; j.J.g.position.set(-Math.sin(a) * d, y, -Math.cos(a) * d); const b = j.J.step(j.ph, t, 0.8 * fade, 0.25 * Math.sin(t * 0.1 + j.r), 0.25); j.J.mat.opacity = fade; j.halo.material.opacity = (0.07 + 0.09 * b) * fade; }
   let nearD = 1e9, nearF = null;
   for (const f of fish) { const k = (u - f.t0) * f.sp / f.from.distanceTo(f.to); if (k < 0 || k > 1) { f.g.visible = false; f.p.set(0, -40, 0); continue; } f.g.visible = true; _a.lerpVectors(f.from, f.to, k); _a.y += Math.sin(u * 0.8 + f.ph) * 0.25; _b.lerpVectors(f.from, f.to, Math.min(1, k + 0.01)); _b.y += Math.sin((u + 0.05) * 0.8 + f.ph) * 0.25; f.g.position.copy(_a); f.g.lookAt(_b.add(rig.position)); f.mx.update(dt); f.p.copy(_a);
     const tw = f.ph + t, pulse = 0.71 + 0.22 * Math.sin(1.53 * tw) + 0.07 * Math.sin(4.17 * tw); for (const [m, v] of f.lights) m.emissiveIntensity = v * pulse * 4; f.halo.material.opacity = 0.17 * pulse * amt; const dn = _a.length(); if (dn < nearD) { nearD = dn; nearF = f; f.pulse = pulse; } }

@@ -1,5 +1,5 @@
 // The third trailer in beats (90 a minute, sixteen pictures to a beat): from which beat, how many, the shot, from which of its frames, and what is done to it (cut.mjs, mix52 in mix50.mjs).
-// Its score (score52.mjs) has the sound. A shot is heard only where it says so (hear: 1): the drum struck with the disc on it, the plates, the wheel, and the television.
+// Its score (score52.mjs) has the sound. A shot is heard only where it says so (hear: 1): the plates, the wheel, and the television.
 export const EDIT = [
   [0, 2, 'black'],
   [2, 6, 'heath', 0, { in: 2.2 }],
@@ -9,15 +9,15 @@ export const EDIT = [
   [22, 6, 'roots', 0],
   [28, 7, 'drums', 10],
   [35, 5, 'drumone', 0],
-  [40, 4, 'contact', 0, { hear: 1, duck: 0.45 }],
+  [40, 4, 'contact', 0],
   [44, 5, 'sampler', 0],
   [49, 3, 'trees', 6],
   [52, 3, 'sea', 10],
   [55, 3.5, 'chicks2', 20],
   [58.5, 1.5, 'black'],
   [60, 5, 'hoodlift', 6, { flash: 1, hear: 1, duck: 0.7 }],
-  [65, 4, 'plates', 2, { hear: 1, duck: 0.35, post: 0.3 }],
-  [69, 5, 'chain', 4, { hear: 1, duck: 0.35, post: 0.4 }],
+  [65, 4, 'plates', 2, { hear: 1, late: 0.125, duck: 0.35, post: 0.3 }],
+  [69, 5, 'chain', 4, { hear: 1, late: 0.085, duck: 0.35, post: 0.4 }],
   [74, 7, 'crawl', 6],
   [81, 3, 'kneels', 20],
   [84, 4, 'pair', 62, { out: 0.2 }],
