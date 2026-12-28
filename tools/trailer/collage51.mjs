@@ -1,0 +1,9 @@
+// node tools/trailer/collage51.mjs <folder with pictures> <out.jpg> : the 0.51 collage, from frames of the second trailer: mostly hands doing something, and no ghosts
+import { chromium } from 'playwright'; import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL as U } from 'node:url';
+const [F, O] = process.argv.slice(2), W = 2000, G = 8, POS = { rec: '46% 50%/cover', slam: '38% 50%/cover', lift: '58% 50%/cover', keeper: '50% 50%/cover', sampler: '50% 50%/cover' };
+const cell = (n, w, h) => `<div style="width:${w}px;height:${h}px;background:url('${U(path.resolve(F, n + '.jpg')).href}') ${POS[n] || '50% 50%/cover'}"></div>`;
+const row = (ns, ratio) => { const w = (W - G * (ns.length - 1)) / ns.length, h = Math.round(w * ratio); return `<div class="r" style="height:${h}px">${ns.map(n => cell(n, w, h)).join('')}</div>`; };
+const body = [row(['barrel'], .42), row(['chain', 'pins'], .5), row(['drummers', 'goats'], .46), row(['sampler', 'panel', 'rec'], .62), row(['knot'], .42), row(['church', 'slabs'], .46), row(['lift', 'tape', 'keeper'], .62), row(['tunnel', 'slam'], .46)].join('');
+const b = await chromium.launch(), p = await b.newPage({ viewport: { width: W, height: 1000 } }), h = path.resolve(F, '.c.html');
+fs.writeFileSync(h, `<!doctype html><meta charset=utf8><style>*{margin:0;box-sizing:border-box}body{width:${W}px;background:#08090a}.r{display:flex;gap:${G}px;margin-bottom:${G}px}.f{color:#8d8a82;font:26px Consolas,monospace;letter-spacing:.14em;text-align:center;padding:26px 0 34px}.f b{color:#d8d4c8;font-weight:400}</style>${body}<div class="f"><b>FALLOW</b> &nbsp; a field recording game &nbsp;·&nbsp; free &nbsp;·&nbsp; every sound is made as you play</div>`);
+await p.goto(U(h).href); await p.waitForTimeout(1200); await p.screenshot({ path: O, type: 'jpeg', quality: 91, fullPage: true }); fs.rmSync(h); await b.close();

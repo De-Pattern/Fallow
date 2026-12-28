@@ -69,4 +69,4 @@ From 0.12 there is an Android app as well (`docs/ANDROID.md`). It is built by `.
 - For everybody: do not move `main` backwards. Put 0.45's files on top of it as a new commit with a higher number (0.47.1 in both `package.json` files and a line above), then tag it as any other release: `git checkout main`, `git rm -rq .`, `git checkout v0.45 -- .`, the number, `git commit`. The browser page, the Android app (which installs over 0.47 because its number is higher) and the stores follow as always.
 - A game kept in 0.45 opens in 0.47. So does one kept in 0.47, even one kept down in the tunnels, open in 0.45: the walker comes out on the ground above with the day and everything in the bag (tried, 26 December 2026).
 
-The next build is 0.51.
+The next build is 0.52.
