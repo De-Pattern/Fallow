@@ -1,5 +1,5 @@
 // The water drummers in the running game: every blow that is sounded has its palm on the water and its splash at the same moment and at the same strength,
-// and what they play is still their four parts, twelve against eight. `node tools/play80.mjs`
+// and what they play is still their four parts, twelve against eight. `node tools/play80.mjs [path for pictures]`
 import { open, enter } from './lib.mjs';
 let bad = 0; const ok = (c, s) => { console.log((c ? 'ok   ' : 'FAIL ') + s); if (!c) bad++; };
 const g = await open({ width: 960, height: 540 }), page = g.page, errors = g.errs, E = (f, a) => page.evaluate(f, a);
@@ -11,7 +11,7 @@ try {
     const h0 = d.fig.hit; d.fig.hit = function (t, v, st) { R.blows.push([i, t, v, st.two ? 1 : 0, m.DRUMS.n, m.DRUMS.form, m.DRUMS.pulse, m.DRUMS.vary[i]]); return h0.call(this, t, v, st); };
     const w0 = d.fig.where; d.fig.where = function (o, h) { const r = w0.call(this, o, h); R.lands.push([i, h ? h.past.t : 0, m.clock(), h ? h.past.v : 0, h ? h.h : 9, performance.now()]); return r; }; }); });
   await E(() => { const M = fallow.mere.DRUM, P = fallow.P, x = M.reduce((a, d) => a + d.x, 0) / 4, z = M.reduce((a, d) => a + d.z, 0) / 4; P.yaw = Math.atan2(P.x - x, P.z - z); P.pitch = -0.12; });
-  await page.waitForTimeout(30000); for (let i = 0; i < 6; i++) { await page.screenshot({ path: `${process.argv[2] || 'play80'}-${i}.jpg`, type: 'jpeg' }); await page.waitForTimeout(240); } await page.waitForTimeout(30000);
+  await page.waitForTimeout(30000); for (let i = 0; i < 6 && process.argv[2]; i++) { await page.screenshot({ path: `${process.argv[2]}-${i}.jpg`, type: 'jpeg' }); await page.waitForTimeout(240); } await page.waitForTimeout(30000);
   const r = await E(() => ({ ...REC, now: fallow.mere.clock(), parts: fallow.mere.PARTS.map(p => ({ pat: p.pat, alt: p.alt })), fps: 0 }));
   const done = r.blows.filter(b => b[1] < r.now - 0.4), lat = [], str = []; let miss = 0, hands = 0;
   for (const b of done) { const L = r.lands.filter(l => l[0] === b[0] && Math.abs(l[1] - b[1]) < 1e-6); hands += 1 + b[3]; if (L.length < 1 + b[3]) miss++; for (const l of L) { lat.push((l[2] - b[1]) * 1000); str.push(Math.abs(l[3] - b[2])); } }
