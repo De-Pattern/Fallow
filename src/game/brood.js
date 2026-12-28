@@ -20,6 +20,8 @@ import { splash, drop } from '../world/ripples.js';
 import { G, P } from './state.js';
 
 const V3 = THREE.Vector3, Qn = THREE.Quaternion, PI = Math.PI, LOW = Q.name === 'low', mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), frac = x => x - Math.floor(x);
+// the reeds are trodden down where they sit, so that whoever comes over the lip of the pit sees them
+U.clear.value[20].set(144.2, 159.3, 3.6);
 const HOME = { x: 144.6, z: 159.8 }, ARM = 1.22, S = { state: 'none', list: [], day: 0, on: false, t: 0, spots: 0, path: null, src: null, near: 999, ground: groundH, alertD: 15, backD: 10, runD: 6 };
 const _a = new V3(), _b = new V3(), _c = new V3(), _d = new V3(), _e = new THREE.Euler(), _q = new Qn(), _q2 = new Qn(), _q3 = new Qn(), _m = new THREE.Matrix4(), X1 = new V3(), Y1 = new V3(), Z1 = new V3(), UP = new V3(0, 1, 0);
 const toBasis = (q, z, y) => { Z1.copy(z).normalize(); X1.crossVectors(y, Z1).normalize(); Y1.crossVectors(Z1, X1); return q.setFromRotationMatrix(_m.makeBasis(X1, Y1, Z1)); }, nm = b => b.replace(/\./g, '');
