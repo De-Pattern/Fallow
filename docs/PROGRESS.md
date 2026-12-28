@@ -1158,6 +1158,10 @@ The job is `docs/island/PROPOSAL.md`; each part was built from a spec in `docs/i
 - [x] Every place photographed and gone through (`tools/sweep.mjs`: by day, the mainland also by night, in snow and in rain; the Pale's ice; the office, mall and cave), what is wrong put right
 - [x] Play-throughs (all but the two known lines about the lyrist's plucking), then released everywhere as 0.49
 
+## Bodies (0.52, branch `finch`)
+- [x] The drummers, the ones who answer the doors, the kneeling man and his pumpkin, the five players' pale linen, the Fault's pipes and tanks, the barrel's water, the finches' thorns, the plain recorder, the television without lettering
+- [x] Two creatures at the quarry pool: `src/game/brood.js`, `tools/play79.mjs` (135 m to the sea in 21 s, up to 10.6 m a second, no body too high in 122 looks, no hand or foot in the ground); their sound measured, not heard
+
 ## Owls, and one level of detail everywhere (0.50, branch `finch`)
 The owner's rule since 27 December 2026: everything in the world has the same high detail, heavy texture and realism as the newest models. The inside of the water tower is the yardstick.
 - [x] The large owl to the owner's picture (a great horned owl): `src/game/owlbody.js`; on the lamp standard of the power station first and 45 times in a hundred; its head follows
