@@ -2,6 +2,7 @@
 // A lamp is a place, a colour and a strength. Whatever should be lit by lamps has its material patched once (lit(mat)): the eight lamps nearest the eye are then added to its own light
 // where it faces them, falling off with distance as light does. Walls, roads, ground, poles and cars near a lamp turn its colour; nothing far from one is touched.
 // Any part may add lamps: add({ x, y, z, k: 0..1 how far on, c: colour, r: how far it reaches in metres }) gives back the lamp, to be moved, dimmed or dropped (drop(lamp)).
+import { wear } from '../world/usher.js';
 import * as THREE from 'three';
 import { P } from '../game/state.js';
 import { Q } from '../core/quality.js';
@@ -21,10 +22,11 @@ const GLSL = `{ vec3 ln=inverseTransformDirection(normal,viewMatrix), lv=normali
   #endif
 #include <opaque_fragment>`;
 // a material lit by lamps from now on. Asking twice does nothing the second time
-function lit(mat) { if (!mat || mat.userData.lamp || !mat.isMeshStandardMaterial) return mat; mat.userData.lamp = 1; const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
+function lit(mat) { if (!mat || mat.userData.lamp || !mat.isMeshStandardMaterial) return mat; mat.userData.lamp = 1; wear(mat, dress); return mat; }
+function dress(mat) { const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
   mat.onBeforeCompile = (sh, r) => { if (prev) prev.call(mat, sh, r); sh.uniforms.lampP = U.lampP; sh.uniforms.lampC = U.lampC; sh.uniforms.lampD = U.lampD; if (!sh.fragmentShader.includes('#include <opaque_fragment>')) return;
     sh.vertexShader = 'varying vec3 vLw;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_INSTANCING\n vLw=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\n vLw=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif'); sh.fragmentShader = PARS + sh.fragmentShader.replace('#include <opaque_fragment>', GLSL); };
-  mat.customProgramCacheKey = () => key + '|lamp'; mat.needsUpdate = true; return mat; }
+  mat.customProgramCacheKey = () => key + '|lamp'; }
 // everything under a thing, now and (for a model still on its way) when it comes
 function litAll(o) { const go = () => o.traverse(c => { if (c.isMesh) { if (Array.isArray(c.material)) c.material.forEach(lit); else lit(c.material); } }); go(); if (o.ready && o.ready.then) o.ready.then(go); return o; }
 // each frame: the eight nearest lamps that are on are the ones the materials know of
