@@ -3,10 +3,13 @@
 // matrixAutoUpdate false, as three asks already. tools/play80.mjs holds the outcome against a full working out of everything.
 import * as THREE from 'three';
 const O = THREE.Object3D.prototype, STILL = { on: true, made: 0, seen: 0 }, FRESH = [];   // FRESH: what has come into the world, or been hung on something else, since it was last read (usher.js)
-function moved(o) { const w = o._was, p = o.position, q = o.quaternion, s = o.scale; if (w === undefined) { o._was = [p.x, p.y, p.z, q._x, q._y, q._z, q._w, s.x, s.y, s.z]; o._of = o.parent; if (o.material !== undefined) FRESH.push(o); return true; }
-  if (w[0] === p.x && w[1] === p.y && w[2] === p.z && w[3] === q._x && w[4] === q._y && w[5] === q._z && w[6] === q._w && w[7] === s.x && w[8] === s.y && w[9] === s.z && o._of === o.parent && o.pivot === null) return false;
-  w[0] = p.x; w[1] = p.y; w[2] = p.z; w[3] = q._x; w[4] = q._y; w[5] = q._z; w[6] = q._w; w[7] = s.x; w[8] = s.y; w[9] = s.z; if (o._of !== o.parent) { o._of = o.parent; FRESH.push(o); } return true; }
-O.updateMatrixWorld = function (force) { STILL.seen++; if (this.matrixAutoUpdate) { if (moved(this) || !STILL.on) this.updateMatrix(); } else if (this._of !== this.parent) { this._of = this.parent; this.matrixWorldNeedsUpdate = true; FRESH.push(this); }
+// where each was is kept in one long row of numbers, by the object's own running number (id), and not on the object: ten numbers hung on each of fifteen thousand objects lay all over the memory, and looking them up cost more than was saved
+let WAS = new Float64Array(10 * 65536), OF = new Int32Array(65536); const room = id => { let n = OF.length; while (n <= id) n *= 2; const w = new Float64Array(n * 10); w.set(WAS); WAS = w; const f = new Int32Array(n); f.set(OF); OF = f; };
+const upOf = o => (o.parent === null ? 1 : o.parent.id + 2);   // whose it is, as a number: 0 for a thing never seen, 1 for one that hangs on nothing
+function moved(o) { const id = o.id; if (id >= OF.length) room(id); const W = WAS, k = id * 10, p = o.position, q = o.quaternion, s = o.scale, up = OF[id], now = upOf(o), same = up === now;
+  if (same && W[k] === p.x && W[k + 1] === p.y && W[k + 2] === p.z && W[k + 3] === q._x && W[k + 4] === q._y && W[k + 5] === q._z && W[k + 6] === q._w && W[k + 7] === s.x && W[k + 8] === s.y && W[k + 9] === s.z && o.pivot === null) return false;
+  W[k] = p.x; W[k + 1] = p.y; W[k + 2] = p.z; W[k + 3] = q._x; W[k + 4] = q._y; W[k + 5] = q._z; W[k + 6] = q._w; W[k + 7] = s.x; W[k + 8] = s.y; W[k + 9] = s.z; if (!same) { OF[id] = now; if (up !== 0 || o.material !== undefined) FRESH.push(o); } return true; }
+O.updateMatrixWorld = function (force) { STILL.seen++; if (this.matrixAutoUpdate) { if (moved(this) || !STILL.on) this.updateMatrix(); } else { const id = this.id; if (id >= OF.length) room(id); const now = upOf(this); if (OF[id] !== now) { OF[id] = now; this.matrixWorldNeedsUpdate = true; FRESH.push(this); } }
   if (this.matrixWorldNeedsUpdate || force) { STILL.made++; if (this.matrixWorldAutoUpdate === true) { if (this.parent === null) this.matrixWorld.copy(this.matrix); else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix); } this.matrixWorldNeedsUpdate = false; force = true; }
   const c = this.children; for (let i = 0, l = c.length; i < l; i++) c[i].updateMatrixWorld(force); };
 // how far the scene as it stands is from the scene worked out from nothing: the objects that differ. For the tests
