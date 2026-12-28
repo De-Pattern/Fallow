@@ -41,7 +41,7 @@ If the sound is ever too much: the small mark under the clock, or the `0` key, s
 | `W A S D`, mouse | walk, look |
 | `Shift` | run. Twice and hold: a long stride for crossing country |
 | `C`, `Space` | crouch, jump |
-| `Esc` | the menu (and lets go of the pointer). In the menu, `P` goes straight to playing by keys |
+| `Esc` | the menu (and lets go of the pointer). In the menu, `P` goes straight to playing by keys. **Send feedback** is there too |
 | arrows, `Enter` | on a page of buttons (the menu, settings, the bag) go from one to the next and press it; on a slider left and right move it. On a gamepad the cross goes, the first button presses, the second closes |
 | `H` | the full list of keys |
 | `0` | sound off / on (also the mark under the clock) |
@@ -414,6 +414,15 @@ The wall is kept with the game as you left it. Nothing done to it cannot be smoo
 
 **The mall** has one pair of doors standing open. `E` on the doors drags them shut or open; shut, they are a wall. Ten of its shops can be gone into (a department store, a cinema, records, toys, a dark room of games and more), others are shuttered or boarded, and behind them all runs a passage for the staff with store rooms, an office and a plant room, reached by the plain doors at the back. The shop dummies do not move. Not while you are looking.
 
+**Under the hood.** A station wagon stands in the mall's car park with its hood shaking a very little and a thread of steam at the edge. `E` lifts the hood, and `E` again leans you in. What is in there is an engine nobody would know, and it runs by itself. It has three depths: the mouse wheel goes a depth in or out (on a phone, two fingers spread or closed), and so do the two small buttons at the right edge. Only what is at the depth you are at can be touched.
+
+- **On top:** drag across the row of thin plates; each one passed is a tick. The small red glasses send a run of red pulses down.
+- **Leaning in:** drag the rusty chain wheel. Slowly it goes tooth by tooth; faster, it takes over and runs on by itself. On a phone a bar under the thumb turns it.
+- **Right inside:** press a pin in, or draw it out: the red pulse runs another way.
+- **The bracket at the lower left** comes along to every depth. LOOP quiets the machine, so that only what you do is heard. REC keeps what your hands do, from the first touch until REC is pressed again, and goes round with it; press it again to lay more on top, eight deep. The recessed button clears it. LOOP off, and the machine comes back to life.
+
+`Esc` steps back, and `E` shuts the hood. The recorder hears it like anything else, and all of it is kept with the game.
+
 **The picture on the island** is a little softer and warmer than at home, as if it had been taped. F1 has a setting to turn that off.
 
 ### Under the north water: the Pale
@@ -467,9 +476,13 @@ Files are WAV. The game cannot make MP3.
 
 Pictures (`F9`) carry the place they were taken, small and pale at the bottom left, as the watch would write it, and in the file's name. Films (`F10`) have it in the name only. `F1` has a switch for the mark on the picture. The watch goes to a place typed from it.
 
+### Telling us something
+
+`Esc`, then **send feedback**: one box, "What happened, or what did you think?". Under it the game puts its version, the place where you stand (the code the watch writes) and a log: the kind of machine, the graphics card, faults, long stops, and how fast the picture goes. All of it is shown before you do anything with it, and the log can be left out. The game sends nothing itself: the button copies the text and opens the game's page on itch.io, where you paste it as a comment that anybody can read (that needs an itch.io account), or write it to a file instead. The log stays on your machine, and names and addresses are taken out of it as it is written.
+
 ### On a phone
 
-There is an app for Android ([how to install it](ANDROID.md)) and one for an iPhone that you sign for your own phone as you install it ([how](IOS.md)); on any phone it also plays in the browser. The app keeps its files in Downloads/Fallow, and the phone's back key steps back.
+There are programs for [Windows, a Mac](MAC.md) and [Linux](LINUX.md), an app for Android ([how to install it](ANDROID.md)) and one for an iPhone that you sign for your own phone as you install it ([how](IOS.md)); on any phone it also plays in the browser. The app keeps its files in Downloads/Fallow, and the phone's back key steps back.
 
 At the receiver, the sampler and the tree faces each control has a plain caption beside it, since their own lettering is too small to read there; a tree's captions carry each knob's value. While a finger turns a knob its name and value stand at the top of the screen. The receiver has tune down, tune up and record as buttons under it. Two fingers on a tree's ring untie its rope.
 
