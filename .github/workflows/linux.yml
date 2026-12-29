@@ -1,0 +1,42 @@
+# The Linux program: made on Linux for every release tag, or for a push to the branch linux-try, which leaves it on the pre-release linux-build. Started there once, on a pretended screen and without a graphics card (drawn by the processor, very slowly). docs/LINUX.md.
+name: linux
+on:
+  push:
+    branches: [linux-try]
+    tags: ['v*']
+permissions:
+  contents: write
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: node tools/pack.mjs --linux
+      - name: It starts
+        id: start
+        continue-on-error: true
+        shell: bash -eo pipefail {0}
+        run: |
+          mkdir -p build t; sudo apt-get update -qq; sudo apt-get install -y -qq xvfb libgtk-3-0t64 libnss3 libasound2t64 libgbm1 > /dev/null
+          tar -xzf release/Fallow-linux.tar.gz -C t; ls -la t/Fallow-linux-x64 | head -40
+          FALLOW_EXE="$PWD/t/Fallow-linux-x64/Fallow" xvfb-run -a -s "-screen 0 1280x720x24" node tools/macstart.mjs 2>&1 | tee build/linux-start.txt; mv build/mac-start.png build/linux-start.png || true
+      - uses: actions/upload-artifact@v4
+        with: { name: linux-started, path: build/linux-start.png, if-no-files-found: ignore }
+      - name: Where it goes
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          echo "started: ${{ steps.start.outcome }}" | tee -a build/linux-start.txt
+          V=$(node -p "require('./package.json').version.replace(/\.0$/, '')"); echo "version $V, $(git rev-parse --short HEAD)" >> build/linux-start.txt
+          gh release view linux-build > /dev/null 2>&1 || gh release create linux-build --prerelease --target "$GITHUB_SHA" --title "Linux build, to try" --notes "The Linux program. How to run it: docs/LINUX.md"
+          gh release upload linux-build release/Fallow-linux.tar.gz build/linux-start.txt --clobber; [ -f build/linux-start.png ] && gh release upload linux-build build/linux-start.png --clobber || true
+          [ "${{ steps.start.outcome }}" = success ] || { echo "it did not start: not put on the release"; exit 1; }
+          case "$GITHUB_REF" in refs/tags/*) cp release/Fallow-linux.tar.gz "release/Fallow-$V-linux.tar.gz"; for i in $(seq 1 60); do gh release view "v$V" > /dev/null 2>&1 && break; sleep 20; done
+          gh release upload "v$V" "release/Fallow-$V-linux.tar.gz" --clobber ;; esac

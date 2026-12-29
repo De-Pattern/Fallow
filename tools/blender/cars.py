@@ -24,7 +24,7 @@ CHROME = Mt(0xb9bcbd, .35, .35, .22, .4); STEEL = Mt(0x8a8c8c, .55, .5, .45, .4)
 GLASS = Mt(0x55605a, 0, .55, .12, 0, .34); LENS = Mt(0xc9d2d0, 0, .5, .16, .6, .30); AMBER = Mt(0xb8561a, 0, .4, .25, .6, .86); RED = Mt(0x8e1512, 0, .4, .25, .6, .88); CLEAR = Mt(0xb9b8ae, 0, .4, .25, .6, .72)
 
 class Build:
-    def __init__(s, low, seed): s.low = low; s.side = 1; s.X = None; s.g = {'body': [[], [], [], [], [], 0], 'glass': [[], [], [], [], [], 0]}; s.R = random.Random(seed)
+    def __init__(s, low, seed): s.low = low; s.side = 1; s.X = None; s.part = ''; s.g = {'body': [[], [], [], [], [], 0], 'glass': [[], [], [], [], [], 0]}; s.R = random.Random(seed)
     # corners with their normals and triangles; which way round a triangle goes is found from the normals
     def raw(s, P, N, T, m, rust=None, dirt=None, to=None):
         P = np.array(P, float); N = unit(np.array(N, float)); T = np.array(T, int).reshape(-1, 3); n = len(P)
@@ -32,7 +32,7 @@ class Build:
         if s.X is not None: R, o = s.X; P = (P - o) @ R.T + o; N = N @ R.T
         if s.side < 0: P = P * [-1, 1, 1]; N = N * [-1, 1, 1]
         fn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); ok = np.linalg.norm(fn, axis=1) > 1e-10; T = T[ok]; fn = fn[ok]; fl = np.einsum('ij,ij->i', fn, N[T].sum(1)) < 0; T[fl] = T[fl][:, [0, 2, 1]]
-        g = s.g[to or ('glass' if m.a < 1 else 'body')]; C = np.tile([*m.c, m.a], (n, 1)); K = np.zeros((n, 4)); K[:, 0] = m.rust if rust is None else rust; K[:, 1] = m.dirt if dirt is None else dirt; K[:, 2] = m.rough; K[:, 3] = m.kind
+        g = s.g.setdefault(s.part or to or ('glass' if m.a < 1 else 'body'), [[], [], [], [], [], 0]); C = np.tile([*m.c, m.a], (n, 1)); K = np.zeros((n, 4)); K[:, 0] = m.rust if rust is None else rust; K[:, 1] = m.dirt if dirt is None else dirt; K[:, 2] = m.rough; K[:, 3] = m.kind
         g[0].append(P); g[1].append(N); g[2].append(C); g[3].append(K); g[4].append(T + g[5]); g[5] += n
     # a shape from its faces, soft where they meet at less than ang
     def mesh(s, P, F, m, ang=38, vol=True, **k):
@@ -264,11 +264,15 @@ class Car:
         b.side = 1
         # the bonnet, the panel before it, and the dark under it
         zc = lambda x: s.a0 - .075 - s.bow0 * (1 - np.asarray(x) ** 2 / .47); xs = np.linspace(-BW + .001, BW - .001, 5 if low else 13); zh = s.zf + .115; bon = [(x, zh) for x in xs] + [(x, float(zc(x))) for x in xs[::-1]]; ang = {'car_sedan': 0, 'car_wagon': .042, 'car_pickup': .02}[s.kind]; hinge = A([0, float(s.yb(s.a0 - .1)), s.a0 - .12])
+        # the estate's lifts (src/island/hood/): it and the dark under it are parts of their own in the file, the hinge at `hinge`, its rest a hand's breadth of nothing open
         if ang: b.X = (Rx(ang), hinge)
-        s.P(s.D(), bon, ref=(0, 1, 0), us=[-.35, -.31, .31, .35], vs=[], lip=.026, back=.024, backm=UNDER); b.X = None
+        if s.wg: b.part = 'hood'
+        s.P(s.D(), bon, ref=(0, 1, 0), us=[-.35, -.31, .31, .35], vs=[], lip=.026, back=.024, backm=UNDER); b.X = None; b.part = ''
         s.P(s.D(), [(x, uf) for x in xs] + [(x, zh - .005) for x in xs[::-1]], ref=(0, 1, -.6), vs=us, us=[-.35, -.31, .31, .35], lip=.03)
+        if s.wg: b.part = 'fill'
         z0, z1 = s.zf + .08, s.a0 - .12; b.raw([(-.72, .66, z0 - .04), (.72, .66, z0 - .04), (.72, .74, z1), (-.72, .74, z1)], [(0, 1, 0)] * 4, [(0, 1, 2), (0, 2, 3)], UNDER)
         if not low and ang > .03: b.box((0, .68, -1.55), (.42, .12, .55), .03, IRON); b.lathe([(0, 0), (0, .17), (.05, .18), (.07, .17), (.075, 0)], 24, Mt(0x4a4a48, .5, .6, .6), o=(0, .715, -1.5), ax=(0, 1, 0))
+        b.part = ''
         # the scuttle: a trough with slots under the glass, where everything that falls comes to rest
         zg = lambda x: s.a0 - .002 - s.bow0 * (1 - np.asarray(x) ** 2 / .5) + .03; sc = lambda x, z: np.stack([x, s.deck(x, z) - .02 - .012 * np.sin(np.clip((z - zc(x)) / .1, 0, 1) * pi), z], 1); x2 = np.linspace(-.66, .66, 5 if low else 13); b.patch(sc, [(x, float(zc(x)) - .004) for x in x2] + [(x, float(zg(x))) for x in x2[::-1]], BLACK.but(dirt=.95), ref=(0, 1, 0), h=.04, lip=.03)
         if not low:
@@ -617,10 +621,13 @@ class Car:
 
 # ---------- how much light reaches each corner, by looking out from it
 def light(g, n=40):
-    P = np.concatenate(g['body'][0]); T = np.concatenate(g['body'][4]); V = [Vector(p) for p in P]; F = [tuple(int(i) for i in t) for t in T]; o = len(V); V += [Vector((x, -.002, z)) for x, z in ((-6, -6), (6, -6), (6, 6), (-6, 6))]; F += [(o, o + 1, o + 2), (o, o + 2, o + 3)]; tree = BVHTree.FromPolygons(V, F); rg = random.Random(5); D = []
+    V, F, o = [], [], 0
+    for k in g:
+        if k != 'glass' and g[k][0]: V += [Vector(p) for p in np.concatenate(g[k][0])]; F += [tuple(int(i) + o for i in t) for t in np.concatenate(g[k][4])]; o = len(V)
+    o = len(V); V += [Vector((x, -.002, z)) for x, z in ((-6, -6), (6, -6), (6, 6), (-6, 6))]; F += [(o, o + 1, o + 2), (o, o + 2, o + 3)]; tree = BVHTree.FromPolygons(V, F); rg = random.Random(5); D = []
     for i in range(n): u = (i + .5) / n; r = math.sqrt(u); a = i * 2.39996; D.append((r * math.cos(a), r * math.sin(a), math.sqrt(1 - u)))
     out = {}
-    for k in ('body', 'glass'):
+    for k in g:
         if not g[k][0]: continue
         P = np.concatenate(g[k][0]); N = np.concatenate(g[k][1]); ao = np.zeros(len(P))
         for i in range(len(P)):
@@ -636,9 +643,9 @@ def write(name, lods):
     head = {'name': name, 'lods': []}; blob = b''
     for low, g in lods:
         ao = light(g, 14 if low else 36); L = {'low': low, 'prims': []}
-        for k in ('body', 'glass'):
+        for k in g:
             P, N, C, K, T = [np.concatenate(g[k][i]) for i in range(5)]
-            if k == 'body': C[:, 3] = ao[k]
+            if k != 'glass': C[:, 3] = ao[k]
             else: K[:, 0] = ao[k]; sh = K[:, 3] > .9; e = np.minimum(1.3 - np.abs(P[:, 0]), 2.8 - np.abs(P[:, 2])); C[sh, 3] = (np.clip((1 - ao[k]) * 1.05, 0, .92) * ss(0, .22, e))[sh]
             rec = {'name': k, 'n': len(P), 't': len(T)}
             for key, a in (('P', P.astype('<f4')), ('N', N.astype('<f4')), ('C', np.clip(C * 255 + .5, 0, 255).astype('u1')), ('K', np.clip(K * 255 + .5, 0, 255).astype('u1')), ('T', T.astype('<u4'))): rec[key] = [len(blob), a.nbytes]; blob += a.tobytes(); blob += b'\0' * (-len(blob) % 4)

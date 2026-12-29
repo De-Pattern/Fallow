@@ -11,6 +11,7 @@ const V3 = THREE.Vector3, Qn = THREE.Quaternion, X = new V3(1, 0, 0), Y = new V3
 // each kind: the shape of the hand (from, to, how much), how far the fingers tip down into it (up: how far the hand is raised before a machine that stands), how it is turned inward and rolled, and where it touches: f the first finger's end, p between thumb and finger, m the middle fingers' ends, c the hollow of the palm, h the wrist
 const KIND = {
   press: { s: ['point', 'rest', 0.18], dig: 0.62, yaw: 0.34, roll: 0.12, at: 'f' }, pad: { s: ['point', 'rest', 0.4], dig: 0.72, yaw: 0.26, roll: 0.05, at: 'f' },
+  reach: { s: ['point', 'rest', 0.3], dig: 0.2, yaw: 0.36, roll: 0.14, at: 'f', up: 0.95 },   // one finger again, on something that stands before one, the arm coming up from below
   turn: { s: ['pinch', 'wide', 0], dig: -0.02, yaw: 0.3, roll: 0.12, at: 'p', up: 1.0 }, fader: { s: ['pinch', 'rest', 0.12], dig: 0.0, yaw: 0.22, roll: 0.12, at: 'p', up: 0.9 }, pinch: { s: ['pinch', 'wide', 0], dig: 0.05, yaw: 0.4, roll: 0.25, at: 'p', up: 0.75 },
   pen: { s: ['pinch', 'nail', 0.25], dig: 0.1, yaw: 0.55, roll: -0.35, at: 'p' }, type: { s: ['rest', 'cup', 0.4], dig: 0.42, yaw: 0.12, roll: 0.04, at: 'm' }, scoop: { s: ['cup', 'flat', 0.35], dig: -0.15, yaw: 0.5, roll: 2.75, at: 'c' }, tip: { s: ['cup', 'flat', 0.55], dig: 0.3, yaw: 0.6, roll: 1.75, at: 'c' }, flat: { s: ['flat', 'open', 0.3], dig: 0.12, yaw: 0.2, roll: 0, at: 'h' }, rest: { s: ['rest', 'cup', 0.3], dig: 0.3, yaw: 0.35, roll: 0.05, at: 'm' } };
 let TIPS = null;

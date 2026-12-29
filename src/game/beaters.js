@@ -79,4 +79,4 @@ function strew() { const r = dice(20251225), put = (k, x, z, n) => { const y = g
 const beatPlain = () => ({ side: BT.side || 0, p: BT.p ? BT.p.uid : null, lying: [...BT.lying].map(([id, L]) => ({ id: id.slice(2), p: L.p, x: L.x, y: L.y, z: L.z, yaw: L.yaw, up: L.up })) });
 function restoreBeat(s) { BT.side = s && s.side ? 1 : 0; if (!s || !Array.isArray(s.lying)) return; for (const [, L] of [...BT.lying]) { removeObj(L.o); scene.remove(L.o.mesh); } BT.lying.clear(); for (const q of s.lying) if (q && q.p && kindOf(q.p)) lie(q.p, q.x, q.y, q.z, q.yaw, q.id, q.up); const p = bag.find(b => b.uid && b.uid === s.p); if (p) wield(p); }
 void camera;
-export { BT as BEAT, updateBeaters, strew, beatPlain, restoreBeat, kindOf };
+export { lie, mk as beaterPart, BT as BEAT, updateBeaters, strew, beatPlain, restoreBeat, kindOf };

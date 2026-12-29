@@ -10,7 +10,7 @@
 //   ask   what is sounding, for tests
 // The kinds: static (hiss, crackle, mains, a motor's shudder), crust (snow and frost under a blow or a foot), arc (an electrical fault, by itself for a moment), chirp (what a struck sheet of ice sends along itself),
 // hole (a breathing hole blown: big, the bag with water in it, small), rods (rods over water: bowed, flicked, swung), spine (one long spine slid along),
-// echo (what was just heard, come back changed), vox (a voice made here given the shape of another sound, or of a mouth), geiger (ticks by chance), clatter (a bill), hum (a chord with the mouth shut), groan (something very large)
+// echo (what was just heard, come back changed), vox (a voice made here given the shape of another sound, or of a mouth), geiger (ticks by chance), clatter (a bill), hum (a chord with the mouth shut), groan (something very large), chitter (a wet throat clapping as it breathes)
 (function (root) {
   const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, sst = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   class Dice { constructor(s) { this.s = s | 0 || 1; } bi() { let x = this.s; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; this.s = x; return x / 2147483648; } uni() { this.bi(); return (this.s >>> 8) / 16777216; } }
@@ -53,6 +53,23 @@
         if (this.th && t < this.thd * 3) { const u = t / this.thd, f = this.thf * (1 - 0.38 * clamp(u, 0, 1)); this.ph2 += f / sr; this.lp.run(wn); y += (Math.sin(TAU * this.ph2) * 0.8 + this.lp.lp * 1.4) * Math.exp(-u * 2.2) * clamp(t / (0.004 * sr), 0, 1) * (q.kind === 4 ? 0.9 : 0.95) * q.vel; }
         x[i] = y; } if (this.t > this.end) this.done = 1; } }
   KINDS.crust = Crust;
+
+  // ---------- glace: something grown of ice, as thin as glass, going all at once. A split runs through it (a crack with a little body under it), the pieces snap in a rush that thins
+  // out, and what is thrown comes down in splinters that ring, each once or twice more as it bounces, higher and shorter the smaller it is. Ends by itself. p: vel, size (1 = a clump at the knee), amt 0..1 how much of it is left to break
+  class Glace { constructor(C) { this.C = C; this.r = new Dice(C.r.bi() * 2e9); this.p = { vel: 0.7, size: 1, amt: 1 }; const N = this.N = 40; this.c = new Float64Array(N); this.y1 = new Float64Array(N); this.y2 = new Float64Array(N); this.rr = new Float64Array(N); this.lv = new Float64Array(N); this.j = 0; this.S = [new Svf(), new Svf(), new Svf()]; this.se = [0, 0, 0]; this.sk = [0, 0, 0]; this.H = new Svf(); this.E = []; this.i = this.t = this.done = 0; this.end = 1; }
+    ring(f, a, d) { const sr = this.C.sr; if (f > sr * 0.42) return; const j = this.j = (this.j + 1) % this.N, w = TAU * f / sr, r = Math.exp(-6.9 / (d * sr)); this.c[j] = 2 * r * Math.cos(w); this.rr[j] = r * r; this.y1[j] = 0; this.y2[j] = -a * Math.sin(w) / r; this.lv[j] = Math.ceil(d * 1.3 * sr); }
+    set(p) { Object.assign(this.p, p); const r = this.r, q = this.p, sr = this.C.sr, E = this.E, z = Math.sqrt(q.size), m = 0.3 + 0.7 * q.amt; E.length = 0; this.i = this.t = this.done = 0; const tilt = Math.pow(2, r.bi() * 0.3);
+      const cr = 1 + (r.uni() < 0.55 ? 1 : 0) + (r.uni() < 0.25 ? 1 : 0); for (let k = 0; k < cr; k++) E.push([(k ? 0.05 + 0.16 * r.uni() : 0) * sr, 0, k ? 0.6 : 1]);
+      const ns = Math.round((16 + 26 * q.vel) * m); for (let k = 0; k < ns; k++) { const u = r.uni(); E.push([(0.004 + 0.5 * u * u * u) * sr, 1, (0.25 + 0.75 * r.uni()) * (1 - 0.6 * u)]); }
+      const nr = Math.round((20 + 24 * q.vel) * m); let last = 0.5; for (let k = 0; k < nr; k++) { const u = r.uni(), f = 2500 * tilt / z * Math.pow(2, 2.1 * Math.pow(r.uni(), 0.8)), d = (0.05 + 0.26 * r.uni() * r.uni()) * Math.sqrt(4200 / f) * 1.3; let t = 0.012 + 0.95 * u * u, a = (0.3 + 0.7 * r.uni()) * (1 - 0.55 * u), gap = 0.05 + 0.09 * r.uni(); const b = r.uni() < 0.45 ? 1 + (r.uni() * 3 | 0) : 0; for (let h = 0; h <= b; h++) { E.push([t * sr, 2, a, f * (1 + 0.004 * r.bi()), d]); if (t > last) last = t; t += gap; gap *= 0.66; a *= 0.5; } }
+      E.sort((a, b) => a[0] - b[0]); this.end = (last + 0.7) * sr; this.H.set(420, 0.7, sr); }
+    tick(x, n) { const E = this.E, r = this.r, sr = this.C.sr, q = this.p, z = Math.sqrt(q.size), S = this.S, se = this.se, sk = this.sk, N = this.N, amp = 0.35 + 0.65 * q.vel;
+      for (let i = 0; i < n; i++) { while (this.i < E.length && E[this.i][0] <= this.t) { const e = E[this.i++]; if (e[1] === 0) { S[0].set(2600 / z * (0.8 + 0.5 * r.uni()), 0.8, sr); se[0] = 2.4 * e[2]; sk[0] = Math.exp(-1 / (0.0035 * sr)); const f = 520 / z * (0.85 + 0.4 * r.uni()); this.ring(f, 0.42 * e[2], 0.07); this.ring(f * 1.83, 0.34 * e[2], 0.055); this.ring(f * 3.1, 0.24 * e[2], 0.04); }
+          else if (e[1] === 1) { const k = 1 + (this.i & 1); S[k].set(2800 * Math.pow(2, 1.6 * r.uni()), 1.6, sr); se[k] = 1.5 * e[2]; sk[k] = Math.exp(-1 / ((0.0006 + 0.0022 * r.uni()) * sr)); } else { this.ring(e[3], 0.17 * e[2], e[4]); this.ring(e[3] * 2.71, 0.055 * e[2], e[4] * 0.45); } }
+        const w = r.bi(); let y = 0; for (let k = 0; k < 3; k++) if (se[k] > 1e-4) { S[k].run(w * se[k]); y += S[k].bp; se[k] *= sk[k]; } else { S[k].run(0); y += S[k].bp; }
+        for (let j = 0; j < N; j++) if (this.lv[j] > 0) { const v = this.c[j] * this.y1[j] - this.rr[j] * this.y2[j]; this.y2[j] = this.y1[j]; this.y1[j] = v; this.lv[j]--; y += v; }
+        this.H.run(y * amp * 0.5); x[i] = this.H.hp + 0.5 * this.H.bp; this.t++; } if (this.t > this.end) this.done = 1; } }
+  KINDS.glace = Glace;
 
   // ---------- arc: a fault in something that is lit by electricity. It comes and goes in ragged pieces; while it is on, a small spark at every half turn of the mains, no two alike, a thin buzz
   // under them, and a coil's whine that sags when the current is taken and comes back. Ends by itself. p: vel, dur seconds, hz (the mains), tone (where the sparks sit)
@@ -252,7 +269,28 @@
         if (this.bst > 0) this.bst = Math.max(0, this.bst - 1 / (0.5 * sr)); y *= this.g; x[i] = y; const a = y < 0 ? -y : y; if (a > pk) pk = a; }
       this.lv = pk; if (this.mv || moved) { E.hear(this.s, this.pos, this.rf, 1.6); this.mv = 0; } E.emit(this.s, x, n); } }
 
-  const SHARP = { crust: 1, chirp: 1, clatter: 1, echo: 1, groan: 1 };
+  // ---------- chitter: something amphibious, breathing hard through a wet throat (the two by the quarry pool). The flap in its throat claps shut many times a breath: each clap is one short wide knock,
+  // heard through two hollows that move as the jaw does, with a thud of the neck under it; now and then it claps twice; water in the throat bubbles after it; and the breath itself comes in rags between the
+  // claps. Breaths go out in runs that quicken toward their end, and in again with a gurgle. p: rate (claps a second at the height of a run), push 0..1 (how hard it breathes), idle 0..1 (how long it waits
+  // between breaths), size (1 is large). hit { v }: a hand coming down knocks a breath out of it
+  class Chitter { constructor(C) { this.C = C; const r = this.r = new Dice(C.r.bi() * 2e9), sr = C.sr; this.p = { rate: 12, push: 0.4, idle: 0.6, size: 1 }; this.f1 = new Svf(); this.f2 = new Svf(); this.f3 = new Svf(); this.bd = new Svf(); this.br = new Svf(); this.b2 = new Svf(); this.sq = new Svf(); this.dc = new Svf().set(70, 0.7, sr); this.bub = new Bubbles(10, sr); this.R = 12; this.pu = 0.4; this.dir = 0; this.u = 0; this.len = 0.5; this.gap = 0.3 * r.uni(); this.nx = 0; this.ex = 0; this.nz = 0; this.nzk = 0; this.tw = 0; this.ta = 0; this.rag = 0; this.th = 0; this.jaw = 0.5; this.jT = 0.5; this.sqe = 0; this.c = 0; this.claps = 0; this.n = 0; }
+    set(p) { Object.assign(this.p, p); }
+    hit(q) { const v = q.v === undefined ? 0.6 : q.v; this.kick = v; }
+    state() { return { rate: +this.R.toFixed(1), claps: this.claps, out: this.dir }; }
+    clap(a) { const r = this.r, sr = this.C.sr; this.claps++; this.ex = a * (0.75 + 0.5 * r.uni()); this.nz = a * (0.5 + 0.5 * r.uni()); this.nzk = Math.exp(-1 / ((0.0012 + 0.0016 * r.uni()) * sr)); this.rag = Math.min(1.3, this.rag * 0.3 + a); this.th = a; if (r.uni() < 0.34) { this.tw = (0.0042 + 0.0050 * r.uni()) * sr; this.ta = a * (0.35 + 0.3 * r.uni()); }
+      if (r.uni() < 0.42 * a + 0.12) this.bub.add((420 + 1500 * r.uni() * r.uni()) / this.p.size, (0.10 + 0.22 * r.uni()) * a, 0.012 + 0.026 * r.uni(), 1); if (r.uni() < 0.30) this.sqe = a * (0.3 + 0.5 * r.uni()); this.jT = 0.2 + 0.8 * r.uni(); }
+    tick(x, n) { const p = this.p, r = this.r, sr = this.C.sr, z = p.size, ks = n / sr; this.R += (p.rate - this.R) * Math.min(1, ks * 3.5); this.pu += (p.push - this.pu) * Math.min(1, ks * 4); const R = this.R, pu = this.pu, kr = Math.exp(-1 / (sr * Math.max(0.006, 0.55 / Math.max(6, R)))), kt = Math.exp(-1 / (0.011 * sr)), ksq = Math.exp(-1 / (0.007 * sr));
+      if (this.kick) { if (this.dir !== 1) { this.dir = 1; this.u = 0.25; this.len = 0.22 + 0.10 * r.uni(); this.gap = 0; } this.clap(0.5 + 0.6 * this.kick); this.bub.add((190 + 160 * r.uni()) / z, 0.4 * this.kick, 0.05, 1); this.kick = 0; }
+      this.jaw += (this.jT - this.jaw) * Math.min(1, ks * 28); const open = this.jaw * (0.6 + 0.6 * pu), F1 = (520 + 340 * open) / z, F2 = (1060 + 420 * open) / z; this.f1.set(F1, 9, sr); this.f2.set(F2, 11, sr); this.f3.set(2700 / z, 5, sr); this.bd.set((150 + 70 * this.dir) / z, 2.6, sr); this.br.set((this.dir > 0 ? 620 : 430) / z, 1.6, sr); this.b2.set((this.dir > 0 ? 1750 : 1250) / z, 1.8, sr); this.sq.set(4300, 1.4, sr);
+      for (let i = 0; i < n; i++) { let fl = 0;
+        if (this.gap > 0) { this.gap -= 1 / sr; if (this.gap <= 0) { this.dir = this.dir > 0 ? -1 : 1; this.u = 0; const k = 1 / (1 + R / 16); this.len = this.dir > 0 ? (0.45 + 1.1 * k) * (0.8 + 0.4 * r.uni()) : (0.14 + 0.4 * k) * (0.8 + 0.4 * r.uni()); this.nx = 0; } }
+        else { this.u += 1 / (this.len * sr); const u = this.u; if (u >= 1) { this.gap = this.dir > 0 ? 0.02 + 0.10 * r.uni() / (1 + R / 20) : (0.02 + p.idle * (1.2 + 2.6 * r.uni())); this.lastDir = this.dir; } else { fl = Math.sin(Math.PI * Math.min(1, u * 1.15 + 0.02)) ** 0.6; if (this.dir > 0) { this.nx -= R * (0.55 + 0.75 * u * u + 0.25 * pu) / sr; if (this.nx <= 0) { this.nx += 1 + 0.42 * (r.uni() - 0.5) + (r.uni() < 0.05 ? 1.2 : 0); this.clap((0.45 + 0.55 * fl) * (0.45 + 0.65 * pu)); } } else if (r.uni() < (5 + 0.5 * R) / sr) { this.bub.add((240 + 420 * r.uni() + 260 * u) / z, 0.10 + 0.16 * pu * r.uni(), 0.03 + 0.03 * r.uni(), 1); if (r.uni() < 0.35) this.clap(0.16 + 0.15 * pu); } } }
+        if (this.tw > 0 && --this.tw <= 0) { this.ex += this.ta; this.nz = Math.max(this.nz, this.ta * 0.7); }
+        const w = r.bi(); this.nz *= this.nzk; const e = this.ex * 3.2 + w * this.nz * 1.1; this.ex = 0; this.rag *= kr; this.th *= kt; this.sqe *= ksq; this.f1.run(e); this.f2.run(e); this.f3.run(e); this.bd.run(e * 0.8 + w * this.th * 0.16); const rag = fl * (0.10 + 0.9 * this.rag) * (0.25 + 0.75 * pu); this.br.run(w * rag); this.b2.run(w * rag); this.sq.run(w * this.sqe);
+        let y = this.f1.bp * 0.95 + this.f2.bp * 0.80 + this.f3.bp * 0.20 + this.bd.bp * 1.6 + this.br.bp * 0.42 + this.b2.bp * 0.14 + this.sq.bp * 0.10 + this.bub.run() * 0.55; this.dc.run(y); y = this.dc.hp; x[i] = Math.tanh(y * 1.5) * 0.62; } } }
+  KINDS.chitter = Chitter;
+
+  const SHARP = { glace: 1, crust: 1, chirp: 1, clatter: 1, echo: 1, groan: 1 };
   class Cold {
     constructor(E) { this.E = E; this.sr = E.sr; this.r = new Dice(0x51C0FFE); this.v = new Map(); this.x = new Float32Array(128); this.n = 0; this.ear = this.mic = this.wal = null; this.bus = new Map(); }
     rec(id) { return { k: 1, key: 'cold:' + id, rb: new Float32Array(128), ri: new Float32Array(32), wi: 0, zl: 0, zr: 0, ze: 0, zm: 0, cl: undefined, cr: 0, gp: 0 }; }
@@ -260,7 +298,7 @@
     feed(id, x, n) { const b = this.bus.get(id); if (!b) return false; const d = b.in; for (let i = 0; i < n; i++) d[i] += x[i]; return true; }
     msg(m) { const id = m.id === undefined ? m.kind : m.id; let o = this.v.get(id);
       switch (m.op) {
-        case 'on': { if (o && m.kind && o.kind !== m.kind) { this.v.delete(id); o = null; } if (!o) { const K = KINDS[m.kind]; if (!K) return; if (this.v.size >= 32) this.v.delete(this.v.keys().next().value);   /* never more than thirty-two at once: the oldest gives way (there was no limit, and each costs one to three hundredths of a processor) */ o = { id, kind: m.kind, v: new K(this, m), s: this.rec(id), g: 0, gT: 1, die: 0, mv: 1, pos: [0, 0, 0], rf: 5, pw: 1.6, lv: 0, bus: null }; this.v.set(id, o); if (m.g !== undefined && (m.sharp || SHARP[m.kind])) o.g = m.g; } o.die = 0; this.put(o, m); if (o.v.set) o.v.set(m.p || {}); if (m.hit && o.v.hit) o.v.hit(m.hit); break; }
+        case 'on': { if (o && m.kind && o.kind !== m.kind) { this.v.delete(id); o = null; } if (!o) { const K = KINDS[m.kind]; if (!K) return; if (this.v.size >= 32) for (const [k, q] of this.v) if (!/^(knot|hood)/.test(q.kind)) { this.v.delete(k); break; }   /* never more than thirty-two at once: the oldest gives way (there was no limit, and each costs one to three hundredths of a processor) */ o = { id, kind: m.kind, v: new K(this, m), s: this.rec(id), g: 0, gT: 1, die: 0, mv: 1, pos: [0, 0, 0], rf: 5, pw: 1.6, lv: 0, bus: null }; this.v.set(id, o); if (m.g !== undefined && (m.sharp || SHARP[m.kind])) o.g = m.g; } o.die = 0; this.put(o, m); if (o.v.set) o.v.set(m.p || {}); if (m.hit && o.v.hit) o.v.hit(m.hit); break; }
         case 'set': if (o) { this.put(o, m); if (m.p && o.v.set) o.v.set(m.p); } break;
         case 'hit': if (o && o.v.hit) o.v.hit(m.p || {}); break;
         case 'off': if (o) { if (o.v.off) o.v.off(); else { o.rel = Math.max(0.005, m.t === undefined ? 0.15 : m.t); o.die = 1; } } break;

@@ -5,9 +5,8 @@
 // They are silent here. Where one would call it plays its call and says so on the island's bus: emit('call', { kind, at, size, mood }); the voices give it a sound. Seldom, never two of a
 // kind at once, never the same way twice. They live and are put away with their parts of the island, and on low there are half as many. No light of their own: they take the lamps'.
 import * as THREE from 'three';
-import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { Q } from '../core/quality.js';
-import { CLIPS, askModel } from '../world/assets.js';
+import { askModel } from '../world/assets.js';
 import { addObj } from '../world/things.js';
 import { groundH, region, depth as wetAt } from '../world/land.js';
 import { U } from '../world/uniforms.js';
@@ -21,6 +20,8 @@ import { MALL, MX, MZ, BY } from './mall.js';
 import * as lamps from './lamps.js';
 import { lampMoths } from '../game/moths.js';
 import { surface } from '../game/hides.js';
+import { starlings } from './starling.js';
+import { camera } from '../world/gfx.js';
 
 const V3 = THREE.Vector3, LOW = Q.name === 'low', rr = (a, b) => a + (b - a) * Math.random(), ease = x => x - Math.sin(6.2832 * x) / 6.2832, UP = new V3(0, 1, 0), _v = new V3(), _w = new V3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _s = new V3(), _x = new V3();
 const half = n => LOW ? Math.max(1, Math.round(n / 2)) : n, ang = a => Math.atan2(Math.sin(a), Math.cos(a)), yawTo = (dx, dz) => Math.atan2(-dx, -dz), hd = (a, x, z) => Math.hypot(a.x - x, a.z - z);
@@ -55,37 +56,12 @@ const LITM = new Map(), lampLit = m => recolour(m, LITM, q => lamps.lit(q.clone(
 const verbsOf = (name, mat) => { const w = kindOf({ name, mat })[1]; return /coat|feather/.test(w) ? 'sw' : 's'; };
 const being = (name, mat, size, r, isle, hit) => addObj({ name, mat, size, pos: new V3(0, -999, 0), r, verbs: verbsOf(name, mat), far: 2.8, being: 1, isle, d: { ring: 0.3 }, hit });
 
-// ---------- a whole flock is one drawing: the made bird baked into two pictures of where each of its points is (and which way it faces) in every frame of its clips, read by an instanced
-// drawing whose every copy is told its own frame. One draw for each of the bird's three materials, however many birds; a clip runs into the next by fading one frame into the other
-const VW = 2048, VATV = `uniform sampler2D vatP, vatN; uniform float vatV; attribute float vid; attribute vec3 aF;
-vec4 vatAt(sampler2D t, float f){ float i = f * vatV + vid; return texelFetch(t, ivec2(int(mod(i, ${VW}.)), int(i / ${VW}.)), 0); }\n`;
-function vat(mat, B) { const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
-  mat.onBeforeCompile = (sh, r) => { if (prev) prev.call(mat, sh, r); sh.uniforms.vatP = { value: B.tp }; sh.uniforms.vatN = { value: B.tn }; sh.uniforms.vatV = { value: B.V };
-    sh.vertexShader = VATV + sh.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(mix(vatAt(vatN, aF.x).xyz, vatAt(vatN, aF.y).xyz, aF.z) * 2. - 1.);\n#ifdef USE_TANGENT\n vec3 objectTangent = vec3(tangent.xyz);\n#endif')
-      .replace('#include <begin_vertex>', 'vec3 transformed = mix(vatAt(vatP, aF.x).xyz, vatAt(vatP, aF.y).xyz, aF.z);').replace('vLw=(modelMatrix*vec4(transformed,1.)).xyz;', 'vLw=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;'); };
-  mat.customProgramCacheKey = () => key + '|vat-' + B.name; mat.extra = (mat.extra || []).concat([B.tp, B.tn]); return mat; }
-async function bake(name, plan) { const src = await askModel(name); if (!src) return null; const cl = CLIPS['made_' + name] || [], root = skClone(src), ms = []; root.position.set(0, 0, 0); root.updateMatrixWorld(true); root.traverse(c => { if (c.isSkinnedMesh) ms.push(c); }); if (!ms.length) return null;
-  let V = 0, F = 0; for (const m of ms) V += m.geometry.attributes.position.count; const clips = {}; for (const [n, fps] of plan) { const c = cl.find(q => q.name === n); if (!c) continue; const k = Math.max(2, Math.round(c.duration * fps) + 1); clips[n] = { f0: F, n: k, dur: c.duration, c, lo: 1e9, loop: n === 'perch' || n === 'fly' }; F += k; } if (!F) return null;
-  const H = Math.ceil(V * F / VW), PA = new Uint16Array(VW * H * 4), NA = new Uint8Array(VW * H * 4), rest0 = new Float32Array(V * 3), mx = new THREE.AnimationMixer(root), v = new V3(), w = new V3(), nn = new V3(), hf = THREE.DataUtils.toHalfFloat, box = new THREE.Box3();
-  for (const cn in clips) { const C = clips[cn]; mx.stopAllAction(); mx.clipAction(C.c).reset().play();
-    for (let f = 0; f < C.n; f++) { mx.setTime(C.dur * Math.min(0.9999, f / (C.n - 1))); root.updateMatrixWorld(true); let o = (C.f0 + f) * V;
-      for (const m of ms) { const p = m.geometry.attributes.position, q = m.geometry.attributes.normal; for (let i = 0; i < p.count; i++, o++) { v.fromBufferAttribute(p, i); nn.fromBufferAttribute(q, i); w.copy(v).addScaledVector(nn, 0.004); m.applyBoneTransform(i, v).applyMatrix4(m.matrixWorld); m.applyBoneTransform(i, w).applyMatrix4(m.matrixWorld); w.sub(v).normalize();
-          const k = o * 4; PA[k] = hf(v.x); PA[k + 1] = hf(v.y); PA[k + 2] = hf(v.z); PA[k + 3] = hf(1); NA[k] = (w.x * 0.5 + 0.5) * 255; NA[k + 1] = (w.y * 0.5 + 0.5) * 255; NA[k + 2] = (w.z * 0.5 + 0.5) * 255; NA[k + 3] = 255; if (!f) { C.lo = Math.min(C.lo, v.y); box.expandByPoint(v); if (!C.f0) rest0.set([v.x, v.y, v.z], (o - C.f0 * V) * 3); } } }
-      if (f % 3 === 2) await rest(); } }
-  mx.stopAllAction(); const tx = (a, t) => { const x = new THREE.DataTexture(a, VW, H, THREE.RGBAFormat, t); x.magFilter = x.minFilter = THREE.NearestFilter; x.generateMipmaps = false; x.needsUpdate = true; return x; };
-  const B = { name, V, F, H, clips, tp: tx(PA, THREE.HalfFloatType), tn: tx(NA, THREE.UnsignedByteType), box, mem: PA.byteLength + NA.byteLength };
-  const nor = new Float32Array(V * 3), uv = new Float32Array(V * 2), col = new Float32Array(V * 3).fill(1), vid = new Float32Array(V), ix = [], geo = new THREE.BufferGeometry(), mats = []; let o = 0;
-  ms.forEach((m, gi) => { const g = m.geometry, p = g.attributes.position, q = g.attributes.normal, t = g.attributes.uv, c = g.attributes.color, s = ix.length; for (let i = 0; i < p.count; i++) { const j = o + i; vid[j] = j; nn.fromBufferAttribute(q, i); nor.set([nn.x, nn.y, nn.z], j * 3); if (t) uv.set([t.getX(i), t.getY(i)], j * 2); if (c) col.set([c.getX(i), c.getY(i), c.getZ(i)], j * 3); }
-    if (g.index) for (let i = 0; i < g.index.count; i++) ix.push(g.index.getX(i) + o); else for (let i = 0; i < p.count; i++) ix.push(o + i); geo.addGroup(s, ix.length - s, gi); o += p.count; mats.push(vat(lamps.lit(m.material.clone()), B)); });
-  geo.setAttribute('position', new THREE.BufferAttribute(rest0, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setAttribute('vid', new THREE.BufferAttribute(vid, 1)); geo.setIndex(ix); geo.computeBoundingSphere();
-  B.geo = geo; B.mats = mats; B.lo = (clips.perch || Object.values(clips)[0]).lo; return B; }
-// a baked animal's frame now, as a float frame number; setClip: from now on another clip, faded in from where the last one was
-const frameOf = (B, b) => { const C = B.clips[b.cl] || B.clips.perch, u = C.loop ? (b.ct / C.dur) % 1 : Math.min(1, b.ct / C.dur); return C.f0 + u * (C.n - 1); };
-const setClip = (B, b, n) => { if (b.cl === n || !B) { b.cl = n; return; } b.pf = Math.round(frameOf(B, b)); b.cl = n; b.ct = 0; b.fade = 1; };
+// ---------- the birds of the wires are made in starling.js. setClip: from now on he does something else
+const setClip = (B, b, n) => { if (b.cl !== n && B) b.ct = 0; b.cl = n; };
 
-// ---------- the wires, as streets.js hangs them: between the crossarms of each two poles of a street, 8.45 m up, sagging 1.3 m, two to a span along the crossarm, ten straight pieces each
+// ---------- the wires, as streets.js hangs them: between the crossarms of each two poles of a street, 8.45 m up, sagging 1.3 m, two to a span along the crossarm, in as many straight pieces as yards.js draws them
 const W1 = 1.1, SPANS = (() => { const out = []; let prev = null, n = 0; for (const p of L.POLES) { if (prev && prev.street === p.street) { const [ax, az] = prev.at, [bx, bz] = p.at, l = Math.hypot(bx - ax, bz - az); out.push({ street: p.street, i: n++, a: [ax, az], b: [bx, bz], ay: groundH(ax, az) + 8.45, by: groundH(bx, bz) + 8.45, sd: Math.abs(Math.sin(p.face)) > 0.5 ? [0, 1] : [1, 0], L: l, dir: [(bx - ax) / l, (bz - az) / l], pole: p, n: out.length }); } else n = 0; prev = p; } return out; })();
-function wireAt(S, o, s, out) { const k = Math.min(9, Math.max(0, Math.floor(s * 10))), u = s * 10 - k, at = (q, v) => v.set(S.a[0] + (S.b[0] - S.a[0]) * q + S.sd[0] * o, S.ay + (S.by - S.ay) * q - 5.2 * q * (1 - q), S.a[1] + (S.b[1] - S.a[1]) * q + S.sd[1] * o); at(k / 10, out); at((k + 1) / 10, _x); return out.lerp(_x, u); }
+function wireAt(S, o, s, out) { const N = LOW ? 10 : 22, k = Math.min(N - 1, Math.max(0, Math.floor(s * N))), u = s * N - k, at = (q, v) => v.set(S.a[0] + (S.b[0] - S.a[0]) * q + S.sd[0] * o, S.ay + (S.by - S.ay) * q - 5.2 * q * (1 - q), S.a[1] + (S.b[1] - S.a[1]) * q + S.sd[1] * o); at(k / N, out); at((k + 1) / N, _x); return out.lerp(_x, u); }
 // the two wires of a span lie one over the other here (the crossarm runs along the street), so a bird stands on whichever is the higher where it is, and the other passes under its feet
 function onWire(S, s) { const k = 2 * W1 * (S.sd[0] * S.dir[0] + S.sd[1] * S.dir[1]) / S.L, s2 = s + k; wireAt(S, W1, s, _v); if (Math.abs(k) > 1e-6 && s2 > 0.01 && s2 < 0.99) { const y = _v.y; wireAt(S, -W1, s2, _v); if (_v.y > y) return { o: -W1, s: s2 }; } return { o: W1, s }; }
 const spansOf = st => SPANS.filter(S => S.street === st), midOf = S => [(S.a[0] + S.b[0]) / 2, (S.a[1] + S.b[1]) / 2];
@@ -101,12 +77,12 @@ function place(f, S, c) { const yaw = f.side ? yawTo(-S.dir[1], S.dir[0]) : yawT
   for (let j = 0; j < on; j++) { off.push(x); x += rr(0.16, 0.42); } const mid = x / 2; f.S = S; f.yaw = yaw; f.c = c;
   return f.birds.map((b, j) => { if (j >= on) { const h = hs[j - on]; return { S, head: h, o: 0, s: 0, yaw: yaw + b.jit }; } const w = onWire(S, Math.min(0.97, Math.max(0.03, c + (off[j] - mid) / S.L))); return { S, head: null, o: w.o, s: w.s, yaw: yaw + b.jit }; }); }
 const perchPos = (b, out) => b.head ? out.copy(b.head) : wireAt(b.S, b.o, b.s, out);
-function mkFlocks(g, B) { const R = L.rng(4747), list = LOW ? [HOMES[0], HOMES[1]] : HOMES, dock = spansOf(DOCKS_ST);
+function mkFlocks(g) { const B = 1; const R = L.rng(4747), list = LOW ? [HOMES[0], HOMES[1]] : HOMES, dock = spansOf(DOCKS_ST);
   list.forEach(([st, si, c], k) => { const sp = spansOf(st), n = 5 + Math.floor(R() * 5), f = { k, who: 'f' + k, home: sp[Math.min(si, sp.length - 1)], hc: c, dusk: dock[DUSK[k][0]], dc: DUSK[k][1], side: R() < 0.5, birds: [], state: 'perch', calm: 0, shufT: rr(3, 8), moveAt: 0, S: null, n };
     for (let j = 0; j < n; j++) { const b = { f, j, who: f.who + 'b' + j, sz: 0.9 + 0.18 * R(), jit: (R() - 0.5) * 0.17, cl: 'perch', ct: R() * 4, pf: 0, fade: 0, air: false, path: null, ft: 0, T: 0, x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, again: 0, sh: null, vis: false };
       b.obj = being('a small bird', 'quill', 0.25, 0.16, 'small bird, feathers', () => startle(f)); f.birds.push(b); }
     const at = place(f, dusk() ? f.dusk : f.home, dusk() ? f.dc : f.hc); f.birds.forEach((b, j) => Object.assign(b, at[j])); F2.flocks.push(f); });
-  const N = F2.flocks.reduce((a, f) => a + f.birds.length, 0); if (!B) return; const im = new THREE.InstancedMesh(B.geo, B.mats, N); im.geometry.setAttribute('aF', new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3)); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; im.castShadow = false; im.receiveShadow = !LOW; im.name = 'island birds'; im.count = 0; g.add(im); F2.birds = { im, B, N }; }
+  const N = F2.flocks.reduce((a, f) => a + f.birds.length, 0); if (!B) return; const S = starlings(N); g.add(S.group); F2.birds = { im: S.im, B: S, N }; }
 // up all together, round once, and down again on a span two poles on, the one further from whoever put them up; or, at dusk and dawn, to the other wire they keep
 function startle(f, to, c) { if (f.state !== 'perch' || f.calm > 0) return; let S = to; if (!S) { const sp = spansOf(f.S.street), i = sp.indexOf(f.S), opts = [i + 2, i - 2].filter(k => k >= 0 && k < sp.length); if (!opts.length) opts.push(...[i + 1, i - 1].filter(k => k >= 0 && k < sp.length)); if (!opts.length) return;
     S = sp[opts.sort((a, b) => { const ma = midOf(sp[a]), mb = midOf(sp[b]); return Math.hypot(mb[0] - P.x, mb[1] - P.z) - Math.hypot(ma[0] - P.x, ma[1] - P.z); })[0]]; c = rr(0.3, 0.7); }
@@ -132,9 +108,8 @@ function runFlocks(dt) { const B = F2.birds && F2.birds.B, dk = dusk();
   if (due('bird_streetlamp', 16, 42)) { const near = F2.flocks.filter(f => f.state === 'perch' && f.birds.some(b => b.vis || hd(b, P.x, P.z) < 90)).sort((a, b) => hd(a.birds[0], P.x, P.z) - hd(b.birds[0], P.x, P.z)), f = near.length ? near[Math.random() < 0.65 ? 0 : (Math.random() * near.length) | 0] : null;
     if (f) { const ok = f.birds.filter(b => !b.sh && b.cl === 'perch' && !b.path), b = ok[(Math.random() * ok.length) | 0]; if (b) { setClip(B, b, 'call'); call('bird_streetlamp', b.who, _w.set(b.x, b.y + 0.15 * b.sz, b.z), 0.3 * b.sz, 'first'); b.again = F2.t + rr(0.42, 0.54); } } }
   // the drawing: the birds near enough to be more than a speck, each with its own place, turn and frame
-  const D = F2.birds; let n = 0; if (D) { const fa = D.im.geometry.attributes.aF, lim = LOW ? 60 : 85; for (const f of F2.flocks) for (const b of f.birds) { b.obj.pos.set(b.x, b.y + 0.1, b.z); const d = Math.hypot(b.x - eye.x, b.y - eye.y, b.z - eye.z); b.vis = d < lim; b.inst = b.vis ? n : -1; if (!b.vis) continue;
-      _e.set(b.pitch, b.yaw, b.roll); _q.setFromEuler(_e); _m.compose(_v.set(b.x, b.y - D.B.lo * b.sz - 0.004, b.z), _q, _s.setScalar(b.sz)); D.im.setMatrixAt(n, _m); const C = D.B.clips[b.cl] || D.B.clips.perch, fr = frameOf(D.B, b);
-      if (b.fade > 0) fa.setXYZ(n, b.pf, Math.round(fr), 1 - b.fade); else { const a = Math.floor(fr); fa.setXYZ(n, a, Math.min(a + 1, C.f0 + C.n - 1), fr - a); } n++; } D.im.count = n; D.im.instanceMatrix.needsUpdate = true; fa.needsUpdate = true; } }
+  const D = F2.birds; if (D) { const lim = LOW ? 60 : 85; D.B.start(); for (const f of F2.flocks) for (const b of f.birds) { b.obj.pos.set(b.x, b.y + 0.1, b.z); const d = Math.hypot(b.x - eye.x, b.y - eye.y, b.z - eye.z); b.vis = d < lim; b.inst = -1; if (!b.vis) continue;
+      _e.set(b.pitch, b.yaw, b.roll); _q.setFromEuler(_e); _m.compose(_v.set(b.x, b.y + (b.head ? 0 : 0.011), b.z), _q, _s.setScalar(b.sz)); b.inst = D.B.put(b, _m, dt, camera.position.distanceTo(b.obj.pos)); } D.B.done(); } }
 
 // ---------- insects round the suburb's lamps (the forest's nine have their own): slow orbits that wander, and that pull in tight while the lamp falters
 // moths at the sodium lamps: real ones, that come in, settle on the post and the hood and go up again (game/moths.js)
@@ -250,8 +225,8 @@ part({ name: 'isle-strays', at: [0, 560], r: 260, build() {}, frame() { const f 
 
 // ---------- the parts. The suburb's: the flocks, the lamps' insects, the waders, the frogs indoors (those in the mall are the mall's to show and hide, and go under its inside)
 part({ name: 'isle-birds', at: L.C, r: 270, async build(g) { F2.g = g; F2.ready = 0; LITM.clear(); F2.flocks = []; F2.swarms = []; F2.waders = []; F2.frogs = F2.frogs.filter(f => f.where === 'leaf'); F2.birds = null; HEADS.clear(); INM.clear();
-    await Promise.all(['bird_streetlamp', 'bird_wader', 'frog_glass', 'streetlight_sodium', 'car_sedan', 'car_wagon', 'car_pickup'].map(n => askModel(n))); await rest();
-    const B = await bake('bird_streetlamp', [['perch', 8], ['call', 12], ['takeoff', 15], ['fly', 20], ['land', 15]]); F2.mem = B ? B.mem : 0; mkFlocks(g, B); await rest(); mkSwarms(g);
+    await Promise.all(['bird_wader', 'frog_glass', 'streetlight_sodium', 'car_sedan', 'car_wagon', 'car_pickup'].map(n => askModel(n))); await rest();
+    mkFlocks(g); await rest(); mkSwarms(g);
     const sh = shallows(); for (const [x, z] of sh.slice(0, LOW ? 1 : 2)) mkWader(g, 'shallows', [x, groundH(x, z), z, 1], Math.random() * 6.2832); mkWader(g, 'roof', [0, 0, 0], 0); if (!LOW) mkWader(g, 'fountain', [0, 0, 0], 0);
     mkFrog(g, 'kiosk', {}); mkFrog(g, 'desk', { k: 0 }); if (!LOW) mkFrog(g, 'desk', { k: 2 }); F2.ready = 1; },
   frame(dt, t) { F2.t = U.time.value; if (!F2.ready) return; runFlocks(dt); runSwarms(dt, t); runWaders(dt); runFrogs(dt); }, sleep() { if (LM) LM.rest(); for (const q of [...F2.waders, ...F2.frogs]) if (q.g === MALL.inn && q.where !== 'leaf') { F2.g.add(q.m); q.g = F2.g; q.set = q.where === 'shallows'; q.m.visible = false; } } });

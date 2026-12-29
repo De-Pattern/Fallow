@@ -1137,3 +1137,37 @@ The job is `docs/island/PROPOSAL.md`; each part was built from a spec in `docs/i
 - [x] 0.29: the Quiet and the Pale named in the game (the boat's line, the first arrival at each)
 - [x] 0.28: the scattering tree and the braided tree (two kinds of module, each with a tree on a fifth ring; in `npm test`); the arranger's CLEAR, its three bands taken off the screen, the five performing only when asked after SAVE; the Congregation's reach; the version in the page itself
 - [x] Released as 0.44 (25 December 2026) from `matter`, now `main`: web, Windows, Mac, Android, iPhone, the store. The way back: tag `v0.43.2`, branch `realism`. Asked for next: `docs/NEXT.md`
+
+## The Fault, the organ and five sounds (0.47, 26 December 2026)
+- [x] The tunnels, their three dead ends, the knot, its engine and panel, the climb, the church's floor and the way back down
+- [x] The church's organ as a real one
+- [x] Oliver's breath, footsteps, stirred water, hydrophone, contact microphone (measured before and after; not heard)
+- [x] Judged by the owner, then released everywhere as 0.47 (26 December 2026) from `house`, now `main`. The way back: tag `v0.45`, branch `table` (`docs/VERSIONS.md`, "Going back")
+
+## After 0.47 (branch `finch`)
+- [x] A finch on the mainland, his song and his look worked out from a real bird the owner chose; nothing sampled. Heard and liked by the owner, who asked for finer detail and two more: feathers with frayed ends, loose strands, horn, scales, eyes; an eastern, a western and one in the Quiet. Released as 0.48
+
+## Things put right (0.49, branch `finch`)
+- [x] Stuck behind the front door of the house in the woods; jumping through its ceiling
+- [x] Pond, drummers' water, quarry pool, puddles, the tarn's ice: natural shores and edges
+- [x] The lighter held by the hand; the watch's face; the mirror as one piece; the great stems; the slit beside the underpass
+- [x] The pale spire (26 December 2026, near M 44 -194): cause not found, not made to happen again in 636 struck things; `src/game/odd.js` hides and notes any such shape
+- [x] The heap by the workshop: stops of up to 5.7 s while walking round it, striking it and taking from it; now 0.27 s once and under 0.07 s otherwise (`tools/play77.mjs`)
+- [x] The pale tower over the mainland: `north floor, near`, the fine ground that goes with the walker in the Pale, was visible from the moment the Pale was made ahead of time (north of z -150, within 110 m of the middle). It is drawn only in the Pale now (`place.js` `air`)
+- [x] The sea: swells, waves at the shore, a clear edge with froth, the dark beneath; the boat rides the same swells (`src/island/swell.js`, `src/world/shoreline.js`)
+- [x] Every place photographed and gone through (`tools/sweep.mjs`: by day, the mainland also by night, in snow and in rain; the Pale's ice; the office, mall and cave), what is wrong put right
+- [x] Play-throughs (all but the two known lines about the lyrist's plucking), then released everywhere as 0.49
+
+## Bodies (0.52, branch `finch`)
+- [x] The drummers, the ones who answer the doors, the kneeling man and his pumpkin, the five players' pale linen, the Fault's pipes and tanks, the barrel's water, the finches' thorns, the plain recorder, the television without lettering
+- [x] Two creatures at the quarry pool: `src/game/brood.js`, `tools/play83.mjs` (135 m to the sea in 21 s, up to 10.6 m a second, no body too high in 122 looks, no hand or foot in the ground); their sound measured, not heard
+- [x] The old trees: `src/world/oldtree.js` (one made coarse for each, and fine for those within 7 m, a little in each picture); the drummers strictly hand after hand (`tools/play80.mjs` counts it); `footing` in `mics.js`
+
+## Owls, and one level of detail everywhere (0.50, branch `finch`)
+The owner's rule since 27 December 2026: everything in the world has the same high detail, heavy texture and realism as the newest models. The inside of the water tower is the yardstick.
+- [x] The large owl to the owner's picture (a great horned owl): `src/game/owlbody.js`; on the lamp standard of the power station first and 45 times in a hundred; its head follows
+- [x] Its call: `hoot` in `src/engine.js` (a 228 Hz note, dulled, more valley than voice, about 6 s dying away), sounded from places round the walker so that it is far off however near the bird is
+- [x] Three chicks in the corner of the wagon at the rail yard, by night only: `src/game/owlets.js`, their hiss `Throat` in the engine (6560 Hz half way; the real one about 6700)
+- [x] The fawns' answer to being stroked: `Throat`, knocks 30.8 ms apart (the real one 30.5)
+- [x] The water tower inside: `src/world/tank.js`
+- [x] `src/world/fine.js` (every plain material), worn edges in `box` and round rims in `cyl` (`gfx.js`), `src/world/timber.js`, `src/world/finds.js`; `tools/closeup.mjs` photographs every kind of thing close to

@@ -41,7 +41,7 @@ If the sound is ever too much: the small mark under the clock, or the `0` key, s
 | `W A S D`, mouse | walk, look |
 | `Shift` | run. Twice and hold: a long stride for crossing country |
 | `C`, `Space` | crouch, jump |
-| `Esc` | the menu (and lets go of the pointer). In the menu, `P` goes straight to playing by keys |
+| `Esc` | the menu (and lets go of the pointer). In the menu, `P` goes straight to playing by keys. **Send feedback** is there too |
 | arrows, `Enter` | on a page of buttons (the menu, settings, the bag) go from one to the next and press it; on a slider left and right move it. On a gamepad the cross goes, the first button presses, the second closes |
 | `H` | the full list of keys |
 | `0` | sound off / on (also the mark under the clock) |
@@ -197,7 +197,7 @@ It is in your left hand from the start, and it is always keeping the last thirty
 **The fire** is where takes are broken up and changed. `E` opens it. Every take on the recorder is listed, with four buttons:
 
 - **grains** breaks the take into small pieces and throws them up from the fire for as long as it is on. *Grains / s* is how many, *grain length* how long each is, *where in the take* the spot they come from and *wander* how far from it they stray, *pitch* their speed, *scatter* how unlike in pitch they are (and some go backwards). Eight takes can do this at once.
-- **teach starlings** gives the take to the nine starlings on the warehouse roof. About a third of what they sing is then bits of it, quicker and higher. You have to be near them to hear it. One take at a time.
+- **teach starlings** gives the take to the nine starlings that sit on the rail over the warehouse doors. About a third of what they sing is then bits of it, quicker and higher. You have to be near them to hear it. One take at a time.
 - **a swell** works the grains for you: forty seconds from a few, to many, to one mass, thinning, gone.
 - **work on it** makes a new take and leaves the old one: twice or four times as long at the same pitch; an octave down or a fifth up at the same length; blurred; one moment held for twelve seconds (the slider chooses which); half way to the other take; or in the other take's shape, which is this one's grain with the other one's tone. The button *the other take* chooses which that is.
 
@@ -324,13 +324,16 @@ Both sound from the desk, so the recorder hears them like anything else.
 
 A small dog who goes where you go. He trots to keep up, runs if left behind, swims where it is deep for him, and tilts his head at sounds. Look at him and press `E`: he sits, looks up at you, and pants until you walk off.
 
+### The finches
+Three small finches keep to the thorn bushes: grey head, rust cheeks, red bill. One has the east of Fallow, one the west, and one the gardens of the Quiet. Each is silent most of the time, sings his one song now and then by day, less in rain, and sleeps at night. Stand still and he stays; walk at him, or make a noise close by, and he is off to another bush. The recorder offers the song like any other sound.
+
 ### Further out
 
 **Power.** The substation (far to the north, a fenced yard with a lamp on a post) and the transmitter hut under the mast want power. It comes by itself at dusk on most nights, for about five minutes. You can also make it: by the downed telephone pole east of the fire lies a dead engine. Clip a cable (`;`) from the stripped end of the line to the engine and it turns over and goes on turning, and while it turns there is power wherever the wires go. Then the yard's lamp lights and moths come to it, the transformer hums, the switchgear's switch (`E`) cuts and restores it, and in the transmitter hut the rack's switches (`E`) send what the recorder last heard up the mast and back down the wires. Unclip the cable (`Shift` + `;`) and it runs down.
 
 There is no map. The strip at the top of the screen is a compass: what stands over the red mark is the way you face, and north is red.
 
-Paths lead from the camp to a warehouse, a manor, a lab hut (the soldering bench is there), a pond, a church, a rail yard, a quarry, a water tower, a mast, a tunnel. There is a hole that goes down to a cave, a house in the woods, a pen of fawns north-west of the fire (walk them in and shut the gate), and skeletons grown into the ground whose bones can be taken (one sits against a cut trunk in the open, between the camp and the standing stones). An owl keeps to the tops of dead trees and poles: by day it dozes, by night it calls, turns its head after you, and answers a low note blown on anything (hold `B`). The country shifts a little every day.
+Paths lead from the camp to a warehouse, a manor, a lab hut (the soldering bench is there), a pond, a church, a rail yard, a quarry, a water tower, a mast, a tunnel. There is a hole that goes down to a cave, a house in the woods, a pen of fawns north-west of the fire (walk them in and shut the gate), and skeletons grown into the ground whose bones can be taken (one sits against a cut trunk in the open, between the camp and the standing stones). A large owl keeps to the tops of dead trees and poles, and to the lamp at the power station, where it starts. It turns its head after you, dozes by day, calls now and then as if from a long way off, and answers a low note blown on anything (hold `B`). The country shifts a little every day. The fawns can be stroked with `E`. By night, look in the corner of the goods wagon.
 
 **The tall one.** Sometimes, in open country, something makes a sound off to one side: a call, a footfall, a knock on something that is really there, a few notes of your own singing, a piece of your last take. Whenever it does, it is standing where the sound came from, far off and small. It stays a few seconds. Sometimes it is in a doorway, or half behind a tree or the corner of a house. It is never the same sound twice running, and it is not always the same body.
 
@@ -344,7 +347,15 @@ Paths lead from the camp to a warehouse, a manor, a lab hut (the soldering bench
 
 **The candle in the church.** A stone stands before the organ with a candle on it and a lighter beside it. Look at the candle and press `E`. When the wick takes, the church is not the church for thirty-six seconds: light spreads into everything, the outside goes quiet, and three things with wings swim through the walls, round your head and through it, each with a voice like an organ pipe that goes where it goes. You can look about and walk. Afterward the candle is burning and the recorder has a take on it that you did not make, called `alive`. It is what you heard. A take you make by hand during it (`R`) has it too, as the recorder heard it. The candle burns down by the next day and can be lit again; the notes are never quite the same twice. If your system is set to reduce motion the picture does not lean.
 
-**The organ in the church.** Strike a pipe and it speaks for a moment; hold `B` and it speaks as long as you blow. Look at one and press `` ` `` and the whole organ is under the keys: low, wide and slow to speak, as many notes as you hold, in true notes (`Shift` for a fuller stop, `Z` and `X` for the octave). The bellows (`E`, twice) make three stuck pipes sound by themselves until the wind runs out.
+**The organ in the church** has nineteen pipes standing in an oak case with two manuals, a bench and pedals. Strike a pipe and it speaks for a moment; hold `B` and it speaks as long as you blow. Look at one and press `` ` `` and the whole organ is under the keys: low, wide and slow to speak, as many notes as you hold, in true notes (`Shift` for a fuller stop, `Z` and `X` for the octave). The bellows (`E`, twice) make three stuck pipes sound by themselves until the wind runs out.
+
+**The church's floor.** Before the organ the stone is eaten through and old boards show. They hold.
+
+**The Fault.** Once you have stood in the church, a door is at the end of the passage in the house in the woods, where there was a wall. A bone and a length of pipe lean against it, and both can be taken along to strike with. Behind it tunnels go down through dirt and stone, dark but for your lamp. Walls, pipes and roots can all be struck, scraped and bowed; the roots hang loose near the door and are strung tighter the farther in you go. The compass works, and the watch writes places there with an `R`. Something else goes about in the tunnels now and then. It comes near and goes away again.
+
+At the far end is one great knot of roots and wires, and on the wall beside it a panel wired into it. Look at the panel and press `E` (a button on a phone) to lean in. The keys then play the knot. Drag a knob or turn the wheel over it. `1` turns the arpeggio on, which plays what you hold one note at a time in the order you pressed it, with knobs for its rate and octaves. `2` latches, so the notes go on after you let go and after you step back. `3` is the next program, `4` lets go of everything, `Enter` records and `Esc` steps back. A click on the round tube changes what it draws.
+
+One root there goes up. `E` climbs it, and you come up through the church's floor. The hole stays open for good, and `E` at it goes back down.
 
 **The heating pipe in the greenhouse** runs the length of the floor. Strike it anywhere, blow it, or play it with `` ` ``: deep, long and rusty, with flakes letting go as it rings. `Z` takes it lower still.
 
@@ -354,7 +365,7 @@ Paths lead from the camp to a warehouse, a manor, a lab hut (the soldering bench
 
 The island is called the Quiet: the boat's line of directions names it, and you are told so the first time you step ashore.
 
-The country now ends in a shore, and past it is sea on every side. South of the mast a path runs down to a wooden dock, and a boat lies at it.
+The country now ends in a shore, and past it is sea on every side, with a low swell that grows with the wind. South of the mast a path runs down to a wooden dock, and a boat lies at it.
 
 **The boat.** Look at her and press `E` to step in. You row with the keys you walk with: `W` is a stroke ahead, `S` astern, `A` and `D` turn her, `Shift` rows harder. She has weight: she gathers way over a few strokes and carries it when the oars stop. The view is yours to turn; she does not turn it. `E` steps out, onto a dock if one is alongside or into the shallows ahead of her bow. She cannot sink and cannot be lost: left far behind, she is at the dock on your own shore. The dock is due south of the camp and the island is due south of the dock, so row with S at the middle of the compass; going home is due north. Oliver rides in the bow. The oars, the rowlocks, the hull and the water under her all sound, and the recorder takes them.
 
@@ -403,6 +414,15 @@ The wall is kept with the game as you left it. Nothing done to it cannot be smoo
 
 **The mall** has one pair of doors standing open. `E` on the doors drags them shut or open; shut, they are a wall. Ten of its shops can be gone into (a department store, a cinema, records, toys, a dark room of games and more), others are shuttered or boarded, and behind them all runs a passage for the staff with store rooms, an office and a plant room, reached by the plain doors at the back. The shop dummies do not move. Not while you are looking.
 
+**Under the hood.** A station wagon stands in the mall's car park with its hood shaking a very little and a thread of steam at the edge. `E` lifts the hood, and `E` again leans you in. What is in there is an engine nobody would know, and it runs by itself. It has three depths: the mouse wheel goes a depth in or out (on a phone, two fingers spread or closed), and so do the two small buttons at the right edge. Only what is at the depth you are at can be touched.
+
+- **On top:** drag across the row of thin plates; each one passed is a tick. The small red glasses send a run of red pulses down.
+- **Leaning in:** drag the rusty chain wheel. Slowly it goes tooth by tooth; faster, it takes over and runs on by itself. On a phone a bar under the thumb turns it.
+- **Right inside:** press a pin in, or draw it out: the red pulse runs another way.
+- **The bracket at the lower left** comes along to every depth. LOOP quiets the machine, so that only what you do is heard. REC keeps what your hands do, from the first touch until REC is pressed again, and goes round with it; press it again to lay more on top, eight deep. The recessed button clears it. LOOP off, and the machine comes back to life.
+
+`Esc` steps back, and `E` shuts the hood. The recorder hears it like anything else, and all of it is kept with the game.
+
 **The picture on the island** is a little softer and warmer than at home, as if it had been taped. F1 has a setting to turn that off.
 
 ### Under the north water: the Pale
@@ -432,7 +452,7 @@ North of the camp a path has been worn down to the shore, and at the shore it do
 
 **Slid along.** Two things are played by sliding. Look at a rod of the frozen kelp, or at the urchin's one long spine, and **hold `E`** (or the right button): the view stays, and the mouse is your hand. Sideways moves the hand along it and how fast you move is the bow; up and down is how hard you press. The sound follows the hand both ways, stays where the hand stops, and rings out when you let go. A rod can also be flicked with `LMB`, and the kelp itself nudged, which swings the water in it and bends everything still ringing. The spine goes from dark and nearly pure at one end to clangorous at the other. On a phone or tablet a bar comes up across the screen when you look at one of these: put a finger on it and that is your hand on the thing. Where the finger is on the bar is where the hand is along it, how fast you draw it is how hard it sounds, and higher on the bar presses harder. Touching the bar holds on by itself, so the other hand is free to walk or record.
 
-**Small things.** Frost flowers chime as they break under a hand or a foot and grow back. Ice pebbles skitter and chirp when struck. Packed snow squeaks underfoot, and now and then a crust lets go all round you with one deep sound.
+**Small things.** Frost flowers stand to the knee. Strike one, or walk into it, and it goes all at once: a crack, a rush of snaps, and splinters that ring as they come down. It grows again in a minute and a half. Ice pebbles skitter and chirp when struck. Packed snow squeaks underfoot, and now and then a crust lets go all round you with one deep sound.
 
 **What lives there.** None of it is after you. Stilt penguins stand about in groups and clatter their bills. A pale bear, rare and alone, stops and looks. Birds circle high up; sometimes one stops and pecks at the sky. Small fast runners cross the ice and freeze when you make a sound. Beetles tick in the snow, slowly here and there, fast and thick near a Keeper. The Keepers are tall and pale and go from stone to stone cutting marks; play something near one and it stops, listens, and gives it back a little wrong. A ring of low hooded ones hums one chord, heard only from within about fifty metres and not loudly, and falls silent the moment you face it from close by. Something very large passes under the ice: you see it as a shadow where the ice is clear, and what you play it sometimes answers, late, from somewhere else, far lower. Against the far wall something sits with its face turned up; the sky comes out of it. Sound made in front of it, not right beside it, will turn its head, and the sky with it.
 
@@ -456,9 +476,13 @@ Files are WAV. The game cannot make MP3.
 
 Pictures (`F9`) carry the place they were taken, small and pale at the bottom left, as the watch would write it, and in the file's name. Films (`F10`) have it in the name only. `F1` has a switch for the mark on the picture. The watch goes to a place typed from it.
 
+### Telling us something
+
+`Esc`, then **send feedback**: one box, "What happened, or what did you think?". Under it the game puts its version, the place where you stand (the code the watch writes) and a log: the kind of machine, the graphics card, faults, long stops, and how fast the picture goes. All of it is shown before you do anything with it, and the log can be left out. The game sends nothing itself: the button copies the text and opens the game's page on itch.io, where you paste it as a comment that anybody can read (that needs an itch.io account), or write it to a file instead. The log stays on your machine, and names and addresses are taken out of it as it is written.
+
 ### On a phone
 
-There is an app for Android ([how to install it](ANDROID.md)) and one for an iPhone that you sign for your own phone as you install it ([how](IOS.md)); on any phone it also plays in the browser. The app keeps its files in Downloads/Fallow, and the phone's back key steps back.
+There are programs for [Windows, a Mac](MAC.md) and [Linux](LINUX.md), an app for Android ([how to install it](ANDROID.md)) and one for an iPhone that you sign for your own phone as you install it ([how](IOS.md)); on any phone it also plays in the browser. The app keeps its files in Downloads/Fallow, and the phone's back key steps back.
 
 At the receiver, the sampler and the tree faces each control has a plain caption beside it, since their own lettering is too small to read there; a tree's captions carry each knob's value. While a finger turns a knob its name and value stand at the top of the screen. The receiver has tune down, tune up and record as buttons under it. Two fingers on a tree's ring untie its rope.
 

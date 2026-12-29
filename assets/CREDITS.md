@@ -1,7 +1,7 @@
 # Picture assets
 
 Every file under `public/scan/` is listed here. All of it comes from Poly Haven (https://polyhaven.com) and is licensed **CC0 1.0** (public domain): https://polyhaven.com/license
-The people at the two doors and on the porch swing (`grown/caller_woman.glb`, `caller_man.glb`, `swing_ghost.glb`, and the sheet from the copier, `copy.webp`, made from the first) are built on the base mesh, targets and rig of **MakeHuman** (https://github.com/makehumancommunity/makehuman), licensed **CC0 1.0** by Data Collection AB, Joel Palmius and Jonas Hauquier; the clothes, hair, skin pictures and everything done to the faces are this project's own.
+The people at the two doors and on the porch swing, and those who drum on the water (`grown/drummer.glb`, `grown/caller_woman.glb`, `caller_man.glb`, `swing_ghost.glb`, and the sheet from the copier, `copy.webp`, made from the first) are built on the base mesh, targets and rig of **MakeHuman** (https://github.com/makehumancommunity/makehuman), licensed **CC0 1.0** by Data Collection AB, Joel Palmius and Jonas Hauquier; the clothes, hair, skin pictures and everything done to the faces are this project's own.
 No sound is taken from anywhere: all sound is synthesized in `src/engine.js`.
 
 The files are produced by `node tools/assets.mjs` from `assets/manifest.json`.
@@ -110,7 +110,7 @@ Bench set (15 December): made_bench_drum.glb, made_bench_drone.glb, made_bench_d
 
 Pasture, mirror and remains (16 December): made_cow_chestnut.glb, made_cow_umber.glb, made_growth.glb, made_stem_arch.glb, made_stem_fork.glb, made_flower_stag.glb, made_rib_cage.glb, made_cattle_skull.glb, and new made_figure.glb and made_figure_mirror.glb in place of the first two figures. Made for the game with an outside generator from the owner's briefs.
 
-Water drummers, owl and tree skeleton (16 December): new made_water_drummer_01 to 04.glb in place of the first four, made_owl.glb, made_skeleton_tree.glb. Made for the game with an outside generator from the owner's briefs.
+Owl and tree skeleton (16 December; the water drummers that came with them were replaced in 0.52 by `grown/drummer.glb`): made_owl.glb, made_skeleton_tree.glb. Made for the game with an outside generator from the owner's briefs.
 
 Lean-to (15 December): made_lean_to.glb, made for the game by the owner; it stands over the bedroll at camp in place of the drawn tarp.
 
@@ -212,3 +212,5 @@ made_warehouse.glb, made_manor.glb, made_lab.glb, made_church.glb, made_water_to
 - Physics: Rapier (`@dimforge/rapier3d-compat`, Apache License 2.0).
 
 New flesh for the living (23 December, scan/grown): figure.glb, mirror.glb, gleaner.glb, rabbit.glb, cow_chestnut.glb, cow_umber.glb, heron.glb, owl.glb. Sculpted for the game in code (`tools/blender/sculpt.py`, `creatures.py`, `folk.py`, run in Blender) and put on the skeletons and clips of the made models of the same names above (`tools/beings-reskin.mjs`), whose own bodies are no longer shipped; the models as they came are in the sources repository. dog_feral.glb, crow.glb, lanternfish.glb: sculpted and jointed here in the same way, from nothing else. The jellyfish, the shoals of the dream, the flock, the smoke and every coat of hair, feather, scale and skin are drawn in code. Made for the game.
+
+The church organ (26 December, scan/grown): organ.glb, organ_low.glb. Made for the game in code (`tools/blender/organ.py`, packed by `tools/organ-pack.mjs`). Its oak is `oak_veneer_01` from Poly Haven (CC0), worked over by `tools/oak.py` into quarter-sawn boards with flecks, pores and old varnish.

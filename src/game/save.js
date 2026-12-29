@@ -1,6 +1,7 @@
 // Keeping the game: the bag, the instruments, the takes and the cassettes (as audio), the four-track's settings, the camp, the weather and the hour go to IndexedDB.
 // Audio is only written when it has changed (the engine counts a generation per take and for the cassette in the machine).
 import { A, post, ask } from '../core/audio.js';
+import { SITES, PBANK, baseH, groundH } from '../world/land.js';
 import { objs, gone, removeObj } from '../world/things.js';
 import { G, P, bag, carried, insts, say } from './state.js';
 import { tablePlain, restoreTable } from './table.js';
@@ -36,7 +37,7 @@ function sync() { for (const o of objs) if (o.world && !base.has(o.id)) base.set
 function snapshot() { sync();
   const world = {}; for (const [id, b] of base) { if (gone.has(id)) continue; const o = b.o, d = {}; if (b.take && !o.take) d.noTake = 1; if (o.tears !== b.tears) { d.tears = o.tears; d.tn = o.tn; } if (!!o.auto !== b.auto) d.auto = o.auto ? 1 : -1; if (o.fill !== b.fill) d.fill = o.fill; if (Object.keys(d).length) world[id] = d; }
   const all = insts.filter(I => !I.rig).concat(carried.filter(I => !insts.includes(I)));
-  return { v: VERSION, when: Date.now(), where: whereName(P.x, P.z), P: { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch }, g: { first: G.first, tool: G.tool, hasBow: G.hasBow, tod: G.tod, day: G.day, wxT: G.wxT, mimic: G.mimic }, rec: recPlain(), space: spacePlain(), deck: deckPlain(), field: fieldPlain(), table: tablePlain(), fauna: faunaPlain(), bench: benchPlain(), more: Object.fromEntries(Object.keys(MORE).map(k => [k, MORE[k][0]()])), wx: Object.assign({}, wx), wt: Object.assign({}, wt),
+  return { v: VERSION, bank: 1, when: Date.now(), where: whereName(P.x, P.z), P: { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch }, g: { first: G.first, tool: G.tool, hasBow: G.hasBow, tod: G.tod, day: G.day, wxT: G.wxT, mimic: G.mimic }, rec: recPlain(), space: spacePlain(), deck: deckPlain(), field: fieldPlain(), table: tablePlain(), fauna: faunaPlain(), bench: benchPlain(), more: Object.fromEntries(Object.keys(MORE).map(k => [k, MORE[k][0]()])), wx: Object.assign({}, wx), wt: Object.assign({}, wt),
     bag: bag.map(p => Object.assign({}, p)), gone: [...gone], world, insts: all.map(plainInst), dbox: G.dbox ? Object.assign({}, G.dbox, { inst: null }) : null, seq: JSON.parse(JSON.stringify(seq)),
     ghosts: ghosts.map(g => ({ inst: g.inst.id, dens: g.dens, irr: g.irr, wander: g.wander })), tapeState: JSON.parse(JSON.stringify(tapeState)) };
 }
@@ -64,8 +65,11 @@ const peek = async () => { try { const s = await get('state'); return s && s.v =
 // bring a saved game back. The world has just been built fresh; this takes out what was taken and puts back what was made.
 async function load() { let there = null; try { there = await get('state'); } catch (e) { /* none */ } try { return await load0(); } catch (e) { if (there && there.v === VERSION) loadBad = true; throw e; } }
 const loadFailed = () => loadBad;
+// The pond was given a bank in 0.49. What a game kept before that has lying on the old ground there comes up with the ground: any place in it (x, y, z) near the pond that was within reach of the old surface
+function raise(v, deep = 0) { if (!v || typeof v !== 'object' || ArrayBuffer.isView(v) || v instanceof ArrayBuffer || deep > 12) return; const lift = (x, y, z) => { if (Math.hypot(x - SITES.pond[0], z - SITES.pond[1]) > PBANK) return y; const h0 = baseH(x, z); return Math.abs(y - h0 - 0.5) < 1.3 ? y + groundH(x, z) - h0 : y; };
+  if (Array.isArray(v) && v.length === 3 && v.every(n => typeof n === 'number')) { v[1] = lift(v[0], v[1], v[2]); return; } if (['x', 'y', 'z'].every(k => typeof v[k] === 'number')) v.y = lift(v.x, v.y, v.z); for (const k in v) raise(v[k], deep + 1); }
 async function load0() {
-  const s = await peek(); if (!s) return false; sync();
+  const s = await peek(); if (!s) return false; if (!s.bank) raise(s); sync();
   Object.assign(P, s.P); P.y = -50; Object.assign(G, s.g); restoreRec(s.rec); restoreSpace(s.space); Object.assign(wx, s.wx); Object.assign(wt, s.wt);
   bag.length = 0; for (const p of s.bag) bag.push(p);
   for (const id of s.gone) { const b = base.get(id); if (b) removeObj(b.o); }

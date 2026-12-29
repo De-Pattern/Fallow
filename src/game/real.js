@@ -2,6 +2,7 @@
 // and a lip; branches that bend and have knots. Things struck move as struck things do: a small thing rocks on where it sits, a hung
 // thing swings from where it hangs, a string is seen to shake. The fire has flames with body, sparks that go where the wind goes, and
 // smoke. Soft ground and snow keep where you trod (ground.js).
+import { rock, turned, fit } from '../world/finds.js';
 import * as THREE from 'three';
 import { clamp } from '../core/util.js';
 import { FOOT } from '../world/ground.js';
@@ -20,18 +21,6 @@ const vn3 = (x, y, z) => { const xi = Math.floor(x), yi = Math.floor(y), zi = Ma
   return L(L(L(hash(xi, yi, zi), hash(xi + 1, yi, zi), u), L(hash(xi, yi + 1, zi), hash(xi + 1, yi + 1, zi), u), v), L(L(hash(xi, yi, zi + 1), hash(xi + 1, yi, zi + 1), u), L(hash(xi, yi + 1, zi + 1), hash(xi + 1, yi + 1, zi + 1), u), v), w); };
 // ---------- shapes
 // a stone: a ball pushed in and out by three sizes of unevenness, with one or two flats knocked off it
-function rock(bb, seed) { const g = new THREE.IcosahedronGeometry(1, 3), p = g.attributes.position, cut = new THREE.Vector3(hash(seed, 1, 2) - 0.5, hash(seed, 3, 4) * 0.6 + 0.2, hash(seed, 5, 6) - 0.5).normalize(), cut2 = new THREE.Vector3(hash(seed, 7, 2) - 0.5, -0.3, hash(seed, 9, 6) - 0.5).normalize(), v = new THREE.Vector3();
-  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); let r = 0.78 + 0.3 * vn3(v.x * 1.4 + seed, v.y * 1.4, v.z * 1.4) + 0.13 * vn3(v.x * 4 + seed * 3, v.y * 4, v.z * 4) + 0.04 * vn3(v.x * 11, v.y * 11 + seed, v.z * 11); const d = v.dot(cut), d2 = v.dot(cut2); if (d > 0.62) r *= 0.62 / d * (1 + 0.02 * vn3(v.x * 20, v.y * 20, v.z * 20)); if (d2 > 0.7) r *= 0.7 / d2; v.multiplyScalar(r); p.setXYZ(i, v.x, v.y, v.z); }
-  return fit(g, bb); }
-function fit(g, bb) { g.computeBoundingBox(); const a = g.boundingBox, sx = (bb.max.x - bb.min.x) / (a.max.x - a.min.x), sy = (bb.max.y - bb.min.y) / (a.max.y - a.min.y), sz = (bb.max.z - bb.min.z) / (a.max.z - a.min.z); g.translate(-(a.max.x + a.min.x) / 2, -(a.max.y + a.min.y) / 2, -(a.max.z + a.min.z) / 2); g.scale(sx, sy, sz); g.translate((bb.max.x + bb.min.x) / 2, (bb.max.y + bb.min.y) / 2, (bb.max.z + bb.min.z) / 2); g.computeVertexNormals(); return g; }
-// a thing turned on a wheel: the outside from foot to lip, over the lip, and down the inside, so that it has a wall and you can see into it
-const PROF = { bottle: [[0.0, 0], [0.82, 0], [0.96, 0.02], [1, 0.06], [1, 0.56], [0.93, 0.64], [0.5, 0.76], [0.36, 0.8], [0.34, 0.93], [0.42, 0.95], [0.42, 1], [0.3, 1], [0.27, 0.8], [0.84, 0.6], [0.9, 0.08], [0, 0.05]],
-  demijohn: [[0, 0], [0.6, 0], [0.86, 0.06], [1, 0.26], [0.98, 0.46], [0.74, 0.68], [0.3, 0.8], [0.22, 0.84], [0.21, 0.95], [0.28, 0.97], [0.28, 1], [0.17, 1], [0.16, 0.84], [0.68, 0.66], [0.92, 0.4], [0.8, 0.08], [0, 0.04]],
-  pot: [[0, 0], [0.58, 0], [0.62, 0.03], [0.82, 0.78], [0.86, 0.8], [1, 0.82], [1, 1], [0.9, 1], [0.88, 0.84], [0.74, 0.8], [0.55, 0.08], [0, 0.07]],
-  can: [[0, 0.02], [0.94, 0.02], [0.94, 0], [1, 0], [1, 0.03], [0.97, 0.05], [0.97, 0.3], [1, 0.32], [0.97, 0.34], [0.97, 0.62], [1, 0.64], [0.97, 0.66], [0.97, 0.95], [1, 0.97], [1, 1], [0.93, 1], [0.93, 0.06], [0, 0.06]],
-  jar: [[0, 0], [0.86, 0], [1, 0.05], [1, 0.7], [0.92, 0.8], [0.8, 0.84], [0.8, 0.9], [0.9, 0.92], [0.9, 1], [0.74, 1], [0.72, 0.84], [0.9, 0.7], [0.9, 0.08], [0, 0.05]],
-  candle: [[0, 0], [1, 0], [1, 0.8], [0.9, 0.88], [0.7, 0.9], [0.3, 0.86], [0.08, 0.88], [0.06, 1], [0, 1]] };
-function turned(kind, bb) { const pts = PROF[kind].map(([r, y]) => new THREE.Vector2(Math.max(r, 0.0001), y)); return fit(new THREE.LatheGeometry(pts, 22), bb); }
 // a branch: thicker at one end, never quite straight, with a knot or two and a broken end
 function branch(bb, seed) { const h = bb.max.y - bb.min.y, r = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) / 2, n = 9, R = []; for (let i = 0; i <= n; i++) { const t = i / n, knot = Math.exp(-Math.pow((t - (0.3 + 0.4 * hash(seed, 1, 1))) * 9, 2)) * 0.35; R.push([(t - 0.5) * h, r * 0.5 * Math.sin(t * 3.1 + seed) * 0.9 + r * 0.4 * (vn3(t * 3, seed, 0) - 0.5), r * 0.6 * (vn3(t * 2.3, 0, seed) - 0.5), r * (1.05 - 0.45 * t) * (1 + knot), r * (1.05 - 0.45 * t) * (1 + knot * 0.6)]); }
   R.unshift([-0.5 * h - r * 0.3, 0, 0, r * 0.3, r * 0.5]); R.push([0.5 * h + r * 0.2, R[R.length - 1][1], 0, r * 0.1, r * 0.2]); const g = loft(R, 0xffffff, 0xffffff, 8); g.deleteAttribute('color'); g.rotateZ(Math.PI / 2);

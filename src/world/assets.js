@@ -9,6 +9,7 @@ import MAN from '../../assets/manifest.json';
 import { Q } from '../core/quality.js';
 import { wxPatch } from './uniforms.js'; import { drape } from './cloth.js';
 import { worn, lite } from './worn.js';
+import { plume } from './plume.js';
 
 const BASE = import.meta.env.BASE_URL + 'scan/', bar = typeof document !== 'undefined' ? document.getElementById('load') : null;
 let done = 0, total = 0; const failed = [];
@@ -47,7 +48,7 @@ function holes(root) { const done = new Set(); root.traverse(c => { const m = c.
 for (const id in MAN.models) jobs.push(track(lim(() => gl.loadAsync(`${BASE}models/${id}.glb`)), id).then(g => { if (g) { MODELS[id] = tame(g); if (id === 'covered_car') { g.scene.updateMatrixWorld(true); g.scene.traverse(c => { if (/cover/.test(c.name) && c.isMesh) c.geometry = drape(c.geometry, 3, c.matrixWorld); }); } if (id === 'modular_chainlink_fence') { try { holes(g.scene); } catch (e) { console.warn('the fence keeps its picture whole: its holes could not be cut', e); } } } }));
 // models made for the game outside it (tools/made.mjs): the same loader, under made_<name>
 // bodies sculpted anew for the remaster stand in for the files of the same name (tools/blender/folk.py and creatures.py, on the old bones where there were clips: tools/beings-reskin.mjs)
-const GROWN = { figure: 'figure', figure_mirror: 'mirror', the_gleaner: 'gleaner', brown_rabbit: 'rabbit', cow_chestnut: 'cow_chestnut', cow_umber: 'cow_umber', heron: 'heron', owl: 'owl', dog_feral: 'dog_feral', crow: 'crow', lanternfish: 'lanternfish', carcass: 'carcass', growth: 'growth', fungus_set: 'fungus_set', stem_arch: 'stem_arch', stem_fork: 'stem_fork' }, fileOf = id => BASE + (GROWN[id] ? 'grown/' + GROWN[id] : 'models/made_' + id) + '.glb';
+const GROWN = { figure: 'figure', figure_mirror: 'mirror', the_gleaner: 'gleaner', brown_rabbit: 'rabbit', cow_chestnut: 'cow_chestnut', cow_umber: 'cow_umber', heron: 'heron', owl: 'owl', dog_feral: 'dog_feral', crow: 'crow', lanternfish: 'lanternfish', carcass: 'carcass', growth: 'growth', fungus_set: 'fungus_set', stem_arch: 'stem_arch', stem_fork: 'stem_fork', stem_great: 'stem_great', stem_great_low: 'stem_great_low', organ: 'organ', organ_low: 'organ_low' }, fileOf = id => BASE + (GROWN[id] ? 'grown/' + GROWN[id] : 'models/made_' + id) + '.glb';
 const CLIPS = {}; for (const id of (MAN.made || []).concat(MAN.whole || [])) jobs.push(track(lim(() => gl.loadAsync(fileOf(id))), 'made ' + id).then(g => { if (g) { MODELS['made_' + id] = tame(g, id); if (g.animations && g.animations.length) CLIPS['made_' + id] = g.animations; } }));
 // the plain things of the fourth list are many and are not needed to begin: they come in a few at a time once the game is up, and whoever asked is told as each arrives
 // what lives, and what is seen first, comes before the rest
@@ -57,7 +58,7 @@ function lateModels(fn) { LATE.fns.push(fn); for (const id of MAN.props || []) i
 // the island's models (listed under "isle" in the manifest) are never fetched until something asks for them by name; so may any other made model be asked for early. Resolves to the model, or to null if there is no such file listed
 const ASKED = new Map(), isIsle = id => (MAN.isle || []).includes(id), listed = id => ['isle', 'props', 'made', 'whole', 'site'].some(k => (MAN[k] || []).includes(id));
 function askModel(id, tries = 2) { const k = 'made_' + id; if (MODELS[k] || !listed(id)) return Promise.resolve(MODELS[k] || null); if (ASKED.has(id)) return ASKED.get(id); const i = LATE.list.indexOf(id); if (i >= 0) LATE.list.splice(i, 1);
-  const p = lim(() => gl.loadAsync(fileOf(id))).then(g => { if (MODELS[k]) return MODELS[k]; MODELS[k] = tame(g, id); if (g.animations && g.animations.length) CLIPS[k] = g.animations; if (i >= 0) { LATE.got++; for (const f of LATE.fns) { try { f(id); } catch (e) { console.warn('made ' + id, e); } } } return MODELS[k]; }).catch(async e => { if (tries > 0) { await new Promise(r => setTimeout(r, 1500)); ASKED.delete(id); return askModel(id, tries - 1); } console.warn('made ' + id + ' did not come', e); return null; }); ASKED.set(id, p); return p; }
+  const p = lim(() => gl.loadAsync(fileOf(id))).then(g => { if (MODELS[k]) return MODELS[k]; MODELS[k] = plume(tame(g, id), id); if (g.animations && g.animations.length) CLIPS[k] = g.animations; if (i >= 0) { LATE.got++; for (const f of LATE.fns) { try { f(id); } catch (e) { console.warn('made ' + id, e); } } } return MODELS[k]; }).catch(async e => { if (tries > 0) { await new Promise(r => setTimeout(r, 1500)); ASKED.delete(id); return askModel(id, tries - 1); } console.warn('made ' + id + ' did not come', e); return null; }); ASKED.set(id, p); return p; }
 for (const id of MAN.hdris) jobs.push(track(lim(() => hl.loadAsync(`${BASE}hdr/${id}.hdr`)), id).then(t => { if (t) { t.mapping = THREE.EquirectangularReflectionMapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = THREE.RepeatWrapping; HDR[id] = t; } }));
 // ground layers are packed into two array textures: colour with height in alpha, and normal.xy with roughness and occlusion
 const GS = Q.tex, GROUND = { n: MAN.ground.length, ids: MAN.ground, alb: null, nrm: null };
@@ -70,6 +71,9 @@ const pixels = async url => { try { const im = await createImageBitmap(await (aw
   const mk = (data, srgb) => { const t = new THREE.DataArrayTexture(data, GS, GS, n); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = Q.aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
   GROUND.alb = mk(alb, 1); GROUND.nrm = mk(nrm, 0); }
 await Promise.all(jobs); GROUND.alb.needsUpdate = true; GROUND.nrm.needsUpdate = true;
+// the ground's layers and the skies are made of plain numbers, and those stayed in memory for good after the graphics card had its own copy (37 MB on low, 74 above it). Nothing reads them again once
+// they are up (sky.js takes its measurements first, as it loads; if the card's copies are lost the page is made again), so each lets its numbers go when it has been sent
+const SENT = { n: 0, mb: 0 }; for (const t of [GROUND.alb, GROUND.nrm, ...Object.values(HDR)]) t.onUpdate = () => { const im = t.image; if (!im || !im.data) return; SENT.n++; SENT.mb += im.data.byteLength / 1048576; im.data = null; t.onUpdate = null; };
 if (failed.length) console.warn('assets missing:', failed.join(', '));
 const LOADED = { n: total, at: typeof performance !== 'undefined' ? performance.now() : 0 }; if (bar) bar.textContent = 'loaded ' + String(total).padStart(3) + ' / ' + String(total).padStart(3) + '   wait: building the country';
 
@@ -97,4 +101,4 @@ function prop(id, pick, o) { o = o || {}; const key = id + '|' + (pick ? pick.so
 // the size of a scanned object as it comes
 function sizeOf(id) { const b = new THREE.Box3(); if (MODELS[id]) b.setFromObject(MODELS[id]); return b; }
 
-export { BITS, BSRC, SHARED, share, askModel, isIsle, PROPMISS, LOADED, LOADLOG, SHRUNK, LATE, lateModels, TEXS, MODELS, CLIPS, HDR, GROUND, pbr, model, parts, prop, sizeOf, wxOf, failed as assetsFailed };
+export { SENT, BITS, BSRC, SHARED, share, askModel, isIsle, PROPMISS, LOADED, LOADLOG, SHRUNK, LATE, lateModels, TEXS, MODELS, CLIPS, HDR, GROUND, pbr, model, parts, prop, sizeOf, wxOf, failed as assetsFailed };
