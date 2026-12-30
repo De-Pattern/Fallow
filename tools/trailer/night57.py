@@ -13,4 +13,4 @@ def words(im, t, size, cx, cy, track, font='georgia.ttf', shade=.8):
     return put(im, a, Image.new('RGB', im.size, (236, 231, 219)), shade, size * .4)
 lift = lambda im: im.point(lambda v: min(255, int(255 * (v / 255) ** .86)))
 b = lift(Image.open(W).convert('RGB').resize((1920, 750), Image.LANCZOS)).crop((0, 65, 1920, 685)); mark(b, 1000, 960, 452).save(f'{O}/itch-banner-night.jpg', quality=93)
-t = lift(Image.open(N).convert('RGB').resize((1280, 720), Image.LANCZOS)); t = mark(t, 800, 640, 500, 1.4, .85); t = words(t, 'walkthrough', 50, 640, 602, 7); t = words(t, 'version 0.56', 30, 640, 657, 3, 'consola.ttf'); t.save(f'{O}/youtube-thumbnail-suburb.png', optimize=True)
+t = lift(Image.open(N).convert('RGB').resize((1280, 720), Image.LANCZOS)); t = mark(t, 800, 640, 500, 1.4, .85); t = words(t, 'walkthrough', 50, 640, 602, 7); t = words(t, 'version 0.57.1', 30, 640, 657, 3, 'consola.ttf'); t.save(f'{O}/youtube-thumbnail-suburb.png', optimize=True)
