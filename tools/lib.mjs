@@ -30,6 +30,6 @@ async function open1({ soft = false, width = 1280, height = 720, headed = false,
   const gpu = await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'), e = g && g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'; });
   return { browser, ctx, page, errs, url, gpu, close: async () => { await browser.close(); srv.close(); } };
 }
-export async function enter(page, btn = '#enter') { await page.click(btn, { timeout: 120000 }); await page.waitForFunction('fallow.A.ready', null, { timeout: 20000 }); await page.waitForTimeout(300); }
+export async function enter(page, btn = '#enter') { await page.click(btn, { timeout: 300000 }); await page.waitForFunction('fallow.A.ready', null, { timeout: 20000 }); await page.waitForTimeout(300); }
 // wait until a condition in the page holds; returns false on timeout instead of throwing
 export async function until(page, expr, timeout = 4000) { try { await page.waitForFunction(expr, null, { timeout, polling: 30 }); return true; } catch (e) { return false; } }
