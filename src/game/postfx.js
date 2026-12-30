@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Q } from '../core/quality.js';
 import { renderer, camera, sun } from '../world/gfx.js';
 import { usher } from '../world/usher.js';
+import { LOFI } from './lofi.js';
 import { MIR, mirrorFrame } from './mirror.js';
 import { OPTICS } from '../world/optics.js';
 import { LU, AO_FS, MIST_FS, LIGHT_FS, TAA_FS, DEF, JIT, LAND } from './lightpass.js';
@@ -106,11 +107,11 @@ const FS = `uniform sampler2D tD, tZ, tAO, tB, tSh, tH; uniform float time, shim
     // the Numb: old film. One hue, a deep teal grey, with only a trace of what colour there was; blacks that are soft and never quite black; and grain that is fine, clumped and always moving, most of it in the middle greys. No light spills and nothing shakes
     if (numb > .001) { float L = dot(col, vec3(.3, .59, .11)), s = L * L * (3. - 2. * L); vec3 t = mix(vec3(L), col, .30) * mix(vec3(.78, 1.05, 1.07), vec3(1., 1.02, 1.), smoothstep(.0, .75, L)); t = mix(t, t * (.55 + .9 * s + .35 * smoothstep(0., .5, L)), .35); t = t * .955 + vec3(.0155, .0235, .0245); vec2 gp = gl_FragCoord.xy * (900. / max(res.y, 700.)); float fr = floor(time * 24.), g = 0.; vec2 o1 = vec2(h(vec2(fr, 1.7)), h(vec2(fr, 9.2))) * 400.;
       g = (n2(gp * .78 + o1) - .5) * 1.15 + (n2(gp * .37 + o1.yx) - .5) * .55 + (h(gp + o1) - .5) * .35; t += g * numb * (.030 + .062 * smoothstep(.0, .22, L) * (1. - .75 * smoothstep(.3, .9, L))); col = mix(col, t, numb); }
-    col *= 1. - r2 * .8; col += (h(uv * res + fract(time) * 91.) - .5) * grain * (1.35 - l); col += flash * .25; gl_FragColor = vec4(col, 1.); }`, compM = pass(stripTape(FS), pu), tapeM = pass(FS.replace('col += (h(uv * res + fract(time) * 91.) - .5) * grain * (1.35 - l);', 'col += TG;'), pu); tapeM.defines = { GT: Q.name === 'low' ? 0 : 1 };
+    col *= 1. - r2 * .8; col += (h(uv * res + fract(time) * 91.) - .5) * grain * (1.35 - l); col += flash * .25; gl_FragColor = vec4(col, 1.); }`, compM = pass(LOFI.fs(stripTape(FS)), pu), tapeM = pass(LOFI.fs(FS).replace('col += (h(uv * res + fract(time) * 91.) - .5) * grain * (1.35 - l);', 'col += TG;'), pu); tapeM.defines = { GT: Q.name === 'low' ? 0 : 1 };
 
 // a close view may ask for a sharper picture than the country gets; 0 gives back what the quality says
-let usual = 0; function sharpen(pr) { if (!usual) usual = renderer.getPixelRatio(); const want = pr ? Math.max(usual, pr) : usual; if (Math.abs(renderer.getPixelRatio() - want) < 0.01) return; renderer.setPixelRatio(want); resize(); }
-function resize() { const w = innerWidth, hgt = innerHeight; renderer.setSize(w, hgt); const pr = renderer.getPixelRatio(), W = Math.max(8, Math.floor(w * pr)), H = Math.max(8, Math.floor(hgt * pr)); rt.setSize(W, H); rtH.setSize(W >> 1, H >> 1); rtAO.setSize(W >> 1, H >> 1); if (NEW) { rtL.setSize(W, H); rtM.setSize(W >> 1, H >> 1); rtT[0].setSize(W, H); rtT[1].setSize(W, H); LU.reset.value = 1; } rtSh.setSize(W >> 2, H >> 2); for (let i = 0; i < NB; i++) { dn[i].setSize(Math.max(2, W >> (i + 2)), Math.max(2, H >> (i + 2))); up[i].setSize(Math.max(2, W >> (i + 2)), Math.max(2, H >> (i + 2))); }
+let usual = 0; function sharpen(pr) { if (LOFI.on) return; if (!usual) usual = renderer.getPixelRatio(); const want = pr ? Math.max(usual, pr) : usual; if (Math.abs(renderer.getPixelRatio() - want) < 0.01) return; renderer.setPixelRatio(want); resize(); }
+function resize() { const w = innerWidth, hgt = innerHeight; renderer.setSize(w, hgt); const pr = renderer.getPixelRatio(); let W = Math.max(8, Math.floor(w * pr)), H = Math.max(8, Math.floor(hgt * pr)); if (LOFI.on) { LOFI.size(W, H); [W, H] = LOFI.world(W, H); } rt.setSize(W, H); rtH.setSize(W >> 1, H >> 1); rtAO.setSize(W >> 1, H >> 1); if (NEW) { rtL.setSize(W, H); rtM.setSize(W >> 1, H >> 1); rtT[0].setSize(W, H); rtT[1].setSize(W, H); LU.reset.value = 1; } rtSh.setSize(W >> 2, H >> 2); for (let i = 0; i < NB; i++) { dn[i].setSize(Math.max(2, W >> (i + 2)), Math.max(2, H >> (i + 2))); up[i].setSize(Math.max(2, W >> (i + 2)), Math.max(2, H >> (i + 2))); }
   camera.aspect = w / hgt; camera.updateProjectionMatrix(); shared.proj.value.set(Math.tan(camera.fov * Math.PI / 360) * camera.aspect, Math.tan(camera.fov * Math.PI / 360)); shared.nf.value.set(camera.near, camera.far); } addEventListener('resize', resize); resize();
 
 const _s = new THREE.Vector3();

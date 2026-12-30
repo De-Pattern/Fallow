@@ -7,6 +7,7 @@ import { Q } from '../core/quality.js';
 import { clamp } from '../core/util.js';
 import { renderer } from '../world/gfx.js';
 import { G } from './state.js';
+import { LOFI } from './lofi.js';
 
 const FINE = Q.name !== 'low', HF = THREE.HalfFloatType, V3 = THREE.Vector3;
 const VS = 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }';
@@ -57,7 +58,7 @@ function aim(S, o) { const el = renderer.domElement, as = el.clientWidth / Math.
 function light(S, t) { const n = clamp(G.night === undefined ? 0.5 : G.night, 0, 1), fl = 1 + 0.018 * Math.sin(t * 7.1) * Math.sin(t * 3.7) + 0.012 * Math.sin(t * 13.3); S.hemi.intensity = (0.62 - 0.4 * n) * S.amb; S.rim.intensity = (1.3 - 0.95 * n) * S.amb; S.key.intensity = (2.6 + 0.9 * n) * fl * (S.o.power || 1) * S.amb; S.sc.environmentIntensity = (0.75 - 0.15 * n) * S.amb; }
 // leaned all the way in, the country behind is a dim blur: it is drawn one frame in four and its blur kept between, so that the machine under the hands has the card to itself
 const HOLD = { on: false, k: 0, at: -9, n: 0 }; function holds() { const t = performance.now() / 1000; let on = FINE && !!C && HOLD.k > 0.995 && t - HOLD.at < 1.2 && !G.filming; if (on) { renderer.getDrawingBufferSize(_s); if (_s.x !== C.w || _s.y !== C.h) on = false; } if (!on || (HOLD.n = (HOLD.n + 1) & 3) === 0) on = false; HOLD.k = 0; HOLD.on = on; return on; }
-function drawStage(S, k, o) { o = o || {}; const t = performance.now() / 1000; light(S, t); const ac = renderer.autoClear, tg = renderer.getRenderTarget(), cc = _cc.copy(renderer.getClearColor(_cc)), ca = renderer.getClearAlpha(); renderer.shadowMap.needsUpdate = true;
+function drawStage(S, k, o) { o = o || {}; LOFI.near = Math.max(LOFI.near, k); const t = performance.now() / 1000; light(S, t); const ac = renderer.autoClear, tg = renderer.getRenderTarget(), cc = _cc.copy(renderer.getClearColor(_cc)), ca = renderer.getClearAlpha(); renderer.shadowMap.needsUpdate = true;
   if (!FINE) { if (S.dim) S.dim.material.opacity = 0.58 * k; renderer.setRenderTarget(null); renderer.autoClear = false; renderer.clearDepth(); renderer.render(S.sc, S.cam); renderer.autoClear = ac; renderer.setRenderTarget(tg); return; }
   if (!C) make(); fit(); HOLD.k = k; HOLD.at = t; const U = C.out.uniforms, B = C.blur.uniforms; renderer.autoClear = false;
   if (!HOLD.on) { renderer.setRenderTarget(null); renderer.copyFramebufferToTexture(C.fb);

@@ -2,7 +2,7 @@
 // and no two actions ever share one. Out in the world every key goes through `remap`; at the recorder's own keys, the four-track
 // and the table the keys are the machine's and stay where they are.
 import { NATIVE } from '../core/native.js';
-import { Q, setQuality } from '../core/quality.js';
+import { Q, setQuality, LOOKS } from '../core/quality.js';
 import { G } from './state.js';
 const ACTIONS = [['KeyW', 'walk forward'], ['KeyS', 'walk back'], ['KeyA', 'step left'], ['KeyD', 'step right'], ['Space', 'jump'], ['KeyC', 'crouch · lay down (loudspeaker, stone, peg)'],
   ['KeyF', 'take · tear · fill'], ['KeyE', 'use'], ['KeyG', 'leave to the weather'], ['KeyB', 'blow (hold)'], ['KeyZ', 'clap'], ['KeyX', 'snap fingers'], ['KeyQ', 'raise the recorder (hold) · roll, shake'], ['KeyU', 'crumple, crush'],
@@ -25,7 +25,7 @@ const keyName = a => { const k = keyFor(a); return NAMES[k] || k.replace(/^Key/,
 const PADHELP = [['left stick', 'walk (press: run)'], ['right stick', 'look (press: raise the recorder)'], ['RT', 'strike, pluck, throw'], ['LT', 'scrape or bow (hold)'], ['LB', 'blow (hold)'], ['RB', 'record / stop'], ['A', 'jump'], ['B', 'crouch · lay down'], ['X', 'take'], ['Y', 'use'], ['up', 'next tool'], ['down', 'keep the offered sound'], ['left', 'clap'], ['right', 'play the take'], ['Back', 'bag'], ['Start', 'settings']];
 // the panel
 function drawSettings(host, el, slider, redraw, rec) { const S = el('div', 'wide');
-  S.append(el('h3', '', 'Picture')); const q = el('div', 'btns'); for (const n of ['low', 'medium', 'high']) q.append(el('button', Q.name === n ? 'on' : '', n, () => setQuality(n))); q.append(el('span', 'dim', 'changing it loads the page again; the game is kept first')); S.append(q);
+  S.append(el('h3', '', 'Picture')); const q = el('div', 'btns'); for (const n of ['low', 'medium', 'high']) q.append(el('button', !Q.look && Q.name === n ? 'on' : '', n, () => setQuality(n))); for (const n in LOOKS) q.append(el('button', Q.look === n ? 'on' : '', LOOKS[n], () => setQuality(n))); q.append(el('span', 'dim', 'changing it loads the page again; the game is kept first')); S.append(q);
   // the island is seen faintly as if on an old tape (src/island/grade.js); for anyone it bothers, plain
   const ip = el('div', 'btns'); ip.append(el('span', '', 'island picture'), el('button', SET.plain ? '' : 'on', 'as intended', () => { SET.plain = 0; keep(); redraw(); }), el('button', SET.plain ? 'on' : '', 'plain', () => { SET.plain = 1; keep(); redraw(); })); S.append(ip);
   { const pk = el('div', 'btns'); pk.append(el('span', '', 'place in the corner of pictures'), el('button', SET.noSpot ? '' : 'on', 'on', () => { SET.noSpot = 0; keep(); redraw(); }), el('button', SET.noSpot ? 'on' : '', 'off', () => { SET.noSpot = 1; keep(); redraw(); })); S.append(pk); }

@@ -21,7 +21,7 @@ THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 
 opticsIn();
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(Q.pr, Math.max(1, window.devicePixelRatio || 1) * Q.pr)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = OPTICS ? THREE.BasicShadowMap : THREE.PCFShadowMap; /* basic: the bare depths, which optics.js softens itself and the mist reads */ renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false;
+renderer.setPixelRatio(Q.look ? Math.min(2, Math.max(1, window.devicePixelRatio || 1)) /* the glass is fine; what is drawn on it is not (game/lofi.js) */ : Math.min(Q.pr, Math.max(1, window.devicePixelRatio || 1) * Q.pr)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = OPTICS ? THREE.BasicShadowMap : THREE.PCFShadowMap; /* basic: the bare depths, which optics.js softens itself and the mist reads */ renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false;
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(68, 1, 0.06, 900); scene.matrixWorldAutoUpdate = false; camera.layers.enable(3); scene.fog = new THREE.Fog(0x6d7477, 0.02, 0.07);
 // hemi only carries lightning now; the sky itself lights the world (see sky.js)
