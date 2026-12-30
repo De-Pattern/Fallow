@@ -63,8 +63,9 @@ def wet():
         if src>0: refl[y]=np.roll(m[src],sh)*(1-k)**1.5*.62*(1 if np.sin(y*.20*(1.25-.6*k))>-.55+.7*k else .15)
     line=np.exp(-((Y-b-3)/1.5)**2)*np.clip(1-np.abs(X-W/2)/1080,0,1)**.7*.6
     return np.maximum(np.maximum(wear(m*(Y<b+1)),wear(refl,.8)*.95),line*(noise(200,3,61,3)>.42))
-A=[furrows,splice,settle,masts,roots,wet]
-for i,g in enumerate(A,1): save(f'{i}-{g.__name__}',g())
-S=Image.new('RGB',(2*1200,3*500)); ft=ImageFont.truetype(F+'consola.ttf',26)
-for i,g in enumerate(A): S.paste(Image.open(f'{i+1}-{g.__name__}.png').resize((1200,500),Image.LANCZOS),((i%2)*1200,(i//2)*500)); ImageDraw.Draw(S).text(((i%2)*1200+24,(i//2)*500+20),str(i+1),font=ft,fill=(150,150,145))
-S.save('sheet.png'); print('done')
+if __name__=='__main__':
+    A=[furrows,splice,settle,masts,roots,wet]
+    for i,g in enumerate(A,1): save(f'{i}-{g.__name__}',g())
+    S=Image.new('RGB',(2*1200,3*500)); ft=ImageFont.truetype(F+'consola.ttf',26)
+    for i,g in enumerate(A): S.paste(Image.open(f'{i+1}-{g.__name__}.png').resize((1200,500),Image.LANCZOS),((i%2)*1200,(i//2)*500)); ImageDraw.Draw(S).text(((i%2)*1200+24,(i//2)*500+20),str(i+1),font=ft,fill=(150,150,145))
+    S.save('sheet.png'); print('done')
