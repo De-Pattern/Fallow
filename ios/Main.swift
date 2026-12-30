@@ -122,7 +122,7 @@ final class Main: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         if renewing { return }; renewing = true; journal.say("a new view: " + why)
         for (_, p) in parts { try? p.0.close() }; parts = [:]
         web.navigationDelegate = nil; web.uiDelegate = nil; web.scrollView.delegate = nil; web.stopLoading(); web.removeFromSuperview(); web = nil
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) { [weak self] in guard let s = self else { return }; s.makeWeb(); s.renewing = false; s.web.load(URLRequest(url: URL(string: HOME)!)) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + (why == "put out" ? 3.5 : 2.2)) { [weak self] in guard let s = self else { return }; s.makeWeb(); s.renewing = false; s.web.load(URLRequest(url: URL(string: HOME)!)) }
     }
 
     // no pinching the page larger
