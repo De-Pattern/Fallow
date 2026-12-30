@@ -62,6 +62,8 @@ The fix is one quick on-screen action: you rub your hands together. The sound co
 The sound of the whole place: the texture of the two benchmarks, not the machine. Heavily organic, detailed, crisp and layered. Synthesized, but analog and alive, never like a cheap synthesizer.
 The loom's feel: how the parts of a certain dusty desert synthesizer (delay, feedback, touch) act on each other. Dusty and almost alive, as if a Ouija board was a synthesizer. (No brand names in the game or in public notes.)
 
+Decided by the owner, 30 December 2026: leaving the Numb brings the hearing back completely, by itself; the cold dulls it (a low pass) slowly, more the deeper one goes; rubbing the hands with a key brings it back while still inside.
+
 Ideas, not decided (not to be built as if they were): the rub is a dry, papery sound close to the ears; her "Listen" stays sharp while everything else is muffled; leaving the cave brings the hearing back on its own.
 
 ## Graphics standard for every element of the Numb (the owner, 29 December 2026; no exceptions)

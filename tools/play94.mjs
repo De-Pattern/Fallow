@@ -1,0 +1,33 @@
+// The veins behind the ear (the office on the Quiet, middle floor): the wall torn open with the key held, a vein plucked with the mouse, one drawn aside until it breaks,
+// what is kept and found again, the hearing of it (that its voices run and what they cost), and with `phone` the same by touch. Nothing is judged by ear.
+import { open, enter } from './lib.mjs';
+const PH = process.argv.includes('phone'), fails = [], ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails.push(m); };
+const s = await open(PH ? { width: 393, height: 760, touch: true, query: '?q=low&touch=1' } : { width: 960, height: 600, query: '?q=low' }), pg = s.page, E = (f, a) => pg.evaluate(f, a), wait = ms => pg.waitForTimeout(ms), till = async (f, ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await E(f)) return true; await wait(150); } return false; };
+try {
+  await enter(pg); await E(() => { fallow.G.first = 9; const P = fallow.P; P.x = 76; P.z = 800; P.y = -50; }); ok(await till(() => !!(fallow.office && fallow.office.OF && fallow.office.OF.ready), 90000), 'the office is there');
+  // the mouse still turns the head before any vein has been touched (a name used twice once swallowed every movement of it)
+  ok(await E(() => { const y = fallow.P.yaw, l = fallow.G.drag; fallow.G.drag = true; dispatchEvent(new MouseEvent('mousemove', { movementX: 40, movementY: 0 })); fallow.G.drag = l; return Math.abs(fallow.P.yaw - y) > 0.01; }), 'the mouse turns the head');
+  const stand = (d, y) => E(([d, y]) => { const f = fallow, o = f.office, w = o.WOUND, P = f.P, [X, Z] = o.toW(w.at + d, w.mid + .046), [gx, gz] = o.toW(w.at, w.mid + .046); P.x = X; P.z = Z; P.y = o.OF.y0 + 3.62; P.vy = 0; P.yaw = Math.atan2(-(gx - X), -(gz - Z)); P.pitch = Math.atan2(y - 1.68, d); }, [d, y]);
+  await stand(0.8, 1.3); ok(await till(() => fallow.office.VEINS.made && fallow.G.target === fallow.office.VEINS.o, 30000), 'the wall can be looked at: ' + await E(() => fallow.G.target && fallow.G.target.name));
+  const V = f => E('(v => ' + f + ')(fallow.office.VEINS)'), cdp = PH ? await s.ctx.newCDPSession(pg) : null, touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(p => ({ x: p[0], y: p[1], id: 0 })) });
+  let bt = null; if (PH) { bt = await E(() => { const b = [...document.querySelectorAll('button, .opt, [role=button], span, div')].filter(e => !e.children.length && /tear at/i.test(e.textContent) && e.getBoundingClientRect().width > 0)[0]; if (!b) return null; const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.width, r.height]; }); ok(!!bt, 'a button to tear with: ' + JSON.stringify(bt && bt.map(Math.round))); }
+  // ---------- tearing
+  const t0 = Date.now(); if (PH) { if (bt) await touch('touchStart', [bt]); } else await pg.keyboard.down('KeyE');
+  await wait(2200); const mid = await V('[v.V.torn, v.V.left]'); ok(mid[0] > 0.02 && mid[0] < 0.9, 'the wall comes away bit by bit: ' + mid[0].toFixed(2) + ' after two seconds'); ok(await till(() => fallow.office.VEINS.V.torn >= 1, 60000), 'and opens, in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s'); if (PH) await touch('touchEnd', []); else await pg.keyboard.up('KeyE'); await wait(900);
+  ok(await V('v.fell') > 20, 'pieces fell: ' + await V('v.fell')); ok(await V('v.V.left') === 24, 'twenty-four veins');
+  // ---------- plucking
+  const mid2 = PH ? [196, 380] : null, p0 = await V('v.plucks'); if (PH) { await touch('touchStart', [mid2]); await wait(70); await touch('touchEnd', []); } else { await pg.mouse.move(480, 300); await pg.mouse.down(); await wait(60); await pg.mouse.up(); } await wait(500); ok(await V('v.plucks') > p0, 'one is plucked');
+  // ---------- drawn aside till it goes. A vein takes some wear first, so the nearest is worn for it
+  await E(() => { for (const v of fallow.office.VEINS.V.v) v.worn = v.hold * 0.9; }); const sn = await V('v.snaps'); for (let k = 0; k < 6 && await V('v.snaps') === sn; k++) { if (PH) { await touch('touchStart', [mid2]); await wait(700); for (let i = 1; i <= 14; i++) { await touch('touchMove', [[196 + i * 11, 380]]); await wait(35); } await wait(500); await touch('touchEnd', []); } else { await pg.mouse.move(480, 300); await pg.mouse.down(); for (let i = 1; i <= 16; i++) { await pg.mouse.move(480 + i * 26, 300); await wait(35); } await wait(400); await pg.mouse.up(); } await wait(500); }
+  ok(await V('v.snaps') > sn, 'drawn too far, it breaks'); const left = await V('v.V.left'); ok(left < 24, left + ' left'); ok(await E(() => !fallow.G.pin), 'the view is free again');
+  await wait(1500); const cpu = await E(() => fallow.A.viz.cpu); console.log('     the engines: ' + JSON.stringify(cpu)); ok(await V('v.on') === 1, 'its voices are running');
+  // ---------- kept and found again
+  const kept = await E(() => { const v = fallow.office.VEINS, k = v.V.save(); return [k.torn, k.worn.filter(w => w < 0).length]; }); ok(kept[0] === 1 && kept[1] === 24 - left, 'kept: torn ' + kept[0] + ', broken ' + kept[1]);
+  // what its voices cost: the engines' load beside it, and the same with them put out
+  { const load = async () => { const a = []; for (let i = 0; i < 24; i++) { await wait(250); a.push(await E(() => fallow.A.viz.cpu[0])); } a.sort((x, y) => x - y); return a[12]; }; const a = await load(); await E(() => { const v = fallow.office.VEINS; v.quiet(1); }); await wait(2500); const b = await load(); await E(() => { fallow.office.VEINS.quiet(0); }); console.log('     load with the veins ' + a.toFixed(3) + ', without ' + b.toFixed(3)); }
+  // ---------- away from the room it falls quiet
+  await E(() => { const P = fallow.P, o = fallow.office, [X, Z] = o.toW(-20, 60); P.x = X; P.z = Z; }); ok(await till(() => !fallow.office.VEINS.on, 25000), 'left behind, it stops sounding'); 
+  if (!PH) { await stand(0.8, 1.3); await wait(1500); ok(await E(async () => { await fallow.save(); return true; }), 'the game is saved'); await pg.reload(); await enter(pg); await E(() => { fallow.G.first = 9; const P = fallow.P; P.x = 76; P.z = 800; P.y = -50; }); await till(() => !!(fallow.office && fallow.office.OF && fallow.office.OF.ready), 90000); await stand(0.8, 1.3); await till(() => fallow.office.VEINS.made, 30000); await wait(800); ok(await V('v.V.torn') === 1 && await V('v.V.left') === left, 'begun again another time it is still open, ' + await V('v.V.left') + ' left'); }
+  ok(!s.errs.length, 'no errors ' + s.errs.slice(0, 2).map(e => e.slice(0, 300)).join(' | '));
+} catch (e) { fails.push(String(e)); console.log('FAIL ' + String(e).slice(0, 500)); }
+console.log(fails.length ? 'FAILED ' + fails.length : 'ALL PASSED'); await s.close(); process.exit(fails.length ? 1 : 0);
