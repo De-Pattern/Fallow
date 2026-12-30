@@ -15,3 +15,8 @@ What the owner asked for after 0.44 was built. Take these first.
 - [x] Stirring water: high pass off the very low noise (not all of it), a little off the top, a very slight resonance: rounded, under water.
 - [x] Hydrophone: low passed, bubbles and gurgles, close, nothing of the surroundings. He has not heard it properly yet.
 - [x] Contact microphone: the material's own vibration. The shutting out of wind and air is right; what is struck, blown, bowed and rubbed must sound like a real contact microphone on it.
+
+## From 30 December 2026
+- The low bow's player: while he bows, his dark arm comes through the cape at the shoulder in a few small spots. The cape has to stand off the arm there.
+- A lo-fi picture mode, chosen on the load screen: seven looks are drawn in `tools/lofi/looks.js` and photographed by `tools/lofi/look.mjs` over the running game. The owner picks; then it is built properly (drawn small from the start, simpler shapes and pictures, so that it also asks less of a phone).
+- The wordmark: six are drawn by `tools/trailer/wordmarks.py`. The demo film uses the second for now.
