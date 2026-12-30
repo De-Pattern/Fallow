@@ -12,8 +12,8 @@ try { const q = new URLSearchParams(location.search).get('q') || localStorage.ge
 // notes that it has begun to load and at what quality, and rubs the note out once the game has been going a while (or is left in the ordinary way). If the note is
 // still there at the next start, that load never finished. The first time it is tried once more, a model at a time (the page before it may not have been cleared away yet); the second time running it is low, and the title
 // page says so. What he chose stays chosen: it is not written over, and pressing it again begins the count anew.
-// The coarse look (src/game/lofi.js) is a picture of their own: everything that low leaves out it leaves out too, and more. Choosing low, medium or high puts it away
-const LOOKS = { television: 'old console' }; let look = ''; try { const w = new URLSearchParams(location.search), l = w.get('look') || (w.get('q') ? '' : localStorage.getItem('fallow.look')); if (LOOKS[l]) { look = l; name = 'low'; } } catch (e) { /* no storage */ }
+// The coarse looks (src/game/lofi.js) are a picture of their own: everything that low leaves out they leave out too, and more. Choosing low, medium or high puts them away
+const LOOKS = { television: 'old console', four: 'four tones' }; let look = ''; try { const w = new URLSearchParams(location.search), l = w.get('look') || (w.get('q') ? '' : localStorage.getItem('fallow.look')); if (LOOKS[l]) { look = l; name = 'low'; } } catch (e) { /* no storage */ }
 let fell = '', tries = 0;
 try { if (hand && !new URLSearchParams(location.search).get('q')) { const w = localStorage.getItem('fallow.loading'); tries = +localStorage.getItem('fallow.tries') || 0; if (w && w !== 'low' && name !== 'low') localStorage.setItem('fallow.tries', ++tries); if (tries > 1 && name !== 'low') { fell = name; name = 'low'; } localStorage.setItem('fallow.loading', name); } } catch (e) { /* no storage */ }
 // A computer can run out as well (a small Mac: the graphics give up while the pictures are being sent). It is told in two ways, the note left standing or the picture lost while loading (lost, called by
