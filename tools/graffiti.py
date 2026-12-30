@@ -92,12 +92,10 @@ def marks():   # a row of signs in nobody's writing, and a count kept in fives
             for j in range(4): w.line([(x + j * .062, yy + rng.normal(0, .01)), (x + j * .062 + rng.normal(0, .012), yy + .20)], 4.6, .55, .5)
             if not (r == 1 and k == 3): w.line([(x - .04, yy + .16), (x + .24, yy + .04)], 4.6, .55, .5)
     w.coat(RED); return w.age()
-def spiral():   # antlers over a coil that goes in
-    w = Wall(); w.line([(1 + math.cos(a) * (.05 + .058 * a), 1.24 + math.sin(a) * (.05 + .055 * a)) for a in np.linspace(0, 11.2, 150)], 10, .56, 1.2)
-    for sg in (-1, 1):
-        w.line([(1 + sg * .08, .60), (1 + sg * .26, .42), (1 + sg * .56, .34), (1 + sg * .74, .08)], 9, .58, .8, .03, True)
-        for a, b, c, d in ((.24, .43, .22, .14), (.42, .37, .42, .10), (.58, .32, .86, .26)): w.line([(1 + sg * a, b), (1 + sg * c, d)], 7, .55, .7)
-    w.coat(BLK); w.line([(.34, 1.82), (1.68, .66)], 9, .5, 1.); w.coat(RED); return w.age()
+def ear():   # an ear as large as a man's chest; the wall is broken where it hears (tools/wound.py)
+    w = Wall(); w.line([(.90, .97), (.76, .84), (.665, .58), (.76, .30), (1.0, .165), (1.27, .235), (1.43, .50), (1.415, .82), (1.29, 1.10), (1.19, 1.34), (1.12, 1.60), (.965, 1.755), (.81, 1.68), (.765, 1.47), (.735, 1.27)], 12, .62, 1.3, .03, True)
+    w.line([(.83, .70), (.845, .47), (1.0, .345), (1.18, .40), (1.275, .59), (1.25, .84), (1.17, 1.02)], 8.5, .56, .9, .03, True); w.line([(.985, .53), (1.10, .66), (1.13, .86), (1.075, 1.10), (.985, 1.31), (.865, 1.37)], 8.5, .56, 1., .03, True)
+    w.line([(.74, 1.0), (.835, 1.055), (.83, 1.17), (.74, 1.25)], 8.5, .58, .8, .02, True); w.line([(.90, .97), (1.0, .90), (1.03, .82)], 7.5, .52, .6, .03, True); w.coat(BLK); return w.age()
 def poem():
     W, H = 1448, 2048; g0 = np.random.default_rng(5); n = lambda s: np.asarray(Image.fromarray(g0.random((int(H / s) + 3, int(W / s) + 3)).astype(np.float32), 'F').resize((W, H), Image.BICUBIC)); ink = Image.new('L', (W, H), 0); f = ImageFont.truetype('C:/Windows/Fonts/cour.ttf', 45); hand = ImageFont.truetype('C:/Windows/Fonts/Inkfree.ttf', 62)
     T = '''THIRD FLOOR, AFTER HOURS
@@ -145,6 +143,6 @@ I have put on my coat to go and look.'''.split('\n')
     c = c * (1 - .88 * k[..., None]) + np.array((.055, .055, .070)) * .88 * k[..., None]; c = c * (1 - .85 * p[..., None]) + np.array((.05, .08, .26)) * .85 * p[..., None]; Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)).save(os.path.join(OUT, 'poem.webp'), quality=88, method=6)
 if __name__ == '__main__':
     A = np.zeros((N * 2, N * 4, 4))
-    for i, f in enumerate((leave, behind, cloak1, cloak2, ring, eye, marks, spiral)): c, a = f(); y, x = (i // 4) * N, (i % 4) * N; A[y:y + N, x:x + N, :3] = np.clip(c, 0, 1) ** (1 / 2.2); A[y:y + N, x:x + N, 3] = np.clip(a, 0, 1); print(f.__name__, flush=True)
+    for i, f in enumerate((leave, behind, cloak1, cloak2, ring, eye, marks, ear)): c, a = f(); y, x = (i // 4) * N, (i % 4) * N; A[y:y + N, x:x + N, :3] = np.clip(c, 0, 1) ** (1 / 2.2); A[y:y + N, x:x + N, 3] = np.clip(a, 0, 1); print(f.__name__, flush=True)
     Image.fromarray((A * 255 + .5).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'graffiti.webp'), quality=80, alpha_quality=88, method=6); poem()
     pv = Image.fromarray((np.clip(A[..., :3] * A[..., 3:] + np.array((.66, .63, .54)) * (1 - A[..., 3:]), 0, 1) * 255).astype(np.uint8)); pv.save(os.environ.get('PV', 'graffiti_preview.png')) if os.environ.get('PV') else None

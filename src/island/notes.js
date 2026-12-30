@@ -14,7 +14,7 @@ import * as lamps from './lamps.js';
 const V3 = THREE.Vector3, W = 0.21, H = 0.297, BASE = import.meta.env.BASE_URL + 'scan/grown/', TEX = {};
 const picOf = k => TEX[k] || (TEX[k] = (() => { const t = new THREE.TextureLoader().load(BASE + k + '.webp'); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })());
 // which pictures there are, in the order they are painted
-const PIC = { leave: 0, behind: 1, cloak: 2, three: 3, ring: 4, eye: 5, marks: 6, coil: 7 };
+const PIC = { leave: 0, behind: 1, cloak: 2, three: 3, ring: 4, eye: 5, marks: 6, ear: 7 };
 // a wall is 'x' (it runs across the building: x is its face, the picture's middle at z) or 'z' (along it: z is its face, the middle at x); to: which way it looks
 const GRAF = [
   { s: 2, on: 'z', at: 1.062, mid: 11.32, y: 1.38, to: 1, pic: 'behind', k: 1.9 },
@@ -24,7 +24,7 @@ const GRAF = [
   { s: 2, on: 'x', at: -4.74, mid: -4.5, y: 1.40, to: 1, pic: 'marks', k: 1.9 },
   { s: 1, on: 'x', at: -4.74, mid: -4.6, y: 1.18, to: 1, pic: 'three', k: 2.3 },
   { s: 1, on: 'x', at: 6.76, mid: 4.6, y: 1.40, to: 1, pic: 'eye', k: 2.0 },
-  { s: 1, on: 'x', at: -8.54, mid: -4.6, y: 1.36, to: 1, pic: 'coil', k: 1.9 }];
+  { s: 1, on: 'x', at: -8.54, mid: -4.6, y: 1.36, to: 1, pic: 'ear', k: 1.9 }];
 // the shape for one: cut into cells for the light, its corner of the picture, and the matrix that puts it on its wall
 function grafShape(q, low) { const g = new THREE.PlaneGeometry(q.k, q.k, low ? 5 : 9, low ? 5 : 9), u = g.attributes.uv, n = PIC[q.pic], X = n % 4, Y = 1 - (n >> 2); for (let i = 0; i < u.count; i++) u.setXY(i, (X + u.getX(i)) / 4, (Y + u.getY(i)) / 2);
   const M = new THREE.Matrix4().makeRotationY(q.on === 'x' ? q.to * Math.PI / 2 : q.to > 0 ? 0 : Math.PI), off = q.at + q.to * 0.004; return [g, M.setPosition(q.on === 'x' ? off : q.mid, q.y, q.on === 'x' ? q.mid : off)]; }
