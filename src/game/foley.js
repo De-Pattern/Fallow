@@ -157,9 +157,11 @@ ICEM.onBeforeCompile = sh => { sh.uniforms.snowAmt = U.snow; sh.vertexShader = '
       float rim=smoothstep(4.2,8.4,length(c)+(iff(p*.8+4.)-.47)*3.6), cloud=iff(p*.55+9.);
       vec3 deepc=mix(vec3(.012,.022,.024),vec3(.03,.052,.054),cloud*1.2);
       float sheets=0., fine2=0.; for(int k=0;k<5;k++){ float z=float(k)*.045; vec2 q=p-lean*z+vec2(z*.35,-z*.2); float s=1.-float(k)*.17; sheets+=crk(q*.34,.012+px*.34+.01*float(k))*s*.24*smoothstep(.25,.6,iff(q*1.3+2.)); } fine2=crk(p*1.25+17.,.012+px*1.2)*smoothstep(.42,.66,iff(p*.7+51.));
-      float bub=0.; for(int k=0;k<4;k++){ float z=.03+float(k)*.05; vec2 q=(p-lean*z)*(7.+float(k)*2.); vec2 i=floor(q); float r=ih(i+float(k)*13.); vec2 o=fract(q)-.5-.5*(vec2(ih(i+3.),ih(i+8.))-.5); float R=.05+.2*r*r; bub+=step(.72,r)*smoothstep(.46,.62,iff(i*.13))*(1.-smoothstep(R*.75,R,length(o)))*(.35+.5*smoothstep(R*.3,R,length(o)))*(1.-float(k)*.2); }
+      // bubbles that stopped where they rose: columns of flat milky discs, one over another, none quite round, a few wide and most small; pinpricks between them
+      float bub=0., flock=smoothstep(.44,.62,iff(p*.62+3.)), more=smoothstep(.40,.60,iff(p*2.3+40.)); for(int k=5;k>=0;k--){ float fk=float(k), z=.018+fk*.034; vec2 q=(p-lean*z)*3.6; vec2 i=floor(q); float r=ih(i+5.), rk=ih(i+fk*13.+2.); vec2 o=fract(q)-.5-.42*(vec2(ih(i+3.),ih(i+8.))-.5)-.07*(vec2(rk,ih(i+fk*7.))-.5); float R=(.030+.20*r*r*r*r)*(.55+.75*rk), an=6.283*rk; o=vec2(o.x*cos(an)-o.y*sin(an),o.x*sin(an)+o.y*cos(an)); float l=length(o*vec2(1.,1.12+.5*ih(i+fk+21.)))+R*.62*(iff(o/R*.95+rk*50.)-.47), soft=R*(.16+.09*fk)+px*2.; float in_=(1.-smoothstep(R-soft,R+soft*.6,l))*step(.34,rk)*step(.40,r)*flock; float milk=.16+.62*iff(o/R*1.7+rk*31.)+.26*smoothstep(R*.35,R,l)*(.5+.5*dot(o/max(length(o),.001),vec2(.6,.8))); bub=mix(bub,milk*(1.-fk*.13),in_*.86); }
+      for(int k=0;k<3;k++){ float z=.02+float(k)*.05; vec2 q=(p-lean*z)*(23.+9.*float(k)); vec2 i=floor(q); float r=ih(i+float(k)*17.); vec2 o=fract(q)-.5-.6*(vec2(ih(i+3.),ih(i+8.))-.5); float R=.04+.13*fract(r*57.); bub=max(bub,step(.80,r)*flock*more*(1.-smoothstep(R*.4,R+px*6.,length(o)))*(.62-.15*float(k))); }
       float scour=smoothstep(.5,.62,iff(p*vec2(1.1,2.3)+19.)+.16*iff(p*9.)+rim*.12-.03), frost=in2(p*170.)*.5+in2(p*61.)*.5; float snow=clamp(max(scour*.62*(.55+.6*frost),smoothstep(.3,.75,snowAmt*1.25+iff(p*.9+70.)*.5-.1)*snowAmt*1.2),0.,1.);
-      vec3 col=deepc; col=mix(col,vec3(.17,.215,.22)*(.75+.5*cloud),rim*.72); col+=vec3(.42,.5,.51)*sheets*(1.-rim*.4); col=mix(col,vec3(.4,.47,.48),bub*.6*(1.-rim*.5)); col=mix(col,vec3(.5,.56,.57),fine2*.5); col=mix(col,vec3(.56,.6,.61)*(.8+.3*frost),snow);
+      vec3 col=deepc; col=mix(col,vec3(.17,.215,.22)*(.75+.5*cloud),rim*.72); col+=vec3(.42,.5,.51)*sheets*(1.-rim*.4); col=mix(col,vec3(.47,.55,.56),clamp(bub,0.,1.)*.8*(1.-rim*.5)); col=mix(col,vec3(.5,.56,.57),fine2*.5); col=mix(col,vec3(.56,.6,.61)*(.8+.3*frost),snow);
       float silt=smoothstep(.55,.9,rim+iff(p*3.1+5.)*.5-.2); col=mix(col,col*vec3(.62,.55,.45),silt*.55);
       vec2 nx=(vec2(in2(p*2.1),in2(p*2.1+9.))-.5)*.05+(vec2(in2(p*26.),in2(p*26.+5.))-.5)*(.03+.3*snow)*(1.-smoothstep(4.,14.,gd)); iN=normalize(vec3(nx.x,1.,nx.y)); iR=mix(mix(.07,.3,rim),.85,snow); iR=max(iR,fine2*.4); iMir=(1.-snow)*mix(.85,.35,rim); diffuseColor.rgb=col; }`)
     .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=iR;').replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(iN,0.)).xyz);').replace('#include <opaque_fragment>', '#include <opaque_fragment>\n gl_FragColor.a=1.-iMir*.9;'); };
@@ -222,9 +224,9 @@ function updateKettle(dt) {
 function hit(o, v) {
   FO.hits++; A.hark(o.name); touch(o.id, o);
   if (o.sq) { once(o, 'hit', { vel: v }); wear(o, 0.2 * v * (G.tool === 1 ? 1.6 : 1)); } else if (o.sk) snap(o, v);
-  else if (o === FO.ice) { const hard = G.tool === 1 ? 0.95 : 0.6; post({ type: 'strike', key: o.id, d: sd(o, blowDefs(o, v, hard)), vel: v * 0.7, hard }); iceHit(o.pos.x, o.pos.z, v * (G.tool === 1 ? 1 : 0.6)); }
+  else if (o === FO.ice) { const bt = G.beater ? G.beater() : null, hard = bt ? bt.hard : G.tool === 1 ? 0.95 : 0.6; post({ type: 'strike', key: o.id, d: Object.assign(sd(o, blowDefs(o, v, hard)), bt ? { hand: bt.hand } : {}), vel: v * 0.7, hard }); iceHit(o.pos.x, o.pos.z, v * (G.tool === 1 ? 1 : 0.6)); }
   else if (o.mouth) buzz(o); else once(o, 'hit', { vel: v });
-  o.bt = 0.22; o.bv = v;
+  o.bt = 0.22; o.bv = v; if (G.beater && G.beater()) G.beaterSpeaks(v, o);   // whatever is in the hand is what lands
 }
 function buzz(o) { const reed = o.mouth.mouth === 'reed', f = reed ? 780 : 190, key = o.id + 'z', kind = reed ? 18 : 19; post({ type: 'sus', key, d: { mat: 'air', modes: { f: [f, f * 2, f * 3, f * 4], t: [0.03, 0.02, 0.02, 0.01], g: [1, 0.6, 0.4, 0.3] }, p: pt(o), retune: 1 }, kind, amt: 0.6 }); setTimeout(() => post({ type: 'sus', key, d: { mat: 'air' }, kind, amt: 0 }), 420); }
 HOOKS.mouse.push(b => { const o = G.target; if (b !== 0 || !o || !o.fol || G.hand) return false; hit(o, clamp(0.55 + (G.mouseSp || 0) / 700 + rr(-0.06, 0.06), 0.35, 1)); return true; });

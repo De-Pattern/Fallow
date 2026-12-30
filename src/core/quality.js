@@ -26,6 +26,11 @@ try { addEventListener('pagehide', left); document.addEventListener('visibilityc
 const Q = Object.assign({ name, fell, short }, LEVELS[name]);
 // pictures are made smaller only where memory is short: a phone or tablet. Low quality on a desk machine keeps them whole, so lettering stays sharp
 Q.phone = hand; if (!Q.phone) { Q.mtex = short > 2 ? 256 : short ? 512 : 0; Q.load = short ? 4 : 0; } else if (!Q.mtex) { Q.mtex = 512; Q.load = 4; }   // above low a phone still has its models' pictures halved, and loads four at a time
-function setQuality(n) { if (!LEVELS[n] || (n === Q.name && !short)) return; try { localStorage.setItem('fallow.quality', n); localStorage.removeItem('fallow.short'); } catch (e) { /* ignore */ } const u = new URL(location.href); u.searchParams.delete('q'); location.href = u.toString(); }
+// On a phone a finer picture is a finer picture and not a desk machine's: what costs memory (the size of its pictures, the shadow, the reflections made from the screen, the blur) stays near low, what costs little is given
+if (hand && name !== 'low') Object.assign(Q, name === 'high' ? { pr: 1.15, shadow: 2048, tex: 512, mtex: 512, load: 3, aniso: 8, veg: 0.7, vegNear: 18, trees: 0.8, ssr: 0, dof: 0 } : { pr: 1, shadow: 1536, tex: 512, mtex: 384, load: 3, aniso: 4, bloom: 3, veg: 0.5, vegNear: 16, trees: 0.7, ssr: 0, dof: 0, ao: 0, shafts: 1 });
+// begun again. On a phone what the graphics hold is given back first (free, set by main.js), or for a while there are two games in it and it is put out; the iPhone app makes a whole new view
+let free = null; const onFree = f => { free = f; };
+function anew(url) { const go = () => { location.href = url || location.href; }; if (!hand) { if (url) go(); else location.reload(); return; } try { if (free) free(); } catch (e) { /* it is going anyway */ } const I = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.fallow; if (window.FallowIOS && I) { left(); try { I.postMessage({ op: 'anew', s: 'picture ' + (localStorage.getItem('fallow.quality') || name) }); } catch (e) { /* older app */ } setTimeout(go, 5000); } else setTimeout(() => (url ? go() : location.reload()), 700); }
+function setQuality(n) { if (!LEVELS[n] || (n === Q.name && !short)) return; try { localStorage.setItem('fallow.quality', n); localStorage.removeItem('fallow.short'); } catch (e) { /* ignore */ } const u = new URL(location.href); u.searchParams.delete('q'); anew(u.toString()); }
 
-export { Q, LEVELS, setQuality, settled, lost, left };
+export { Q, LEVELS, setQuality, anew, onFree, settled, lost, left };

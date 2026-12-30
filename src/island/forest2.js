@@ -33,7 +33,7 @@ const WAY = [[0, 856], [2, 872], [-1.5, 893], [1.5, 914], [-1.5, 936], [0.5, 955
 const wayDist = (w, x, z) => { let b = 1e9; for (let i = 1; i < w.length; i++) { const [ax, az] = w[i - 1], dx = w[i][0] - ax, dz = w[i][1] - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); b = Math.min(b, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return b; };
 // where the lamps stand: x, z, the way the arm points, how far the post has come to lean
 const LAMPS = [[4.6, 871, 1.3, 0.03], [-4.6, 893, -1.5, -0.05], [4.5, 914.5, 1.7, 0.04], [-4.7, 936, -1.2, 0.02], [5.7, 969.4, 2.3, -0.03], [-47, 951, 0.6, 0.07], [45, 986, 2.6, -0.06], [-35, 1019, 4, 0.05], [50, 1031, 5.2, -0.04]];
-const GREEN = new THREE.Color(0.66, 1, 0.76), CU = { lampP: { value: LAMPS.map(() => new V3(0, -99, 0)) }, camD: { value: 0 }, day: { value: 0.5 }, walk: { value: new V3() }, sw: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(-9, 0, 0, 0)) }, lampC: { value: GREEN }, far: { value: 60 } };
+const GREEN = new THREE.Color(0.66, 1, 0.76), CU = { lampP: { value: LAMPS.map(() => new V3(0, -99, 0)) }, camD: { value: 0 }, day: { value: 0.5 }, unf: { value: new THREE.Vector4(0, 0, 1, 0) }, walk: { value: new V3() }, sw: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(-9, 0, 0, 0)) }, lampC: { value: GREEN }, far: { value: 60 } };
 kindHook((x, z) => { if (z < 850 || Math.hypot(x - FOREST.x, z - FOREST.z) > FOREST.r) return null; if (Math.hypot(x - CLEARING[0], z - CLEARING[1]) < 8) return 'earth'; for (const p of FO.pools) if (Math.hypot(x - p.x, z - p.z) < p.r) return 'mud'; return null; });
 
 // ---------- the light under the trees, for any material: the sky's share, the lamps' green on whatever is near them, and a fog that is darker inside than out. shade(material) gives it to a thing
@@ -125,7 +125,10 @@ function mats() { const at = atlas(), B = TEXS.bark_willow, M = TEXS.mossy_rock;
   const crown = shade(leafM(), { name: 'crown', pars: 'varying vec3 vAx;', vpars: AX + 'uniform float ftime, fwind;', map: leafMap, out: leafOut, vert: `#include <begin_vertex>
       vAx=ax; { vec3 ip=instanceMatrix[3].xyz; float g=(.15+fwind)*(.6+.4*sin(ftime*.6+ip.x*.1+ip.z*.08)); transformed.y+=sin(ftime*1.3+position.x*.7+ip.x)*g*.16; transformed.x+=cos(ftime*.9+position.z*.6+ip.z)*g*.14; }` });
   // what grows on the ground: it is made smaller toward the distance where it stops, stirs, and leans away from legs
-  const plant = shade(leafM(), { name: 'plant', pars: 'varying vec3 vAx;', vpars: AX + 'uniform float ftime, fwind, far; uniform vec3 walk;', map: leafMap, out: leafOut, vert: `#include <begin_vertex>
+  const plant = shade(leafM(), { name: 'plant', pars: 'varying vec3 vAx;', vpars: AX + 'uniform float ftime, fwind, far; uniform vec3 walk; uniform vec4 unf;', map: leafMap, out: leafOut, vert: `#include <begin_vertex>
+#ifdef USE_INSTANCING
+ { /* what opens to a wet sound (openers.js) */ vec4 uw=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.); float uq=unf.w*(1.-smoothstep(unf.z*.4,unf.z,distance(uw.xz,unf.xy)))*smoothstep(.1,.9,position.y); transformed.xz*=1.+.5*uq; transformed.y*=1.+.12*uq; transformed.xz+=.02*uq*sin(ftime*7.+uw.x*3.+position.y*5.); }
+#endif
       vAx=ax; { vec3 ip=instanceMatrix[3].xyz; float sc=length(instanceMatrix[0].xyz), hh=position.y*sc, d=length(ip-cameraPosition); transformed*=1.-smoothstep(far*.8,far,d); vec3 mv=vec3(sin(ftime*1.1+ip.x*2.+position.x*2.),.4*sin(ftime*1.7+ip.z),cos(ftime*.9+ip.z*2.+position.z*2.))*(.012+.05*fwind)*hh;
         vec3 wp=(instanceMatrix*vec4(transformed,1.)).xyz; vec2 dv=wp.xz-walk.xz; float q=length(dv); if(q<1.1&&abs(wp.y-walk.y-.8)<1.6) mv.xz+=dv/max(q,.05)*(1.1-q)*.75*smoothstep(.05,.8,hh); transformed+=(transpose(mat3(instanceMatrix))*mv)/(sc*sc); }` });
   // roots and lianas: each is only a top, a foot and a sag; where it runs between them, how it sways, parts for the walker and swings when struck is worked out here (ropeAt says the same in numbers)
@@ -364,4 +367,4 @@ part({ name: 'forest', at: [FOREST.x, FOREST.z], r: FOREST.r,
 // (the maples of the town's streets were grown here as the wood's own are; they have a file of their own now, maples.js)
 // the light the wood's edge stands in, kept true while the wood itself is not being looked after
 function streetLight() { const f = skyInfo.fog; CU.camD.value = depth(camera.position.x, camera.position.z); CU.day.value = 0.3 * f.r + 0.59 * f.g + 0.11 * f.b; CU.walk.value.set(P.x, P.y, P.z); }
-export { streetLight, FO, FOREST, CLEARING, CAVE, LAMPS, WAY, depth, skyAt, ring, spots, shade, openFloor, floorY, tip, ropeAt, swing };
+const unfurl = (x, z, r, k) => CU.unf.value.set(x, z, r, k); export { unfurl, streetLight, FO, FOREST, CLEARING, CAVE, LAMPS, WAY, depth, skyAt, ring, spots, shade, openFloor, floorY, tip, ropeAt, swing };

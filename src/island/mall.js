@@ -338,7 +338,7 @@ part({ name: 'mall', at: [MX, MZ - 10], r: 85, async build(g) { mats(); neonPlan
       if (b.kind === 'solid') { slats(x0 + 0.04, x1 - 0.04, y0, z, -s, gc, b.n); thing({ name: 'a shutter', mat: 'corrugated', size: 2.6, r: 1.6, isle: 'steel roller shutter' }, (x0 + x1) / 2, y0 + 1.5, z - s * 0.1); continue; }
       const half = b.kind === 'half', geo = new THREE.PlaneGeometry(x1 - x0 - 0.08, 3.75).translate(0, -3.75 / 2, 0), uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (x1 - x0) / 0.25, uv.getY(i) * 3.75 / 0.25);
       const rail = new THREE.Mesh(pale(new RoundedBoxGeometry(x1 - x0 - 0.1, 0.085, 0.042, 1, 0.008), 0.8), MT.steel); rail.position.set((x0 + x1) / 2, y0 + (half ? 1.875 : 0) + 0.045, z); rail.name = 'mall grille rail'; inn.add(rail); const gm = new THREE.Mesh(geo, MT.grille); pale(geo, 0.72); if (half) hang(gm, 0.5); gm.position.set((x0 + x1) / 2, y0 + 3.75, z); gm.scale.y = half ? 0.5 : 1; gm.castShadow = !low(); inn.add(gm); const o = thing({ name: half ? 'a shutter, half up' : 'a grille', mat: 'metal', size: 2.4, r: 1.6, isle: 'steel grille shutter' }, (x0 + x1) / 2, y0 + (half ? 2.6 : 1.5), z - s * 0.1);
-      if (half) { const sh = { b, m: gm, rail, k: 0, go: 0, c, y0 }; M.sh.push(sh); o.use = () => { if (sh.go) return; rollUp(b); strike(o, 0.5, 0.4); burstRattle(o); say('The shutter goes up into its box with a long rattle.'); }; o.useName = 'roll it up'; } }
+      if (half) { const sh = { b, m: gm, rail, k: 0, go: 0, c, y0, o, creep: 0, up: () => rollUp(b), rattle: () => burstRattle(o), hit: v => strike(o, v, 0.3) }; M.sh.push(sh); o.use = () => { if (sh.go) return; rollUp(b); strike(o, 0.5, 0.4); burstRattle(o); say('The shutter goes up into its box with a long rattle.'); }; o.useName = 'roll it up'; } }
     meshes(inn, MT); await rest();
     // the furnishings
     const set = (n, x, z, yaw, y, k, e) => one(inn, n, x, z, yaw, y, k, e);
@@ -490,7 +490,7 @@ function rainFrame(dt, t) { const r = Math.max(0, wx.rain * (1 - (wx.cold || 0))
   if (inF) ring(MX + x, BY + y, MZ + z, rr(0.18, 0.3), rr(0.35, 0.6)); DRIP.n++; DRIP.on[on2]++; DRIP.last = { x: MX + x, y: BY + y, z: MZ + z, on: on2, t }; emit('drip', DRIP.last); }
 // ---------- what moves, moved
 function animate(dt, t) { for (const d of M.door) { d.k += (M.doors - d.k) * Math.min(1, dt * 2.2); const shut = 0.13 * -d.side; d.n.rotation.y = d.side * (0.13 + (1.35 - 0.13) * d.k); void shut; }
-  for (const s of M.sh) { if (s.go && s.k < 1) { s.k = Math.min(1, s.k + dt * 0.45); } s.m.scale.y = Math.max(0.02, 0.5 * (1 - s.k)); if (s.go && s.k !== s.was) { s.was = s.k; hang(s.m, s.m.scale.y); s.rail.position.y = s.y0 + 3.75 * (1 - s.m.scale.y) + 0.045; } }
+  for (const s of M.sh) { if (s.go && s.k < 1) { s.k = Math.min(1, s.k + dt * 0.45); } else if (!s.go && s.k < s.creep) s.k = Math.min(s.creep, s.k + dt * 0.12); s.m.scale.y = Math.max(0.02, 0.5 * (1 - s.k)); if (s.k !== (s.was || 0)) { s.was = s.k; hang(s.m, s.m.scale.y); s.rail.position.y = s.y0 + 3.75 * (1 - s.m.scale.y) + 0.045; } }
   if (M.rock && M.rock.t > 0) { M.rock.t -= dt; const k = Math.min(1, M.rock.t / 1.5); M.rock.n.rotation.z = Math.sin(t * 5.4) * 0.16 * k; } else if (M.rock) M.rock.n.rotation.z *= 0.9;
   for (const h of M.hand) { h.k += (h.go - h.k) * Math.min(1, dt * 6); h.n.position.y = h.k * 0.12; h.n.position.x = 0; h.n.rotation.z = h.k * 0.5; h.c.lift(h.k); }
   for (const c of M.crank) if (c.go > 0) { const s = Math.min(c.go, dt * 5); c.go -= s; c.a += s; c.n.rotation.z = c.a; }

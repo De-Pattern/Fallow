@@ -104,4 +104,19 @@ class Looper {
 // Flat stones thrown low and fast over water skip: each skip keeps most of the speed along and less of it each time, so the notes close up.
 function skipOrSink(v, flat) { const sp = Math.hypot(v[0], v[2]), ang = Math.atan2(-v[1], sp); if (flat > 0.5 && sp > 4 && ang < 0.42) return [v[0] * 0.8, Math.min(2.6, sp * 0.24 + Math.abs(v[1]) * 0.3), v[2] * 0.8]; return null; }
 
-export { SNAP, GAP, dice, nearOn, pointAt, Drawing, River, WebSeq, Myc, Looper, skipOrSink };
+// ---------- what learns (src/game/learn.js). It is told blows, [when, how hard, where 0..1]; when they stop it has a rhythm to live with. It gets it nearly right: gaps lean toward lengths of its own,
+// loud and soft change places, one is left out, one is added at the end as if asking. Heard again, it is nearer. Each night one thing in it changes. Its whole memory is a few numbers.
+const learner = seed => ({ s: seed >>> 0, b: [], e: 1, day: 0, n: 0 });
+const ownGaps = L => { const r = dice(L.s ^ 0x5bd1e995); r(); const a = 0.17 + 0.09 * r(), k = [1.5, 2, 3][Math.floor(r() * 3)]; return [a, a * k, a * k * (1.5 + Math.floor(r() * 2) * 0.5)]; };
+const nearestOf = (g, x) => g.reduce((a, b) => Math.abs(Math.log(b / x)) < Math.abs(Math.log(a / x)) ? b : a);
+// how alike two rhythms are, 0 to 1: their gaps, each against the whole
+function alike(a, b) { if (!a.length || !b.length || Math.abs(a.length - b.length) > 1) return 0; const n = Math.min(a.length, b.length), sum = q => q.slice(1, n).reduce((x, y) => x + y[0], 0) || 1, A = sum(a), B = sum(b); let d = 0; for (let i = 1; i < n; i++) d += Math.abs(a[i][0] / A - b[i][0] / B); return Math.max(0, 1 - d - 0.25 * Math.abs(a.length - b.length)); }
+// heard: blows as [t, v, u]. True if it was something to remember
+function learn(L, heard, day) { if (heard.length < 3) return false; const h = heard.slice(-12), b = h.map((q, i) => [i ? Math.max(0.05, Math.min(2.5, q[0] - h[i - 1][0])) : 0, q[1], q[2]]), same = alike(b, L.b); L.e = same > 0.72 ? L.e * 0.45 : same > 0.4 ? 0.7 : 1; L.b = b; L.day = day; L.n++; return true; }
+// what it plays: [when, how hard, where], from nothing
+function recall(L, ask) { if (!L.b.length) return []; const own = ownGaps(L), r = dice(L.s + L.n * 977 + 13), e = L.e, b = L.b, out = []; r(); let t = 0; const skip = e > 0.6 && b.length > 4 ? 1 + Math.floor(r() * (b.length - 2)) : -1, swap = e > 0.35 ? Math.floor(r() * (b.length - 1)) : -1;
+  b.forEach((q, i) => { t += i ? q[0] + (nearestOf(own, q[0]) - q[0]) * 0.55 * e : 0; if (i === skip) return; const from = i === swap ? b[i + 1] : i === swap + 1 && swap >= 0 ? b[i - 1] : q; out.push([t, from[1] * (0.82 + 0.1 * r()), Math.max(0, Math.min(1, from[2] + 0.3 * e * (r() - 0.5)))]); });
+  if (ask !== false && e > 0.5) { const l = out[out.length - 1]; out.push([l[0] + own[1] * 1.15, l[1] * 0.55, l[2] * 0.6]); } return out; }
+// nights gone by since it was last changed: one thing each, by the number of the day, so nothing has to run. other: one that lives within hearing, from which now and then a gap is taken
+function nights(L, day, other) { if (!L.b.length || day <= L.day) return 0; let n = 0; for (let d = Math.max(L.day + 1, day - 13); d <= day; d++) { const r = dice((L.s ^ Math.imul(d, 2654435761)) >>> 0); r(); r(); const i = 1 + Math.floor(r() * (L.b.length - 1)), what = r(), q = L.b[i]; if (other && other.b.length > i && r() < 0.6) q[0] = other.b[i][0]; else if (what < 0.45) q[0] = Math.max(0.09, Math.min(2, q[0] * [0.5, 0.75, 1.5, 2][Math.floor(r() * 4)])); else if (what < 0.75) q[1] = q[1] > 0.55 ? 0.3 : 0.85; else q[2] = r(); n++; } L.day = day; return n; }
+export { learner, learn, recall, nights, alike, SNAP, GAP, dice, nearOn, pointAt, Drawing, River, WebSeq, Myc, Looper, skipOrSink };

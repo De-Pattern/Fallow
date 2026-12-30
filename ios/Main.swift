@@ -62,6 +62,9 @@ final class Main: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
     var parts: [Int: (FileHandle, URL)] = [:]
     var ticks = 0
     var falls: [Date] = []
+    var conf: WKWebViewConfiguration!
+    let wait = UILabel()
+    var renewing = false
 
     override var prefersStatusBarHidden: Bool { true }
     override var prefersHomeIndicatorAutoHidden: Bool { true }
@@ -87,7 +90,21 @@ final class Main: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         })();
         """
         c.userContentController.addUserScript(WKUserScript(source: first, injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        web = WKWebView(frame: .zero, configuration: c)
+        conf = c
+        wait.text = "one moment"; wait.textColor = UIColor(white: 1, alpha: 0.45); wait.font = UIFont(name: "Georgia", size: 17); wait.translatesAutoresizingMaskIntoConstraints = false; view.addSubview(wait)
+        NSLayoutConstraint.activate([wait.centerXAnchor.constraint(equalTo: view.centerXAnchor), wait.centerYAnchor.constraint(equalTo: view.centerYAnchor)])
+        makeWeb()
+        let nc = NotificationCenter.default
+        nc.addObserver(self, selector: #selector(away), name: UIApplication.willResignActiveNotification, object: nil)
+        nc.addObserver(self, selector: #selector(back), name: UIApplication.didBecomeActiveNotification, object: nil)
+        journal.say("start " + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?") + " ios " + UIDevice.current.systemVersion + " " + UIDevice.current.model + (TESTING ? " testing" : ""))
+        web.load(URLRequest(url: URL(string: HOME)!))
+        if TESTING { Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in self?.test() } }
+    }
+
+    // the view the game is in. It can be put away whole and another made (renew)
+    func makeWeb() {
+        web = WKWebView(frame: .zero, configuration: conf)
         web.navigationDelegate = self; web.uiDelegate = self
         web.isOpaque = false; web.backgroundColor = view.backgroundColor; web.scrollView.backgroundColor = view.backgroundColor
         web.scrollView.isScrollEnabled = false; web.scrollView.bounces = false; web.scrollView.contentInsetAdjustmentBehavior = .never; web.scrollView.delegate = self
@@ -98,26 +115,29 @@ final class Main: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         // inside the notch and the rounded corners, so nothing written at an edge is cut
         let g = view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([web.leadingAnchor.constraint(equalTo: g.leadingAnchor), web.trailingAnchor.constraint(equalTo: g.trailingAnchor), web.topAnchor.constraint(equalTo: g.topAnchor), web.bottomAnchor.constraint(equalTo: view.bottomAnchor)])
-        let nc = NotificationCenter.default
-        nc.addObserver(self, selector: #selector(away), name: UIApplication.willResignActiveNotification, object: nil)
-        nc.addObserver(self, selector: #selector(back), name: UIApplication.didBecomeActiveNotification, object: nil)
-        journal.say("start " + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?") + " ios " + UIDevice.current.systemVersion + " " + UIDevice.current.model + (TESTING ? " testing" : ""))
-        web.load(URLRequest(url: URL(string: HOME)!))
-        if TESTING { Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in self?.test() } }
+    }
+    // begun again with nothing kept of the last one. A page begun again in the same view finds the graphics of the page before it still held, and two games at once are more than a phone will give:
+    // that is what sent a choice of a finer picture round and round. The old view goes, the phone is given a little while to take its memory back, and then there is a new one.
+    func renew(_ why: String) {
+        if renewing { return }; renewing = true; journal.say("a new view: " + why)
+        for (_, p) in parts { try? p.0.close() }; parts = [:]
+        web.navigationDelegate = nil; web.uiDelegate = nil; web.scrollView.delegate = nil; web.stopLoading(); web.removeFromSuperview(); web = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) { [weak self] in guard let s = self else { return }; s.makeWeb(); s.renewing = false; s.web.load(URLRequest(url: URL(string: HOME)!)) }
     }
 
     // no pinching the page larger
     func viewForZooming(in scrollView: UIScrollView) -> UIView? { nil }
     func scrollViewWillBeginZooming(_ scrollView: UIScrollView, with view: UIView?) { scrollView.pinchGestureRecognizer?.isEnabled = false }
 
-    @objc func away() { journal.leaves(); web.evaluateJavaScript("window.fallowAway && fallowAway(true)", completionHandler: nil) }
-    @objc func back() { try? AVAudioSession.sharedInstance().setActive(true); web.evaluateJavaScript("window.fallowAway && fallowAway(false)", completionHandler: nil) }
+    @objc func away() { journal.leaves(); web?.evaluateJavaScript("window.fallowAway && fallowAway(true)", completionHandler: nil) }
+    @objc func back() { try? AVAudioSession.sharedInstance().setActive(true); web?.evaluateJavaScript("window.fallowAway && fallowAway(false)", completionHandler: nil) }
 
     // ---- what the page says to the app: a line for the journal, or a file in pieces
     func userContentController(_ u: WKUserContentController, didReceive m: WKScriptMessage) {
         guard let d = m.body as? [String: Any], let op = d["op"] as? String else { return }
         if op == "log" { journal.say("page: " + (d["s"] as? String ?? "")); return }
         if op == "state" { journal.stands(String((d["s"] as? String ?? "").prefix(200))); return }
+        if op == "anew" { renew(d["s"] as? String ?? "asked for"); return }
         if op == "share" { offer(journal.url); return }
         guard let id = d["id"] as? Int else { return }
         if op == "begin" {
@@ -157,8 +177,8 @@ final class Main: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
     // alone and the reason said, rather than begun again for ever.
     func webViewWebContentProcessDidTerminate(_ w: WKWebView) {
         let now = Date(); falls = falls.filter { now.timeIntervalSince($0) < 120 } + [now]; journal.say("the page was put out by the phone (" + String(falls.count) + ")")
-        if falls.count >= 3 { let a = UIAlertController(title: "Fallow", message: "The phone keeps closing the game, most likely for want of memory. Close other apps, then try again.", preferredStyle: .alert); a.addAction(UIAlertAction(title: "Try again", style: .default) { [weak self] _ in self?.falls = []; w.load(URLRequest(url: URL(string: HOME)!)) }); present(a, animated: true); return }
-        w.load(URLRequest(url: URL(string: HOME)!))
+        if falls.count >= 3 { let a = UIAlertController(title: "Fallow", message: "The phone keeps closing the game, most likely for want of memory. Close other apps, then try again.", preferredStyle: .alert); a.addAction(UIAlertAction(title: "Try again", style: .default) { [weak self] _ in self?.falls = []; self?.renew("tried again") }); present(a, animated: true); return }
+        renew("put out")
     }
 
     // ---- the page's three questions
@@ -186,7 +206,7 @@ final class Main: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
             size: [innerWidth, innerHeight, devicePixelRatio], gl: (function () { try { var c = document.createElement('canvas').getContext('webgl2'); return c ? 'webgl2' : 'none'; } catch (x) { return 'threw'; } })(), store: (function () { try { localStorage.setItem('fallow.t', '1'); return localStorage.getItem('fallow.t') === '1'; } catch (x) { return false; } })(), kept: f && f.native ? f.native.kept.length : null });
         } catch (x) { return 'threw ' + x; } })()
         """
-        web.evaluateJavaScript(js) { [weak self] r, e in journal.say("test " + String(self?.ticks ?? 0) + " " + ((r as? String) ?? ("no answer " + (e?.localizedDescription ?? "")))) }
+        web?.evaluateJavaScript(js) { [weak self] r, e in journal.say("test " + String(self?.ticks ?? 0) + " " + ((r as? String) ?? ("no answer " + (e?.localizedDescription ?? "")))) }
     }
 }
 

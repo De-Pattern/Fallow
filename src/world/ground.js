@@ -5,7 +5,7 @@ import { MERE, FLOORS, SITES, POND_Y, groundH, groundMix, forest, overH, waterAt
 import { sstep } from '../core/util.js';
 import { GROUND } from './assets.js';
 import { scene, mesh, SM, tex, sun } from './gfx.js';
-import { U } from './uniforms.js';
+import { HASH2, U } from './uniforms.js';
 import { Q } from '../core/quality.js';
 import { wavy } from './ripples.js';
 import { OPTICS, water as opWater } from './optics.js';
@@ -25,7 +25,7 @@ const HT = 384, hmap = (() => { const d = new Uint16Array(HT * HT * 4), hf = THR
 // The map that grass and rain read can be changed for another piece of land (the island has its own): HU.hT is the map, HU.hAt where its middle is and how far across it lies. Everything that reads it shares these two
 const HU = { hT: { value: hmap }, hAt: { value: new THREE.Vector3(0, 0, TW) } };
 const HGLSL = `uniform sampler2D hT; uniform vec3 hAt; vec4 H(vec2 w){ return texture2D(hT, ((w-hAt.xy)/hAt.z+.5)*${((HT - 1) / HT).toFixed(6)}+${(0.5 / HT).toFixed(6)}); }`;
-const NOISE = `float gh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+vec2(1,1)),f.x),f.y);} float gf(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*gn(p);p=p*2.03+7.1;a*=.5;}return s;}`;
+const NOISE = `float gh(vec2 p)${HASH2} float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+vec2(1,1)),f.x),f.y);} float gf(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*gn(p);p=p*2.03+7.1;a*=.5;}return s;}`;
 // rings where drops land, as a slope to add to the water's normal
 const RINGS = `vec2 rings(vec2 p, float t, float amt){ vec2 s=vec2(0.); for(int k=0;k<2;k++){ vec2 q=p*(k==0?2.6:4.3)+float(k)*17.3; vec2 c=floor(q); float ph=fract(t*(1.6+float(k)*.5)+gh(c)*5.); vec2 o=fract(q)-.5-(vec2(gh(c+floor(t*1.6+gh(c)*5.)),gh(c*1.7-floor(t*1.6+gh(c)*5.)))-.5)*.6; float r=length(o); float wv=sin(r*52.-ph*20.)*smoothstep(.42,.0,r)*(1.-ph)*smoothstep(0.,.08,r); s+=normalize(o+1e-4)*wv; } return s*amt; }`;
 // The ground is drawn in squares of 3.2 m. Round a water that is a shoreline cut with a knife, so there the squares are cut finer, n to a side; at the rim of the patch it keeps the big squares' own edges, so nothing gapes

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { rnd, rr } from '../core/util.js';
 import { Q } from '../core/quality.js';
-import { pbr } from './assets.js';
+import { pbr, bits } from './assets.js';
 import { worn, lite } from './worn.js';
 import { OPTICS, install as opticsIn } from './optics.js';
 import './still.js';
@@ -29,7 +29,7 @@ const hemi = new THREE.HemisphereLight(0xcfd8e0, 0x30302c, 0), sun = new THREE.D
 sun.castShadow = true; sun.shadow.mapSize.set(Q.shadow, Q.shadow); { const sc = sun.shadow.camera; sc.left = sc.bottom = -42; sc.right = sc.top = 42; sc.near = 1; sc.far = 260; } sun.shadow.bias = OPTICS ? -0.00022 : -0.0006; sun.shadow.normalBias = OPTICS ? 0.045 : 0.06; sun.shadow.radius = 2.5;
 
 // ---------- textures drawn in code (kept for small things the scans do not cover)
-function tex(w, h, draw, rx, ry) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx || 1, ry || 1); t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace; return t; }
+function tex(w, h, draw, rx, ry) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx || 1, ry || 1); t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace; if (Q.phone && !window.fallow) { c.spent = 1; bits(t); } /* drawn once and never again: on a phone the page's own copy goes once the card has it (far.js). Not what the island makes later: that is thrown away and made anew */ return t; }
 const speck = (g, w, h, n, cols, s) => { for (let i = 0; i < n; i++) { g.fillStyle = cols[(rnd() * cols.length) | 0]; g.globalAlpha = rr(0.05, 0.4); const r = rr(1, s); g.fillRect(rnd() * w, rnd() * h, r * rr(0.5, 3), r); } g.globalAlpha = 1; };
 const SM = o => lite(new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.85, metalness: 0 }, o)));
 const D = THREE.DoubleSide;

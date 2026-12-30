@@ -68,8 +68,10 @@ If the sound is ever too much: the small mark under the clock, or the `0` key, s
 | `1 2 3 4` | bare hands; what you strike with (a stick, a pipe or a bone you have picked up, or a mallet you have made; hold right to drag it along a thing: `2` again for the next, `C` lays it down); bow; pegs and tape |
 | `8` | with a stick, a pipe or a bone in the hand: use its side, or its tip again. The tip is short, hard and bright; the side is longer, louder and duller, struck or dragged |
 | `5` | the watch: where you are, places marked, places to go to |
-| `6` | the contact microphone, plugged into the recorder: look at a thing and it is stuck on, and stays there. Strike, scrape, bow or blow the thing, and hear and record it from inside. The lead holds you, so go back and press `6` close by to take it off |
-| `7` | the hydrophone: look at water and it is let down. The wheel lowers and raises it. `7` again pulls it up |
+| `6` | the contact microphone, plugged into the recorder. The first press takes it in the hand and a small cross appears; put the cross on what you want to hear and click (tap, on a phone). It goes onto floors, walls and ice as well as things, and stays there. Strike, scrape, bow or blow the thing, and hear and record it from inside. On ice you hear it tick and fizz underneath, more as you step near or strike it. The lead holds you, so go back and press `6` close by to take it off |
+| `7` | the hydrophone: look at water and it is let down. The wheel lowers and raises it. It hears whatever goes on in that water: steps, splashes, drops, stones, fish. `7` again pulls it up |
+| `9` | the EMF microphone: two coils held out in the right hand, with a cable to the recorder in the left. It hears no sound at all, only the fields round what is live: screens, wires, sockets, motors, lamps, the transformers at the power station. Turn it from side to side; the two coils are left and right. `9` again puts it away |
+| `Z` | when the cold has got into your ears: rub your hands together |
 | `'` | hold the next thing from your bag: click strikes with it, hold and release throws it |
 | `` ` `` | play by keys: the keyboard becomes an instrument for what you look at (`Tab` switches melodic and percussive; `Z X` octave; `Enter` records; on something that can be blown, hold `B` or `Space` to blow, as often as you like, and the keys choose the pitch: it goes on for as long as you hold it) |
 | `.` `,` | hold to sing; eat what you look at (it changes your voice) |
@@ -163,6 +165,16 @@ You have to make it (see *Building instruments*). Then `3` takes it in hand, and
 - Rosin and a bow strung with hair both bite harder, on everything.
 
 Good things to bow: the **saw** stuck fast in a stump at the end of the long bench (there, down is how far the blade is bent, which is its pitch), hanging sheet steel and the spring steel rods in the warehouse, the piano strings in the house, rails, cables, bells, glass, the icicles, and whatever you build.
+
+### Living parts
+
+- **The dead engine.** Once it turns it has a voice of its own. The brass cock on its cylinder turns with `E`. Hold a stick, a pipe or a bone against the turning wheel until it stops, let go, and it stays in the spokes: wood gives way after a while, bone later, a pipe never. `F` takes it out.
+- **Organs.** A wet valve, a lung, a bundle of tendons and a membrane can be torn out of where they live (the valve is in the dead engine), carried in the hand, and put with `F` into anything hollow. What they are put into decides their pace, their pitch and their ring. Two in one thing drive each other.
+- **Fungi** answer a hand differently by their size, how wet they are and where you touch them. The big growth wakes when it is struck.
+- **A take pressed into a thing.** Raise the recorder (`Q`) with a take on it and hold `E` against something. From then on every blow on it stutters and is coloured like that take. Rain wears it off in a few days; under a roof it keeps.
+- **Cables that carry movement.** Clip a cable from something that moves (the vane, the rill, a web, anything swinging) to something with a voice of its own, and the movement works it. Where on it you clip decides what is moved.
+- **Time.** What you lay down or leave out changes with the days: iron rusts, moss comes, wood by a fire dries and splits. Scraping takes rust and moss off.
+- **Some things listen.** A few learn a rhythm knocked on them and play it back. A few open to a kind of sound. Neither says so.
 
 ### Things to press, wring and break
 
@@ -459,6 +471,18 @@ North of the camp a path has been worn down to the shore, and at the shore it do
 **The television and the tapes.** In the survey's camp, north-east of the pool, a television stands on a crate in the igloo, showing snow. Ten tapes lie about the place: `E` takes one. At the television the tapes you carry are listed by their numbers: press a tape's number (`1` to `9`, and `0` for the tenth) to put that one in, or `E` for the next one (on a phone each is a button) and `E` again takes it out. Eight of the tapes are films of ten to fifteen seconds, going round, of things you will not meet with anywhere else; tape 8 is of the igloo you are standing in. Tape 9 is ten seconds of what you did above the ice and tape 10 of what you did under it, as it looked to you: the game keeps small pictures from wherever you last played most (inside the game and its saves only). Its sound comes out of the set's own speaker, so stand in front of it with the recorder; nearer is louder and fuller. Putting a tape in is a sound too. The last tape cannot be found until you have played a few things down here.
 
 On a phone: holding the blow button and drawing the finger up the screen is more pressure, down is less; a long press on the kelp's rod or the spine holds on, and dragging the finger is the hand.
+
+### Behind the iceberg: the Numb
+
+(This gives away something you may want to find for yourself.)
+
+In the igloo, go right up to the socket the television is plugged into. Only there, beside it, can the plug be pulled. What comes on the screen then shows where to go: round to the hidden side of the big iceberg. The set stays dark until you plug it in again.
+
+**The place.** A dark wood under snow, where it is never day. The wind comes and goes; boughs crack under their load. Nothing in it is after you.
+
+**The cold gets into your ears.** The longer you stay, the duller everything sounds. Your breath thickens, you shiver, your hand goes a little blue. `Z` (**rub hands**, a small button on a phone) brings your hearing back, and then the cold begins again. What you record is not dulled.
+
+**The loom.** Deep in the wood two dead trees have been made into a loom. Look at the shuttle and **hold `E`** (or the right button), and drag it from side to side with the mouse; on a phone, along the bar on the screen. How fast you drag is the bow, up and down is how hard it presses. The first pass or two breaks the frost off. What you play is woven in, goes on coming back out of the cloth for a while, and stays there as a row. `LMB` on the bar under the cloth throws it up against the last row. `E` on a stone lifts it off, and `E` on another changes the two about: a heavier stone pulls its threads higher. `E` on the threads lays your bare hand on them. The cloth is kept with your game.
 
 ### Keeping your work and taking it away
 

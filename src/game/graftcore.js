@@ -1,0 +1,16 @@
+// What a take was like, in about fifty numbers, and none of its sound: when it was loud (up to sixteen moments), which of its tones were strong (24 bands, an octave and a bit to three), and whether it was rough.
+// No imports; runs in node (tools/test-graft.mjs).
+const BANDS = 24, LO = 70, HI = 12000, FC = Array.from({ length: BANDS }, (_, i) => LO * Math.pow(HI / LO, i / (BANDS - 1)));
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+// x: one channel, sr: its rate -> { r: [[t, v] ...], c: [24 numbers, -1..1], g: 0..1, len } or null when there is nothing in it
+function print(x, sr) { const H = Math.round(sr * 0.008), n = Math.floor(x.length / H); if (n < 8) return null; const e = new Float32Array(n); let top = 0; for (let k = 0; k < n; k++) { let s = 0; for (let i = k * H, z = i + H; i < z; i++) s += x[i] * x[i]; e[k] = Math.sqrt(s / H); if (e[k] > top) top = e[k]; } if (top < 1e-4) return null;
+  // moments: where it rises quickly over what it has just been
+  const on = []; let slow = 0, last = -99; for (let k = 0; k < n; k++) { const v = e[k] / top, up = v - slow; slow += (v - slow) * (v > slow ? 0.35 : 0.12); if (v > 0.07 && up > 0.05 && up > 0.35 * v && (k - last) * 0.008 > 0.055) { let p = v; for (let j = k; j < Math.min(n, k + 6); j++) p = Math.max(p, e[j] / top); on.push([k * 0.008, p]); last = k; } }
+  let r = on; if (r.length > 16) { r = r.slice().sort((a, b) => b[1] - a[1]).slice(0, 16).sort((a, b) => a[0] - b[0]); } if (!r.length) { let k = 0; for (let i = 0; i < n; i++) if (e[i] > e[k]) k = i; r = [[k * 0.008, 1]]; } const t0 = r[0][0]; r = r.map(([t, v]) => [+(t - t0).toFixed(3), +clamp(v, 0.05, 1).toFixed(2)]).filter(q => q[0] < 4);
+  // colour: a band at a time, two poles, over at most four seconds of it, where it was loudest
+  const L = Math.min(x.length, Math.round(4 * sr)); let at = 0; { let best = -1, s = 0; const w = Math.floor(L / H); for (let k = 0; k < n; k++) { s += e[k] * e[k]; if (k >= w) s -= e[k - w] * e[k - w]; if (s > best) { best = s; at = Math.max(0, k - w + 1) * H; } } } at = Math.min(at, x.length - L);
+  const c = FC.map(f => { if (f > sr * 0.45) return -120; const g = Math.tan(Math.PI * f / sr), k = 1 / 4, a1 = 1 / (1 + g * (g + k)), a2 = g * a1, a3 = g * a2; let s1 = 0, s2 = 0, s = 0; for (let i = at; i < at + L; i++) { const v3 = x[i] - s2, v1 = a1 * s1 + a2 * v3, v2 = s2 + a2 * s1 + a3 * v3; s1 = 2 * v1 - s1; s2 = 2 * v2 - s2; const y = v1 * k; s += y * y; } return 10 * Math.log10(s / L + 1e-14); }), mx = Math.max(...c), use = c.map(v => Math.max(v, mx - 48)), mean = use.reduce((a, b) => a + b, 0) / BANDS;
+  // grain: how much the loudness shakes from one two-hundredth of a second to the next, over a window long enough that a low note's own waves are not taken for it
+  let sh = 0, nn = 0; { const h2 = Math.round(sr * 0.005), w = 2 * h2; let p = 0; for (let i = at; i + w < at + L; i += h2) { let s = 0; for (let j = i; j < i + w; j++) s += x[j] * x[j]; s = Math.sqrt(s / w); if (p > 0.03 * top && s > 0.02 * top) { sh += Math.min(1.5, Math.abs(Math.log(s / p))); nn++; } p = s; } }
+  return { r, c: use.map(v => +clamp((v - mean) / 24, -1, 1).toFixed(2)), g: +clamp(nn ? (sh / nn - 0.12) * 1.9 : 0, 0, 1).toFixed(2), len: +(r[r.length - 1][0]).toFixed(3) }; }
+export { print, FC, BANDS };

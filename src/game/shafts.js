@@ -48,5 +48,5 @@ function shaftsFrame(dt) { if (!Q.taa) return; if (!M) { M = make(); motes(); } 
   const s = SU.shS.value, up = sunDir.y > 0.12; s.set(up ? sunDir.x * 0.75 : 0.18, up ? Math.max(0.55, sunDir.y) : 1, up ? sunDir.z * 0.75 : 0.12).normalize();
   // on the roof: a slow slide, and every few seconds something is moved by the wind and settles
   if (ml) { SF.jt -= dt; if (SF.jt < 0) { SF.jt = 1.5 + Math.random() * (7 - 5 * Math.min(1, U.wind.value)); const k = 0.05 + 0.22 * U.wind.value; SF.jv = SF.jv.map(() => (Math.random() - 0.5) * k); } const J = SU.shJ.value, w = U.wind.value, t = U.time.value; J.x += SF.jv[0] * dt; J.y += SF.jv[1] * dt; J.z += SF.jv[2] * dt; J.w += SF.jv[3] * dt; for (let i = 0; i < 4; i++) SF.jv[i] *= Math.exp(-dt * 2.2); J.z += Math.sin(t * 5.3) * 0.0011 * w; J.w += Math.sin(t * 3.7 + 1) * 0.0009 * w; }
-  const on = SF.on > 0.01; hook.vol = on ? M : null; MO.visible = on; if (on) { LU_TZ.value = hook.tz; M.uniforms.tZ.value = hook.tz; MO.material.uniforms.eye0.value.set(P.x, P.y + 1.6, P.z); } }
-export { SF as SHAFTS, SU as SHU, SPL, shaftsFrame };
+  const on = SF.on > 0.01; hook.vol = on ? M : hook.volOut || null; /* volOut: another place's own air (src/numb/mist.js) */ if (hook.vol && !on) LU_TZ.value = hook.tz; MO.visible = on; if (on) { LU_TZ.value = hook.tz; M.uniforms.tZ.value = hook.tz; MO.material.uniforms.eye0.value.set(P.x, P.y + 1.6, P.z); } }
+export { SF as SHAFTS, SU as SHU, SPL, shaftsFrame, SH, LU_TZ };

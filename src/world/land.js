@@ -1,6 +1,7 @@
 // The lie of the land: where the sites are, how high the ground is, where the paths run and what the ground is made of.
 // Pure arithmetic (no three.js), so tests and tools can ask the same questions the game does.
 // Inside the square 255 m each way from camp is the country as it always was. Outside it the land runs down to a shore, and there is a sea with an island in it.
+import { NUMB, numbH } from '../numb/plan.js';
 import { lerp, sstep, fbm, clamp } from '../core/util.js';
 
 const SITES = { camp: [0, 0, 16], ware: [78, -46, 26], manor: [-84, -58, 22], lab: [58, 76, 18], pond: [-52, 62, 16], carcass: [-18, -96, 9], growth: [-118, 34, 12], stones: [26, 44, 9],
@@ -76,7 +77,7 @@ function poolEdge(x, z) { const p = NORTH.pool, n = (fbm(x * 0.33 + 60, z * 0.33
 function northH(x, z) { const dx = x - NORTH.x, dz = z - NORTH.z, r = Math.hypot(dx, dz), p = NORTH.pool, al = z - (p.z - 8), near = z > p.z - 22 && Math.abs(x - p.x) < 22, ed = near ? poolEdge(x, z) : 99, inP = al > -2 ? sstep(0, 2.8, -ed) : 0;
   let h = NORTH.y + 0.55 * wob(x * 0.011 + 7, z * 0.011 + 31) + 0.2 * (fbm(x * 0.07, z * 0.07 + 9, 3) - 0.44); h += (1 - inP) * sstep(NORTH.r - 24, NORTH.r + 16, r) * 18; // the ice stands a hand's breadth out of the water all round, so that the water is only ever in the hole
   if (near && ed < 10) h = lerp(h, Math.max(h, p.y + 0.17 + 0.16 * fbm(x * 0.4, z * 0.4 + 23, 2)), 1 - sstep(5, 10, ed)); if (inP > 0) h = lerp(h, NORTH.y - 0.25 - 0.36 * clamp(al, 0, 17), inP); return h; }
-function groundH(x, z) { return outside(x, z) ? z < NMID ? northH(x, z) : z > MID ? isleH(x, z) : mainH(x, z) : landH(x, z); }
+function groundH(x, z) { return outside(x, z) ? z < NMID ? z < NUMB.z0 ? numbH(x, z) : northH(x, z) : z > MID ? isleH(x, z) : mainH(x, z) : landH(x, z); }
 // 'main', 'sea' or 'isle'. All of the square is mainland, the quarry's floor with it, which is lower than the sea and dry
 function region(x, z) { if (!outside(x, z)) return 'main'; if (z < NMID) return 'north'; if (z > MID) return isleH(x, z) > SEA_Y ? 'isle' : 'sea'; const q = shoreAt(x, z); return q.e < 60 && mainH(x, z, q) > SEA_Y ? 'main' : 'sea'; }
 // metres of sea over the ground, 0 on land (the pond, the mere and the quarry's pool are not the sea: waterAt knows those)

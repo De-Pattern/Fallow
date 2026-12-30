@@ -2,6 +2,7 @@
 // and what those places do by themselves: drips, tones the wind draws from edges and wires, the hum when the power is back,
 // rails that carry a blow, a train that is heard on them and never comes, a tunnel that gives your sound back slow,
 // branches coming down in a storm, a thaw that drips in tune.
+import { SET } from './settings.js';
 import * as THREE from 'three';
 import { rr, clamp } from '../core/util.js';
 import { groundH, SITES } from '../world/land.js';
@@ -45,13 +46,14 @@ function susKind(o) { const v = o.verbs; if (v.includes('d') && P.speed > 0.4) {
 function actPrompt(o) { const v = o.verbs, a = []; if (o.use) a.push('[E] ' + o.useName); if (v.includes('k')) a.push('[Q] shake'); else if (v.includes('o')) a.push('[Q] roll'); if (v.includes('c')) a.push(o.crush && !o.crushed ? '[U] crush' : '[U] crumple'); if (v.includes('q')) a.push(v.includes('r') ? '[Shift + hold RMB] squeak' : '[hold RMB] squeak'); if (v.includes('d')) a.push('[hold RMB and walk] drag'); return a; }
 
 // ---------- E at the new places
-const organ = { p: 0 }, creak = (o, amt, sec) => { post({ type: 'sus', key: o.id + 'q', d: sd(o), kind: 8, amt }); setTimeout(() => stopSus(o.id + 'q', 8), sec * 1000); touch(o.id + 'q', o); };
+const organ = { p: 0 }, creak = (o, amt, sec) => { post({ type: 'sus', key: o.id + 'q', d: sd(o), kind: 8, amt }); setTimeout(() => stopSus(o.id + 'q', 8), sec * 1000); touch(o.id + 'q', o); }; G.creak = creak;
 function useObj(o) { if (o && typeof o.use === 'function' && G.tacUsed) G.tacUsed(o); if (typeof o.use === 'function') return o.use(o); A.hark(o.name); const r = rel(o.pos);
   if (o.use === 'towerUp') { const [cx, cz] = PLACE.tank; G.aloft = true; P.x = cx; P.z = cz + 1.2; P.y = -50; P.yaw = 0; burst(o, 7, 1.6, 'pipe', 1.2, 0.5); say('Up the ladder and in through the hatch. Your own breath comes back off the steel.  The ladder is behind you: [E] climbs out.', 7); }
   else if (o.use === 'towerDown') { const [cx, cz, R] = PLACE.tank; G.aloft = false; P.x = cx; P.z = cz + R + 1.2; P.y = -50; burst(o, 7, 1.6, 'pipe', 1.2, 0.5); say('Down again.'); }
   else if (o.use === 'bellows') { organ.p = Math.min(1, organ.p + 0.4); organ.o = o; creak(o, 0.35, 0.5); postEvent('pour', r, { f: 140 }); if (organ.p < 0.45) say('The bellows take a breath. Pump again.'); else say('Wind in the chest. Three pipes whose keys have stuck begin to speak.'); }
   else if (o.use === 'lever') { G.points = !G.points; creak(o, 0.8, 0.45); setTimeout(() => { post({ type: 'strike', key: o.id, d: sd(o), vel: 1, hard: 0.9 }); for (const q of RAILS) q.d.tune = (q.d.tune || 1) * (G.points ? 1.12 : 1 / 1.12); }, 480); say(G.points ? 'The points go over. The rails sit differently.' : 'The points go back.'); }
   else if (o.use === 'relay') { postEvent('relay', r); if (G.power > 0) { setTimeout(() => postEvent('relay', r), 350); post({ type: 'sus', key: o.id + 'z', d: sd(o), kind: 10, amt: 0.6 }); setTimeout(() => stopSus(o.id + 'z', 10), 3500); touch(o.id + 'z', o); const m = SITES.mast; setTimeout(() => post({ type: 'ringback', p: [m[0], m[3] + 18, m[1]], sec: 4, rate: 1, lp: 2600, g: 0.9 }), 900); say('Valves warm. What the recorder last heard goes up the mast and comes back down the wires.', 5); } else say('The switches click. Nothing behind them: no power.'); }
+  else if (o.use === 'motor' && o.heart && !SET.oldTouch) { creak(o, 0.22, 0.9); touch(o.id + 'o', o); }
   else if (o.use === 'motor') { post({ type: 'sus', key: o.id + 'o', d: Object.assign(sd(o), { mat: 'drum', size: 1.1 }), kind: 6, amt: 0.7 }); setTimeout(() => stopSus(o.id + 'o', 6), 1600); creak(o, 0.3, 0.9); touch(o.id + 'o', o); }
   else if (o.use === 'switch') { postEvent('relay', r); if (G.power > 0) { G.power = 0; postEvent('spark', { p: PLACE.sw }); G.flash = 0.35; say('The arc jumps the gap and the yard goes dark.'); } else if (G.powerLeft > 0) { G.power = G.powerLeft; postEvent('spark', { p: PLACE.sw }); say('It takes. The transformer shudders and begins to hum.'); } else say('Nothing. The line is dead.'); } }
 

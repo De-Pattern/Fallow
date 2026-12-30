@@ -9,7 +9,7 @@ import MAN from '../../assets/manifest.json';
 import { Q } from '../core/quality.js';
 import { wxPatch } from './uniforms.js'; import { drape } from './cloth.js';
 import { worn, lite } from './worn.js';
-import { plume } from './plume.js';
+import { plume } from './plume.js'; import { etcTex } from './etc.js';
 
 const BASE = import.meta.env.BASE_URL + 'scan/', bar = typeof document !== 'undefined' ? document.getElementById('load') : null;
 let done = 0, total = 0; const failed = [];
@@ -22,18 +22,20 @@ const track = (p, what) => { total++; const t0 = performance.now(); pending.set(
 const tl = new THREE.TextureLoader(), gl = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), hl = new HDRLoader();
 // a small machine cannot hold every picture at once, nor at full size: there (quality low) they come in a few at a time and each is made smaller as it lands
 const lim = (n => { let a = 0; const q = []; const next = () => { while (a < n && q.length) { a++; const [f, res, rej] = q.shift(); f().then(res, rej).finally(() => { a--; next(); }); } }; return f => new Promise((res, rej) => { q.push([f, res, rej]); next(); }); })(Q.load || 32), SHRUNK = { n: 0, px: 0, was: 0 };
-function shrink(t, max) { const im = t && t.image; if (!im || !im.width) return t; SHRUNK.was += im.width * im.height; if (!max || Math.max(im.width, im.height) <= max) { SHRUNK.px += im.width * im.height; return t; } const k = max / Math.max(im.width, im.height), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); if (im.close) im.close(); c.spent = 1; t.image = c; t.needsUpdate = true; SHRUNK.n++; SHRUNK.px += c.width * c.height; return t; }
-const MAPS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap'];
+function shrink(t, max) { const im = t && t.image; if (!im || !im.width) return t; if (t.isCompressedTexture) { SHRUNK.px += im.width * im.height; return t; } SHRUNK.was += im.width * im.height; if (!max || Math.max(im.width, im.height) <= max) { SHRUNK.px += im.width * im.height; return t; } const k = max / Math.max(im.width, im.height), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); if (im.close) im.close(); c.spent = 1; t.image = c; t.needsUpdate = true; SHRUNK.n++; SHRUNK.px += c.width * c.height; return t; }
+const MAPS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap', 'specularIntensityMap', 'specularColorMap'];
 const grey = (r, g, b) => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 const FLAT = { map: grey(128, 128, 128), nor: grey(128, 128, 255), arm: grey(255, 220, 0) }; FLAT.map.colorSpace = THREE.SRGBColorSpace;
 const setup = (t, srgb) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Q.aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
 
 const TEXS = {}, MODELS = {}, HDR = {}, jobs = [];
-for (const id of MAN.textures) { TEXS[id] = Object.assign({}, FLAT); for (const [m, srgb] of [['map', 1], ['nor', 0], ['arm', 0]]) jobs.push(track(lim(() => tl.loadAsync(`${BASE}tex/${id}_${m === 'map' ? 'diff' : m}.webp`)), id + ' ' + m).then(t => { if (t) TEXS[id][m] = setup(shrink(t, !Q.phone ? 0 : Q.tex < 1024 ? Q.tex : m === 'map' ? 0 : 512), srgb); })); }
+for (const id of MAN.textures) { TEXS[id] = Object.assign({}, FLAT); for (const [m, srgb] of [['map', 1], ['nor', 0], ['arm', 0]]) jobs.push(track(lim(async () => { const f = id + '_' + (m === 'map' ? 'diff' : m); return await etcTex(f) || tl.loadAsync(`${BASE}tex/${f}.webp`); }), id + ' ' + m).then(t => { if (t) { if (t.isCompressedTexture) bits(t); } if (t) TEXS[id][m] = setup(shrink(t, !Q.phone ? 0 : Q.tex < 1024 ? Q.tex : m === 'map' ? 0 : 512), srgb); })); }
 // glass in the scans asks for a second drawing of the whole world behind it; plain see-through is enough here
 // what many things in the world share (the pictures, the scans, the materials made from them): the island's sleeping parts give their memory back, but never any of these
 // every picture that came with a model, so that its unpacked copy in ordinary memory can be let go once the graphics card has it (far.js: letGo)
 const BITS = [], bitKey = t => [t.wrapS, t.wrapT, t.magFilter, t.minFilter, t.anisotropy, t.colorSpace, t.flipY, t.channel, t.generateMipmaps, t.premultiplyAlpha].join(), BSRC = new Map(), bits = t => { if (!t || !t.isTexture || !t.source) return; const k = BSRC.get(t.source); if (!k) BSRC.set(t.source, new Set([bitKey(t)])); else if (k.has(bitKey(t))) return; else { k.add(bitKey(t)); return; } BITS.push({ t, at: 0 }); };
+// the bodies some parts of the game fetch for themselves came past the limit above whole (the kneeling man's skin alone was as much as sixty other pictures): on a phone they are made smaller too, before the card has them
+if (Q.phone) { const was = GLTFLoader.prototype.loadAsync; GLTFLoader.prototype.loadAsync = async function (u, f) { const r = await was.call(this, u, f); if (/grown\/(kneeler|brood|drummer|caller_|swing_ghost|goat|kid|billy)/.test(u) && r && r.scene) { const seen = new Set(), max = Math.min(512, Q.mtex * 2); r.scene.traverse(c => { for (const m of [].concat(c.material || [])) for (const k of MAPS) if (m[k] && !seen.has(m[k])) { seen.add(m[k]); shrink(m[k], k === 'map' ? max : max / 2); } }); } return r; }; }
 const SHARED = new WeakSet(), share = m => { if (!m || SHARED.has(m)) return m; SHARED.add(m); if (m.isMaterial) for (const k in m) if (m[k] && m[k].isTexture) { SHARED.add(m[k]); bits(m[k]); } return m; };
 // some made models came in hundreds of loose pieces (the spider's 729 bristles, the radio's 215 bits of bakelite), and every piece was a drawing of its own, and another for its shadow.
 // Pieces of one part that wear one material are joined into one as the model comes in. Only the pieces of a single part: whatever moves, or has a name of its own, stays as it is
@@ -101,4 +103,4 @@ function prop(id, pick, o) { o = o || {}; const key = id + '|' + (pick ? pick.so
 // the size of a scanned object as it comes
 function sizeOf(id) { const b = new THREE.Box3(); if (MODELS[id]) b.setFromObject(MODELS[id]); return b; }
 
-export { SENT, BITS, BSRC, SHARED, share, askModel, isIsle, PROPMISS, LOADED, LOADLOG, SHRUNK, LATE, lateModels, TEXS, MODELS, CLIPS, HDR, GROUND, pbr, model, parts, prop, sizeOf, wxOf, failed as assetsFailed };
+export { SENT, BITS, bits, BSRC, SHARED, share, askModel, isIsle, PROPMISS, LOADED, LOADLOG, SHRUNK, LATE, lateModels, TEXS, MODELS, CLIPS, HDR, GROUND, pbr, model, parts, prop, sizeOf, wxOf, failed as assetsFailed };
