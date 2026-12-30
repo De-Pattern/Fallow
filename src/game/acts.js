@@ -19,6 +19,7 @@ import { now, at, LEAD } from './stones.js';
 
 const near = (p, d) => Math.hypot(p[0] - eye.x, p[2] - eye.z) < d, here = o => objs.indexOf(o) >= 0, V = new THREE.Vector3();
 const stopSus = (key, kind) => post({ type: 'sus', key, d: { mat: 'wood' }, kind, amt: 0 });
+const wetDrop = p => post({ type: 'bubble', f: rr(1500, 3800), a: rr(0.008, 0.028), p, rf: 3 }); /* one drop of water, no note in it */
 const burst = (o, n, sec, mat, size, vel) => { const t0 = now() + LEAD; for (let i = 0; i < n; i++) at(t0 + sec * (i / n) * rr(0.8, 1.2), { type: 'strike', key: o.id + 'k' + (i % 4), d: { mat, size: size * rr(0.75, 1.3), p: [o.pos.x + rr(-0.3, 0.3), o.pos.y + rr(-0.2, 0.2), o.pos.z + rr(-0.3, 0.3)] }, vel: (vel || 0.6) * rr(0.3, 1) * (1 - 0.5 * i / n), hard: rr(0.5, 0.9) }); touch(o.id + 'k0', o); };
 
 // ---------- rolling: a push sends it off; it slows on the flat, gathers on a slope, knocks on what it meets
@@ -62,7 +63,7 @@ function useObj(o) { if (o && typeof o.use === 'function' && G.tacUsed) G.tacUse
 G.railHit = (o, vel) => { const t0 = now() + LEAD; for (const r of RAILS) { if (r === o) continue; const d = Math.abs(r.pos.x - o.pos.x); at(t0 + d / 5000, { type: 'strike', key: r.id, d: sd(r), vel: vel * Math.exp(-d / 70), hard: 0.8 }); } };
 const POWER = 300; let ptod = -1, nights = 0;
 function powerOn(sec) { G.power = G.powerLeft = sec || POWER; if (near(PLACE.sub, 90)) { postEvent('relay', { p: PLACE.sw }); say('Somewhere a relay drops in. The substation has begun to hum.', 5); } }
-let slowT = 0, lastHeard = 0, answered = 0, trickT = 0, sparkT = 5, thawT = 0, hadSnow = 0, stormT = 20, fallen = 0; const edgeOn = new Map(), humOn = new Map(), train = { t: -1, next: rr(150, 320), ck: 0, far: 0 }, PENT = [1, 1.125, 1.25, 1.5, 1.6875];
+let slowT = 0, lastHeard = 0, answered = 0, trickT = 0, sparkT = 5, thawT = 0, hadSnow = 0, stormT = 20, fallen = 0; const edgeOn = new Map(), humOn = new Map(), train = { t: -1, next: rr(150, 320), ck: 0, far: 0 };
 function pickNear(test, n, far) { const a = []; for (const o of objs) if (test(o)) { const d = Math.hypot(o.pos.x - eye.x, o.pos.y - eye.y, o.pos.z - eye.z); if (d < far) a.push([d, o]); } a.sort((x, y) => x[0] - y[0]); return a.slice(0, n).map(x => x[1]); }
 function keepSet(on, list, suffix, kind, mk) { const want = new Set(list); for (const [o] of on) if (!want.has(o)) { stopSus(o.id + suffix, kind); on.delete(o); } for (const o of list) { const [d, amt] = mk(o); if (amt > 0.01) { post({ type: 'sus', key: o.id + suffix, d, kind, amt }); on.set(o, 1); touch(o.id + suffix, o); } else if (on.has(o)) { stopSus(o.id + suffix, kind); on.delete(o); } } }
 function startTrain() { const r = SITES.rail; train.t = 0; train.ck = 0; train.far = eye.x > r[0] ? -1 : 1; if (near([r[0], 0, r[1]], 70)) say('The rails have begun to sing.', 4); }
@@ -91,10 +92,10 @@ function updateActs(dt, t) { dpx = P.x - lpx; dpz = P.z - lpz; lpx = P.x; lpz = 
   for (const [, v] of touched) if (v.t > lastHeard) lastHeard = v.t; if (G.clapT > lastHeard) lastHeard = G.clapT; const zn = zoneAt(P.x, P.z);
   if (zn && zn.shim && lastHeard > answered && performance.now() - lastHeard > 1400 && performance.now() - lastHeard < 6000) { answered = performance.now() + 5500; post({ type: 'ringback', p: V0.p, sec: 2.6, rate: 0.5, rev: Math.random() < 0.4, g: 0.9 }); }
   runTrain(dt);
-  // drips, each at its own pitch and pace; in a thaw they all quicken and fall into one scale, and the eaves join them
+  // drips: small, never twice alike and never on a clock (tuned ones were a loop that got on the nerves); in a thaw they quicken, and the eaves join them
   const snow = U.snow.value; if (snow > 0.3) hadSnow = 1; if (hadSnow && wt.cold < 0.5 && snow < 0.28 && thawT <= 0) { hadSnow = 0; thawT = 170; say('The thaw. Everything has begun to drip.', 5); } if (thawT > 0) thawT -= dt; const th = thawT > 0 ? Math.min(1, thawT / 60) : 0; G.thaw = th;
-  for (const d of DRIPS) { d.t = (d.t === undefined ? d.every * Math.random() : d.t) - dt * (1 + th * 3); if (d.t < 0) { d.t = d.every * rr(0.8, 1.2); if (near(d.p, 38) && !!d.aloft === !!G.aloft) postEvent('drip', { p: d.p }, { f: th ? 440 * PENT[(d.f | 0) % 5] * (d.f > 700 ? 2 : 1) : d.f, mat: d.pool ? 'water' : 'stone' }); } }
-  if (th > 0 && eaves.length) { thawT -= 0; trickT -= dt * th; if (trickT < 0) { trickT = rr(0.12, 0.5); const e = eaves[(Math.random() * eaves.length) | 0], k = Math.random(), p = [e.x0 + (e.x1 - e.x0) * k, e.y - e.floor, e.z0 + (e.z1 - e.z0) * k]; if (near(p, 40)) postEvent('drip', { p }, { f: 440 * PENT[(Math.random() * 5) | 0] * (Math.random() < 0.4 ? 2 : 1), mat: 'stone' }); } }
+  for (const d of DRIPS) { d.t = (d.t === undefined ? d.every * Math.random() : d.t) - dt * (1 + th * 3); if (d.t < 0) { d.t = d.every * rr(1.2, 6.5); if (near(d.p, 18) && !!d.aloft === !!G.aloft) wetDrop(d.p); } }
+  if (th > 0 && eaves.length) { thawT -= 0; trickT -= dt * th; if (trickT < 0) { trickT = rr(0.12, 0.5); const e = eaves[(Math.random() * eaves.length) | 0], k = Math.random(), p = [e.x0 + (e.x1 - e.x0) * k, e.y - e.floor, e.z0 + (e.z1 - e.z0) * k]; if (near(p, 40)) wetDrop(p); } }
   for (const a of AMB) if (near(a.p, 30) && Math.random() < dt * 13) post({ type: 'bubble', f: a.f * rr(0.6, 2), a: rr(0.015, 0.05), p: a.p });
   // storms bring things down
   if (wx.wind > 0.78 && wx.rain > 0.55) { stormT -= dt; if (stormT < 0) { stormT = rr(14, 34); fall(); } }

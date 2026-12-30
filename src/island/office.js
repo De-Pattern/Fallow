@@ -31,8 +31,8 @@ const B = L.OFFICE, V3 = THREE.Vector3, M4 = THREE.Matrix4, low = Q.name === 'lo
 const CW = 0.918, CO = 1.062, CEC = 2.5, CER = 2.82, SOF = 3.45, WIN = 7.835, HX = 12.2, FLX = [12.9, 14.3], FZ = [0.605, -5.8], VZ = [-5.83, 0.62], SILL = 1.12;
 const ED = [-12.2, -11.926, -10.974, -10.025, -9.076, -8.124, -7.175, -6.225, -5.274, -4.325, -3.375, -2.424, -1.475, -0.949];
 const opening = i => i === 0 ? [-0.949, 0.949] : i < 0 ? [ED[1 + 2 * (i + 6)], ED[2 + 2 * (i + 6)]] : opening(-i).map(v => -v).reverse();
-// what fills each opening from x = -12 to 12, the front side (z < 0) and then the back: i a panel of wall, d a door shut, D a door open, o open, W double doors, L the lift
-const FILL = [['iDidiioidiiDi', 'iDidiiLiiDidi'], ['DididiWiiDidi', 'iDidiiLiiDiDi'], ['DiDidiWiidiDi', 'iDidiiLiidiDi']];
+// what fills each opening from x = -12 to 12, the front side (z < 0) and then the back: i a panel of wall, d a door shut, D a door open, E the same (five rooms had only a shut door, and the watch could put somebody down in one with no way out: every room has a way in now), o open, W double doors, L the lift
+const FILL = [['iDidiioiEiiDi', 'iDidiiLiiDiEi'], ['DiEiEiWiiDidi', 'iDidiiLiiDiDi'], ['DiDiEiWiidiDi', 'iDidiiLiiEiDi']];
 // rooms: the corridor, the lift and its shaft, then the rooms each side, then the two stair halls. The first that holds a point is the one it is in
 function roomsOf(s) { const r = [['corr', -HX, -CW, HX, CW], ['lift', -1.05, 1.12, 1.05, 3.3], ['shaft', -2.9, CO, 2.9, 3.42]], add = (k, x0, x1, sd) => r.push([k, x0, sd < 0 ? -WIN : CO, x1, sd < 0 ? -CO : WIN]);
   if (s === 0) { add('open', -HX, -2.9, -1); add('lobby', -2.9, 2.9, -1); add('cell', 2.9, 6.7, -1); add('cell', 6.7, HX, -1); } else { add('cell', -HX, -8.6, -1); add('cell', -8.6, -4.8, -1); add('cell', -4.8, -1.21, -1); add('open', -1.21, HX, -1); }
@@ -202,7 +202,7 @@ function fittings(R) { LIGHTS = [[], [], []]; TROF = [[], [], []]; for (let s = 
 const ceilRects = rm => rm.kind === 'open' && rm.z0 > 0 && rm.x1 > 0 ? [[rm.x0, rm.z0, -2.9, rm.z1], [-2.9, 3.42, rm.x1, rm.z1]] : [[rm.x0, rm.z0, rm.x1, rm.z1]];
 // which rooms see into each other through an open doorway; and the wall rectangles that stop light (and sound)
 function joins() { LINK = new Set(); WR = [[], [], []]; const ln = (a, b) => { LINK.add(a.id + ':' + b.id); LINK.add(b.id + ':' + a.id); };
-  for (let s = 0; s < 3; s++) { const corr = ROOMS[s][0], W = WR[s]; for (const sd of [-1, 1]) { let run = -HX; for (let i = -6; i <= 6; i++) { const f = fillAt(s, sd, i), [o0, o1] = opening(i); if ('DoW'.includes(f)) { if (o0 > run) W.push([run, sd < 0 ? -CO : CW, o0, sd < 0 ? -CW : CO]); run = o1; ln(corr, roomAt(s, (o0 + o1) / 2, sd * 2)); } } W.push([run, sd < 0 ? -CO : CW, HX, sd < 0 ? -CW : CO]); }
+  for (let s = 0; s < 3; s++) { const corr = ROOMS[s][0], W = WR[s]; for (const sd of [-1, 1]) { let run = -HX; for (let i = -6; i <= 6; i++) { const f = fillAt(s, sd, i), [o0, o1] = opening(i); if ('DEoW'.includes(f)) { if (o0 > run) W.push([run, sd < 0 ? -CO : CW, o0, sd < 0 ? -CW : CO]); run = o1; ln(corr, roomAt(s, (o0 + o1) / 2, sd * 2)); } } W.push([run, sd < 0 ? -CO : CW, HX, sd < 0 ? -CW : CO]); }
     for (const sx of [-1, 1]) { const hall = roomAt(s, sx * 13.6, 4); ln(corr, hall); ln(hall, roomAt(s, sx * 11.5, -6.9)); }
     for (const [x, z0, z1] of partitions(s)) W.push([x - 0.06, Math.min(z0, z1), x + 0.06, Math.max(z0, z1)]); W.push([-2.96, 3.36, 2.96, 3.48], [-15, -8.2, 15, -WIN], [-15, WIN, 15, 8.2]); } }
 // the walls between rooms: x, and from z0 to z1 (the shaft's west wall too; the hall walls are apart)
@@ -236,9 +236,9 @@ function floorShapes(s, R) { const key = 'f' + s, y = s * FH, pu = bucket(key, '
     if (f !== 'L') flat(cp, o0, Math.min(zf, zb), o1, Math.max(zf, zb), y + 0.006, 1, st);
     // a steel frame round it, both faces
     for (const zz of [zf, zb]) { const out = zz === zf ? -sd : sd, z0 = zz, z1 = zz + out * 0.012; boxG(tr, o0 - 0.05, y, Math.min(z0, z1), o0, y + hd + 0.05, Math.max(z0, z1), 1, { col: COL.frame }); boxG(tr, o1, y, Math.min(z0, z1), o1 + 0.05, y + hd + 0.05, Math.max(z0, z1), 1, { col: COL.frame }); boxG(tr, o0, y + hd, Math.min(z0, z1), o1, y + hd + 0.05, Math.max(z0, z1), 1, { col: COL.frame }); }
-    if (f === 'd' || f === 'D') { const right = (i + 6 + s) % 2 === 1, hx = right ? o1 - 0.003 : o0 + 0.003, w = o1 - o0 - 0.008, ang = f === 'D' ? (right ? sd : -sd) * (1.65 + R() * 0.25) : 0; doorLeaf(key, hx, y, f === 'D' ? sd * (CO - 0.03) : zc, w, 2.03, ang, right);
+    if (f === 'd' || f === 'D' || f === 'E') { const right = (i + 6 + s) % 2 === 1, hx = right ? o1 - 0.003 : o0 + 0.003, w = o1 - o0 - 0.008, ang = f === 'd' ? 0 : (right ? sd : -sd) * (f === 'E' ? 1.62 + 0.05 * (i & 3) : 1.65 + R() * 0.25); doorLeaf(key, hx, y, f !== 'd' ? sd * (CO - 0.03) : zc, w, 2.03, ang, right);
       if (f === 'd') BLOCK.push([s, o0, Math.min(zf, zb), o1, Math.max(zf, zb)]); /* an open door is walked through: the leaf stood in the way of the room */
-      DOORS.push({ s, sd, i, x: (o0 + o1) / 2, open: f === 'D' });
+      DOORS.push({ s, sd, i, x: (o0 + o1) / 2, open: f !== 'd' });
       // a number by the door, as there was
       { const M = new M4(); if (sd < 0) M.makeRotationY(PI); M.setPosition(right ? o0 - 0.17 : o1 + 0.17, y + 1.56, zf); for (const m of numberSign((s + 1) * 100 + (sd < 0 ? 0 : 20) + i + 7).meshes) addGeo(bucket(key, 'kit'), m.geo, M); } }
     if (f === 'W') { const w = (o1 - o0) / 2 - 0.006; doorLeaf(key, o0 + 0.003, y, sd * (CO - 0.03), w, 2.38, -sd * 1.5, false); doorLeaf(key, o1 - 0.003, y, zc, w, 2.38, 0, true); BLOCK.push([s, 0, Math.min(zf, zb), o1, Math.max(zf, zb)]); DOORS.push({ s, sd, i, x: 0, open: true, double: true }); } }

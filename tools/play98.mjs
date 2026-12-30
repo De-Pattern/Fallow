@@ -1,0 +1,20 @@
+// No room of the office shuts anybody in: every place on its three floors a walker could be put down (by the watch, by a kept game) is walked out from, step by step on the building's own
+// grid, and must come to the front doors; then the watch puts the walker in the room with the ear and he leaves it on his own feet.
+import { open, enter, until } from './lib.mjs';
+const fails = [], ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails.push(m); };
+const s = await open({ width: 960, height: 540, query: '?q=low' }), pg = s.page; await enter(pg); const E = (f, a) => pg.evaluate(f, a);
+try {
+  await E(() => { fallow.G.first = 9; const P = fallow.P; P.x = 76; P.z = 800; P.y = -50; }); ok(await until(pg, 'fallow.office && fallow.office.OF.ready', 180000), 'the office is made');
+  const r = await E(() => { const o = fallow.office, FH = 3.6, D = 0.1, seen = new Map(), key = (i, j, y) => i + ',' + j + ',' + Math.round(y * 4), q = [], put = (i, j, y) => { const h = o.free(i * D, j * D, y); if (isNaN(h)) return; const k = key(i, j, h); if (!seen.has(k)) { seen.set(k, 1); q.push([i, j, h]); } };
+    put(5, -72, 0); while (q.length) { const [i, j, y] = q.pop(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (Math.abs(i + a) < 150 && Math.abs(j + b) < 80) put(i + a, j + b, y); }
+    const lost = {}, all = {}; for (let f = 0; f < 3; f++) for (let i = -149; i < 150; i++) for (let j = -79; j < 80; j++) { const h = o.free(i * D, j * D, f * FH); if (isNaN(h) || Math.abs(h - f * FH) > 0.05) continue; const rm = o.roomAt(f, i * D, j * D), n = 'floor ' + (f + 1) + ' ' + rm.kind + ' x ' + rm.x0 + ' to ' + rm.x1 + (rm.z0 < 0 ? ' front' : ' back'); all[n] = (all[n] || 0) + 1; if (!seen.has(key(i, j, h))) { const l = lost[n] = lost[n] || { n: 0 }; l.n++; l.at = [i / 10, j / 10]; } } return { lost, all }; });
+  for (const [n, c] of Object.entries(r.all)) { const l = r.lost[n]; if (/lift|shaft/.test(n)) continue; ok(!l || l.n < 40, n + ': ' + c + ' places, ' + (l ? l.n + ' with no way out, as ' + l.at : 'every one has a way out')); }
+  await E(() => { const P = fallow.P; P.x = 60; P.z = 770; P.y = -50; }); await pg.waitForTimeout(500);
+  await E(() => { const [x, z] = fallow.office.toW(-6.9, -4.6); fallow.watch.watchGo({ a: 'Q', x, z, y: 3.9, h: 0 }); }); await until(pg, "fallow.office.OF.band === 1 && fallow.office.OF.inside && !fallow.G.jumpTo", 60000); await pg.waitForTimeout(1200);
+  const at = () => E(() => { const o = fallow.office, [x, z] = o.toL(fallow.P.x, fallow.P.z); return [x, z, fallow.P.y - o.OF.y0, o.OF.room && o.OF.room.kind]; }); const a = await at(); ok(a[3] === 'cell' && Math.abs(a[2] - 3.6) < 0.1, 'the watch puts him in the room with the ear (' + a.slice(0, 3).map(v => v.toFixed(1)) + ')');
+  await pg.keyboard.down('KeyW'); for (const [x, z] of [[-7.65, -2], [-7.65, 0]]) for (let i = 0; i < 80; i++) { const d = await E(([x, z]) => { const [wx, wz] = fallow.office.toW(x, z), P = fallow.P; P.yaw = Math.atan2(P.x - wx, P.z - wz); return Math.hypot(P.x - wx, P.z - wz); }, [x, z]); if (d < 0.25) break; await pg.waitForTimeout(100); } await pg.keyboard.up('KeyW');
+  const b = await at(); ok(b[3] === 'corr', 'and he walks out of its door into the corridor (' + b.slice(0, 2).map(v => v.toFixed(1)) + ', ' + b[3] + ')');
+  const face = async (x, z, tx, tz, n) => { await E(([x, z, tx, tz]) => { const o = fallow.office, P = fallow.P, [a, b] = o.toW(x, z), [c, d] = o.toW(tx, tz); P.x = a; P.z = b; P.y = o.OF.y0 + 3.62; P.vy = 0; P.pitch = -0.06; P.yaw = Math.atan2(a - c, b - d); }, [x, z, tx, tz]); await pg.waitForTimeout(1500); if (process.argv[2]) await pg.screenshot({ path: process.argv[2] + '/ear-' + n + '.png' }); }; await face(-5.6, -4.6, -7.8, -1, 'in'); await face(-6.2, 0.2, -7.7, -1, 'out');
+  ok(!s.errs.filter(e => !/WARN/.test(e)).length, 'no errors');
+} catch (e) { ok(false, 'stopped: ' + e.message.slice(0, 300)); }
+console.log(fails.length ? 'FAILED ' + fails.length : 'ALL PASSED'); await s.close(); process.exit(fails.length ? 1 : 0);

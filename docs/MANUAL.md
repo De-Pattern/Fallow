@@ -26,7 +26,7 @@ Play it at **https://de-pattern.github.io/Fallow/** with headphones. In the game
 3. **Keep the sound.** The recorder in your left hand is always listening. When a sound has rung out it offers to keep it: press `J`. That is a *take*.
 4. **Record on purpose.** `R` starts recording, `R` stops. `P` plays the take back in your headphones.
 5. **Make a beat of it.** Walk to the black box on a crate by the fire, look at it, press `E`. Your takes are on its pads. Press `Space` to run, `Enter` to arm recording, and tap pads.
-6. **Wander.** Oliver, the small dog, comes with you. Everything can be struck, scraped (hold the right button), blown (hold `B`) or taken (`F`). The rill by the camp plays itself. East is a stand of old trees with knobs in them. There is water to drum on.
+6. **Wander.** Oliver, the small dog, comes with you. Everything can be struck, scraped (hold the right button), blown (hold `B`) or taken (`F`). Set a leaf on the rill by the camp and it plays the stones it passes. East is a stand of old trees with knobs in them. There is water to drum on.
 7. **Sleep.** `E` at the bedroll under the tarp. While asleep you can save your takes, your tape and your sampler's capture as files.
 
 If the sound is ever too much: the small mark under the clock, or the `0` key, shuts it off.
@@ -276,7 +276,7 @@ Sit at the flat stone (`E`). What you carry lies along its far edge: drag it ont
 
 ### Things that keep time by themselves
 
-**The rill** is the small stream by the camp. Seven stones lie in it, of seven sizes. A leaf comes down every few seconds, and each stone it floats past sounds: a wet knock and a plink, lower for a bigger stone. Which stones a leaf finds depends on whether it rides the middle or a bank, so the tune changes by itself.
+**The rill** is the small stream by the camp. Seven stones lie in it, of seven sizes. Set a leaf on it and each stone it floats past sounds: a wet knock and a plink, lower for a bigger stone. Which stones a leaf finds depends on whether it rides the middle or a bank. Leaves that come down by themselves are silent, and the rill is not heard from far off.
 
 - `E` sets a leaf where you look. `C` drops the stone in your hand into it (`F` takes one out).
 - `G` wedges a branch across: leaves turn back there and go round, so what you have set becomes a loop.
