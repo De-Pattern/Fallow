@@ -1,13 +1,13 @@
-// The two coarse pictures, chosen where the quality is chosen (core/quality.js, Q.look): "television", an old console seen on a worn set, and "four tones", an early hand-held's four greys.
-// They are not laid over the full picture: the country is drawn small from the start, with small pictures on it, so a phone has less to hold and to draw. Everything that would go to the
+// The coarse picture, chosen where the quality is chosen (core/quality.js, Q.look = 'television'): the country as an old console would show it on a worn set.
+// It is not laid over the full picture: the country is drawn small from the start, with small pictures on it, so a phone has less to hold and to draw. Everything that would go to the
 // screen (the world after its last pass, then any machine leaned into) goes to a sheet of its own instead, and the sheet is put on the screen here, last of all, cell by cell.
-// The sheet's fourth number is how near a thing is (1 near, 0 at FAR metres and beyond): both looks let the distance go into one tone.
+// The sheet's fourth number is how near a thing is (1 near, 0 at FAR metres and beyond): the look lets the distance go into one tone.
 import * as THREE from 'three';
 import { Q } from '../core/quality.js';
 import { renderer } from '../world/gfx.js';
 
 const LOFI = { on: !!Q.look, near: 0, k: 0, cell: 1, lines: 0, sheet: null };
-const SPEC = { television: { lines: 224, close: 640, i: 0 }, four: { lines: 160, close: 400, i: 1 } }[Q.look] || null, FAR = 64;
+const SPEC = { television: { lines: 224, close: 640 } }[Q.look] || null, FAR = 64;
 const scr = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; scr.add(quad);
 let raw = null, eye = null, ei = 0, out = null, see = null;
 const VS = 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }';
@@ -27,10 +27,7 @@ if (LOFI.on) {
     television: `vec3 pic(vec2 w, vec4 e){ vec2 g = res / cell, c = floor(w * g), u = (c + .5) / g, h = .25 / g; vec4 s = (texture2D(tS, u + h) + texture2D(tS, u - h)) * .5; float f = smoothstep(7., 46., dist(s.a)); vec3 k = mix(s.rgb, mix(e.rgb, vec3(.27, .31, .315) * smoothstep(.0, .10, e.a), .45), f * .82); k = mix(vec3(L(k)), k, .62); return floor(k * 17. + by(c)) / 17.; }
       void main(){ vec4 e = texture2D(tE, vec2(.5)); vec2 q = v - .5; float r = dot(q, q), ln = res.y / cell; vec2 w = .5 + q * (1. + r * .10 * warp); w.x += (rnd(vec2(floor(w.y * ln), floor(time * 24.))) - .5) * .0011; vec2 o = vec2(.0016, 0.);
         vec3 k = vec3(pic(w + o, e).r, pic(w, e).g, pic(w - o, e).b); k = mix(k, pic(w - o * 2.5, e), .24); float d = smoothstep(1.5, 3., cell) * .19; k *= 1. - d + d * cos((fract(w.y * ln) - .5) * 6.2832); k *= 1.16; k = k + .018; k *= 1. - r * mix(.45, .9, warp);
-        k += (rnd(floor(v * res * .5) + fract(time)) - .5) * .032; vec2 b = smoothstep(vec2(0.), 3. / res, w) * smoothstep(vec2(0.), 3. / res, 1. - w); gl_FragColor = vec4(k * b.x * b.y, 1.); }`,
-    four: `void main(){ vec4 e = texture2D(tE, vec2(.5)); vec2 g = res / cell, c = floor(v * g), u = (c + .5) / g, h = .25 / g; vec4 s = (texture2D(tS, u + h) + texture2D(tS, u - h) + texture2D(tS, u + vec2(h.x, -h.y)) + texture2D(tS, u + vec2(-h.x, h.y))) * .25;
-        float l = L(s.rgb), up = clamp(.30 / max(e.a, .02), 1., 2.1); l = 1. - pow(1. - clamp(l, 0., 1.), up); l = mix(l, .56, smoothstep(12., 60., dist(s.a)) * .75 * smoothstep(.0, .07, e.a)); l = smoothstep(.06, .74, l); float q = floor(l * 3. + by(c) * .9 + .05);
-        gl_FragColor = vec4(q < .5 ? vec3(.075, .095, .09) : q < 1.5 ? vec3(.235, .285, .262) : q < 2.5 ? vec3(.47, .52, .47) : vec3(.735, .755, .67), 1.); }` };
+        k += (rnd(floor(v * res * .5) + fract(time)) - .5) * .032; vec2 b = smoothstep(vec2(0.), 3. / res, w) * smoothstep(vec2(0.), 3. / res, 1. - w); gl_FragColor = vec4(k * b.x * b.y, 1.); }` };
   out = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: VS, fragmentShader: head + FS[Q.look], uniforms: { tS: { value: t.texture }, tE: { value: null }, res: { value: new THREE.Vector2(1, 1) }, one: { value: new THREE.Vector2(1, 1) }, time: { value: 0 }, cell: { value: 1 }, warp: { value: 1 } } });
 }
 // how large the country is drawn, from the size of the screen: a little finer than the cells, so that a thin branch is a faint cell and not a flickering one
@@ -41,6 +38,6 @@ let t0 = 0;
 // put on the screen. near (0 to 1) is asked for by whatever is leaned into this frame: its lettering needs finer cells, and the glass is flat, so that what is under the pointer is what is seen
 LOFI.show = hold => { if (!LOFI.on) return; const now = performance.now() / 1000, dt = Math.min(0.1, now - t0); t0 = now; const n = Math.max(LOFI.near, hold ? 1 : 0); LOFI.near = 0; LOFI.k += (n - LOFI.k) * Math.min(1, dt * 9);
   const was = eye[ei]; ei = 1 - ei; see.uniforms.tE.value = was.texture; see.uniforms.k.value = LOFI.seen ? Math.min(1, dt * 1.1) : 1; draw(see, eye[ei]); LOFI.seen = 1;
-  const U = out.uniforms; LOFI.lines = LOFI.k > 0.5 ? SPEC.close : SPEC.lines; LOFI.cell = U.cell.value = Math.max(1, Math.round(LOFI.min / LOFI.lines)); U.warp.value = Q.look === 'television' ? 1 - Math.min(1, LOFI.k * 1.05) : 0; U.time.value = now % 100; U.tE.value = eye[ei].texture; draw(out, null); raw(LOFI.sheet); };
+  const U = out.uniforms; LOFI.lines = LOFI.k > 0.5 ? SPEC.close : SPEC.lines; LOFI.cell = U.cell.value = Math.max(1, Math.round(LOFI.min / LOFI.lines)); U.warp.value = 1 - Math.min(1, LOFI.k * 1.05); U.time.value = now % 100; U.tE.value = eye[ei].texture; draw(out, null); raw(LOFI.sheet); };
 LOFI.fs = s => LOFI.on ? s.replace(/gl_FragColor = vec4\(col, 1\.\); \}$/, `gl_FragColor = vec4(col, max(clamp(1. - z / ${FAR}., 0., 1.), veil)); }`) : s;
 export { LOFI };
