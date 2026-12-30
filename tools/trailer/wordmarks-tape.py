@@ -63,8 +63,16 @@ def slices():
     for a,b,dy in zip(cut,cut[1:],dys):
         d=(Y-(B-140))*-.16; s=np.clip((X-a-d-1.5)/1.2,0,1)*np.clip((b+d-1.5-X)/1.2,0,1); o=np.maximum(o,roll(m,0,dy)*s*r.uniform(.88,1))
     return wear(o)
+def chosen():
+    # the owner's choice, 30 December 2026: the two tracks (8), with the F and the W cut on the slant (1); below every cut the same duller track
+    m,xs,f=cen(); a=bias(); b=tracks(); low=.80+.28*(streak(132,8,300)-.5)
+    for i,nx,k,dy in ((0,.55,.42,112),(5,.22,.5,140)):
+        cx=xs[i]+f.getlength('FALLOW'[i])*k; d=(X-cx)*nx+(Y-(B-dy))*(1-nx*nx)**.5; x0=max(0,int(xs[i]-26)); x1=W if i==5 else int(xs[i+1]-26)
+        b[:,x0:x1]=(a*np.where(d>0,low,1))[:,x0:x1]
+    return b
 T=[bias,join,dropout,stretch,through,crease,shed,tracks,torn,slices]
 if __name__=='__main__':
+    if sys.argv[1:]==['chosen']: save('fallow-logo',chosen()); sys.exit()
     pick=[int(a) for a in sys.argv[1:]] or range(1,11)
     for i in pick: save(f'tape-{i:02d}-{T[i-1].__name__}',T[i-1]())
     S=Image.new('RGB',(2*1200,5*440+0),(12,14,15)); ft=ImageFont.truetype(F+'consola.ttf',26); K=Image.new('RGB',(5*300,2*125))

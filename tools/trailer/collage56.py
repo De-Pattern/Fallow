@@ -6,7 +6,7 @@ def cut(spec,w,h):
     # (shot, picture, across 0..1, down 0..1, how near)
     s,f,cx,cy,z=(list(spec)+[.5,.5,1][len(spec)-2:])[:5]; im=Image.open(f'{D}dm/full/{s}/{f:04d}.jpg').convert('RGB'); iw,ih=im.size; k=min(iw/w,ih/h)/z; cw,ch=w*k,h*k; x=(iw-cw)*cx; y=(ih-ch)*cy
     return im.crop((int(x),int(y),int(x+cw),int(y+ch))).resize((w,h),Image.LANCZOS)
-def mark(w): m=Image.open(D+'logo/2-splice-clear.png').crop((40,300,2360,680)); return m.resize((w,int(w*380/2320)),Image.LANCZOS)
+def mark(w): m=Image.open(D+'logo/tape/fallow-logo-clear.png').crop((170,330,2230,690)); return m.resize((w,int(w*360/2060)),Image.LANCZOS)
 def make(name,rows,line):
     H=G+sum(h+G for h,_ in rows); S=Image.new('RGB',(W,H),PAPER); y=G
     for h,cells in rows:

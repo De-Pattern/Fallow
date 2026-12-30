@@ -19,4 +19,4 @@ What the owner asked for after 0.44 was built. Take these first.
 ## From 30 December 2026
 - The low bow's player: while he bows, his dark arm comes through the cape at the shoulder in a few small spots. The cape has to stand off the arm there.
 - A lo-fi picture mode, chosen on the load screen: seven looks are drawn in `tools/lofi/looks.js` and photographed by `tools/lofi/look.mjs` over the running game. The owner picks; then it is built properly (drawn small from the start, simpler shapes and pictures, so that it also asks less of a phone).
-- The wordmark: six are drawn by `tools/trailer/wordmarks.py`; the owner likes the second (cut tape), and ten more after it are drawn by `tools/trailer/wordmarks-tape.py`. The owner picks. The demo film uses the second for now.
+- The wordmark is chosen (30 December 2026): `docs/logo/fallow-logo-clear.png`, drawn by `tools/trailer/wordmarks-tape.py chosen` (two tracks, with the F and the W cut on the slant). It is on the thumbnails and collages. The demo film keeps the cut-tape one, by the owner's word. Not yet in the game or on the store pages.
