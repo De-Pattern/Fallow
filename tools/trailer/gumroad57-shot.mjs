@@ -1,0 +1,20 @@
+import { open, enter } from '../lib.mjs';
+// The two photographs for gumroad57.py:  node gumroad57-shot.mjs <out folder>/
+const O = process.argv[2];
+const s = await open({ width: 1280, height: 720, query: '?q=high' }), pg = s.page, w = ms => pg.waitForTimeout(ms), E = (f, a) => pg.evaluate(f, a);
+const c = await s.ctx.newCDPSession(pg); await c.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 2, mobile: false });
+const snap = async f => { const r = await c.send('Page.captureScreenshot', { format: 'png' }); (await import('node:fs')).writeFileSync(f, Buffer.from(r.data, 'base64')); }; await enter(pg); await w(1000);
+console.log(await E(() => JSON.stringify({ cam: !!fallow.camera, dpr: devicePixelRatio, cv: [...document.querySelectorAll('canvas')].map(c => [c.id, c.width, c.height]).slice(0, 4), site: fallow.SITES.church })));
+await E(() => { const o = fallow.objs.find(o => o.id === 'candle'), P = fallow.P; P.x = o.pos.x + 0.25; P.z = o.pos.z + 3; P.y = o.pos.y - 1; P.vy = 0; fallow.tod = 0.86; Object.assign(fallow.wt, { rain: 0.6, cold: 1 }); Object.assign(fallow.wx, { rain: 0.6, cold: 1 }); });
+await w(7000);
+const hit = k => E(k => { for (let i = 0; i < 5; i++) setTimeout(() => fallow.post({ type: 'strike', key: 't' + k + i, d: { mat: ['glass', 'metal', 'wood', 'pipe', 'metal'][(k + i) % 5], size: 0.8 + 0.3 * i, pan: 0, dist: 0.3 }, vel: 1, hard: 0.9 }), i * 160); }, k);
+await E(() => { fallow.rec.gain = 60; if (fallow.renderer) { fallow.renderer.setPixelRatio(2); dispatchEvent(new Event('resize')); } });
+for (const k of [0, 1, 2, 3]) { await pg.keyboard.press('KeyR'); await w(300); await hit(k); await w(1100); await pg.keyboard.press('KeyR'); await w(300); }
+console.log(await E(() => JSON.stringify([!!fallow.renderer, document.querySelector('canvas').width, [...document.querySelectorAll('body > *')].filter(e => e.offsetWidth && e.offsetHeight < 200).map(e => e.id + ':' + e.className + ':' + e.textContent.slice(0, 16))]))); await E(() => { const sc = fallow.scene, l = sc && sc.children.find(o => o.isPointLight && o.color.getHexString() === 'ffd9a8'); window.LMP = l; if (l) Object.defineProperty(l, 'intensity', { get: () => window.LI || 6, set() {} }); console.log('x'); const st = document.createElement('style'); st.textContent = '#msg,#prompt,#dot{opacity:0!important}'; document.head.append(st); }); await pg.keyboard.press('KeyT'); await w(1200);
+const [sx, sz] = await E(() => fallow.SITES.church); let n = 0;
+await E(() => { const st = document.createElement('style'); st.textContent = '#mute,#shots,#compass{opacity:0!important}'; document.head.append(st); const x = [...document.querySelectorAll('body *')].filter(e => /^(esc|menu)$/i.test(e.textContent.trim()) && !e.children.length); x.forEach(e => { e.style.setProperty('opacity', '0', 'important'); }); const cp = [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.top < 40 && r.height < 40 && r.left > 300 && r.right < 980; }); window.HID = x.length + ' ' + cp.map(e => e.id || e.tagName).join(); cp.forEach(e => e.style.setProperty('opacity', '0', 'important')); });
+await pg.keyboard.press('KeyR'); await w(500);
+for (const [x, z, yaw, off, li] of [[4, -4, -1.9, -16, 7], [4, -4, -1.9, 0, 7]]) {
+  await E(([x, z, yaw, off, li]) => { const P = fallow.P, cam = fallow.camera; window.LI = li; P.x = x; P.z = z; P.yaw = yaw; P.pitch = 0; cam.filmOffset = off; cam.updateProjectionMatrix(); }, [sx + x, sz + z, yaw, off, li]); if (!off) await E(() => { document.getElementById('hud').style.opacity = 0; for (const e of document.querySelectorAll('#sky,#rec,#meter,#hint,#help,#tool')) e.style.setProperty('opacity', '0', 'important'); }); await w(1300); await hit(n); await w(420); await snap(O + 'e' + n++ + '.png'); }
+console.log(await E(() => JSON.stringify([!!fallow.scene, !!window.LMP, window.LMP && LMP.position.toArray(), fallow.camera.position.toArray()])));
+console.log(await E('HID')); console.log(s.errs.slice(0, 4)); await s.close(); process.exit(0);
