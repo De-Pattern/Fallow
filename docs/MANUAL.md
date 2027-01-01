@@ -334,6 +334,8 @@ Both sound from the desk, so the recorder hears them like anything else.
 
 ### Oliver
 
+(Since 0.59 he has a new coat and a back that bends. If you liked him better as he was: `F1`, **Oliver**, *as he was*. The game is kept and loads again with the old Oliver; *new* brings the new one back.)
+
 A small dog who goes where you go. He trots to keep up, runs if left behind, swims where it is deep for him, and tilts his head at sounds. Look at him and press `E`: he sits, looks up at you, and pants until you walk off.
 
 ### The finches
