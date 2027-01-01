@@ -230,7 +230,7 @@ function keyXY(name) { const k = keyMeshes.find(m => m.userData.key === name) ||
 const recLine = () => { const v = A.viz; if (recording()) { const f = fileById(R.recId); return '● REC ' + fmtT(v.recLen || 0) + '  ' + (f ? f.name : '').padEnd(12) + (R.held ? '' : '  left behind'); } return '○ ' + String(R.files.length).padStart(2) + ' takes  ' + fmtM(v.left === undefined ? 720 : v.left) + ' left' + (R.mon ? '  phones' : '        ') + (R.held ? '' : '  left behind'); };
 const micLevel = () => recording() || R.mon || R.raise > 0.3 || G.panel === 'rec' ? Math.max(A.viz.mic ? A.viz.mic[0] : 0, A.viz.mic ? A.viz.mic[1] : 0) : -1;
 // for keeping
-const plain = () => ({ catch: R.catch, tidy: !!R.tidy, ch: R.ch, held: R.held, at: R.at, gain: R.gain, mon: R.mon, hp: R.hp, files: R.files.map(f => Object.assign({}, f, { marks: f.marks.slice() })), sel: R.sel, nextId: R.nextId, last: R.last });
+const plain = () => ({ catch: R.catch, tidy: !!R.tidy, ch: R.ch, held: R.held || !!G.recLaid, at: R.at, gain: R.gain, mon: R.mon, hp: R.hp, files: R.files.map(f => Object.assign({}, f, { marks: f.marks.slice() })), sel: R.sel, nextId: R.nextId, last: R.last });
 function restoreRec(s) { if (!s) return; Object.assign(R, { catch: CATCH.includes(s.catch) ? s.catch : 'ask', tidy: !!s.tidy, offer: null, ch: s.ch === 4 ? 4 : 2, gain: s.gain, mon: false, hp: s.hp, files: s.files || [], sel: s.sel, nextId: s.nextId, last: s.last, recId: -1, screen: 'home' }); if (!s.held && s.at) placeAt(s.at); else pickUp(); }
 
 export { catchKey, keepOffer, catchCycle };
