@@ -78,7 +78,7 @@ async function load0() {
     else if (d.auto) { o.auto = true; const dd = sd(o); post({ type: 'sus', key: o.id, d: dd, kind: 4, amt: 1 }); post({ type: 'sus', key: o.id + '~', d: Object.assign({}, o.verbs.includes('w') ? blowDef(o) : dd), kind: 5, amt: 1 }); touch(o.id, o); touch(o.id + '~', o); } }
   G.dbox = s.dbox; const byId = {};
   for (const r of s.insts) { const I = { id: r.id, name: r.name, d: r.d, v: r.v, b: r.b, act: r.act }; byId[I.id] = I; if (I.id === 'box' && G.dbox) G.dbox.inst = I;
-    if (r.carried || !r.at) carried.push(I); else standInst(I, r.at[0], r.at[1], r.at[2], r.slot >= 0 ? CAMP.slots[r.slot] : null); }
+    if (r.carried || !r.at) carried.push(I); else standInst(I, r.at[0], r.at[1], r.at[2], r.slot >= 0 ? CAMP.slots[r.slot] : null, typeof r.at[3] === 'number' ? r.at[3] : undefined); }
   restoreTable(s.table); restoreFauna(s.fauna); restoreBench(s.bench); if (s.more) for (const k in MORE) if (s.more[k] !== undefined) MORE[k][1](s.more[k]); for (const I of insts) if (I.rig) byId[I.id] = I;
   Object.assign(seq, s.seq); for (const k in s.tapeState) tapeState[k] = s.tapeState[k];
   for (const g of s.ghosts) { const I = byId[g.inst]; if (I && I.slot) ghostFor(I, I.slot.x + Math.cos(I.slot.a) * 0.9, I.slot.z + Math.sin(I.slot.a) * 0.9, { dens: g.dens, irr: g.irr, wander: g.wander, arrived: 1 }); }

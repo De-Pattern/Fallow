@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { clamp } from '../core/util.js';
-import { groundH } from '../world/land.js';
+import { groundH, SITES } from '../world/land.js';
 import { scene, MAT3, mesh, box, cyl, sph } from '../world/gfx.js';
-import { addObj } from '../world/things.js';
+import { addObj, zones } from '../world/things.js';
 import { CAMP } from './camp.js';
 import { ghostMat, ghosts } from './beings.js';
 import { postEvent } from './hands.js';
@@ -24,10 +24,12 @@ function instMesh(I) { const g = new THREE.Group(), v = I.v, b = I.b, vm = MAT3[
   if (I.d.exc === 'drone') { g.clear(); mesh(box(0.42, 0.1, 0.28), MAT3.wood, 0, 0.3, 0, g); mesh(box(0.38, 0.012, 0.24), MAT3.pcb, 0, 0.356, 0, g); for (let i = 0; i < G.dbox.voices.length; i++) mesh(cyl(0.012, 0.012, 0.03, 8), MAT3.steel, -0.15 + i * 0.043, 0.375, 0.07, g); mesh(cyl(0.07, 0.07, 0.02, 12), MAT3.dark, 0.1, 0.37, -0.04, g); for (const x of [-0.18, 0.18]) for (const z of [-0.11, 0.11]) mesh(cyl(0.012, 0.012, 0.26, 5), MAT3.bark, x, 0.13, z, g); }
   return g; }
 // stand an instrument in the world at a place (used when it is set down and when a saved camp is brought back)
-function standInst(I, x, z, yaw, slot) { if (slot) { slot.inst = I; I.slot = slot; } const g = instMesh(I); g.position.set(x, groundH(x, z) + 0.12, z); g.rotation.y = yaw; scene.add(g); I.g = g; I.at = [x, z, yaw]; const k = carried.indexOf(I); if (k >= 0) carried.splice(k, 1);
-  I.o = addObj({ name: I.name, mat: I.d.mat, size: I.d.size, pos: new THREE.Vector3(x, groundH(x, z) + 0.5, z), r: 0.6, verbs: 's', inst: I, far: 3, dyn: 1 }); if (insts.indexOf(I) < 0) insts.push(I); }
+// what he stands on at a place: a floor of its own (a building, the cave, the passage, the burrow) or the ground. An instrument set down was always put on the ground of the country, which in those places is a long way over his head or under his feet
+const floorOf = (x, z) => { const q = zones.find(q => x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1 && (q.need ? G[q.need] : !G.aloft)); return q && q.y !== undefined ? q.y : q && q.indoor ? SITES[q.name === 'the warehouse' ? 'ware' : q.name === 'the house' ? 'manor' : 'lab'][3] + 0.16 : groundH(x, z); };
+function standInst(I, x, z, yaw, slot, y) { if (slot) { slot.inst = I; I.slot = slot; } const g = instMesh(I), gy = y === undefined ? groundH(x, z) : y; g.position.set(x, gy + 0.12, z); g.rotation.y = yaw; scene.add(g); I.g = g; I.at = y === undefined ? [x, z, yaw] : [x, z, yaw, y]; const k = carried.indexOf(I); if (k >= 0) carried.splice(k, 1);
+  I.o = addObj({ name: I.name, mat: I.d.mat, size: I.d.size, pos: new THREE.Vector3(x, gy + 0.5, z), r: 0.6, verbs: 's', inst: I, far: 3, dyn: 1 }); if (insts.indexOf(I) < 0) insts.push(I); }
 function setDown(I) { let slot = null, x, z; if (Math.hypot(P.x - CAMP.x, P.z - CAMP.z) < 13) slot = CAMP.slots.find(s => !s.inst); if (slot) { x = slot.x; z = slot.z; } else { x = P.x + fwd.x * 1.4; z = P.z + fwd.z * 1.4; }
-  standInst(I, x, z, slot ? -slot.a + 1.57 : P.yaw, slot); refreshEngineInsts(); say(slot ? 'Set in the circle.' : 'Set down here. It will stay.'); }
+  let y; if (!slot) { const f = floorOf(x, z), at = Math.abs(P.y - f) > 1.2 ? P.y : f; if (Math.abs(at - groundH(x, z)) > 0.05) y = at; } /* on an upper floor, a roof, a hill, the ice under the north water: where his own feet are */ standInst(I, x, z, slot ? -slot.a + 1.57 : P.yaw, slot, y); refreshEngineInsts(); say(slot ? 'Set in the circle.' : 'Set down here. It will stay.'); }
 function refreshEngineInsts() { for (const I of insts) { if (carried.includes(I)) { post({ type: 'inst', id: I.id, d: null }); continue; } const r = rel(I.o.pos); I.d.pan = r.pan; I.d.dist = r.dist; post({ type: 'inst', id: I.id, d: I.d }); } sendSeq(); sendGhosts(); }
 const campInsts = () => insts.filter(I => I.slot);
 const seq = { on: 0, bpm: 84, swing: 0, lanes: {} };
