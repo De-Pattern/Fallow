@@ -30,7 +30,7 @@ function weather(dt) { G.wxT -= dt; if (G.wxT < 0) { G.wxT = rr(240, 460); const
   lamp.intensity = night * 34 * (1 - 0.94 * (G.recLook || 0)) * (1 - 0.45 * (G.recRaise || 0)) * (1 - 0.985 * (G.watchK || 0));   // the lamp is turned aside from the recorder when it is lifted to be read, and from the watch
   // the ground wets quickly and dries slowly; snow settles while it falls and goes when it stops
   U.wet.value += ((rain > 0.05 ? 0.45 + rain * 0.55 : 0) - U.wet.value) * Math.min(1, dt * (rain > U.wet.value ? 0.1 : 0.012)); U.rain.value = rain; U.snow.value = clamp(U.snow.value + dt * (snow > 0.05 ? snow * 0.03 : -0.008 - rain * 0.03), 0, 1); U.time.value += dt; U.wind.value = wx.wind; U.cam.value.copy(eye);
-  if (rain > 0.8) { G.thT -= dt; if (G.thT < 0) { G.thT = rr(18, 60); G.flash = 1; setTimeout(() => postEvent('thunder'), rr(400, 2600)); } } G.flash = Math.max(0, G.flash - dt * 4);
+  if (rain > 0.8) { G.thT -= dt; if (G.thT < 0) { G.thT = rr(18, 60); if (!(G.below || G.isleCave || G.burrow || G.north)) { G.flash = 1; setTimeout(() => postEvent('thunder'), rr(400, 2600)); } } }   /* neither seen nor heard under the ground */ G.flash = Math.max(0, G.flash - dt * 4);
   light.night = night; return { rain, snow, night, autumn: au }; }
 const lamp = new THREE.PointLight(0xffd9a8, 0, 16.25, 2); scene.add(lamp);
 

@@ -1251,7 +1251,7 @@
       else if (o.type === 'spark') { this.strike('spark', Object.assign({ mat: 'glass', size: 0.05, tune: 3, ring: 0.03 }, d), o.vel || 0.9, 1); this.sustain('sparkz', Object.assign({ mat: o.mat || 'copper', size: 0.3, ring: 0.3 }, d), 11, 1.2, 0.04 + 0.1 * rng.next()); }
       else if (o.type === 'relay') { this.strike('relay', Object.assign({ mat: 'tine', size: 0.08, ring: 0.05 }, d), o.vel || 0.6, 1); this.ev.push({ t: Math.floor(this.sr * (0.004 + 0.004 * rng.next())), f: () => this.strike('relay2', Object.assign({ mat: o.mat || 'plastic', size: 0.25, ring: 0.6 }, d), (o.vel || 0.6) * 0.7, 0.8) }); }
       else if (o.type === 'drip') { this.bubble(o.f || 900, o.vel || 0.2, d); if (o.mat) this.strike('drip' + ((o.f | 0) % 5), Object.assign({ mat: o.mat, size: o.size || 0.4, ring: 0.6 }, d), (o.vel || 0.2) * 0.5, 0.6); }
-      else if (o.type === 'thunder') this.th = 0.5 + rng.next() * 0.5;
+      else if (o.type === 'thunder') this.th = (0.5 + rng.next() * 0.5) * (this.env.indoor ? 0.5 : 1);
       else if (o.type === 'solder') { this.sustain('solder', { mat: 'tine', size: 0.05, ring: 0.02, pan: 0, dist: 0.3 }, 1, 0.25, 0.35); } }
     // ---------- the lyre's own air: what its strings give is heard again a beat late (an echo that loses its top each time round) and through a plate
     // (four short all-passes into four damped combs), from where the lyre stands. Only voices struck with d.fx feed it.
