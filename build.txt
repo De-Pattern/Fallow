@@ -1,0 +1,26 @@
+fallow 0.59, Xcode 16.4 Build version 16F6 
+build/ios/device/Fallow.app/Info.plist: OK
+AppIcon60x60@2x.png
+AppIcon60x60@3x.png
+AppIcon76x76@2x~ipad.png
+AppIcon83.5x83.5@2x~ipad.png
+Assets.car
+Fallow
+Info.plist
+PkgInfo
+www
+384M	build/ios/device/Fallow.app
+build/ios/sim/Fallow.app/Info.plist: OK
+AppIcon60x60@2x.png
+AppIcon60x60@3x.png
+AppIcon76x76@2x~ipad.png
+AppIcon83.5x83.5@2x~ipad.png
+Assets.car
+Fallow
+Info.plist
+PkgInfo
+www
+384M	build/ios/sim/Fallow.app
+build/ios/sim/Fallow.app: replacing existing signature
+build/ios/device/Fallow.app/Fallow: Mach-O 64-bit executable arm64
+-rw-r--r--  1 runner  staff  277929814 Jan  1 23:33 build/ios/Fallow-0.59-ios-unsigned.ipa

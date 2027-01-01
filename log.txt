@@ -1,0 +1,19 @@
+simulator: 06AAB959-2B6C-4DF0-98E2-359877513300 iPhone 16 iOS-26-2
+io.github.depattern.fallow: 6002
+=== 2027-01-01 23:35:47
+23:35:47  start 0.59 ios 26.2 iPhone testing   (app 17 MB, free to it 0 MB of 7168)
+23:35:54  page loaded   (app 19 MB, free to it 0 MB of 7168)
+23:36:45  a new view: picture low   [at the title, low, models 129 of 129, pictures 240 MB, shapes 179.1 MB, buffers 2.3 MB, 312 programs, card left 720 s]   (app 19 MB, free to it 0 MB of 7168)
+23:36:49  page loaded   [at the title, low, models 129 of 129, pictures 240 MB, shapes 179.1 MB, buffers 2.3 MB, 312 programs, card left 720 s]   (app 20 MB, free to it 0 MB of 7168)
+23:38:32  a new view: picture low   [at the title, low, models 129 of 129, pictures 293.1 MB, shapes 242.3 MB, buffers 6.3 MB, 316 programs, card left 720 s]   (app 19 MB, free to it 0 MB of 7168)
+23:38:36  page loaded   [at the title, low, models 129 of 129, pictures 293.1 MB, shapes 242.3 MB, buffers 6.3 MB, 316 programs, card left 720 s]   (app 19 MB, free to it 0 MB of 7168)
+23:40:17  kept test.txt   [M 3 7 340, low, models 129 of 129, pictures 293.3 MB, shapes 254.3 MB, buffers 6.3 MB, 383 programs, card left 720 s]   (app 20 MB, free to it 0 MB of 7168)
+23:40:37  test 58 {"secure":true,"door":false,"started":true,"sound":[true,"worklet","running"],"level":0.0317,"ms":111.9,"tris":5515751,"quality":"low","phone":true,"touch":true,"size":[393,793,3],"gl":"webgl2","store":true,"kept":1}   [M 3 7 340, low, models 129 of 129, pictures 290.3 MB, shapes 254.1 MB, buffers 6.3 MB, 384 programs, card left 720 s]   (app 20 MB, free to it 0 MB of 7168)
+23:40:42  test 59 {"secure":true,"door":false,"started":true,"sound":[true,"worklet","running"],"level":0.0293,"ms":119.6,"tris":9442465,"quality":"low","phone":true,"touch":true,"size":[393,793,3],"gl":"webgl2","store":true,"kept":1}   [M 3 7 340, low, models 129 of 129, pictures 290.3 MB, shapes 254.1 MB, buffers 6.3 MB, 384 programs, card left 720 s]   (app 20 MB, free to it 0 MB of 7168)
+23:40:47  test 60 {"secure":true,"door":false,"started":true,"sound":[true,"worklet","running"],"level":0.0526,"ms":113,"tris":5515415,"quality":"low","phone":true,"touch":true,"size":[393,793,3],"gl":"webgl2","store":true,"kept":1}   [M 3 7 340, low, models 129 of 129, pictures 290.3 MB, shapes 254.1 MB, buffers 6.3 MB, 384 programs, card left 720 s]   (app 20 MB, free to it 0 MB of 7168)
+23:40:52  test 61 {"secure":true,"door":false,"started":true,"sound":[true,"worklet","running"],"level":0.0326,"ms":119.6,"tris":9491851,"quality":"low","phone":true,"touch":true,"size":[393,793,3],"gl":"webgl2","store":true,"kept":1}   [M 3 7 340, low, models 129 of 129, pictures 290.3 MB, shapes 254.1 MB, buffers 6.3 MB, 384 programs, card left 720 s]   (app 20 MB, free to it 0 MB of 7168)
+total 56
+-rw-r--r--@ 1 runner  staff  22738 Jan  1 23:40 fallow-log.txt
+-rw-r--r--  1 runner  staff     20 Jan  1 23:40 test.txt
+PASSED: the game began on the simulated phone and a file from the page reached the app's documents
+simulator: success
