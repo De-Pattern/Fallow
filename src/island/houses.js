@@ -498,9 +498,12 @@ function keepIn(h) { const c = Math.cos(h.face), s = Math.sin(h.face), dx = P.x 
 
 // ---------- every frame, while near
 const _p = new V3(), FAR = 1e7;
+const onFloor = (h, fy) => { for (const r of h.rooms) G[r.key] = (r.bottom || fy >= r.lo - 0.7) && fy < r.c - 0.4; };
+// The same, asked before the walker is stood on anything (main.js): put down in a house from somewhere else (the watch, a kept game), the first frame went by the floor he had been on before, and he dropped through the boards or came up a storey
+function stand() { for (const k in HS) { const h = HS[k]; if (h && h.rooms && Math.hypot(P.x - h.x, P.z - h.z) < 32) onFloor(h, P.y - h.y0); } }
 function houseFrame(h, dt, t) { const lx = P.x - h.x, lz = P.z - h.z, near = Math.hypot(lx, lz) < 32, fy = P.y - h.y0; h.inner.visible = near; power(h, near);
   // which rooms the walker is in the height of: rooms over rooms are told apart so, and so are their walls and furniture
-  for (const r of h.rooms) G[r.key] = (r.bottom || fy >= r.lo - 0.7) && fy < r.c - 0.4;
+  onFloor(h, fy);
   for (const c of h.cols) { const on = !c.off && fy >= c.y0 - 0.5 && fy <= c.y1 - 0.5; c.x0 = on ? c.k.x0 : FAR; c.x1 = on ? c.k.x1 : FAR; c.z0 = on ? c.k.z0 : FAR; c.z1 = on ? c.k.z1 : FAR; }
   for (const m of h.mv) { if (Math.abs(m.to - m.k) > 1e-3) { m.k += Math.sign(m.to - m.k) * Math.min(Math.abs(m.to - m.k), dt * 2.2); m.apply(); } }
   if (!near) { h.cur = null; h.last = null; return; }
@@ -530,4 +533,4 @@ function inside() { for (const lot of LOTS) { const h = HS[lot.kind]; if (!h || 
 let HELD = null; function restoreH(h) { const l = HELD && HELD[h.kind]; if (!l || l.length !== h.mv.length) return; h.mv.forEach((m, i) => { m.to = m.k = l[i]; m.apply(); }); }
 keep('houses', () => { const o = Object.assign({}, HELD || {}); for (const k in HS) o[k] = HS[k].mv.map(m => +m.to.toFixed(2)); return o; }, v => { if (!v) return; HELD = v; for (const k in HS) if (HS[k].made) restoreH(HS[k]); });
 
-export { HS as HOUSES, ON, ring, spots, inside, PLANS, LOTS as HOUSE_LOTS, IU as HOUSE_LIGHT };
+export { HS as HOUSES, stand, ON, ring, spots, inside, PLANS, LOTS as HOUSE_LOTS, IU as HOUSE_LIGHT };
