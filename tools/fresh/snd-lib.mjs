@@ -1,0 +1,23 @@
+// The fresh-eyes sound sweeps: the engines as the page loads them (core/audio.js, same order), rendered in node and measured.
+// Nothing here opens a browser. Each snd-*.mjs prints a table; numbers are dB re full scale unless said.
+import '../../src/deep.js'; import '../../src/cold.js'; import '../../src/knot.js'; import '../../src/hoodworks.js'; import '../../src/hearts.js'; import '../../src/numbvoices.js'; import '../../src/heartkind.js'; import '../../src/veinvoices.js';
+import '../../src/matter.js'; import '../../src/fungi.js'; import '../../src/probe.js'; import '../../src/emf.js'; import '../../src/emfmic.js'; import '../../src/engine.js';
+export const Engine = globalThis.FallowEngine, MATS = globalThis.FALLOW_MATS;
+export const db = v => 20 * Math.log10(Math.abs(v) + 1e-12), f1 = (v, w = 6) => (Number.isFinite(v) ? v.toFixed(1) : String(v)).padStart(w), pad = (s, n) => String(s).padEnd(n);
+export const P0 = [0, 1.2, -1.2];
+// an engine as the game leaves it after starting (the fine ears on), the weather off unless asked for
+export function mk({ sr = 48000, seed = 77, env, hq = 1, lite = 0 } = {}) { const e = new Engine(sr, seed); e.msg({ type: 'hq', on: hq, lite }); Object.assign(e.env, { rain: 0, wind: 0, snow: 0, fire: 0, hum: 0, water: 0, wet: 0.2, size: 0.3, damp: 0.55, indoor: 0, night: 0, carry: 0 }, env || {}); Object.assign(e.es, e.env); e.msg({ type: 'pose', ear: [0, 1.68, 0, 0], mic: [0, 1.4, 0, 0, 0] }); return e; }
+// render: at(t, e, b) is called before each block; returns both channels and how far the master's limiter and leveller were pulled down
+export function run(e, sec, at, bs = 128) { const sr = e.sr, nb = Math.ceil(sec * sr / bs), L = new Float32Array(nb * bs), R = new Float32Array(nb * bs), l = new Float32Array(bs), r = new Float32Array(bs); let lim = 1, lev = 1;
+  for (let b = 0; b < nb; b++) { if (at) at(b * bs / sr, e, b); e.process(l, r, bs); L.set(l, b * bs); R.set(r, b * bs); if (e.ma) { if (e.ma.gl < lim) lim = e.ma.gl; if (e.ma.gg < lev) lev = e.ma.gg; } } return { L, R, sr, lim, lev, ill: e.ill ? e.ill.err + e.ill.heal : 0, illLast: e.ill ? e.ill.last : '' }; }
+// what is in it. a..b in seconds limits the look
+export function meas(o, a = 0, b = 1e9) { const { L, R, sr } = o, i0 = Math.max(0, Math.floor(a * sr)), i1 = Math.min(L.length, Math.floor(b * sr)); let pk = 0, s = 0, bad = 0, dcl = 0, dcr = 0, jump = 0, jat = 0, den = 0; const W = Math.floor(sr * 0.05); let w = 0, wn = 0, wmax = 0;
+  for (let i = i0; i < i1; i++) { const x = L[i], y = R[i]; if (!Number.isFinite(x) || !Number.isFinite(y)) { bad++; continue; } const ax = Math.abs(x), ay = Math.abs(y); if (ax > pk) pk = ax; if (ay > pk) pk = ay; if ((ax > 0 && ax < 1e-30) || (ay > 0 && ay < 1e-30)) den++; const m = (x * x + y * y) / 2; s += m; w += m; if (++wn === W) { if (w / W > wmax) wmax = w / W; w = 0; wn = 0; } dcl += x; dcr += y; if (i > i0) { const j = Math.max(Math.abs(x - L[i - 1]), Math.abs(y - R[i - 1])); if (j > jump) { jump = j; jat = i / sr; } } }
+  const n = Math.max(1, i1 - i0); return { pk, pkDb: db(pk), rms: db(Math.sqrt(s / n)), loud: db(Math.sqrt(wmax)), dc: Math.max(Math.abs(dcl), Math.abs(dcr)) / n, jump, jat, bad, den }; }
+// the level of a stretch (rms, dB)
+export function lvl(o, a, b) { return meas(o, a, b).rms; }
+// the largest step between neighbouring samples in a..b set against the largest in the stretch just before it (c..a): a click at a stop or a steal shows as a ratio well over 1
+export function step(o, a, b, c) { const m = meas(o, a, b), p = meas(o, c === undefined ? Math.max(0, a - (b - a)) : c, a); return { j: m.jump, before: p.jump, ratio: m.jump / (p.jump + 1e-9), at: m.jat }; }
+// second difference: a break in the wave that a smooth sound does not have (a click), largest in a..b
+export function kink(o, a = 0, b = 1e9) { const { L, sr } = o, i0 = Math.max(2, Math.floor(a * sr)), i1 = Math.min(L.length, Math.floor(b * sr)); let k = 0, at = 0; for (let i = i0; i < i1; i++) { const d = Math.abs(L[i] - 2 * L[i - 1] + L[i - 2]); if (d > k) { k = d; at = i / sr; } } return { k, at }; }
+export function wav(file, o) { const { L, R, sr } = o, n = L.length, buf = Buffer.alloc(44 + n * 4); buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * 4, 4); buf.write('WAVEfmt ', 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(2, 22); buf.writeUInt32LE(sr, 24); buf.writeUInt32LE(sr * 4, 28); buf.writeUInt16LE(4, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(n * 4, 40); for (let i = 0; i < n; i++) { buf.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(L[i] * 32767))), 44 + i * 4); buf.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(R[i] * 32767))), 46 + i * 4); } return buf; }
