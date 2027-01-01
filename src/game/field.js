@@ -1,7 +1,7 @@
 // Sequencing and looping, outdoors and by hand: lines scratched in the dirt with runners on them, a rill that carries floats past stones,
 // orb webs whose spider is the playhead, a mycelium that passes pulses between buried stones, and loops of tape strung round pegs.
 // The arithmetic is in seqcore.js; the sound is in engine.js (at, shot, web, pluck, oloop). This is the things themselves and the hands on them.
-import { rootKnot } from '../world/mounds.js';
+import { rootKnot } from '../world/mounds.js'; import { snag } from '../world/oldtree.js';
 import { PLACE } from '../world/places.js';
 import * as THREE from 'three';
 import { MODELS } from '../world/assets.js';
@@ -104,7 +104,7 @@ function gate(d) { const g = clamp(RILL.gate + d, 0, GATES.length - 1); if (g ==
 const WEBS = [];
 function makeWeb(id, ax, az, bx, bz, hy, R, n, base) { const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz), d = [dx / l, dz / l], cx = (ax + bx) / 2, cz = (az + bz) / 2, gy = Math.min(groundH(ax, az), groundH(bx, bz)), r = dice(id * 977 + 5);
   // the posts stand as far apart as the web is wide: its bridge, its frame and its corner threads are made fast to them
-  const posts = [], half = 1.23 * R / 1.2 + 0.05; for (const [x, z] of [[cx - d[0] * half, cz - d[1] * half], [cx + d[0] * half, cz + d[1] * half]]) { const p = add(new THREE.CylinderGeometry(0.06, 0.1, hy + R + 0.6, 7), MAT3.bark, x, groundH(x, z) + (hy + R + 0.6) / 2 - 0.2, z); p.castShadow = true; p.rotation.z = (r() - 0.5) * 0.12; colliders.push({ x, z, r: 0.22 }); const h = hy + R + 0.6, s = Math.sin(p.rotation.z); posts.push({ x: x + s * h / 2, z, y0: p.position.y - h / 2, h, tx: -s * h, tz: 0 }); }
+  const posts = [], half = 1.23 * R / 1.2 + 0.05; for (const [x, z] of [[cx - d[0] * half, cz - d[1] * half], [cx + d[0] * half, cz + d[1] * half]]) { const h = hy + R + 0.6, tilt = (r() - 0.5) * 0.12, s = Math.sin(tilt), mid = groundH(x, z) + h / 2 - 0.2, p = snag({ seed: 900 + id * 7 + posts.length * 3 + Math.round(x * 3), r: 0.082, h, lean: 0, roots: 3, stubs: [[h * 0.5, 2 + x % 3, 0.2, 0.34], [h * 0.82, 4.6 - z % 2, 0.3, 0.26]] }); p.rotation.z = tilt; p.position.set(x + s * h / 2, mid - Math.cos(tilt) * h / 2, z); scene.add(p); colliders.push({ x, z, r: 0.22 }); posts.push({ x: x + s * h / 2, z, y0: mid - h / 2, h, tx: -s * h, tz: 0 }); }
   const W = { id, hub: new THREE.Vector3(cx, gy + hy, cz), d, nrm: [-d[1], d[0]], R, n, len: [], f: [], seq: new WebSeq(n), lp: new Looper(), hung: new Map(), tens: 1, day: -1, spider: null, sp: 0, posts };
   for (let i = 0; i < n; i++) { const a = i / n * 6.283 + 0.1; W.len.push(R * (0.78 + 0.3 * Math.abs(Math.cos(a)) + 0.16 * r())); W.f.push(base / Math.pow(W.len[i], 1.4) * (1 + 0.04 * (r() - 0.5))); } W.seq.dwell = 0.42; W.seq.on = false;
   W.pt = (i, k) => { const a = i / n * 6.283 + 0.1, u = Math.cos(a) * W.len[i] * k, v = Math.sin(a) * W.len[i] * k * 0.85; return new THREE.Vector3(cx + d[0] * u, gy + hy + v, cz + d[1] * u); };

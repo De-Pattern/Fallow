@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { SITES, groundH } from '../world/land.js';
 import { scene, MAT3, mesh, cyl, sph, still } from '../world/gfx.js';
 import { addObj, part } from '../world/things.js';
+import { snag } from '../world/oldtree.js';
 import { U } from '../world/uniforms.js';
 import { P, say } from './state.js';
 import { skullModel, jawModel, ribModel, longBone, spineModel, pelvisModel, boneFlat } from './creature.js';
@@ -26,7 +27,7 @@ function make(id, x, z, kind, yaw, line) { const g = new THREE.Group(), y = grou
     const j = new THREE.Group(); j.position.set(0.6, 0.005, -0.12); j.rotation.y = 1.1; g.add(j); jawModel(j); thing(id + 'j', j.children[0], { name: 'jawbone', mat: 'bone', size: 0.5, r: 0.2, verbs: 'sr', take: part('jawbone', 'bone', 0.5, 'bar', { stick: 1 }) });
     const pv = new THREE.Group(); pv.position.set(-0.42, 0.0, 0); pv.rotation.y = Math.PI / 2; g.add(pv); pelvisModel(pv); loose(g, id, 4); for (let i = 0; i < 5; i++) mesh(sph(RR(0.08, 0.16), 7, 5).scale(1, 0.3, 1), mossMat, RR(-0.5, 0.6), 0.0, RR(-0.25, 0.25), g, false); }
   else if (kind === 'tree') { // sat against a dead tree; the tree has closed over the chest
-    const tr = mesh(cyl(0.2, 0.27, 5.2, 9), MAT3.wood, -0.24, 2.6, 0, g); tr.rotation.z = 0.03; for (let i = 0; i < 3; i++) { const b = mesh(cyl(0.02, 0.05, RR(0.8, 1.6), 5), MAT3.wood, -0.24 + RR(-0.4, 0.4), RR(2.6, 4.6), RR(-0.5, 0.5), g); b.rotation.z = RR(-1.3, 1.3); b.rotation.x = RR(-0.8, 0.8); }
+    const bs = []; for (let i = 0; i < 3; i++) { const l = RR(0.8, 1.6); RR(0, 1); const h = RR(2.6, 4.6); RR(0, 1); bs.push([h, 1.2 + i * 2.1 + RR(-1, 1) * 0.5, l, 0.28]); RR(0, 1); } const tr = snag({ seed: 411 + x % 7, r: 0.225, h: 5.2, lean: -0.02, stubs: bs }); tr.position.x = -0.26; g.add(tr);
     const c = new THREE.Group(); c.position.set(-0.03, 0.62, 0); c.rotation.z = Math.PI / 2 - 0.12; g.add(c); cage(c, id, 1.2); for (const s of [-1, 1]) { const lip = mesh(sph(0.2, 9, 7).scale(0.55, 1.5, 0.5), MAT3.wood, -0.1, 0.66, 0.17 * s, g); lip.rotation.y = 0.5 * s; } mesh(sph(0.16, 8, 6).scale(0.8, 0.6, 1.2), MAT3.wood, -0.08, 0.3, 0, g);
     skull(g, id, 0.0, 0.96, 0.02, [0.25, 0, -0.5], 0); const pv = new THREE.Group(); pv.position.set(0.06, 0.07, 0); pv.rotation.y = Math.PI / 2; g.add(pv); pelvisModel(pv);
     for (const s of [-1, 1]) { const f = new THREE.Group(); f.position.set(0.3, 0.035, 0.1 * s); f.rotation.y = 0.12 * s; g.add(f); longBone(f, 0.44, 0.016, 1); thing(id + 'f' + s, f.children[0], { name: 'thigh bone', mat: 'bone', size: 1.1, r: 0.3, verbs: 'srw', take: part('hollow bone', 'bone', 1.1, 'tube', { stick: 1 }) }); const t = new THREE.Group(); t.position.set(0.72, 0.03, 0.13 * s + 0.03); t.rotation.y = -0.2 * s; g.add(t); longBone(t, 0.38, 0.012, 1); }

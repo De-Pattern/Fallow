@@ -9,7 +9,7 @@ import * as lamps from '../island/lamps.js';
 import { redBrick, brickMat } from './brick.js';
 import { ivy } from './creeper.js';
 import { mound } from './mounds.js';
-import { valveIn } from './valve.js'; import { tank } from './tank.js';
+import { valveIn } from './valve.js'; import { kit as trolleyKit } from '../island/mallkit.js'; import { tank } from './tank.js';
 import { laid } from './laid.js';
 import * as THREE from 'three';
 import { SITES, POND_Y, QUARRY_D, QPOOL, groundH } from './land.js';
@@ -49,7 +49,10 @@ function passage(name, cx, cz, y, L, W, H, mat, top, zone, fit) { const n0 = sce
   ob('road sign', 'metal', 0.9, mk(box(0.9, 0.9, 0.02), MAT3.rustflat, cx - 9.5, y + 1.7, cz + 3.6, 0.5), 'srb', { edge: 210, take: part('sheet steel', 'metal', 0.9, 'plate') }); ob('sign post', 'pipe', 1.8, mk(cyl(0.035, 0.035, 2.4, 7), MAT3.steel, cx - 9.5, y + 1.2, cz + 3.6), 'srw', { edge: 95 });
   ob('traffic cone', 'plastic', 0.7, mk(new THREE.ConeGeometry(0.2, 0.6, 10, 1, true), SM({ color: 0xa8502a, roughness: 0.6, side: D }), cx - 6, y + 0.42, cz + 1.4), 'srwo', { take: part('traffic cone', 'plastic', 0.7, 'tube') });
   ob('tyre', 'rubber', 1, mk(new THREE.TorusGeometry(0.3, 0.11, 8, 16), M.rubber, cx + 6.4, y + 0.44, cz - 1.5, 0.4), 'so', { take: part('tyre', 'rubber', 1, 'body') }); ob('drain grate', 'iron', 0.8, mk(box(0.8, 0.04, 0.5), M.iron, cx + 9.2, y + 0.05, cz + 0.6), 'srq', { lookDown: 1 });
-  const tr = new THREE.Group(); for (const [w0, h0, d0, x0, y0, z0] of [[0.9, 0.02, 0.5, 0, 0.3, 0], [0.9, 0.5, 0.02, 0, 0.55, 0.25], [0.9, 0.5, 0.02, 0, 0.55, -0.25], [0.02, 0.5, 0.5, 0.45, 0.55, 0], [0.02, 0.6, 0.5, -0.45, 0.6, 0]]) mesh(box(w0, h0, d0), SM({ color: 0x8a8f92, metalness: 0.8, roughness: 0.5, wireframe: true }), x0, y0, z0, tr); tr.position.set(cx + 2, y, cz + 1.2); tr.rotation.set(0.5, 0.7, 0.2); scene.add(tr); addObj({ name: 'shopping trolley', mat: 'fence', size: 0.9, pos: new THREE.Vector3(cx + 2, y + 0.5, cz + 1.2), r: 0.6, verbs: 'srpk', shake: { mat: 'fence', size: 0.3, n: 9 } });
+  // the same trolley as the grocer's in the Quiet (mallkit.js), years in the wet: over on its side, rust out from every joint
+  const tr = trolleyKit('shopping_trolley', 1), ironM = worn(SM({ vertexColors: true, metalness: 0.45, roughness: 0.62 }), { grime: 0.8, wear: 0.3, stain: 0.9, dust: 0.3, nrm: 0.8 }), softM = worn(SM({ vertexColors: true, roughness: 0.75 }), { grime: 1, stain: 0.8, dust: 0.5 });
+  tr.traverse(c => { if (!c.isMesh) return; const iron = /chrome|metal/.test(c.name); c.material = iron ? ironM : softM; if (/print|shine/.test(c.name)) c.visible = false; c.castShadow = c.receiveShadow = true; const p = c.geometry.attributes.position, q = c.geometry.attributes.color; for (let i = 0; iron && i < p.count; i++) { const k = Math.min(1, Math.max(0, (vnoise(p.getX(i) * 7 + 3, p.getZ(i) * 7 + p.getY(i) * 5) - 0.3) * 2.4)), n = 0.7 + 0.5 * vnoise(p.getX(i) * 40, p.getY(i) * 40 + p.getZ(i) * 31); q.setXYZ(i, q.getX(i) * (1 - k) * 0.55 + 0.20 * k * n, q.getY(i) * (1 - k) * 0.55 + 0.075 * k * n, q.getZ(i) * (1 - k) * 0.5 + 0.026 * k * n); } });
+  tr.rotation.order = 'YXZ'; tr.rotation.set(0.07, 0.7, 1.43); tr.position.set(cx + 2.35, y + 0.3, cz + 1.2); scene.add(tr); addObj({ name: 'shopping trolley', mat: 'fence', size: 0.9, pos: new THREE.Vector3(cx + 2, y + 0.5, cz + 1.2), r: 0.6, verbs: 'srpk', shake: { mat: 'fence', size: 0.3, n: 9 } });
   ob('street lamp', 'pipe', 3, mk(cyl(0.06, 0.08, 5.5, 8), MAT3.steel, cx + 10.5, y + 2.75, cz - 4), 'srw', { edge: 62, r: 0.5, take: null }); const hd = mk(box(0.5, 0.12, 0.2), M.lamp, cx + 10.5, y + 5.5, cz - 3.8); hd.material = new THREE.MeshBasicMaterial({ visible: false }); hd.castShadow = false; /* the made lamp has a head of its own: this is only what is aimed at */ ob('lamp head', 'plastic', 0.4, hd, 's', { far: 7, take: part('photocell', 'comp', 1, 'comp') }); })();
 
 // ---------- 2. the water tower: a steel tank on legs that you can climb into and sing in

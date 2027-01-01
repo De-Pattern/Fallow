@@ -4,15 +4,15 @@
 import * as THREE from 'three';
 import { rr, clamp } from '../core/util.js';
 import { SITES, groundH } from '../world/land.js';
-import { scene, MAT3, mesh, cyl } from '../world/gfx.js';
-import { objs } from '../world/things.js'; import { A as AU, post } from '../core/audio.js';
+import { scene } from '../world/gfx.js';
+import { objs, colliders } from '../world/things.js'; import { snag } from '../world/oldtree.js'; import { A as AU, post } from '../core/audio.js';
 import { G, P, eye, say, rel } from './state.js';
 import { light } from './weather.js';
 import { owl, EYEU, OWLHC as HC } from './owlbody.js';
 import { spring, saccade } from './alive.js';
 
 const S = SITES, PERCH = [[S.camp[0] + 21, S.camp[1] - 15], [S.stones[0] + 9, S.stones[1] - 10], [S.pond[0] - 15, S.pond[1] + 9], [S.church[0] + 17, S.church[1] + 13], [S.manor[0] + 20, S.manor[1] + 16]].map(([x, z], i) => { const y = groundH(x, z), h = [6.8, 3.6, 7.8, 3.9, 8.4][i], tall = h > 5;
-  const t = mesh(cyl(0.07, tall ? 0.24 : 0.16, h, 8), MAT3.wood, x, y + h / 2, z); if (tall) for (let k = 0; k < 4; k++) { const a = i * 1.7 + k * 2.2, L = 1.5 - k * 0.25, s = mesh(cyl(0.012, 0.05, L, 5), MAT3.wood, x + Math.cos(a) * L * 0.42, y + h * (0.42 + k * 0.13) + L * 0.24, z + Math.sin(a) * L * 0.42); s.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(Math.cos(a) * 0.86, 0.5, Math.sin(a) * 0.86)); } t.rotation.z = 0.03 * (i % 2 ? 1 : -1); const b = mesh(cyl(0.02, 0.045, 0.9, 5), MAT3.wood, x + 0.3, y + h * 0.7, z); b.rotation.z = -1.1; return { x: x - Math.sin(t.rotation.z) * h / 2, z, y: y + h + 0.01, tall }; });
+  const lean = 0.02 * (i % 2 ? -1 : 1), t = snag({ seed: 503 + i * 29, r: tall ? 0.2 : 0.14, h, lean, end: 'saw', stubs: [0, 1, 2, 3, 4].slice(0, tall ? 5 : 3).map(k => [h * (0.4 + k * 0.125), i * 1.7 + k * 2.2, (tall ? 1.35 : 0.5) - k * (tall ? 0.24 : 0.1), 0.32 - k * 0.03]) }); t.position.set(x, y, z); scene.add(t); colliders.push({ x, z, r: tall ? 0.24 : 0.18 }); return { x: x + lean * h, z, y: y + h + 0.01, tall }; });
 // two poles that were there already: the signal at the rail yard and the lamp in the substation
 PERCH.push({ x: S.rail[0] - 14, z: S.rail[1] - 2.4, y: S.rail[3] + 5.02, tall: true, on: 'signal post' }, { x: S.sub[0] + 4.6, z: S.sub[1] + 4.6, y: S.sub[3] + 4.75, tall: true, on: 'lamp standard' });
 const g = new THREE.Group(), B = owl(), M = { head: new THREE.Group() }; { const w = new THREE.Group(); w.rotation.y = Math.PI / 2; w.add(B.g); g.add(w); B.head.name = 'Neck'; }

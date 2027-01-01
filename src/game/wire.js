@@ -22,7 +22,7 @@ import { CAMP } from './camp.js';
 import { wx } from './weather.js';
 import { F as FIELD } from './field.js';
 import { R as REC, fileById } from './recorder.js';
-import { reelDeck } from './reeldeck.js';
+import { reelDeck } from './reeldeck.js'; import { workVane } from '../world/windvane.js';
 import { barrelWater } from './barrelwater.js';
 import { SET } from './settings.js';
 
@@ -53,7 +53,8 @@ const barrel = (() => { const x = cx - 2.6, z = cz + 10.6, y = gy(x, z), g = new
 // Models made for these things, where there are any, stand in place of the shapes above; what moves on them (the vane, the cups, the flywheel, the reels)
 // is found by name and moved as the drawn part was.
 const DRESSED = []; { const put = (id, g, keep) => { const src = MODELS['made_' + id]; if (!src || !g) return null; for (const c of g.children) if (!(keep || []).includes(c)) c.visible = false; const m = src.clone(true); m.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } }); g.add(m); DRESSED.push(id); return m; }, thin = n => { const b = new THREE.Box3(); n.traverse(c => { if (c.isMesh) { c.geometry.computeBoundingBox(); b.union(c.geometry.boundingBox); } }); const z = b.getSize(new V3()); return z.x <= z.y && z.x <= z.z ? 'x' : z.y <= z.z ? 'y' : 'z'; };
-  { const m = put('wind_vane', vane.g); if (m) { m.scale.setScalar(1.25); const v = m.getObjectByName('vane'); if (v) vane.top = v; vane.cups = m.getObjectByName('cups') || null; vane.o.pos.y = vane.g.position.y + 1.6; } }
+  // the vane is worked in code (windvane.js): the made one was a block arrow on a stick
+  { const g = vane.g, g0 = [...g.children], g1 = workVane(); for (const c of g0) c.visible = false; g.add(g1.g); vane.top = g1.top; vane.cups = g1.cups; vane.o.pos.y = g.position.y + 1.75; }
   { const m = put('engine', engine.g); if (m) { const fw = m.getObjectByName('flywheel'); if (fw) { engine.ax = thin(fw); engine.fly = fw; } engine.pulley = m.getObjectByName('pulley') || null; } }
   // the reel-to-reel is made in the game itself, tape and all (reeldeck.js): only its stump is kept of what is drawn above. The light it burns by stands over the burning pack
   { for (const c of reel.g.children) if (c !== reel.g.children[0]) c.visible = false; reel.deck = reelDeck(reel.g); reel.sp = []; const li = new THREE.PointLight(0xffa24a, 0, 5.5, 1.8); li.position.set(-0.06, 0.86, 0.02); reel.g.add(li); reel.flight = li; DRESSED.push('reel_to_reel'); }
