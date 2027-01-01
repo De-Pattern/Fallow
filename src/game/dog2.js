@@ -38,7 +38,7 @@ let HAIR = null; if (src) { let pts = null, body = null; src.traverse(o => { if 
 // ---------- his back. Each of these is turned afresh every frame; whatever it does, his feet are put back where they stood (plant)
 const SP = {}, FEET = [], SITF = 0.062; if (src) { for (const n of ['chest', 'neck', 'loin', 'pelvis', 'nub']) SP[n] = src.getObjectByName(n); for (const n of ['hind_L', 'hind_R', 'fore_L', 'fore_R']) FEET.push({ u: src.getObjectByName(n + '_upper'), l: src.getObjectByName(n + '_lower'), p: src.getObjectByName(n + '_paw'), hind: n[0] === 'h', w: new V3() }); }
 const _e = new THREE.Euler(0, 0, 0, 'YXZ'), bend = (n, x, y, z) => { if (SP[n]) SP[n].quaternion.setFromEuler(_e.set(x, y, z)); };
-const mark = () => { src.updateMatrixWorld(true); for (const f of FEET) f.p.getWorldPosition(f.w); }, plantAll = () => { src.updateMatrixWorld(true); let w = 0; for (const f of FEET) w = Math.max(w, plant(f)); O.slip = w; };
+const mark = () => { src.updateMatrixWorld(true); for (const f of FEET) f.p.getWorldPosition(f.w); }, plantAll = () => { src.updateMatrixWorld(true); let w = 0; for (const f of FEET) { w = Math.max(w, plant(f)); if (O.sitK && !f.hind) { f.p.parent.getWorldQuaternion(_q).invert(); f.p.quaternion.slerp(_q.multiply(g.quaternion), O.sitK); } } O.slip = w; };   /* and sitting, his front paws lie flat */
 // ---------- his feet (alive.js, quad): a walk, a trot and a gallop with every foot staying where it is put
 const LQ = src ? quad(src, { k: K, stand: 0.014 }) : null, LEGS = LQ ? LQ.legs : [], legTo = LQ ? LQ.to : null, mix = (a, b, k) => a + (b - a) * k;
 function stride(dt, v, wet) { const on = (wet || v > 0.06) && !O.sitK ? 1 : v > 0.06 ? 1 - O.sitK : 0, g0 = LQ.gait, B = LQ.step(dt, v, on, wet); O.gait += LQ.gait - g0; return B; }
