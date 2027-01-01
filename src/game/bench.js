@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { rr, clamp } from '../core/util.js';
 import { scene, MAT3, mesh, box, cyl } from '../world/gfx.js';
-import { objs, addObj } from '../world/things.js';
+import { objs, addObj, gone } from '../world/things.js';
 import { post } from '../core/audio.js';
 import { G, P, bag, fwd, say, rel } from './state.js';
 import { sd, touch, postEvent } from './hands.js';
@@ -78,6 +78,8 @@ function deviceKey(e) { if (e.code !== 'KeyI') return false; const ds = devs(), 
   const l = Math.hypot(fwd.x, fwd.z) || 1; bag.splice(bag.indexOf(it), 1); setDownDev(it, P.x + fwd.x / l * 1.3, P.z + fwd.z / l * 1.3, k !== 'tank'); say(k === 'tank' ? 'The spring tank is down. Strike it, pluck it, or play the loudspeaker against it.' : 'Set down and switched on. [E] switches it, [F] takes it up.', 5); return true; }
 let lightWas = 0, devT = 0, sag = 1;
 function runDevices(dt, t) { for (let i = DOWN.length - 1; i >= 0; i--) if (objs.indexOf(DOWN[i]) < 0) DOWN.splice(i, 1);
+  // what a device was fixed to has left the world: made again (a part of the island put away and brought back), the device is on the new one; taken up or gone for good, it is back in the bag. It used to stay on a thing nobody could look at again, lost until the game was next opened
+  for (const f of FIX.slice()) { if (objs.indexOf(f.o) >= 0) continue; const n = objs.find(q => q.id === f.o.id); if (n) { f.o.fixed = null; f.o = n; n.fixed = f.it; if (f.it.dev === 'mic') post({ type: 'contact', key: n.id, on: 1 }); } else if (f.o.dyn || gone.has(f.o.id)) { unfix(f); say('The ' + f.it.name + ' is back in the bag: what it was on is gone.', 5); } }
   const tn = now(); for (const f of FIX) { const { o, it } = f; if (objs.indexOf(o) < 0) continue; if (it.dev === 'striker') { const starve = it.dying ? 0.55 + 0.45 * Math.sin(t * 0.21 + 1) ** 2 : 1; if (f.next < tn) f.next = tn + LEAD; while (f.next < tn + 0.35) { if (!(it.dying && Math.random() < 0.25) && !(it.cold && Math.random() < 0.12 * it.cold)) { at(f.next, { type: 'strike', key: o.id, d: sd(o), vel: 0.75 * starve, hard: 0.92 }); touch(o.id, o); } f.next += 1 / (it.rate * starve); } } }
   devT -= dt; if (devT > 0) return; devT = 0.1; const L = (CAMP.light ? CAMP.light.intensity : 0), dL = Math.abs(L - lightWas); lightWas = L;
   for (const f of FIX) if (f.it.dev === 'spinner' && objs.indexOf(f.o) >= 0) { post({ type: 'sus', key: f.o.id + 'm', d: sd(f.o), kind: 12, amt: f.it.dying ? 0.3 + 0.3 * Math.sin(t * 0.7) ** 2 : 0.7 }); touch(f.o.id + 'm', f.o); }
