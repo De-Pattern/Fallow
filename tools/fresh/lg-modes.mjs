@@ -1,0 +1,18 @@
+// Fresh eyes, logic: every mode that takes the keys or the view, and whether Esc gives them back. Prints one line a mode.
+import { open, enter } from '../lib.mjs';
+const s = await open({ width: 1000, height: 562 }), pg = s.page; await enter(pg); const E = (f, a) => pg.evaluate(f, a), wait = ms => pg.waitForTimeout(ms), key = k => pg.keyboard.press(k);
+await E(() => { fallow.G.first = 9; fallow.tod = 0.5; window.dig = () => { const f = fallow, G = f.G, P = f.P, c = f.camera.position; const o = { panel: G.panel, dom: document.getElementById('panel').style.display }; for (const k of ['rapt', 'photo', 'pin', 'dreaming', 'under', 'below', 'inWoods', 'afloat', 'aloft', 'burrow', 'north', 'numb', 'watchUp', 'keysMode', 'eyeFn', 'hold']) if (G[k]) o[k] = typeof G[k] === 'object' || typeof G[k] === 'function' ? 1 : G[k];
+  o.cam = +Math.hypot(c.x - P.x, c.y - P.y - 1.68, c.z - P.z).toFixed(2); o.box = f.sampler.BOX.open ? 1 : 0; o.radio = f.radio.RADIO.open ? 1 : 0; o.comp = f.composer.COMPOSER.open ? 1 : 0; o.sleep = f.sleep.SLEEP.on ? 1 : 0; o.x = +P.x.toFixed(2); o.z = +P.z.toFixed(2); return JSON.stringify(o); }; });
+await wait(800);
+const walk = async () => { const a = await E('[fallow.P.x, fallow.P.z]'); await pg.keyboard.down('KeyW'); await wait(450); await pg.keyboard.up('KeyW'); const b = await E('[fallow.P.x, fallow.P.z]'); return +Math.hypot(b[0] - a[0], b[1] - a[1]).toFixed(2); };
+const home = () => E(() => { const P = fallow.P, S = fallow.SITES; P.x = S.camp[0] + 6; P.z = S.camp[1] + 12; P.y = -50; P.yaw = 0.3; P.pitch = 0; });
+const modes = { bag: () => key('Tab'), menu: () => key('Escape'), settings: () => key('F1'), bench: () => E(() => fallow.openPanel('bench')), studio: () => E(() => fallow.openPanel('studio')), circuit: () => E(() => fallow.openPanel('circuit')), feedback: () => E(() => fallow.openPanel('feedback')),
+  rec: () => key('KeyT'), deck: () => E(() => fallow.sitDeck()), table: () => E(() => fallow.table.sit()), box: () => E(() => fallow.sampler.openBox()), radio: () => E(() => fallow.radio.openRadio()), composer: () => E(() => fallow.composer.openComposer()), sleep: () => E(() => fallow.sleep.sleepStart()), watch: () => key('Digit5'),
+  tree: () => E(() => fallow.forest.openTree(fallow.forest.TREES[0])), photo: () => key('F4'), help: () => key('KeyH') };
+const only = process.argv[2] ? process.argv[2].split(',') : Object.keys(modes);
+for (const m of only) { try { await home(); await wait(250); await modes[m](); await wait(700); const a = await E('dig()'), w1 = await walk(); 
+  // second things pressed while in it
+  const extra = []; for (const k of ['Digit5', 'F4', 'Tab', 'KeyT']) { await key(k); await wait(250); extra.push(k + ':' + await E('fallow.G.panel + (fallow.G.photo ? "+photo" : "")')); if (await E('!!fallow.G.photo') && m !== 'photo') { await key('F4'); await wait(200); } if (await E('fallow.G.panel') !== JSON.parse(a).panel) { await modes[m](); await wait(400); } }
+  await key('Escape'); await wait(900); const b = await E('dig()'), w2 = await walk(); let c = ''; if (JSON.parse(b).panel || w2 < 0.5) { await key('Escape'); await wait(700); c = ' | 2nd Esc ' + await E('dig()') + ' walk ' + await walk(); }
+  console.log(m.padEnd(9), 'IN', a, 'walk', w1, '\n          ', extra.join(' '), '\n          OUT', b, 'walk', w2, c); await E(() => { if (fallow.G.panel) fallow.closePanel(); if (fallow.G.photo) fallow.io.down('F4'); document.getElementById('help').style.display = 'none'; }); await wait(300); } catch (e) { console.log(m, 'THREW', String(e).slice(0, 300)); } }
+console.log('errs', JSON.stringify(s.errs.slice(0, 12))); await s.close();

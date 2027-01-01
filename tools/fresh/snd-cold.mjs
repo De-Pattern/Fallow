@@ -1,0 +1,9 @@
+// The third engine's kinds (and those joined to it: knot, hood, heart, veins), each switched on with nothing but a place, struck once if it can be, and switched off after 3 s:
+// level while on, peak, what is left 2, 10 and 25 s after, whether it has been given back, not-numbers. Bare settings: this finds what will not end or breaks, not how a kind sounds in its place.
+//   node tools/fresh/snd-cold.mjs [sr]
+import { mk, run, meas, kink, f1, pad, P0 } from './snd-lib.mjs';
+const sr = +process.argv[2] || 48000; console.log(pad('kind', 12) + '     on   peak  lim   +2 s  +10 s  +25 s  step at off  held');
+for (const kind of ['static', 'crust', 'arc', 'chirp', 'hole', 'rods', 'spine', 'echo', 'geiger', 'clatter', 'hum', 'groan', 'chitter', 'glace', 'vinyl', 'vox', 'dread', 'dreadone', 'dreadright', 'knot', 'knotside', 'hood', 'hoodside', 'heart', 'heartwarm', 'ear', 'veins', 'veinsair', 'spill']) for (const lite of [0]) {
+  const e = mk({ sr, lite }); let threw = ''; const o = run(e, 29, (t, e, b) => { try { if (b === 40) e.msg({ type: 'cold', op: 'on', id: 'x', kind, pos: P0, g: 1 }); if (b === 200) e.msg({ type: 'cold', op: 'hit', id: 'x', p: { v: 0.8, vel: 0.8 } }); if (t >= 3 && t < 3 + 128 / sr) e.msg({ type: 'cold', op: 'off', id: 'x' }); } catch (err) { threw = err.message; } });
+  const h = meas(o, 0.5, 3), L = [5, 13, 28].map(t => meas(o, t, t + 1).rms), km = kink(o, 2, 2.95), ks = kink(o, 2.99, 3.3), stuck = L[1] > -75 && Math.abs(L[1] - L[2]) < 1.5, all = meas(o);
+  console.log(pad(kind, 12) + f1(h.rms, 7) + f1(all.pkDb, 7) + f1(o.lim, 5) + L.map(x => f1(x, 7)).join('') + pad('     x' + (ks.k / (km.k + 1e-12)).toFixed(1), 14) + e.cold.v.size + (stuck ? '   STILL SOUNDING' : '') + (all.bad + o.ill ? '   BAD ' + o.illLast : '') + (threw ? '   THREW ' + threw : '') + (e.ill.err ? '   dropped ' + e.ill.err + ' ' + e.ill.last : '')); }

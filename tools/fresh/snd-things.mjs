@@ -1,0 +1,14 @@
+// Every kind of thing in the world as the game describes it to the engine (tools/things.json: material, size, and the recipe the engine of touch works from),
+// struck soft, medium and hard 1.2 m from the ears. For each: loudest 50 ms, peak, limiter; for the medium blow how long until it is 40 dB down and what is left after 20 s.
+//   node tools/fresh/snd-things.mjs [sr] [pattern]
+import fs from 'node:fs'; import { mk, run, meas, f1, pad, P0 } from './snd-lib.mjs';
+const sr = +process.argv[2] || 48000, pick = process.argv[3] ? new RegExp(process.argv[3]) : null, T = JSON.parse(fs.readFileSync(new URL('../things.json', import.meta.url))), V = [[0.35, 0.42, 'soft'], [0.7, 0.42, 'med'], [1, 0.88, 'hard']], rows = [];
+console.log(pad('thing', 34) + pad('mat', 10) + pad('form', 8) + V.map(v => pad(' ' + v[2] + ':loud  peak lim', 21)).join('') + ' t-40dB  at20s  dc');
+for (const { n, d } of T) { if (pick && !pick.test(n + ' ' + d.mat)) continue; let line = pad(n.slice(0, 33), 34) + pad(d.mat, 10) + pad(d.m ? d.m.form : '-', 8), med = 0, t40 = 0, tail = 0, dc = 0, bad = 0, note = '';
+  for (const [vel, hard, nm] of V) { const e = mk({ sr }), o = run(e, nm === 'med' ? 21 : 3, (t, e, b) => { if (b === 8) e.msg({ type: 'strike', key: 'a', d: Object.assign({}, d, { p: P0, at: 0.4 }), vel, hard }); }), m = meas(o); line += pad(' ' + f1(m.loud, 9) + f1(m.pkDb, 6) + f1(o.lim, 4), 21); bad += m.bad + o.ill; if (o.ill) note = o.illLast;
+    if (nm === 'med') { med = m.loud; tail = meas(o, 20, 21).rms; dc = m.dc; const W = Math.floor(sr * 0.02); let pkE = 0, ip = 0; const E = []; for (let i = 0; i + W <= o.L.length; i += W) { let s = 0; for (let j = 0; j < W; j++) s += o.L[i + j] * o.L[i + j] + o.R[i + j] * o.R[i + j]; E.push(s); if (s > pkE) { pkE = s; ip = E.length - 1; } } let k = ip; while (k < E.length && E[k] > pkE * 1e-4) k++; t40 = (k - ip) * 0.02; } }
+  rows.push([n + ' (' + d.mat + ')', med, tail]); console.log(line + f1(t40, 7) + f1(tail, 8) + ' ' + dc.toExponential(0) + (bad ? '  BAD ' + bad + ' ' + note : '')); }
+rows.sort((a, b) => b[1] - a[1]); const mid = rows[rows.length >> 1][1]; console.log('\n' + rows.length + ' things. Medium blow, loudest 50 ms: median ' + f1(mid) + ' dB');
+console.log('loudest: ' + rows.slice(0, 10).map(r => r[0] + ' ' + f1(r[1], 0)).join('; ')); console.log('quietest: ' + rows.slice(-14).map(r => r[0] + ' ' + f1(r[1], 0)).join('; '));
+console.log('more than 12 dB over the median: ' + (rows.filter(r => r[1] - mid > 12).map(r => r[0] + ' +' + f1(r[1] - mid, 0)).join('; ') || 'none')); console.log('more than 12 dB under: ' + (rows.filter(r => mid - r[1] > 12).map(r => r[0] + ' ' + f1(r[1] - mid, 0)).join('; ') || 'none'));
+console.log('below -70 dB (silent): ' + (rows.filter(r => r[1] < -70).map(r => r[0]).join('; ') || 'none')); console.log('still above -60 dB after 20 s: ' + (rows.filter(r => r[2] > -60).map(r => r[0] + ' ' + f1(r[2], 0)).join('; ') || 'none'));

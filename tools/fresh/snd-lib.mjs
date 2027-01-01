@@ -1,12 +1,12 @@
 // The fresh-eyes sound sweeps: the engines as the page loads them (core/audio.js, same order), rendered in node and measured.
-// Nothing here opens a browser. Each snd-*.mjs prints a table; numbers are dB re full scale unless said.
+// Nothing here opens a browser. SR=96000 or LITE=1 before a command renders at that rate, or as a phone does. Each snd-*.mjs prints a table; numbers are dB re full scale unless said.
 import '../../src/deep.js'; import '../../src/cold.js'; import '../../src/knot.js'; import '../../src/hoodworks.js'; import '../../src/hearts.js'; import '../../src/numbvoices.js'; import '../../src/heartkind.js'; import '../../src/veinvoices.js';
 import '../../src/matter.js'; import '../../src/fungi.js'; import '../../src/probe.js'; import '../../src/emf.js'; import '../../src/emfmic.js'; import '../../src/engine.js';
 export const Engine = globalThis.FallowEngine, MATS = globalThis.FALLOW_MATS;
 export const db = v => 20 * Math.log10(Math.abs(v) + 1e-12), f1 = (v, w = 6) => (Number.isFinite(v) ? v.toFixed(1) : String(v)).padStart(w), pad = (s, n) => String(s).padEnd(n);
 export const P0 = [0, 1.2, -1.2];
 // an engine as the game leaves it after starting (the fine ears on), the weather off unless asked for
-export function mk({ sr = 48000, seed = 77, env, hq = 1, lite = 0 } = {}) { const e = new Engine(sr, seed); e.msg({ type: 'hq', on: hq, lite }); Object.assign(e.env, { rain: 0, wind: 0, snow: 0, fire: 0, hum: 0, water: 0, wet: 0.2, size: 0.3, damp: 0.55, indoor: 0, night: 0, carry: 0 }, env || {}); Object.assign(e.es, e.env); e.msg({ type: 'pose', ear: [0, 1.68, 0, 0], mic: [0, 1.4, 0, 0, 0] }); return e; }
+export function mk({ sr = +process.env.SR || 48000, seed = 77, env, hq = 1, lite = +process.env.LITE || 0 } = {}) { const e = new Engine(sr, seed); e.msg({ type: 'hq', on: hq, lite }); Object.assign(e.env, { rain: 0, wind: 0, snow: 0, fire: 0, hum: 0, water: 0, wet: 0.2, size: 0.3, damp: 0.55, indoor: 0, night: 0, carry: 0 }, env || {}); Object.assign(e.es, e.env); e.msg({ type: 'pose', ear: [0, 1.68, 0, 0], mic: [0, 1.4, 0, 0, 0] }); return e; }
 // render: at(t, e, b) is called before each block; returns both channels and how far the master's limiter and leveller were pulled down
 export function run(e, sec, at, bs = 128) { const sr = e.sr, nb = Math.ceil(sec * sr / bs), L = new Float32Array(nb * bs), R = new Float32Array(nb * bs), l = new Float32Array(bs), r = new Float32Array(bs); let lim = 1, lev = 1;
   for (let b = 0; b < nb; b++) { if (at) at(b * bs / sr, e, b); e.process(l, r, bs); L.set(l, b * bs); R.set(r, b * bs); if (e.ma) { if (e.ma.gl < lim) lim = e.ma.gl; if (e.ma.gg < lev) lev = e.ma.gg; } } return { L, R, sr, lim, lev, ill: e.ill ? e.ill.err + e.ill.heal : 0, illLast: e.ill ? e.ill.last : '' }; }
