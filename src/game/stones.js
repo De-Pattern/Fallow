@@ -93,7 +93,8 @@ function updateStones(dt) { now(); if (handG) { const k = charge >= 0 ? clamp((p
 const stonePrompt = () => G.hand ? label(G.hand) + ' in the hand   [hold LMB] wind up and throw   [tap LMB] knock   [C] lay it   [N] ' + (G.target && G.target.inst ? 'touch it to the ' + G.target.inst.name : 'press a take into it') + '   [Y] put away' : '';
 // keeping
 const plainStone = s => Object.assign({}, s);
-function stonesPlain() { return { hand: G.hand ? plainStone(G.hand) : null, beetles: G.beetles, embers: G.embers, sid, lifted, lying: [...lying.values()].map(o => ({ s: plainStone(o.stoneItem), x: o.grp.position.x, y: o.pos.y - 0.08, z: o.grp.position.z, where: o.where, extra: o.hxPlain === undefined ? null : o.hxPlain })) }; }
+// a stone in the air when the game is kept is kept as lying under where it was: it used to be in neither list, and was gone (with the take pressed into it) when the game came back
+function stonesPlain() { return { hand: G.hand ? plainStone(G.hand) : null, beetles: G.beetles, embers: G.embers, sid, lifted, lying: [...lying.values()].map(o => ({ s: plainStone(o.stoneItem), x: o.grp.position.x, y: o.pos.y - 0.08, z: o.grp.position.z, where: o.where, extra: o.hxPlain === undefined ? null : o.hxPlain })).concat(fly.filter(f => !f.dead).map(f => ({ s: plainStone(f.s), x: f.p.x, y: floorAt(f.p.x, f.p.z), z: f.p.z, where: 'ground', extra: null }))) }; }
 function restoreStones(d) { clearStones(); sid = d.sid || sid; lifted = d.lifted || 0; G.beetles = d.beetles || 0; G.embers = d.embers || 0; G.hand = d.hand || null; showHand(); return d.lying || []; }
 function clearStones() { for (const o of [...lying.values()]) { scene.remove(o.grp); removeObj(o); } lying.clear(); for (const f of fly) scene.remove(f.g); fly.length = 0; }
 
