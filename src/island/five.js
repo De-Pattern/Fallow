@@ -13,7 +13,7 @@ import { addObj, removeObj, colliders, zones } from '../world/things.js';
 import { scene } from '../world/gfx.js';
 import { G, P, say } from '../game/state.js';
 import { HOOKS } from '../game/input.js';
-import { OLIVER } from '../game/dog.js';
+import { OLIVER } from '../game/oliver.js';
 import { surface } from '../game/hides.js';
 import { part, model, node, keep, on, emit, warmed } from './index.js';
 import { BOAT, DOCK, DECK, seats } from './boat.js';

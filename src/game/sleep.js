@@ -12,16 +12,17 @@ import { A, ask } from '../core/audio.js';
 import { wavBytes, zipBytes, download, safe } from '../core/wav.js';
 import { G, P, say } from './state.js';
 import { R, placeAt, pickUp } from './recorder.js';
-import { OLIVER } from './dog.js';
+import { OLIVER } from './oliver.js'; import { locks, rigged } from './dogcoat.js'; import { Q } from '../core/quality.js';
 import { BOX, saveCap, saveSong, songPlan, boxSync } from './box.js';
 
 const bed = objs.find(o => o.sleep), S = { on: false, t: 0, k: 0, put: false, busy: '', done: [], naps: 0 }, V3 = THREE.Vector3;
 // the bedroll lies under the tarp, in the tarp's own frame: along its length, a little back from its open side. What is put down goes on it, in that frame
 const B = bed ? bed.pos : new V3(), by = bed ? B.y - 0.3 : 0, grp = new THREE.Group(); grp.position.set(B.x, by, B.z); grp.rotation.y = 0.6; grp.visible = false; scene.add(grp); grp.updateMatrixWorld(true); const at = (x, y, z) => grp.localToWorld(new V3(x, y, z)), LIE = at(0.15, 0, -2.25), BEDC = at(0, 0.2, -0.6); void groundH;
 U.clear.value[1].set(BEDC.x, BEDC.z, 2.3);   // lain-on ground under the tarp: no blade comes up through the bedroll or what is on it
-const MENU_T = 9.5; let mixer = null; { const d = MODELS.made_oliver_sleep; if (d) { d.traverse(c => { if (c.isMesh) { c.castShadow = true; c.frustumCulled = false; } }); // his body under the coat stands proud of it in one place, behind the head, as a bare dome: what of the body rises above the coat is pressed down under it
-    d.updateMatrixWorld(true); d.traverse(c => { if (!c.isMesh || c.name !== 'body') return; c.geometry.computeBoundingBox(); const lb = c.geometry.boundingBox, wb = new THREE.Box3().setFromObject(c), ky = (wb.max.y - wb.min.y) / Math.max(1e-9, lb.max.y - lb.min.y), pos = c.geometry.attributes.position, TOP = 0.122; let n = 0; for (let i = 0; i < pos.count; i++) { const yw = wb.min.y + (pos.getY(i) - lb.min.y) * ky; if (yw > TOP) { pos.setY(i, lb.min.y + (TOP + (yw - TOP) * 0.04 - wb.min.y) / ky); n++; } } pos.needsUpdate = true; S.pressed = n; });
-    d.position.set(0.5, 0.14, -0.6); d.rotation.y = -1.1; d.scale.setScalar(1.3); grp.add(d); mixer = new THREE.AnimationMixer(d); for (const c of CLIPS.made_oliver_sleep || []) mixer.clipAction(c).play(); S.dog = d; }
+const MENU_T = 9.5; let mixer = null; { const neu = MODELS.made_oliver_sleep2, d = neu || MODELS.made_oliver_sleep; if (d) { d.traverse(c => { if (c.isMesh) { c.castShadow = true; c.frustumCulled = false; } }); // his body under the coat stands proud of it in one place, behind the head, as a bare dome: what of the body rises above the coat is pressed down under it
+    d.updateMatrixWorld(true); d.traverse(c => { if (neu || !c.isMesh || c.name !== 'body') return; c.geometry.computeBoundingBox(); const lb = c.geometry.boundingBox, wb = new THREE.Box3().setFromObject(c), ky = (wb.max.y - wb.min.y) / Math.max(1e-9, lb.max.y - lb.min.y), pos = c.geometry.attributes.position, TOP = 0.122; let n = 0; for (let i = 0; i < pos.count; i++) { const yw = wb.min.y + (pos.getY(i) - lb.min.y) * ky; if (yw > TOP) { pos.setY(i, lb.min.y + (TOP + (yw - TOP) * 0.04 - wb.min.y) / ky); n++; } } pos.needsUpdate = true; S.pressed = n; });
+    d.position.set(0.5, 0.14, -0.6); d.rotation.y = -1.1; d.scale.setScalar(1.3); grp.add(d); mixer = new THREE.AnimationMixer(d); for (const c of (neu ? CLIPS.made_oliver_sleep2 : CLIPS.made_oliver_sleep) || []) mixer.clipAction(c).play(); S.dog = d;
+    if (neu) { let pts = null; d.traverse(o => { if (o.isPoints && o.geometry.attributes._lie) pts = o; }); if (pts) { const h = locks(pts, rigged(d, pts), { hash: !!Q.taa, part: Q.phone ? 0.25 : Q.name === 'high' ? 1 : 0.5, seg: Q.phone ? 3 : 5 }); h.userData.hair.U.hWind.value = 0.05; d.add(h); pts.parent.remove(pts); pts.geometry.dispose(); S.hair = h; } } }
   const h = MODELS.made_headphones; if (h) { h.traverse(c => { if (c.isMesh) c.castShadow = true; }); h.position.set(-0.62, 0.2, -0.56); h.rotation.set(-Math.PI / 2, 0, 0.5); grp.add(h); S.phones = h; } }
 // ---------- the haze and what is offered under it
 const haze = document.createElement('div'); haze.id = 'haze'; const menu = document.createElement('div'); menu.id = 'sleepmenu'; document.body.append(haze, menu);

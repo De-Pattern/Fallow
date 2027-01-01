@@ -17,7 +17,7 @@ import { groundH } from '../world/land.js';
 import { addObj, colliders, zones, walls, objs, part as thing } from '../world/things.js';
 import { G, P, bag, say } from '../game/state.js';
 import { lamp } from '../game/weather.js';
-import { OLIVER, oliverObj } from '../game/dog.js';
+import { OLIVER, oliverObj } from '../game/oliver.js';
 import { SEA } from './sea.js';
 import { part, model, node, keep, emit, rest, SEAM } from './index.js';
 import { grow, list, gather, quartzMat } from './quartz.js';

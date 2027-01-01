@@ -6,7 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import MAN from '../../assets/manifest.json';
-import { Q } from '../core/quality.js';
+import { Q } from '../core/quality.js'; import { DOGS } from '../core/whichdog.js';
 import { wxPatch } from './uniforms.js'; import { drape } from './cloth.js';
 import { worn, lite } from './worn.js';
 import { plume } from './plume.js'; import { etcTex } from './etc.js';
@@ -51,7 +51,7 @@ for (const id in MAN.models) jobs.push(track(lim(() => gl.loadAsync(`${BASE}mode
 // models made for the game outside it (tools/made.mjs): the same loader, under made_<name>
 // bodies sculpted anew for the remaster stand in for the files of the same name (tools/blender/folk.py and creatures.py, on the old bones where there were clips: tools/beings-reskin.mjs)
 const GROWN = { figure: 'figure', figure_mirror: 'mirror', the_gleaner: 'gleaner', brown_rabbit: 'rabbit', cow_chestnut: 'cow_chestnut', cow_umber: 'cow_umber', heron: 'heron', owl: 'owl', dog_feral: 'dog_feral', crow: 'crow', lanternfish: 'lanternfish', carcass: 'carcass', growth: 'growth', fungus_set: 'fungus_set', stem_arch: 'stem_arch', stem_fork: 'stem_fork', stem_great: 'stem_great', stem_great_low: 'stem_great_low', organ: 'organ', organ_low: 'organ_low' }, fileOf = id => BASE + (GROWN[id] ? 'grown/' + GROWN[id] : 'models/made_' + id) + '.glb';
-const CLIPS = {}; for (const id of (MAN.made || []).concat(MAN.whole || [])) jobs.push(track(lim(() => gl.loadAsync(fileOf(id))), 'made ' + id).then(g => { if (g) { MODELS['made_' + id] = tame(g, id); if (g.animations && g.animations.length) CLIPS['made_' + id] = g.animations; } }));
+const CLIPS = {}; for (let id of (MAN.made || []).concat(MAN.whole || []).map(id => DOGS[id] || id)) jobs.push(track(lim(() => gl.loadAsync(fileOf(id)).catch(e => { const o = Object.keys(DOGS).find(k => DOGS[k] === id); if (!o || o === id) throw e; id = o; return gl.loadAsync(fileOf(id)); })), 'made ' + id).then(g => { if (g) { MODELS['made_' + id] = tame(g, id); if (g.animations && g.animations.length) CLIPS['made_' + id] = g.animations; } }));
 // the plain things of the fourth list are many and are not needed to begin: they come in a few at a time once the game is up, and whoever asked is told as each arrives
 // what lives, and what is seen first, comes before the rest
 const FIRST = ['dark_buck', 'brown_rabbit', 'plastic_sheet_01', 'plastic_sheet_02', 'plastic_sheet_03', 'vine', 'washing_machine', 'kettle', 'stone', 'boulder', 'long_bone', 'tyre'];

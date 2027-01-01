@@ -7,7 +7,7 @@ import { SEA_Y, DOCKS, depth, region } from '../world/land.js';
 import { G, P, keys, say } from '../game/state.js';
 import { HOOKS } from '../game/input.js';
 import { A, post } from '../core/audio.js';
-import { OLIVER } from '../game/dog.js';
+import { OLIVER } from '../game/oliver.js';
 import { part, model, node, keep, setAfloat, emit, DRY } from './index.js';
 import { ring, clearAt, SEAU } from './sea.js';
 import { swellAt } from './swell.js';
