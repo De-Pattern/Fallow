@@ -193,7 +193,7 @@ A few steps north-west of the fire there is a long bench; west, past the bedroll
 
 ### The recorder
 
-It is in your left hand from the start, and it is always keeping the last thirty seconds it heard.
+It is in your left hand from the start, and it is always keeping the last thirty seconds it heard. Now and then, not often, something sounds that you did not touch. If it came from somewhere, the recorder has it. If it did not, no recording will.
 
 - When something distinct has rung out, a band on its screen offers it. `J` keeps it as a take, trimmed to that sound. Left alone, the offer goes.
 - `R` records, up to a minute and a half in one take. The card holds twelve minutes in all (the time left is at the top of the screen); deleting takes gives room back. The takes are named by what made the sound and when.

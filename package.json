@@ -1,6 +1,6 @@
 {
   "name": "fallow",
-  "version": "0.57.2",
+  "version": "0.58.0",
   "private": true,
   "type": "module",
   "description": "A musique concrete game in a wet grey country. Nothing is sampled.",

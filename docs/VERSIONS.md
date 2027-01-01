@@ -65,6 +65,7 @@ On GitHub a pushed tag makes the release: `git tag v0.6` then `git push origin v
 | 0.57 | 30 December 2026 | Two coarse pictures to choose beside low, medium and high, on the load screen and in F1: **television**, an old console seen on a worn set, and **four tones**, everything in four greys. The world is drawn small for them and its pictures are kept smaller, so they also ask less memory of a phone. When you lean into a machine the picture gets finer, so that it can be read. The new wordmark is on the load screens. The low bow's player no longer has his arm coming through his cape. |
 | 0.57.1 | 30 December 2026 | One coarse picture instead of two: **old console**, the country as an old console would show it on a worn television. Four tones is gone. |
 | 0.57.2 | 30 December 2026 | **four tones** is back as a second coarse picture beside old console. |
+| 0.58 | 31 December 2026 | Eleven rare sounds, and long quiets between them. Some come from the country itself and can be recorded; the others are only in your head, and come at a few moments in a few places. The one that stands far off and is gone when looked at has five new sounds, and its old call is now rare. |
 
 From 0.42 there is a Mac app as well (`docs/MAC.md`): `.github/workflows/mac.yml` builds it for every release tag, starts it once, and puts `Fallow-<version>-mac.zip` on the release; the log and picture of that start are on the pre-release mac-build. The store carries four files: Windows, Mac, Android, iPhone.
 
@@ -80,4 +81,4 @@ From 0.12 there is an Android app as well (`docs/ANDROID.md`). It is built by `.
 
 0.57 went to the browser page and the GitHub release only; the stores went from 0.56 to 0.57.1.
 
-The next build is 0.58.
+The next build is 0.59.

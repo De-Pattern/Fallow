@@ -290,6 +290,14 @@
         let y = this.f1.bp * 0.95 + this.f2.bp * 0.80 + this.f3.bp * 0.20 + this.bd.bp * 1.6 + this.br.bp * 0.42 + this.b2.bp * 0.14 + this.sq.bp * 0.10 + this.bub.run() * 0.55; this.dc.run(y); y = this.dc.hp; x[i] = Math.tanh(y * 1.5) * 0.62; } } }
   KINDS.chitter = Chitter;
 
+  // ---------- dread: a voice worked out elsewhere (core/dreadwork.js) and handed over in pieces, left here and right in dreadright, or both in one place (dreadone). hit { L, R, done } one more piece   { go } begin   { hush } let it go in half a second
+  class DreadL { constructor(C, m) { this.sr = C.sr; this.q = []; this.at = 0; this.go = 0; this.f = 1; this.out = 0; this.full = 0; this.dry = 0; this.one = m.kind === 'dreadone'; this.B = new Float32Array(128); if (!this.one) C.dreadB = this.B; }
+    hit(p) { if (p.L) this.q.push([p.L, p.R]); if (p.done) this.full = 1; if (p.go) this.go = 1; if (p.hush) this.out = 1; }
+    tick(x, n) { const B = this.B; for (let i = 0; i < n; i++) { const c = this.go ? this.q[0] : undefined; if (!c || this.f <= 0) { x[i] = B[i] = 0; continue; } if (this.out) this.f = Math.max(0, this.f - 2 / this.sr); x[i] = c[0][this.at] * this.f; B[i] = c[1][this.at] * this.f; if (++this.at >= c[0].length) { this.at = 0; this.q.shift(); } } if (this.one) for (let i = 0; i < n; i++) x[i] = (x[i] + B[i]) * 0.6; if (this.f <= 0) this.q.length = 0; else if (this.go && !this.q.length && !this.full) this.dry++; }
+    state() { let s = -this.at; for (const c of this.q) s += c[0].length; return { left: +(Math.max(0, s) / this.sr).toFixed(2), go: this.go, over: this.go && (this.f <= 0 || (this.full && !this.q.length)) ? 1 : 0, dry: this.dry }; } }
+  class DreadR { constructor(C) { this.C = C; } hit() {} tick(x, n) { const b = this.C.dreadB; for (let i = 0; i < n; i++) x[i] = b ? b[i] : 0; } }
+  KINDS.dread = KINDS.dreadone = DreadL; KINDS.dreadright = DreadR;
+
   const SHARP = { glace: 1, crust: 1, chirp: 1, clatter: 1, echo: 1, groan: 1 };
   class Cold {
     constructor(E) { this.E = E; this.sr = E.sr; this.r = new Dice(0x51C0FFE); this.v = new Map(); this.x = new Float32Array(128); this.n = 0; this.ear = this.mic = this.wal = null; this.bus = new Map(); }
@@ -306,11 +314,11 @@
         case 'bus': { let b = this.bus.get(m.id); if (!b) { b = new Tape(this, m.id); this.bus.set(m.id, b); } b.set(m); break; }
         case 'ask': return { type: 'reply', rid: m.rid, data: { n: this.v.size, list: [...this.v.values()].map(q => ({ id: q.id, kind: q.kind, g: +q.g.toFixed(4), lv: +q.lv.toFixed(5), pos: q.pos, st: q.v.state ? q.v.state() : undefined })), bus: [...this.bus.values()].map(b => ({ id: b.id, lv: +b.lv.toFixed(5), on: +b.onS.toFixed(3) })) } };
       } }
-    put(o, m) { if (m.pos) { o.pos = [m.pos[0], m.pos[1], m.pos[2]]; o.mv = 1; } if (m.rf) { o.rf = m.rf; o.mv = 1; } if (m.pw) { o.pw = m.pw; o.mv = 1; } if (m.g !== undefined) o.gT = m.g; if (m.bus !== undefined) o.bus = m.bus; }
+    put(o, m) { if (m.pos) { o.pos = [m.pos[0], m.pos[1], m.pos[2]]; o.mv = 1; } if (m.rf) { o.rf = m.rf; o.mv = 1; } if (m.pw) { o.pw = m.pw; o.mv = 1; } if (m.g !== undefined) o.gT = m.g; if (m.own !== undefined) { o.s.own = m.own; o.dry = m.own; o.mv = 1; } if (m.bus !== undefined) o.bus = m.bus; }
     run(n) { const E = this.E, x = this.x, moved = this.ear !== E.ear.p || this.mic !== E.mic.p || this.wal !== E.walls || (this.n++ & 31) === 0; this.ear = E.ear.p; this.mic = E.mic.p; this.wal = E.walls; const kg = 1 - Math.exp(-1 / (0.03 * this.sr));
       for (const o of this.v.values()) { o.v.tick(x, n); let g = o.g, pk = 0; const gT = o.die ? 0 : o.gT, k = o.die ? 1 - Math.exp(-1 / (o.rel * 0.35 * this.sr)) : kg;
         for (let i = 0; i < n; i++) { g += (gT - g) * k; let y = x[i] * g; if (!(y > -8 && y < 8)) y = 0; x[i] = y; if (y > pk) pk = y; else if (-y > pk) pk = -y; } o.g = g; o.lv = pk > o.lv ? pk : o.lv * 0.9 + pk * 0.1;
-        const b = o.bus !== null && o.bus !== undefined ? this.bus.get(o.bus) : null; if (b) { const d = b.in; for (let i = 0; i < n; i++) d[i] += x[i]; } else { if (o.mv || moved) { E.hear(o.s, o.pos, o.rf, o.pw); o.mv = 0; } E.emit(o.s, x, n); }
+        const b = o.bus !== null && o.bus !== undefined ? this.bus.get(o.bus) : null; if (b) { const d = b.in; for (let i = 0; i < n; i++) d[i] += x[i]; } else { if (o.mv || moved) { E.hear(o.s, o.pos, o.rf, o.pw); if (o.dry) { o.s.es = 0; o.s.gp = 0; if (o.s.hh) { const T = o.s.hh.t; T[11] = T[12] = T[17] = 0; } } o.mv = 0; } if (o.dry) E.ownEar(o.s, x, n); else E.emit(o.s, x, n); }
         if ((o.die && g < 1e-4) || o.v.done) this.v.delete(o.id); }
       for (const b of this.bus.values()) b.run(n, E, moved); }
   }
